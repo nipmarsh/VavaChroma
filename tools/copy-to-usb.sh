@@ -1,0 +1,18 @@
+#!/bin/sh
+# Copies the toolbox to a USB stick already formatted (FAT32 or exFAT), without erasing anything on it:
+#   sh tools/copy-to-usb.sh /Volumes/<STICK>
+# Then, on the projector: plug the stick, open it in the file manager, open chroma-toolbox.apk.
+set -eu
+cd "$(dirname "$0")/.."
+VOL=${1:-}
+if [ -z "$VOL" ] || [ ! -d "$VOL" ]; then
+    echo "usage: sh tools/copy-to-usb.sh /Volumes/<STICK>" >&2
+    ls /Volumes >&2
+    exit 1
+fi
+[ -f build/chroma-toolbox.apk ] || sh tools/build-apk.sh
+cp build/chroma-toolbox.apk "$VOL/chroma-toolbox.apk"
+cp docs/LISEZMOI-CLE.txt "$VOL/LISEZMOI-chroma-toolbox.txt"
+sync
+echo "Copied to $VOL:"
+ls -l "$VOL/chroma-toolbox.apk" "$VOL/LISEZMOI-chroma-toolbox.txt"
