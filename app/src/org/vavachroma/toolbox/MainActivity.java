@@ -140,6 +140,11 @@ public class MainActivity extends Activity {
                 .append(" SDK=").append(Build.VERSION.SDK_INT).append("\nSECURITY_PATCH=").append(Build.VERSION.SECURITY_PATCH)
                 .append("\n\n== State ==\n").append(adbState()).append("\n\n");
         r.append("== Properties (getprop) ==\n").append(run("getprop")).append("\n");
+        // Android settings tables: saving one report before and one after changing a picture setting shows where
+        // the projector stores it (and whether it is written at all)
+        for (String table : new String[]{"system", "secure", "global"}) {
+            r.append("== Settings ").append(table).append(" ==\n").append(settingsTable(table)).append("\n");
+        }
         r.append("== Packages ==\n");
         List<String> pk = new ArrayList<>();
         for (PackageInfo p : getPackageManager().getInstalledPackages(0))
@@ -255,6 +260,22 @@ public class MainActivity extends Activity {
         list.requestFocus();
         // The first row that does something is selected from the start (remote: no touch mode)
         for (int i = 0; i < rows.size(); i++) if (rows.get(i).action != null) { list.setSelection(i); break; }
+    }
+
+    /** Every row of content://settings/<table> as name=value (what the app may read). */
+    private String settingsTable(String table) {
+        StringBuilder s = new StringBuilder();
+        try (android.database.Cursor c = getContentResolver().query(android.net.Uri.parse("content://settings/" + table),
+                new String[]{"name", "value"}, null, null, null)) {
+            if (c == null) return "(unreadable)\n";
+            List<String> lines = new ArrayList<>();
+            while (c.moveToNext()) lines.add(c.getString(0) + "=" + c.getString(1));
+            Collections.sort(lines);
+            for (String l : lines) s.append(l).append('\n');
+        } catch (Exception e) {
+            s.append("(").append(e.getClass().getSimpleName()).append(": ").append(e.getMessage()).append(")\n");
+        }
+        return s.toString();
     }
 
     private String prop(String key) {
