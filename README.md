@@ -14,7 +14,8 @@ Two ways to install, nothing is ever flashed:
 From [Releases](https://github.com/nipmarsh/VavaChroma/releases/latest):
 
 - `chroma-toolbox-<version>.apk` + `README-USB.txt`: standard install, copy both to a USB stick.
-- `chroma-root-kit-<version>.zip`: root install, from a Mac or Linux computer (see `README-ROOT.txt` inside).
+- `chroma-root-kit-<version>.zip`: root install, from a Windows, Mac or Linux computer (see `README-ROOT.txt`
+  inside).
 
 ## What it fixes
 
@@ -74,18 +75,25 @@ The firmware is a `userdebug` build: `su` gives root over ADB, and the system pa
 - **Root watcher**: the same watcher runs as root from init at boot (Custom brightness), so it no longer needs
   ADB. Chroma Toolbox sees the root install and does not start its own.
 
-Requirements: the Android SDK's `adb` and `python3` on the computer, *USB debugging* on (see Install).
+Works on **Windows, macOS and Linux**: [root/chroma-root.py](root/chroma-root.py) needs Python 3 and `adb`
+(Android platform-tools), with *USB debugging* on (see Install). Step-by-step for each system, Windows included:
+[root/README-ROOT.txt](root/README-ROOT.txt), also inside the release's `chroma-root-kit-<version>.zip`. The
+projector's address is shown on Chroma Toolbox's last line.
 
 ```bash
-sh root/backup.sh <projector-ip> backup/            # 1. full read-only backup, ~2.5 GB, keep it private
-sh root/install.sh <projector-ip> install           # 2. then restart the projector
-adb -s <projector-ip>:5555 logcat -s ChromaHook ChromaCec ChromaLight
-sh root/install.sh <projector-ip> patch-off         # keep the hook, use VAVA's services.jar again
-sh root/install.sh <projector-ip> patch-on
-sh root/install.sh <projector-ip> uninstall         # removes everything, then restart
+python3 root/chroma-root.py <projector-ip> backup backup/   # 1. full read-only backup, ~2.5 GB, keep it private
+python3 root/chroma-root.py <projector-ip> install          # 2. then
+python3 root/chroma-root.py <projector-ip> reboot
+python3 root/chroma-root.py <projector-ip> status           # what is installed and running, recent log
+python3 root/chroma-root.py <projector-ip> patch-off        # keep the hook, use VAVA's services.jar again
+python3 root/chroma-root.py <projector-ip> patch-on
+python3 root/chroma-root.py <projector-ip> uninstall        # removes everything, then reboot
 ```
 
-`install.sh` stops on any other firmware version. It writes about 7 KB to the system partition
+On Windows: `py chroma-root.py …` in the kit folder. On macOS/Linux, `sh root/install.sh <ip> <command>` and
+`sh root/backup.sh <ip> <folder>` are shortcuts for the same.
+
+The kit stops on any other firmware version. It writes about 7 KB to the system partition
 (`/system/etc/init/chroma.rc`, `/system/etc/chroma/`) and the patched jar to `/data/chroma/`. A factory reset
 wipes `/data/chroma/`, which turns the patch off; the hook itself stays until `uninstall`.
 

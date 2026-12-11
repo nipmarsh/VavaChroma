@@ -100,7 +100,22 @@ public class MainActivity extends Activity {
         String tcp = prop("service.adb.tcp.port");
         if (tcp.isEmpty()) tcp = prop("persist.adb.tcp.port");
         return "developer options " + (dev != 0 ? "ON" : "off") + " · ADB debugging "
-                + (adb != 0 ? "ON" : "off") + " · network ADB " + (tcp.isEmpty() || "0".equals(tcp) ? "no" : "port " + tcp);
+                + (adb != 0 ? "ON" : "off") + " · network ADB "
+                + (tcp.isEmpty() || "0".equals(tcp) ? "no" : localIp() + ":" + tcp);
+    }
+
+    /** The projector's IPv4 address on the local network (what the root kit asks for), "?" if none. */
+    private static String localIp() {
+        try {
+            for (java.net.NetworkInterface ni : Collections.list(java.net.NetworkInterface.getNetworkInterfaces())) {
+                if (!ni.isUp() || ni.isLoopback()) continue;
+                for (java.net.InetAddress a : Collections.list(ni.getInetAddresses())) {
+                    if (a instanceof java.net.Inet4Address && !a.isLoopbackAddress()) return a.getHostAddress();
+                }
+            }
+        } catch (Exception ignored) {
+        }
+        return "?";
     }
 
     /** Starts the CEC standby watcher through the local ADB (network: off the UI thread). */

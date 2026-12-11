@@ -15,7 +15,7 @@ mkdir -p "dist/chroma-root-kit-$V"
 cp build/chroma-toolbox.apk "dist/chroma-toolbox-$V.apk"
 cp docs/README-USB.txt dist/README-USB.txt
 K="dist/chroma-root-kit-$V"
-cp root/README-ROOT.txt root/backup.sh root/install.sh root/patch-services.py root/chroma.rc root/chroma-hook.sh \
+cp root/README-ROOT.txt root/chroma-root.py root/backup.sh root/install.sh root/patch-services.py root/chroma.rc root/chroma-hook.sh \
     app/assets/chroma-cec-standby.sh "$K/"
 (cd dist && zip -q -r -X "chroma-root-kit-$V.zip" "chroma-root-kit-$V" && rm -rf "chroma-root-kit-$V")
 (cd dist && shasum -a 256 ./*.apk ./*.zip README-USB.txt | sed 's| \./| |' > SHA256SUMS)

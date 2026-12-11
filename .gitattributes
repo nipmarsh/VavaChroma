@@ -1,0 +1,4 @@
+# Scripts run on the projector (Android sh, init): LF only, also in Windows checkouts
+*.sh text eol=lf
+*.rc text eol=lf
+*.py text eol=lf

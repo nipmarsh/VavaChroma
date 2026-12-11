@@ -11,7 +11,8 @@ Chroma Toolbox — install it on the VAVA Chroma from this USB stick
 In the app, in this order:
   1. About device: press "Build number" 7 times.
   2. Developer options: turn on "USB debugging". That is enough: the projector then also serves ADB
-     over the network (port 5555; the "State" line at the bottom of the menu shows it).
+     over the network: the "State" line at the bottom of the menu shows it, with the projector's
+     address (e.g. "network ADB 192.168.1.20:5555").
   3. Full Android settings: the ones VAVA hides (to look for a power-off option without confirmation,
      or CEC).
   4. Report: "Save this report to the USB stick". The file is written on the stick in
