@@ -15,7 +15,7 @@ sh tools/make-icons.sh "$B/res-generated"
 "$BT/aapt2" compile --dir "$B/res-generated" -o "$B/res-gen.zip"
 # minSdk 21, targetSdk 28 (the Chroma runs Android 9): no runtime permission prompts
 "$BT/aapt2" link -I "$JAR" --manifest app/AndroidManifest.xml -o "$B/unsigned.apk" "$B/res.zip" "$B/res-gen.zip" \
-    --java "$B/gen" --min-sdk-version 21 --target-sdk-version 28 --version-code 1 --version-name 1.0
+    -A app/assets --java "$B/gen" --min-sdk-version 21 --target-sdk-version 28 --version-code 2 --version-name 1.1
 
 javac -nowarn --release 8 -classpath "$JAR" -d "$B/classes" \
     $(find app/src "$B/gen" -name '*.java')

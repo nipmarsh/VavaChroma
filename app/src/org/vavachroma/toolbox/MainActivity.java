@@ -70,24 +70,26 @@ public class MainActivity extends Activity {
     // ---------------------------------------------------------------------------------------------------------
     private void buildMenu() {
         setTitle("Chroma Toolbox");
-        rows.add(new Row("1. À propos de l'appareil : appuie 7 fois sur « Numéro de build » (active les options développeur)",
+        rows.add(new Row("1. About device: press \"Build number\" 7 times (turns on developer options)",
                 () -> open(new Intent(Settings.ACTION_DEVICE_INFO_SETTINGS),
                         "com.android.settings/.Settings$DeviceInfoSettingsActivity",
                         "com.android.tv.settings/.about.AboutActivity")));
-        rows.add(new Row("2. Options pour les développeurs : active « Débogage USB » et « Débogage ADB par le réseau »",
+        rows.add(new Row("2. Developer options: turn on \"USB debugging\"",
                 () -> open(new Intent(Settings.ACTION_APPLICATION_DEVELOPMENT_SETTINGS),
                         "com.android.settings/.Settings$DevelopmentSettingsDashboardActivity",
                         "com.android.settings/.Settings$DevelopmentSettingsActivity",
                         "com.android.settings/.DevelopmentSettings",
                         "com.android.tv.settings/.system.development.DevelopmentActivity")));
-        rows.add(new Row("3. Paramètres Android complets (ceux que VAVA cache)",
+        rows.add(new Row("3. Full Android settings (the ones VAVA hides)",
                 () -> open(new Intent(Settings.ACTION_SETTINGS),
                         "com.android.settings/.Settings", "com.android.tv.settings/.MainSettings")));
-        rows.add(new Row("4. Rapport de l'appareil (et l'enregistrer sur la clé USB)", () -> mode("report")));
-        rows.add(new Row("5. Activités intéressantes (alimentation, CEC, HDMI, débogage, usine, VAVA…)", () -> mode("interesting")));
-        rows.add(new Row("6. Toutes les activités qu'on peut lancer", () -> mode("activities")));
+        rows.add(new Row("4. Device report (and save it to the USB stick)", () -> mode("report")));
+        rows.add(new Row("5. Interesting activities (power, CEC, HDMI, debug, factory, VAVA…)", () -> mode("interesting")));
+        rows.add(new Row("6. All launchable activities", () -> mode("activities")));
+        rows.add(new Row("7. Turn off with the HDMI source (CEC standby) + keep Custom brightness: start / check"
+                + " (also starts by itself when the projector boots)", this::startCecStandby));
         rows.add(new Row("", null));
-        rows.add(new Row("État : " + adbState(), null));
+        rows.add(new Row("State: " + adbState(), null));
         rows.add(new Row("Android " + Build.VERSION.RELEASE + " (API " + Build.VERSION.SDK_INT + ") · " + Build.MANUFACTURER
                 + " " + Build.MODEL + " · " + Build.HARDWARE, null));
     }
@@ -97,8 +99,23 @@ public class MainActivity extends Activity {
         int adb = Settings.Global.getInt(getContentResolver(), Settings.Global.ADB_ENABLED, 0);
         String tcp = prop("service.adb.tcp.port");
         if (tcp.isEmpty()) tcp = prop("persist.adb.tcp.port");
-        return "options développeur " + (dev != 0 ? "ACTIVÉES" : "désactivées") + " · débogage ADB "
-                + (adb != 0 ? "ACTIVÉ" : "désactivé") + " · ADB réseau " + (tcp.isEmpty() || "0".equals(tcp) ? "non" : "port " + tcp);
+        return "developer options " + (dev != 0 ? "ON" : "off") + " · ADB debugging "
+                + (adb != 0 ? "ON" : "off") + " · network ADB " + (tcp.isEmpty() || "0".equals(tcp) ? "no" : "port " + tcp);
+    }
+
+    /** Starts the CEC standby watcher through the local ADB (network: off the UI thread). */
+    private void startCecStandby() {
+        toast("CEC watcher…");
+        new Thread(() -> {
+            String msg;
+            try {
+                msg = "CEC watcher: " + CecStandby.start(getApplicationContext()).trim();
+            } catch (Exception e) {
+                msg = "CEC watcher failed: " + e.getMessage() + " (is USB debugging on?)";
+            }
+            final String m = msg;
+            runOnUiThread(() -> toast(m));
+        }).start();
     }
 
     private void mode(String m) {
@@ -120,14 +137,14 @@ public class MainActivity extends Activity {
                 errors.append(e.getClass().getSimpleName()).append(' ');
             }
         }
-        toast("Écran introuvable ou interdit sur cet appareil (" + errors.toString().trim() + ")");
+        toast("Screen not found or not allowed on this device (" + errors.toString().trim() + ")");
     }
 
     // ---------------------------------------------------------------------------------------------------------
     // Report
     // ---------------------------------------------------------------------------------------------------------
     private void buildReport() {
-        setTitle("Rapport");
+        setTitle("Report");
         StringBuilder r = new StringBuilder();
         r.append("Chroma Toolbox report ").append(new SimpleDateFormat("yyyy-MM-dd HH:mm:ss", Locale.ROOT).format(new Date())).append("\n\n");
         r.append("== Build ==\n");
@@ -155,7 +172,7 @@ public class MainActivity extends Activity {
         for (String a : activities(true)) r.append(a).append('\n');
         report = r.toString();
 
-        rows.add(new Row(">> Enregistrer ce rapport sur la clé USB", this::saveReport));
+        rows.add(new Row(">> Save this report to the USB stick", this::saveReport));
         for (String line : report.split("\n")) rows.add(new Row(line, null));
     }
 
@@ -172,11 +189,11 @@ public class MainActivity extends Activity {
                 try (FileOutputStream o = new FileOutputStream(f)) { o.write(report.getBytes(StandardCharsets.UTF_8)); }
                 done.append(f.getAbsolutePath()).append('\n');
             } catch (Exception e) {
-                done.append("échec ").append(d.getAbsolutePath()).append(" : ").append(e.getMessage()).append('\n');
+                done.append("failed ").append(d.getAbsolutePath()).append(" : ").append(e.getMessage()).append('\n');
             }
         }
-        toast(done.length() == 0 ? "Aucun stockage trouvé" : "Écrit :\n" + done);
-        rows.add(1, new Row("Écrit : " + done.toString().trim(), null));
+        toast(done.length() == 0 ? "No storage found" : "Written:\n" + done);
+        rows.add(1, new Row("Written: " + done.toString().trim(), null));
         show();
     }
 
@@ -184,18 +201,18 @@ public class MainActivity extends Activity {
     // Activities
     // ---------------------------------------------------------------------------------------------------------
     private void buildActivities(boolean interestingOnly) {
-        setTitle(interestingOnly ? "Activités intéressantes" : "Toutes les activités");
+        setTitle(interestingOnly ? "Interesting activities" : "All activities");
         for (String a : activities(interestingOnly)) {
             final String comp = a;
             rows.add(new Row(a, () -> {
                 try {
                     startActivity(new Intent().setComponent(ComponentName.unflattenFromString(comp)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
                 } catch (Exception e) {
-                    toast("Refusé : " + e.getClass().getSimpleName());
+                    toast("Refused: " + e.getClass().getSimpleName());
                 }
             }));
         }
-        if (rows.isEmpty()) rows.add(new Row("Aucune activité trouvée", null));
+        if (rows.isEmpty()) rows.add(new Row("No activity found", null));
     }
 
     /** Exported activities ("package/class"), interesting ones first. */

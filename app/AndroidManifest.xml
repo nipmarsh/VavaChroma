@@ -1,8 +1,13 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- VAVA Chroma toolbox: opens the Android screens VAVA hides (developer options, ADB), writes a device report to the
-     USB stick, and lists every activity that can be launched (to find hidden VAVA menus). No permission. -->
+     USB stick, lists every activity that can be launched (to find hidden VAVA menus), turns the projector off when
+     the HDMI source goes to sleep (CecStandby) and puts back the "Custom" light level that VAVA resets at every
+     power-on (LightRestore). Permissions: INTERNET (local ADB on 127.0.0.1), RECEIVE_BOOT_COMPLETED. -->
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     package="org.vavachroma.toolbox">
+
+    <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
 
     <uses-feature android:name="android.software.leanback" android:required="false" />
     <uses-feature android:name="android.hardware.touchscreen" android:required="false" />
@@ -12,6 +17,8 @@
         android:icon="@drawable/icon"
         android:banner="@drawable/banner"
         android:allowBackup="false">
+        <!-- VAVA's projector API (SmcProjectorManager), used by LightRestore through reflection -->
+        <uses-library android:name="com.smc.android" android:required="false" />
         <activity android:name=".MainActivity" android:exported="true">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
@@ -19,5 +26,14 @@
                 <category android:name="android.intent.category.LEANBACK_LAUNCHER" />
             </intent-filter>
         </activity>
+        <!-- Priority 999: first in the (serial, slow) boot broadcast queue. LOCKED_BOOT_COMPLETED comes earlier;
+             the storage is not encrypted on this projector, so the receiver can run before unlock. -->
+        <receiver android:name=".CecStandby" android:exported="true" android:directBootAware="true">
+            <intent-filter android:priority="999">
+                <action android:name="android.intent.action.LOCKED_BOOT_COMPLETED" />
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+            </intent-filter>
+        </receiver>
+        <receiver android:name=".LightRestore" android:exported="true" />
     </application>
 </manifest>

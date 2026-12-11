@@ -12,7 +12,7 @@ if [ -z "$VOL" ] || [ ! -d "$VOL" ]; then
 fi
 [ -f build/chroma-toolbox.apk ] || sh tools/build-apk.sh
 cp build/chroma-toolbox.apk "$VOL/chroma-toolbox.apk"
-cp docs/LISEZMOI-CLE.txt "$VOL/LISEZMOI-chroma-toolbox.txt"
+cp docs/README-USB.txt "$VOL/README-chroma-toolbox.txt"
 sync
 echo "Copied to $VOL:"
-ls -l "$VOL/chroma-toolbox.apk" "$VOL/LISEZMOI-chroma-toolbox.txt"
+ls -l "$VOL/chroma-toolbox.apk" "$VOL/README-chroma-toolbox.txt"
