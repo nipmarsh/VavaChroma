@@ -5,7 +5,7 @@
 #   sh root/install.sh <projector-ip> patch-off   keeps the hook and watcher, drops the services.jar patch
 #   sh root/install.sh <projector-ip> patch-on    brings the services.jar patch back
 # Then restart the projector. What it writes:
-#   /system/etc/init/chroma.rc, /system/etc/chroma/  (system partition, ~20 KB)
+#   /system/etc/init/chroma.rc, /system/etc/chroma/  (system partition, ~7 KB)
 #   /data/chroma/services.jar                         (patched copy; the original is never modified)
 # Only for firmware LV068_V1.8.5_20221020 (checked). Back up first: see README, "Root install".
 set -eu
@@ -13,6 +13,8 @@ IP=${1:?projector IP}
 CMD=${2:?install, uninstall, patch-off or patch-on}
 FIRMWARE=LV068_V1.8.5_20221020.152858
 HERE=$(cd "$(dirname "$0")" && pwd)
+WATCHER=$HERE/chroma-cec-standby.sh              # release kit: everything in one folder
+[ -f "$WATCHER" ] || WATCHER=$HERE/../app/assets/chroma-cec-standby.sh   # repository
 ADB=${ADB:-adb}
 command -v "$ADB" >/dev/null || ADB="$HOME/Library/Android/sdk/platform-tools/adb"
 "$ADB" connect "$IP:5555" >/dev/null
@@ -34,7 +36,7 @@ install)
         python3 -I "$HERE/patch-services.py" "$T/orig.jar" "$T/services.jar"
     fi
     a shell 'rm -rf /data/local/tmp/chroma-install && mkdir /data/local/tmp/chroma-install'
-    a push "$HERE/chroma.rc" "$HERE/chroma-hook.sh" "$HERE/../app/assets/chroma-cec-standby.sh" \
+    a push "$HERE/chroma.rc" "$HERE/chroma-hook.sh" "$WATCHER" \
         /data/local/tmp/chroma-install/ >/dev/null
     [ -f "$T/services.jar" ] && a push "$T/services.jar" /data/local/tmp/chroma-install/ >/dev/null
     root 'set -e; S=/data/local/tmp/chroma-install

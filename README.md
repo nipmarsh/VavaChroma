@@ -9,6 +9,13 @@ Two ways to install, nothing is ever flashed:
 - **Root install** (advanced, from a computer): fixes the CEC bug at its root inside Android, with an automatic
   fallback to VAVA's original code. See [Root install](#root-install-advanced).
 
+## Download
+
+From [Releases](https://github.com/nipmarsh/VavaChroma/releases/latest):
+
+- `chroma-toolbox-<version>.apk` + `README-USB.txt`: standard install, copy both to a USB stick.
+- `chroma-root-kit-<version>.zip`: root install, from a Mac or Linux computer (see `README-ROOT.txt` inside).
+
 ## What it fixes
 
 1. **The projector does not turn off with its HDMI source.** When the source (streaming box, console…) goes to
@@ -106,6 +113,7 @@ Needs the Android SDK (build-tools + a platform; `~/Library/Android/sdk` by defa
 ```bash
 sh tools/build-apk.sh                       # -> build/chroma-toolbox.apk (signed with a key kept in build/)
 sh tools/copy-to-usb.sh /Volumes/<STICK>    # copies the APK + instructions, erases nothing
+sh tools/make-release.sh                    # -> dist/: APK, README-USB.txt, root kit zip, SHA256SUMS
 ```
 
 ## Disclaimer
