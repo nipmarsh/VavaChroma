@@ -50,6 +50,18 @@ booted)
     echo 0 > "$D/boots" 2>/dev/null
     echo 0 > "$D/zygote" 2>/dev/null
     mounted && log "boot completed with the patched services.jar"
+    # Boot-failure fallback: tell MBOOT this boot reached Android by writing its boot id
+    # (chroma_cid in the MBOOT settings, read only here) over byte 0 of the existing token file.
+    if [ -f "$D/bootok" ]; then
+        cid=$(dd if=/dev/block/platform/mstar_mci.0/by-name/MPOOL bs=65536 skip=46 count=1 2>/dev/null \
+              | grep -a -o 'chroma_cid=6[123]' | head -n 1)
+        case "$cid" in
+        *61) t=a ;; *62) t=b ;; *63) t=c ;; *) t= ;;
+        esac
+        if [ -n "$t" ]; then
+            printf "$t" 1<> "$D/bootok" && sync && log "boot token $t written"
+        fi
+    fi
     ;;
 esac
 exit 0

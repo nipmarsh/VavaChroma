@@ -1,0 +1,37 @@
+# VAVA Chroma fallback dry run: chroma_check_t is chroma_check with reset replaced by a marker
+setenv chroma_dry start
+saveenv
+setenv chroma_cid 61
+setenv chroma_fail
+setenv chroma_armed 0
+run chroma_check_t
+setenv chroma_r1 f${chroma_fail}-c${chroma_cid}-r${chroma_t_reset}
+run chroma_check_t
+setenv chroma_r2 f${chroma_fail}-c${chroma_cid}-r${chroma_t_reset}
+run chroma_check_t
+setenv chroma_r3 f${chroma_fail}-c${chroma_cid}-r${chroma_t_reset}
+saveenv
+setenv chroma_fail xx
+setenv chroma_cid 62
+setenv chroma_armed 1
+run chroma_check_t
+setenv chroma_r4 f${chroma_fail}-c${chroma_cid}-a${chroma_armed}-u${upgrade_mode}-m${MstarUpgrade_complete}-r${chroma_t_reset}
+setenv chroma_t_reset
+setenv chroma_fail xx
+setenv chroma_cid 62
+run chroma_check_t
+setenv chroma_r5 f${chroma_fail}-c${chroma_cid}-a${chroma_armed}-r${chroma_t_reset}
+setenv upgrade_mode null
+setenv chroma_cid
+setenv chroma_fail
+setenv chroma_armed
+setenv chroma_t_reset
+setenv chroma_dry checks-done
+saveenv
+run chroma_bad1; setenv chroma_semi1 ok
+saveenv
+run chroma_bad2; setenv chroma_semi2 ok
+saveenv
+setenv chroma_dry done
+setenv MstarUpgrade_complete 1
+saveenv

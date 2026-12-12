@@ -1,0 +1,14 @@
+# Dry run 2: the exact chroma_check text, disarmed, through 2 runs
+setenv chroma_dry2 start
+saveenv
+setenv chroma_cid 61
+setenv chroma_fail
+setenv chroma_armed 0
+run chroma_check
+setenv chroma_q1 f${chroma_fail}-c${chroma_cid}
+run chroma_check
+setenv chroma_q2 f${chroma_fail}-c${chroma_cid}-u${upgrade_mode}
+setenv upgrade_mode null
+setenv chroma_dry2 done
+setenv MstarUpgrade_complete 1
+saveenv
