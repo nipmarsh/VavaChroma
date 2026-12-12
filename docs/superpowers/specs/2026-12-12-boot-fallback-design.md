@@ -217,6 +217,15 @@ it.
 - After any change to a restored partition (for example the root hook in
   `system`), refresh `/data/chroma/restore/<part>.img` from the partition, or
   a restore brings back the old one.
+- Trying another Android sets Android 9's `/data` aside in `/data/chroma/a9data`.
+  After a restore, the hook puts it back at `late-fs` (data mounted, before
+  Android creates its folders), in the same start, with no restart; whatever
+  was in `/data` goes to `/data/chroma/other-<time>`. A folder with a mount
+  inside (`/data/vendor/tmp`) is merged instead of moved. Before this, the hook
+  put the data back at post-fs-data and restarted, and that restart often
+  ended in standby, so restores looked like they had failed. The restart is
+  kept only as a fallback if `late-fs` did not run. Tested 2026-12-12: data
+  set aside, one start, 93 app data folders back, no restart.
 - After a reboot the projector sometimes comes back in standby. The Google TV
   Streamer powers it on over HDMI-CEC when asked by voice ("OK Google, allume la
   télé"); waking the streamer over Cast does not.

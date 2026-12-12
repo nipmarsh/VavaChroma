@@ -1,6 +1,7 @@
 #!/system/bin/sh
 # Chroma root install, run by init (root/chroma.rc). Keeps the patched services.jar from ever locking the
 # projector in a boot loop:
+#   late-fs         /data mounted, before Android uses it: puts set-aside Android 9 data back
 #   early           post-fs-data, before zygote: bind-mounts /data/chroma/services.jar over the original, unless
 #                   the patch is turned off (/data/chroma/disabled) or 3 boots in a row did not complete
 #   zygote-restart  system_server crashed: on the 3rd time in one boot, turns the patch off and restarts
@@ -13,24 +14,49 @@ log() { /system/bin/log -t ChromaHook "$*"; }
 count() { c=$(cat "$D/$1" 2>/dev/null); case "$c" in [0-9]*) ;; *) c=0 ;; esac; echo "$c"; }
 mounted() { grep -q " $JAR " /proc/mounts; }
 
-case "$1" in
-early)
-    # Android 9's /data, set aside while another Android was tried (/data/chroma/a9data): put it back.
-    # What is in /data now (the other Android's) goes to /data/chroma/other-<time>, then restart once
-    # so every service starts on the restored data.
-    if [ -d "$D/a9data" ]; then
-        o="$D/other-$(date +%Y%m%d%H%M%S)"; mkdir -p "$o"
-        for e in /data/* /data/.[!.]*; do
-            case "${e##*/}" in chroma|lost+found|'*'|'.[!.]*') continue ;; esac
+# Put Android 9's /data back from /data/chroma/a9data (set aside while another Android was tried).
+# What is in /data now goes to /data/chroma/other-<time>. A top-level folder with something mounted
+# inside it (at late-fs: /data/vendor/tmp) is merged entry by entry instead of moved, so the mount stays.
+hasmount() { grep -q " $1[/ ]" /proc/mounts; }
+data_return() {
+    o="$D/other-$(date +%Y%m%d%H%M%S)"; mkdir -p "$o"
+    for e in /data/* /data/.[!.]*; do
+        n=${e##*/}
+        case "$n" in chroma|lost+found|'*'|'.[!.]*') continue ;; esac
+        if hasmount "$e"; then
+            mkdir -p "$o/$n"
+            for c in "$e"/* "$e"/.[!.]*; do
+                { [ -e "$c" ] || [ -L "$c" ]; } || continue; hasmount "$c" && continue; mv "$c" "$o/$n/"
+            done
+        else
             mv "$e" "$o/"
-        done
-        for e in "$D/a9data"/* "$D/a9data"/.[!.]*; do
-            case "${e##*/}" in lost+found|'*'|'.[!.]*') continue ;; esac
+        fi
+    done
+    for e in "$D/a9data"/* "$D/a9data"/.[!.]*; do
+        n=${e##*/}
+        case "$n" in lost+found|'*'|'.[!.]*') continue ;; esac
+        if [ -d "/data/$n" ]; then
+            for c in "$e"/* "$e"/.[!.]*; do
+                { [ -e "$c" ] || [ -L "$c" ]; } || continue; [ -e "/data/$n/${c##*/}" ] && continue; mv "$c" "/data/$n/"
+            done
+            rm -rf "$e"
+        else
             mv "$e" /data/
-        done
-        rmdir "$D/a9data" 2>/dev/null
-        rm -f "$D/probe/wifi-copied"; sync
-        log "Android 9 data put back, other data kept in $o; restarting"
+        fi
+    done
+    rm -rf "$D/a9data"; rm -f "$D/probe/wifi-copied"; sync
+    log "Android 9 data put back ($1), other data kept in $o"
+}
+
+case "$1" in
+late-fs)
+    # Before Android creates its /data folders: put Android 9's data back in this same boot, no restart.
+    [ -d "$D/a9data" ] && data_return late-fs
+    ;;
+early)
+    # Fallback if late-fs did not run: put the data back now, then restart once so every service starts on it.
+    if [ -d "$D/a9data" ]; then
+        data_return post-fs-data
         setprop sys.powerctl reboot,chroma
         exit 0
     fi
