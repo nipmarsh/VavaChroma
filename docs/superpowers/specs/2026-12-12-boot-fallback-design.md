@@ -212,6 +212,12 @@ restore file erases `misc` and now saves the notes first (`chroma_prev`).
 Closing the gap needs the check in that path too, or a serial console to see
 it.
 
+Confirmed with an Android 13 test (TrebleDroid `ci-20230905`, 2026-12-12):
+before the switch `chroma_cid` was 62; the USB restore's `chroma_prev` read
+`f-c63-a0`. So `chroma_check` ran once (the first start of Android 13) and
+not at all on the 3+ power-ons after it, which went straight to the "fan on,
+then off" state. Android 13 also never reached post-fs-data (no probe log).
+
 ## Operating notes
 
 - After any change to a restored partition (for example the root hook in
