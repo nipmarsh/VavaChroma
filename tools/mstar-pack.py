@@ -11,7 +11,7 @@ Layout (classic MStar format, see github.com/dipcore/mstar-bin-tool):
 
 Usage:
   mstar-pack.py test OUT                  harmless: only sets env chroma_usb_test
-  mstar-pack.py restore OUT BACKUP_DIR [--wipe-data] [--parts a,b,...]
+  mstar-pack.py restore OUT BACKUP_DIR [--wipe-data] [--disarm] [--parts=a,b,...]
 
 The restore file only writes the Android partitions listed below. It never
 touches the bootloader (MBOOT, MPOOL), keys, factory or calibration data.
@@ -130,6 +130,58 @@ def main(argv):
         b.write(argv[2])
         os.remove(dummy)
         return
+    if len(argv) >= 4 and argv[1] == "oad-flash":
+        # Internal install of chosen partitions: oad-flash OUT PART=LOCAL_IMG:/path/on/data ...
+        # Same chunked copy as oad-restore; the image is read from userdata at /data/<path>.
+        out = argv[2]
+        stamp = time.strftime("%Y%m%d%H%M%S")
+        b = Builder()
+        b.script.append(f"# VAVA Chroma internal install, built {stamp}")
+        b.script += [f"setenv chroma_flash start-{stamp}", "saveenv"]
+        for spec in argv[3:]:
+            if spec.startswith("@"):
+                # @3rd_rw:SECTOR:BYTES=LOCAL_FILE:/data/path — overwrite a file's own blocks in 3rd_rw
+                # (same size, found with debugfs), e.g. to put the restore script back in place first.
+                tgt, rest = spec[1:].split("=", 1)
+                part, sector, nbytes = tgt.split(":")
+                local, dpath = rest.split(":", 1)
+                if part != "3rd_rw" or not dpath.startswith("/data/"):
+                    sys.exit(f"{spec}: only 3rd_rw, from /data")
+                size = os.path.getsize(local)
+                nbytes = int(nbytes, 0)
+                if nbytes % 512 or size > nbytes:
+                    sys.exit(f"{spec}: bad size")
+                b.script += [f"mw.b {BUF:#x} 0 {nbytes:#x}",
+                             f"ext4partload mmc 0:29 {BUF:x} {dpath[5:]} 0 {size:x}",
+                             f"mmc write.p.continue {BUF:#x} {part} {int(sector, 0):#x} {nbytes:#x} 0",
+                             f"setenv chroma_flash {part}-{stamp}", "saveenv"]
+                continue
+            p, rest = spec.split("=", 1)
+            local, dpath = rest.split(":", 1)
+            if p in NEVER or p not in RESTORE_PARTS:
+                sys.exit(f"{p}: not a partition this tool writes")
+            if not dpath.startswith("/data/"):
+                sys.exit(f"{dpath}: must be under /data/")
+            total = os.path.getsize(local)
+            if total % 512:
+                sys.exit(f"{p}: size not a multiple of 512")
+            b.script.append(f"# {p} {total:#x}")
+            off = 0
+            while off < total:
+                n = min(CHUNK, total - off)
+                b.script.append(f"ext4partload mmc 0:29 {BUF:x} {dpath[5:]} {off:x} {n:x}")
+                b.script.append(f"mmc write.p.continue {BUF:#x} {p} {off // 512:#x} {n:#x} 0")
+                off += n
+            b.script += [f"setenv chroma_flash {p}-{stamp}", "saveenv"]
+        b.script += [f"setenv chroma_flash done-{stamp}", "saveenv",
+                     "setenv MstarUpgrade_complete 1", "saveenv"]
+        dummy = out + ".dummy"
+        with open(dummy, "wb") as f:
+            f.write(b"\xff" * ALIGN)
+        b.add_data(dummy, 0, ALIGN)
+        b.write(out)
+        os.remove(dummy)
+        return
     if len(argv) >= 4 and argv[1] == "oad-restore":
         # Internal restore: a script-only file for 3rd_rw /upgrade/MTKUpgrade.bin.
         # Each chunk is read from userdata (mmc part 29) /chroma/restore/<part>.img
@@ -198,6 +250,10 @@ def main(argv):
         if "--wipe-data" in argv:
             b.script.append("mmc erase.p cache")
             b.script.append("mmc erase.p userdata")
+        if "--disarm" in argv:
+            # turn the boot-failure fallback off (chroma_check keeps counting, never fires)
+            b.script.append("setenv chroma_armed 0")
+            b.script.append("setenv chroma_fail")
         b.script.append(f"setenv chroma_restore {stamp}")
         b.script.append("saveenv")
     b.script.append("setenv MstarUpgrade_complete 1")

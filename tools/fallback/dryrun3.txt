@@ -1,0 +1,21 @@
+# Dry run 3: the 5-id chroma_check text (stored as chroma_check5), disarmed, a full cycle
+setenv chroma_dry3 start
+saveenv
+setenv chroma_cid 61
+setenv chroma_fail
+setenv chroma_armed 0
+run chroma_check5
+setenv chroma_q1 f${chroma_fail}-c${chroma_cid}
+run chroma_check5
+setenv chroma_q2 f${chroma_fail}-c${chroma_cid}
+run chroma_check5
+setenv chroma_q3 f${chroma_fail}-c${chroma_cid}
+run chroma_check5
+setenv chroma_q4 f${chroma_fail}-c${chroma_cid}
+run chroma_check5
+setenv chroma_q5 f${chroma_fail}-c${chroma_cid}-u${upgrade_mode}
+setenv chroma_fail
+setenv upgrade_mode null
+setenv chroma_dry3 done
+setenv MstarUpgrade_complete 1
+saveenv

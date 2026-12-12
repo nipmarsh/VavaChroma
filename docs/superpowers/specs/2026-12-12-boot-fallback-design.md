@@ -1,6 +1,8 @@
 # Automatic boot-failure fallback (VAVA Chroma)
 
-Status: installed and armed on the projector, tested end to end (2026-12-12).
+Status: 5-id version installed on the projector and tested with a stale token (2026-12-12).
+The first version (3 ids) had a flaw that stopped it from firing; see
+"Flaw in the first version".
 
 ## Why
 
@@ -47,8 +49,9 @@ not boot, nothing can set it. The fallback must start the restore by itself.
 
 - `/data/chroma/bootok`: a 512-byte file, created once during setup, followed
   by one clean reboot so its metadata is on disk.
-- MBOOT keeps a boot id `chroma_cid` cycling `61` → `62` → `63` → `61` (the
-  hex codes of `a`, `b`, `c`).
+- MBOOT keeps a boot id `chroma_cid` cycling `61` → `62` → `63` → `64` →
+  `65` → `61` (the hex codes of `a` to `e`). The cycle must be longer than the
+  failure threshold (3): see "Flaw in the first version".
 - Each time Android reaches boot_completed, the root hook (`chroma-hook.sh
   booted`) reads `chroma_cid` from MPOOL (read-only), then writes that byte
   in place at offset 0 of `bootok` (`printf` with `1<>`, no truncation), then
@@ -96,6 +99,26 @@ expected one. That is inside the area MBOOT itself uses to load the kernel
 - Keep `/data/chroma` (the restore images and `bootok`): clear `/data` by
   deleting everything else, never by formatting.
 - Include the same boot_completed hook that writes the token.
+
+## Flaw in the first version
+
+The first version cycled only 3 ids (`a`, `b`, `c`) with a threshold of 3
+misses. When Android stops writing tokens, `bootok` keeps the last one
+written. With a cycle of 3, the id comes back round to that stale token on the
+third failed boot, which counts as a match and clears the counter. So the
+counter went `x`, `xx`, cleared, `x`, `xx`, cleared… and never reached `xxx`.
+
+This happened for real: an Android 16 test system powered on and shut down
+on every boot, and the restore never started. The projector had to be
+recovered from a USB stick (`MstarUpgrade.bin` with all 7 partitions).
+
+The armed end-to-end test missed it because it held the hook back by giving
+it a token (`z`) that can never match, instead of leaving the real last token
+in place.
+
+Rule: with a threshold of N misses, the cycle needs more than N ids. It now has
+5 for a threshold of 3. Test with the real stale token: `/data/chroma/bootok.hold`
+makes the hook skip writing, so `bootok` keeps the last real token.
 
 ## Approaches considered
 
@@ -150,6 +173,28 @@ as expected.
   restore images, `chroma_armed` went back to 0, and Android booted with the
   CEC and brightness fixes. Re-armed afterwards.
 - `bootcmd` before the change is kept as `chroma_bootcmd_orig`.
+
+## 5-id version results (2026-12-12)
+
+Dry run 3 (`tools/fallback/dryrun3.txt`, the new text stored as `chroma_check5`,
+token `a`): `f-c62`, `fx-c63`, `fxx-c64`, `fxxx-c65`, `fxxxx-c61`, as expected.
+The byte-identical text was then installed as `chroma_check`.
+
+Stale-token test, disarmed, real reboots (`bootok.hold` makes the hook skip
+writing, so `bootok` keeps the last real token):
+
+| Boot | Token in `bootok` | `chroma_fail` after | id after |
+|---|---|---|---|
+| normal 1 | `b` → writes `c` | empty | 63 |
+| normal 2 | `c` → writes `d` | empty | 64 |
+| hold 1 | `d` (matches the good boot before) | empty | 65 |
+| hold 2 | `d` stale | `x` | 61 |
+| hold 3 | `d` stale | `xx` | 62 |
+| hold removed | `d` stale → writes `c` | `xxx` (armed: restore fires) | 63 |
+
+With 3 ids the last row would have matched the stale token and cleared the
+counter. The hook in `/system` and the USB restore image both carry the 5-id
+token code.
 
 ## Operating notes
 

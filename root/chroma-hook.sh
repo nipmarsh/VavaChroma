@@ -15,6 +15,25 @@ mounted() { grep -q " $JAR " /proc/mounts; }
 
 case "$1" in
 early)
+    # Android 9's /data, set aside while another Android was tried (/data/chroma/a9data): put it back.
+    # What is in /data now (the other Android's) goes to /data/chroma/other-<time>, then restart once
+    # so every service starts on the restored data.
+    if [ -d "$D/a9data" ]; then
+        o="$D/other-$(date +%Y%m%d%H%M%S)"; mkdir -p "$o"
+        for e in /data/* /data/.[!.]*; do
+            case "${e##*/}" in chroma|lost+found|'*'|'.[!.]*') continue ;; esac
+            mv "$e" "$o/"
+        done
+        for e in "$D/a9data"/* "$D/a9data"/.[!.]*; do
+            case "${e##*/}" in lost+found|'*'|'.[!.]*') continue ;; esac
+            mv "$e" /data/
+        done
+        rmdir "$D/a9data" 2>/dev/null
+        rm -f "$D/probe/wifi-copied"; sync
+        log "Android 9 data put back, other data kept in $o; restarting"
+        setprop sys.powerctl reboot,chroma
+        exit 0
+    fi
     [ -f "$D/services.jar" ] || exit 0
     if [ -f "$D/disabled" ]; then
         log "patch off ($D/disabled): original services.jar"
@@ -54,10 +73,12 @@ booted)
     # (chroma_cid in the MBOOT settings, read only here) over byte 0 of the existing token file.
     if [ -f "$D/bootok" ]; then
         cid=$(dd if=/dev/block/platform/mstar_mci.0/by-name/MPOOL bs=65536 skip=46 count=1 2>/dev/null \
-              | grep -a -o 'chroma_cid=6[123]' | head -n 1)
+              | grep -a -o 'chroma_cid=6[1-5]' | head -n 1)
         case "$cid" in
-        *61) t=a ;; *62) t=b ;; *63) t=c ;; *) t= ;;
+        *61) t=a ;; *62) t=b ;; *63) t=c ;; *64) t=d ;; *65) t=e ;; *) t= ;;
         esac
+        # test hook: with /data/chroma/bootok.hold present the token is not written (stale-token test)
+        [ -f "$D/bootok.hold" ] && t= && log "boot token held back"
         if [ -n "$t" ]; then
             printf "$t" 1<> "$D/bootok" && sync && log "boot token $t written"
         fi
