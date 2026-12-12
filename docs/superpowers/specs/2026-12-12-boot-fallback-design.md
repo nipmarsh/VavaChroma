@@ -196,6 +196,22 @@ With 3 ids the last row would have matched the stale token and cleared the
 counter. The hook in `/system` and the USB restore image both carry the 5-id
 token code.
 
+## Known gap: boots that never reach `bootcmd` (2026-12-12)
+
+The second Android 16 test (5-id check, armed) still did not restore by
+itself: the projector showed the VAVA logo and turned off, later not even the
+logo. Android 16 never mounted `/data` (no probe log, no folders of its own),
+so it failed in the kernel or first-stage init. MBOOT's code handles the
+`boot-bootloader` and `boot-recovery` messages in `misc` (`setenv
+reboot-bootloader 1`, "rebooting the device to bootloader"). Android's init
+reboots to the bootloader after a fatal error by default, so the likely chain
+is: init fails → `misc` says `boot-bootloader` → MBOOT takes that path before
+`bootcmd` → `chroma_check` never runs and nothing is counted. Not confirmed
+(the USB restore ran twice, so `chroma_prev` held its own values). The USB
+restore file erases `misc` and now saves the notes first (`chroma_prev`).
+Closing the gap needs the check in that path too, or a serial console to see
+it.
+
 ## Operating notes
 
 - After any change to a restored partition (for example the root hook in

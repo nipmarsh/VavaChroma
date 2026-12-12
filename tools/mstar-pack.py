@@ -222,6 +222,10 @@ def main(argv):
     stamp = time.strftime("%Y%m%d%H%M%S")
     b = Builder()
     b.script.append(f"# VAVA Chroma {mode} file, built {stamp} by tools/mstar-pack.py")
+    # Keep the bootloader's own notes from before this file ran (same setenv form as the tested dry runs).
+    b.script.append("setenv chroma_prev f${chroma_fail}-c${chroma_cid}-a${chroma_armed}-u${upgrade_mode}"
+                    "-r${chroma_restore}-l${chroma_flash}-o${OadUpgradeStatus}-m${MstarUpgrade_complete}")
+    b.script.append("saveenv")
     if mode == "test":
         # Load 4 KiB into RAM (exercises filepartload), write nothing to eMMC.
         dummy = out + ".dummy"
