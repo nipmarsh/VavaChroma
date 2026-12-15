@@ -39,7 +39,7 @@ Note: on this projector "sleep" is a full shutdown and waking is a cold boot.
 Everything goes through **Chroma Toolbox**, a tiny app (no Gradle, ~25 KB) installed from a USB stick.
 Step-by-step instructions, as copied onto the stick: [docs/README-USB.txt](docs/README-USB.txt). In short:
 
-1. Copy the APK to a USB stick, open it with the projector's file manager.
+1. Copy the APK to a USB stick formatted as FAT32 (exFAT may not show up), open it with the projector's file manager.
 2. In the app: About device → press *Build number* 7 times; Developer options → turn on *USB debugging*.
    That is enough: the firmware already serves ADB over the network on port 5555.
 3. Menu row 7 starts the watcher once; after that it starts by itself at every boot.

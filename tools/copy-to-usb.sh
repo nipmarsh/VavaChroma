@@ -1,5 +1,6 @@
 #!/bin/sh
-# Copies the toolbox to a USB stick already formatted (FAT32 or exFAT), without erasing anything on it:
+# Copies the toolbox to a USB stick already formatted (FAT32: the projector may not see exFAT), without erasing
+# anything on it:
 #   sh tools/copy-to-usb.sh /Volumes/<STICK>
 # Then, on the projector: plug the stick, open it in the file manager, open chroma-toolbox.apk.
 set -eu
