@@ -1,0 +1,73 @@
+# VAVA Chroma status in Home Assistant. Read-only. See README.md in this folder.
+# Replace 192.168.1.20 with your projector's address.
+command_line:
+  - sensor:
+      name: VAVA Chroma status
+      unique_id: vava_chroma_status
+      icon: mdi:projector
+      command: python3 /config/scripts/vava_status.py 192.168.1.20
+      command_timeout: 25
+      scan_interval: 30
+      value_template: "{{ value_json.power }}"
+      json_attributes: [screen, bluelaser, redlaser, greenlaser, dmd, env, cw, fan1_percent, light_model, light_brightness, watcher]
+
+template:
+  - binary_sensor:
+      - name: VAVA Chroma watcher
+        unique_id: vava_chroma_watcher
+        device_class: running
+        availability: "{{ is_state('sensor.vava_chroma_status', 'on') }}"
+        state: "{{ state_attr('sensor.vava_chroma_status', 'watcher') == 'on' }}"
+  - sensor:
+      - name: VAVA Chroma screen
+        unique_id: vava_chroma_screen
+        icon: mdi:television
+        availability: "{{ is_state('sensor.vava_chroma_status', 'on') }}"
+        state: "{{ state_attr('sensor.vava_chroma_status', 'screen') }}"
+      - name: VAVA Chroma light level
+        unique_id: vava_chroma_light_level
+        icon: mdi:brightness-6
+        availability: "{{ is_state('sensor.vava_chroma_status', 'on') }}"
+        state: "{{ state_attr('sensor.vava_chroma_status', 'light_brightness') }}"
+      - name: VAVA Chroma fan setting
+        unique_id: vava_chroma_fan_setting
+        icon: mdi:fan
+        unit_of_measurement: "%"
+        state_class: measurement
+        availability: "{{ is_state('sensor.vava_chroma_status', 'on') }}"
+        state: "{{ state_attr('sensor.vava_chroma_status', 'fan1_percent') }}"
+      - name: VAVA Chroma blue laser temperature
+        unique_id: vava_chroma_temp_bluelaser
+        device_class: temperature
+        unit_of_measurement: "°C"
+        state_class: measurement
+        availability: "{{ state_attr('sensor.vava_chroma_status', 'bluelaser') is number }}"
+        state: "{{ state_attr('sensor.vava_chroma_status', 'bluelaser') }}"
+      - name: VAVA Chroma red laser temperature
+        unique_id: vava_chroma_temp_redlaser
+        device_class: temperature
+        unit_of_measurement: "°C"
+        state_class: measurement
+        availability: "{{ state_attr('sensor.vava_chroma_status', 'redlaser') is number }}"
+        state: "{{ state_attr('sensor.vava_chroma_status', 'redlaser') }}"
+      - name: VAVA Chroma green laser temperature
+        unique_id: vava_chroma_temp_greenlaser
+        device_class: temperature
+        unit_of_measurement: "°C"
+        state_class: measurement
+        availability: "{{ state_attr('sensor.vava_chroma_status', 'greenlaser') is number }}"
+        state: "{{ state_attr('sensor.vava_chroma_status', 'greenlaser') }}"
+      - name: VAVA Chroma DMD chip temperature
+        unique_id: vava_chroma_temp_dmd
+        device_class: temperature
+        unit_of_measurement: "°C"
+        state_class: measurement
+        availability: "{{ state_attr('sensor.vava_chroma_status', 'dmd') is number }}"
+        state: "{{ state_attr('sensor.vava_chroma_status', 'dmd') }}"
+      - name: VAVA Chroma ambient temperature
+        unique_id: vava_chroma_temp_env
+        device_class: temperature
+        unit_of_measurement: "°C"
+        state_class: measurement
+        availability: "{{ state_attr('sensor.vava_chroma_status', 'env') is number }}"
+        state: "{{ state_attr('sensor.vava_chroma_status', 'env') }}"
