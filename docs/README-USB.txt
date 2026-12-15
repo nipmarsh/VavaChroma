@@ -1,7 +1,8 @@
 Chroma Toolbox — install it on the VAVA Chroma from this USB stick
 ==================================================================
 
-1. Plug the stick into a USB port of the projector.
+1. Use a stick formatted as FAT32 and plug it into a USB port of the projector. (An exFAT stick did not show up
+   in the file manager of one Chroma; the same stick worked once reformatted as FAT32.)
 2. Open the projector's file manager (or media player), go to the stick and open "chroma-toolbox.apk".
    - If the projector asks permission to install apps from this source: allow it for this file manager.
    - If it refuses without offering permission: note the exact message (photo).
@@ -24,6 +25,7 @@ In the app, in this order:
      (power, CEC, HDMI, factory…). Change nothing unless you know what it is.
   7. Turn off with the HDMI source (CEC standby) + keep Custom brightness: starts (or checks) the
      small watcher program. It also starts by itself, about one second after the projector boots.
+     It only acts while the HDMI input is on screen: go back to it before testing.
      It needs USB debugging (step 2). It fixes two defects, without flashing anything:
      - when the HDMI source (streaming box, console…) goes to sleep, the projector turns off too
        (without the "Power off?" dialog); the source's HDMI-CEC must be on;
