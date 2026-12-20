@@ -40,10 +40,11 @@ progress() {
 }
 gate() { local msg; msg=$(chroma_space_gate "${CHROMA_MIN_FREE_GB:-20}") || { chroma_say "$msg"; exit 1; }; }
 # one_sync LABEL repo-sync-args...: a docker run, its output to $LOG and the progress line; returns repo's status
+# -t: repo prints its Fetching/Checking out percentages only to a terminal.
 one_sync() {
     local label=$1; shift
     : > "$LOG"
-    $D bash -c "cd /aosp && repo sync $*" 2>&1 | tee -a "$LOG" | progress "$label"
+    docker run --rm -t --platform linux/amd64 -v $CHROMA_DOCKER_VOLUME:/aosp $CHROMA_DOCKER_IMAGE bash -c "cd /aosp && repo sync $*" 2>&1 | tee -a "$LOG" | progress "$label"
     return "${PIPESTATUS[0]}"
 }
 
