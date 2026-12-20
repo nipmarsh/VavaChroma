@@ -259,7 +259,7 @@ Real screenshots from the projector:
 
 | Photo viewer |
 | --- |
-| ![Prism photo viewer showing a test picture](docs/screenshots/prism-photo-viewer.png) |
+| ![Prism photo viewer: a sunset picture with its menu open (slideshow, rotate, zoom, photo info)](docs/screenshots/prism-photo-viewer.png) |
 
 ### What Android 13 changes
 
