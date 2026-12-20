@@ -7,6 +7,10 @@
 set -e
 . "$(dirname "$0")/../config.sh"
 chroma_docker
+if [ "$CHROMA_ANDROID" = 16 ] && [ -z "$CHROMA_RELEASE16" ]; then
+    echo "BUILD FAILED: set CHROMA_RELEASE16 (the tag's release config)"; exit 1
+fi
+chroma_tree_check || exit 1
 cd "$(dirname "$0")"
 VARIANT=${CHROMA_VARIANT:-userdebug}
 GOAL=systemimage
@@ -29,8 +33,8 @@ keep_awake $$
 ok=
 for try in 1 2 3 4 5; do
     docker rm -f chroma-build >/dev/null 2>&1 || true
-    if $D -t --name chroma-build -e JOBS="$CHROMA_JOBS" -e VARIANT="$VARIANT" -e GOAL="$GOAL" "$CHROMA_DOCKER_IMAGE" bash -c '
-        cd /aosp && source build/envsetup.sh >/dev/null && lunch chroma_tv_arm-$VARIANT && WITH_TIDY=0 m -j$JOBS $GOAL'; then
+    if $D -t --name chroma-build -e JOBS="$CHROMA_JOBS" -e VARIANT="$VARIANT" -e CHROMA_LUNCH_BASE="$CHROMA_LUNCH_BASE" -e GOAL="$GOAL" "$CHROMA_DOCKER_IMAGE" bash -c '
+        cd /aosp && source build/envsetup.sh >/dev/null && lunch $CHROMA_LUNCH_BASE-$VARIANT && WITH_TIDY=0 m -j$JOBS $GOAL'; then
         ok=1; break
     fi
     $D "$CHROMA_DOCKER_IMAGE" grep -q -i -E "segmentation fault|signal: (bus error|illegal instruction)" /aosp/out/error.log \

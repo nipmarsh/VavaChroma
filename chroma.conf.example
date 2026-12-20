@@ -10,3 +10,6 @@
 
 # The projector's network address (Chroma Toolbox shows it)
 #CHROMA_IP=192.168.1.20
+
+# Android version to build: 13 (default) or 16 (then also CHROMA_RELEASE16, the tag's release config)
+#CHROMA_ANDROID=13

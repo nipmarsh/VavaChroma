@@ -82,8 +82,8 @@ def sh_function(lines, name):
 
 def user_variant(root):
     c = code_lines(need(root, 'tools/aosp/build.sh'))
-    if not any('lunch chroma_tv_arm-$VARIANT' in l for l in c):
-        return False, 'no "lunch chroma_tv_arm-$VARIANT"'
+    if not any('lunch $CHROMA_LUNCH_BASE-$VARIANT' in l for l in c):
+        return False, 'no "lunch $CHROMA_LUNCH_BASE-$VARIANT"'
     goals = [l.strip() for l in c if re.match(r'^\s*(\[.*\]\s*&&\s*)?GOAL=', l)]
     want = ['GOAL=systemimage', '[ "$VARIANT" = user ] && GOAL=target-files-package']
     modules = '[ -n "$CHROMA_MODULES" ] && GOAL=$CHROMA_MODULES'

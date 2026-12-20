@@ -29,7 +29,23 @@ CHROMA_REPO=$(cd "$(dirname "$0")" && while [ ! -f tools/config.sh ] && [ "$PWD"
 : "${CHROMA_DOCKER_IMAGE:=chroma-aosp:13}"
 : "${CHROMA_DOCKER_VOLUME:=aosp}"                # Docker volume holding the Android source and build
 : "${CHROMA_JOBS:=$CHROMA_VM_CPUS}"
-: "${CHROMA_AOSP_TAG:=android-13.0.0_r84}"
+# Android version to build: 13 (default) or 16. Picks the source tag, the patch folder, the projects and the lunch target.
+: "${CHROMA_ANDROID:=13}"
+: "${CHROMA_RELEASE16:=}"                        # Android 16 only: the tag's release config (lunch chroma_tv_arm-<release>-<variant>)
+PROJECTS_13="build/make build/soong cts frameworks/base packages/apps/TvSettings packages/modules/Bluetooth packages/modules/Connectivity packages/modules/Wifi system/core system/sepolicy"
+case "$CHROMA_ANDROID" in
+    13)
+        : "${CHROMA_AOSP_TAG:=android-13.0.0_r84}"
+        CHROMA_PATCH_DIR=$CHROMA_REPO/tools/aosp/patches
+        CHROMA_PROJECTS=$PROJECTS_13
+        CHROMA_LUNCH_BASE=chroma_tv_arm ;;
+    16)
+        CHROMA_AOSP_TAG=${CHROMA_AOSP_TAG16:-android-16.0.0_r4}
+        CHROMA_PATCH_DIR=$CHROMA_REPO/tools/aosp/patches-16
+        CHROMA_PROJECTS="$PROJECTS_13 frameworks/av packages/modules/vndk"
+        CHROMA_LUNCH_BASE=chroma_tv_arm${CHROMA_RELEASE16:+-$CHROMA_RELEASE16} ;;
+    *) echo "CHROMA_ANDROID must be 13 or 16 (it is '$CHROMA_ANDROID')" >&2; exit 1 ;;
+esac
 
 # --- The projector -------------------------------------------------------------------------------
 # Its network address: shown by Chroma Toolbox's last line, or in your router's device list.
@@ -51,7 +67,7 @@ fi
 : "${CHROMA_CAMERA_URL:=}"
 
 export CHROMA_REPO CHROMA_DATA CHROMA_IMAGES CHROMA_LOGS CHROMA_WORK CHROMA_VENDOR CHROMA_VM_DIR CHROMA_VM_PROFILE \
-    CHROMA_DOCKER_IMAGE CHROMA_DOCKER_VOLUME CHROMA_JOBS CHROMA_AOSP_TAG CHROMA_IP CHROMA_SERIAL ADB \
+    CHROMA_DOCKER_IMAGE CHROMA_DOCKER_VOLUME CHROMA_JOBS CHROMA_AOSP_TAG CHROMA_ANDROID CHROMA_RELEASE16 CHROMA_PATCH_DIR CHROMA_PROJECTS CHROMA_LUNCH_BASE CHROMA_IP CHROMA_SERIAL ADB \
     CHROMA_CAMERA_URL
 
 # --- Helpers -------------------------------------------------------------------------------------
@@ -60,6 +76,17 @@ chroma_docker() {
     if [ "$(uname)" = Darwin ]; then
         export COLIMA_HOME=$CHROMA_VM_DIR
         export DOCKER_HOST=unix://$CHROMA_VM_DIR/$CHROMA_VM_PROFILE/docker.sock
+    fi
+}
+# Stop when the source tree in the build volume is not the tag CHROMA_ANDROID wants (patches would not apply).
+chroma_tree_check() {
+    chroma_docker
+    _out=$(docker run --rm --platform linux/amd64 -v "$CHROMA_DOCKER_VOLUME":/aosp "$CHROMA_DOCKER_IMAGE" \
+        bash -c 'cd /aosp && repo info platform/manifest' 2>&1) || { echo "cannot read the source tree's tag: $_out" >&2; return 1; }
+    _have=$(printf '%s\n' "$_out" | sed -n 's/^Manifest branch: *//p' | head -1 | sed 's|^refs/tags/||; s|^refs/heads/||')
+    if [ "$_have" != "$CHROMA_AOSP_TAG" ]; then
+        echo "tree is ${_have:-unknown}, CHROMA_ANDROID=$CHROMA_ANDROID wants $CHROMA_AOSP_TAG" >&2
+        return 1
     fi
 }
 # Stop with a clear message when the projector's address is needed and not set.
