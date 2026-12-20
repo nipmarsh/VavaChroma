@@ -1,0 +1,131 @@
+diff --git a/bpf/loader/NetBpfLoad.cpp b/bpf/loader/NetBpfLoad.cpp
+index 73869a7..a8a7cd2 100644
+--- a/bpf/loader/NetBpfLoad.cpp
++++ b/bpf/loader/NetBpfLoad.cpp
+@@ -787,10 +787,10 @@ static int pinMap(const borrowed_fd& fd, const struct bpf_map_def& mapDef) {
+ }
+ 
+ static bool isMapTypeSupported(enum bpf_map_type type) {
+-    if (type == BPF_MAP_TYPE_LPM_TRIE && !isAtLeastKernelVersion(4, 14)) {
+-        // On Linux Kernels older than 4.14 this map type doesn't exist - autoskip.
+-        return false;
+-    }
++    // chroma: VAVA Chroma kernel 4.9.118 (no upgrade possible), see docs/superpowers/specs/2026-12-20-android-16-port-design.md
++    // LPM_TRIE is no longer skipped below 4.14: sanitizeMapType() makes it a HASH there, so the
++    // local_net_access map that ConnectivityService (BpfNetMaps) opens on 25Q2+ exists.
++    (void)type;
+     return true;
+ }
+ 
+@@ -815,6 +815,14 @@ static enum bpf_map_type sanitizeMapType(enum bpf_map_type type) {
+         // programs as being 5.4+...
+         return  BPF_MAP_TYPE_HASH;
+     }
++    if (type == BPF_MAP_TYPE_LPM_TRIE && !isAtLeastKernelVersion(4, 14)) {
++        // chroma: VAVA Chroma kernel 4.9.118 (no upgrade possible), see docs/superpowers/specs/2026-12-20-android-16-port-design.md
++        // The loader treats LPM_TRIE as missing below 4.14 (the kernel has it since 4.11, but
++        // VAVA's 4.9 does not). HASH has the same userspace api (same key/value sizes), only
++        // without longest prefix matching: lookups match exact keys. The 4.9 netd programs never
++        // read this map, so only userspace (BpfNetMaps.java) sees it.
++        return BPF_MAP_TYPE_HASH;
++    }
+     // No sanitization is required.
+     return type;
+ }
+@@ -1611,25 +1619,9 @@ static int doLoad(char** argv, char * const envp[]) {
+         return 3;
+     }
+ 
+-    // U bumps the kernel requirement up to 4.14
+-    if (isAtLeastU && !isAtLeastKernelVersion(4, 14)) {
+-        ALOGE("Android U requires kernel 4.14.");
+-        return 4;
+-    }
+-
+-    // V bumps the kernel requirement up to 4.19
+-    // see also: //system/netd/tests/kernel_test.cpp TestKernel419
+-    if (isAtLeastV && !isAtLeastKernelVersion(4, 19)) {
+-        ALOGE("Android V requires kernel 4.19.");
+-        return 5;
+-    }
+-
+-    // 25Q2 bumps the kernel requirement up to 5.4
+-    // see also: //system/netd/tests/kernel_test.cpp TestKernel54
+-    if (isAtLeast25Q2 && !isAtLeastKernelVersion(5, 4)) {
+-        ALOGE("Android 25Q2 requires kernel 5.4.");
+-        return 6;
+-    }
++    // chroma: VAVA Chroma kernel 4.9.118 (no upgrade possible), see docs/superpowers/specs/2026-12-20-android-16-port-design.md
++    // The U (4.14), V (4.19) and 25Q2 (5.4) kernel minimums are removed (the kernel version is
++    // already in the "NetBpfLoad ... kver:" line above).
+ 
+     // 25Q4 bumps the kernel requirement up to 5.10
+     // see also: //system/netd/tests/kernel_test.cpp TestKernel510
+@@ -1795,12 +1787,19 @@ static int doLoad(char** argv, char * const envp[]) {
+         //  kernel does not have CONFIG_BPF_JIT=y)
+         // BPF_JIT is required by R VINTF (which means 4.14/4.19/5.4 kernels),
+         // but 4.14/4.19 were released with P & Q, and only 5.4 is new in R+.
+-        if (!writeFile("/proc/sys/net/core/bpf_jit_enable", "1\n")) return 24;
++        // chroma: VAVA Chroma kernel 4.9.118 (no upgrade possible), see docs/superpowers/specs/2026-12-20-android-16-port-design.md
++        // VAVA's 4.9 is built without CONFIG_BPF_JIT (tools/aosp/kernel/vava-4.9.118.config), so
++        // this file is missing there and the programs run interpreted: fatal only on 4.14+.
++        if (!writeFile("/proc/sys/net/core/bpf_jit_enable", "1\n") &&
++            isAtLeastKernelVersion(4, 14, 0)) return 24;
+ 
+         // Enable JIT kallsyms export for privileged users only
+         // (Note: this (open) will fail with ENOENT 'No such file or directory' if
+         //  kernel does not have CONFIG_HAVE_EBPF_JIT=y)
+-        if (!writeFile("/proc/sys/net/core/bpf_jit_kallsyms", "1\n")) return 25;
++        // chroma: VAVA Chroma kernel 4.9.118 (no upgrade possible), see docs/superpowers/specs/2026-12-20-android-16-port-design.md
++        // bpf_jit_kallsyms only exists on newer kernels: written on 4.13+ only.
++        if (isAtLeastKernelVersion(4, 13, 0) &&
++            !writeFile("/proc/sys/net/core/bpf_jit_kallsyms", "1\n")) return 25;
+     }
+ 
+     // Create all the pin subdirectories
+@@ -1820,7 +1819,9 @@ static int doLoad(char** argv, char * const envp[]) {
+         if (!createDir("/sys/fs/bpf/loader")) return 31;
+     }
+ 
+-    if (runningAsRoot) {  // implies U QPR3+ and kernel 4.14+
++    // chroma: VAVA Chroma kernel 4.9.118 (no upgrade possible), see docs/superpowers/specs/2026-12-20-android-16-port-design.md
++    // bpfGetNext{Prog,Map}Id need 4.14+: on 4.9 the empty-kernel check is skipped (last branch).
++    if (runningAsRoot && isAtLeastKernelVersion(4, 14)) {  // implies U QPR3+ and kernel 4.14+
+         // There should not be any programs or maps yet
+         errno = 0;
+         uint32_t progId = bpfGetNextProgId(0);  // expect 0 with errno == ENOENT
+diff --git a/bpf/netd/BpfHandler.cpp b/bpf/netd/BpfHandler.cpp
+index 7367ec5..567f181 100644
+--- a/bpf/netd/BpfHandler.cpp
++++ b/bpf/netd/BpfHandler.cpp
+@@ -86,25 +86,17 @@ static Status initPrograms(const char* cg2_path) {
+         return Status("kernel version < 4.9.0 is unsupported");
+     }
+ 
+-    // U bumps the kernel requirement up to 4.14
+-    if (isAtLeastU && !isAtLeastKernelVersion(4, 14)) {
+-        return Status("U+ platform with kernel version < 4.14.0 is unsupported");
+-    }
++    // chroma: VAVA Chroma kernel 4.9.118 (no upgrade possible), see docs/superpowers/specs/2026-12-20-android-16-port-design.md
++    // The U kernel minimum (4.14) is removed: the 4.9 programs are attached below.
+ 
+     // U mandates this mount point (though it should also be the case on T)
+     if (isAtLeastU && !!strcmp(cg2_path, "/sys/fs/cgroup")) {
+         return Status("U+ platform with cg2_path != /sys/fs/cgroup is unsupported");
+     }
+ 
+-    // V bumps the kernel requirement up to 4.19
+-    if (isAtLeastV && !isAtLeastKernelVersion(4, 19)) {
+-        return Status("V+ platform with kernel version < 4.19.0 is unsupported");
+-    }
+-
+-    // 25Q2 bumps the kernel requirement up to 5.4
+-    if (isAtLeast25Q2 && !isAtLeastKernelVersion(5, 4)) {
+-        return Status("25Q2+ platform with kernel version < 5.4.0 is unsupported");
+-    }
++    // chroma: VAVA Chroma kernel 4.9.118 (no upgrade possible), see docs/superpowers/specs/2026-12-20-android-16-port-design.md
++    // The V (4.19) and 25Q2 (5.4) kernel minimums are removed: every newer-kernel step below
++    // already checks the kernel version itself.
+ 
+     unique_fd cg_fd(open(cg2_path, O_DIRECTORY | O_RDONLY | O_CLOEXEC));
+     if (!cg_fd.ok()) return statusFromErrno(errno, "Opening cgroup dir failed");
