@@ -101,6 +101,11 @@ Last resort, should the projector ever stop booting (not needed so far, not test
 has a serial console (UART, 115200 baud, inside the case) with commands to write partitions from a USB stick,
 which is what the backup above is for.
 
+## Home Assistant (optional)
+
+The projector's status and temperatures can be shown in Home Assistant, read-only over the same network ADB:
+see [homeassistant/README.md](homeassistant/README.md).
+
 ## Security
 
 The watcher needs *USB debugging*, which this firmware also serves over the network on port 5555, and
