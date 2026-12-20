@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Android 16 only (sync.sh copies it when CHROMA_ANDROID=16): VAVA's vendor partition is Android 9 (VNDK 28).
+     Android 16 dropped the v28 prebuilts, so take them from Android 13. -->
+<manifest>
+  <project path="prebuilts/vndk/v28" name="platform/prebuilts/vndk/v28" groups="pdk" clone-depth="1"
+           revision="refs/tags/android-13.0.0_r84" />
+</manifest>
