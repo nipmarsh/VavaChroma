@@ -5,6 +5,8 @@
 # Usage: tools/watch-build.sh <build log> [pid of the job writing it: the watch also ends when that job exits]
 LOG=${1:?build log}
 JOB=${2:-}
+. "$(dirname "$0")/config.sh"
+. "$(dirname "$0")/aosp/space-gate.sh"
 P="$(cd "$(dirname "$0")" && pwd)/aosp/device/chroma/prebuilt/vava9"
 APPS="GFSettings GFBootWizard AutoPair AVS MtkNetworkMonitorService ProjectorSettings EAirPlay Launcher"
 line() { # line PERCENT TEXT: "[###...] NN%  TEXT", cut to the terminal width
@@ -19,7 +21,16 @@ line() { # line PERCENT TEXT: "[###...] NN%  TEXT", cut to the terminal width
 printf '\033[?25l'; trap 'printf "\033[?25h\n"; exit' INT TERM
 while [ ! -f "$LOG" ]; do sleep 1; done
 START=$(stat -f %B "$LOG")
+gated=-60   # the free disk space is checked once a minute: a full disk stops the build container
 while :; do
+    if [ $((SECONDS - gated)) -ge 60 ]; then
+        gated=$SECONDS
+        if ! stop=$(chroma_space_gate "${CHROMA_MIN_FREE_GB:-20}"); then
+            chroma_docker; docker rm -f chroma-build >/dev/null 2>&1
+            printf '\033[?25h\n%s\nBUILD STOPPED: container chroma-build removed\n' "$stop"
+            break
+        fi
+    fi
     clean=$(tr '\r' '\n' < "$LOG" 2>/dev/null | sed 's/\x1b\[[0-9;]*[a-zA-Z]//g')
     last=$(printf '%s\n' "$clean" | grep -aE '^\[ *[0-9]+% [0-9]+/[0-9]+\]' | tail -1)
     if printf '%s\n' "$clean" | grep -aq 'BUILD DONE'; then
