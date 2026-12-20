@@ -11,7 +11,9 @@ before you install. That copy is the only way back: VAVA publishes no firmware d
 
 - `chroma-android13-1.0.0.zip`: the install file (`MstarUpgrade.bin`), the backup tool (`chroma-toolbox.apk`),
   the licence notice (`NOTICE`) and the steps (`README-USB.txt`).
-- `SHA256SUMS`: the checksum of the zip.
+- `chroma-toolbox.apk`: the backup tool on its own (the same file as in the zip), to install on the projector
+  while it still runs VAVA's Android 9 and make the backup before you install.
+- `SHA256SUMS`: the checksums of the zip and of the backup tool.
 
 ```
 SHA256 (chroma-android13-1.0.0.zip): 5c423cb7504fb73d80e000ac440fc93af7eca938eeed4963683cfb4b562ce319

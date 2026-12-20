@@ -231,7 +231,7 @@ don't need it for everyday use. Help (Settings > About > Help) explains it too.
   apps. It is off by default, asks for a confirmation before it turns on, and turns off again at every restart.
 - **IP address**: the projector's address on your network, or "Not connected".
 
-Not to be confused with **Chroma Toolbox** (`chroma-toolbox.apk` in the zip): that app runs on VAVA's Android 9,
+Not to be confused with **Chroma Toolbox** (`chroma-toolbox.apk`, in the zip and also on its own on the release page): that app runs on VAVA's Android 9,
 only to make the backup before the install ([step 4](#4-back-up-vavas-system-do-not-skip)). It is not part of
 Android 13.
 
