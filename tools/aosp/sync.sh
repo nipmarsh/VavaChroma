@@ -2,7 +2,8 @@
 # Download / resume the Android source gently (Google rate-limits big parallel fetches), drop the projects
 # the build does not need (local_manifests/chroma-remove.xml) and delete their git data.
 # Each try is its own docker run, and the free disk space is checked before each (space-gate.sh, CHROMA_MIN_FREE_GB).
-# One progress line shows repo's own percentage. Exit status 1: out of space, or no try succeeded.
+# One progress line shows repo's own percentage. Exit status 1: out of space, or no try succeeded
+# (it used to exit 0 after a failed sync: setup.sh now stops there too).
 # Environment: CHROMA_SYNC_LOCAL_FIRST=1 runs `repo sync -l` (what is already on disk) before the network sync;
 #   SYNC_PCT_BASE / SYNC_PCT_SPAN draw the line inside that part of a bigger bar (switch-tree.sh), default 0 / 100;
 #   CHROMA_SYNC_WAIT seconds between tries (120).
@@ -27,32 +28,37 @@ else
 fi
 
 # repo's output on stdin, one progress line out: its own "Fetching: NN%" / "Checking out: NN%" figures.
+# repo redraws with \r: read up to each \r or \n as it arrives (a `tr` in the pipe would hold the bar back for hours).
+PCT_RE='(Fetching|Syncing|Checking out|Updating files|Finding sources): *([0-9]+)%'
 progress() {
-    local l p
-    while IFS= read -r l; do
-        p=$(printf '%s\n' "$l" | sed -nE 's/.*(Fetching|Syncing|Checking out|Updating files|Finding sources): *([0-9]+)%.*/\2/p')
-        [ -n "$p" ] && chroma_line $((BASE + SPAN * p / 100)) "$1: ${l:0:60}"
+    local l c
+    while IFS= read -r -d $'\r' c || [ -n "$c" ]; do
+        while IFS= read -r l; do
+            [[ $l =~ $PCT_RE ]] && chroma_line $((BASE + SPAN * 10#${BASH_REMATCH[2]} / 100)) "$1: ${l:0:60}"
+        done <<< "$c"
     done
 }
+gate() { local msg; msg=$(chroma_space_gate "${CHROMA_MIN_FREE_GB:-20}") || { chroma_say "$msg"; exit 1; }; }
 # one_sync LABEL repo-sync-args...: a docker run, its output to $LOG and the progress line; returns repo's status
 one_sync() {
     local label=$1; shift
     : > "$LOG"
-    $D bash -c "cd /aosp && repo sync $*" 2>&1 | tr '\r' '\n' | tee -a "$LOG" | progress "$label"
+    $D bash -c "cd /aosp && repo sync $*" 2>&1 | tee -a "$LOG" | progress "$label"
     return "${PIPESTATUS[0]}"
 }
 
 chroma_say "$($D bash -c 'du -sh /aosp')"
 if [ -n "${CHROMA_SYNC_LOCAL_FIRST:-}" ]; then
+    gate
     one_sync "local checkout" -l -j"$JOBS" || chroma_say "repo sync -l: some projects are not on disk yet, the network sync fetches them"
 fi
 ok=
 for try in 1 2 3; do
-    msg=$(chroma_space_gate "${CHROMA_MIN_FREE_GB:-20}") || { chroma_say "$msg"; exit 1; }
+    gate
     if one_sync "sync try $try" -c -j"$JOBS" --no-tags --no-clone-bundle --optimized-fetch --retry-fetches=5; then
         ok=1; chroma_say SYNC OK; break
     fi
-    grep -vE '^(Fetching|Checking out|Updating files)' "$LOG" | tail -20
+    tr '\r' '\n' < "$LOG" | grep -vE '^(Fetching|Checking out|Updating files)' | tail -20
     [ $try = 3 ] && break
     chroma_say "sync try $try had errors, waiting ${CHROMA_SYNC_WAIT:-120} s"; sleep "${CHROMA_SYNC_WAIT:-120}"
 done

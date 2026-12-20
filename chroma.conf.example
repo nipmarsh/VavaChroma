@@ -13,3 +13,4 @@
 
 # Android version to build: 13 (default) or 16 (then also CHROMA_RELEASE16, the tag's release config)
 #CHROMA_ANDROID=13
+# (a CHROMA_ANDROID / CHROMA_RELEASE16 set in the environment beats this file: CHROMA_ANDROID=13 sh tools/aosp/build.sh)

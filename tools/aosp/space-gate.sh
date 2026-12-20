@@ -12,7 +12,7 @@
 chroma_free_kb() {
     local d=$CHROMA_VM_DIR
     while [ ! -d "$d" ] && [ "$d" != / ] && [ -n "$d" ]; do d=$(dirname "$d"); done
-    df -k "$d" | awk 'NR == 1 { mc = (/iused/) ? 9 : 6; next }
+    df -kP "$d" | awk 'NR == 1 { mc = (/iused/) ? 9 : 6; next }
         { m = $mc; for (i = mc + 1; i <= NF; i++) m = m " " $i; print $4 "\t" m; exit }'
 }
 

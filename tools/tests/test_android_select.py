@@ -99,6 +99,15 @@ class AndroidSelect(unittest.TestCase):
         self.assertEqual(r.returncode, 1)
         self.assertIn("tree is unknown", r.stderr)
 
+    def test_environment_beats_conf_for_the_android_version(self):
+        with open(os.path.join(self.repo, "chroma.conf"), "w") as f:
+            f.write("CHROMA_ANDROID=16\nCHROMA_RELEASE16=bp1a\n")
+        env = {k: v for k, v in os.environ.items() if not k.startswith("CHROMA_")}
+        env.update(PATH=self.bin + ":" + env["PATH"], CHROMA_ANDROID="13")
+        r = subprocess.run(["sh", "-c", '. ./tools/config.sh; echo "$CHROMA_ANDROID|$CHROMA_LUNCH_BASE|$CHROMA_RELEASE16"'],
+                           cwd=self.repo, env=env, capture_output=True, text=True)
+        self.assertEqual(r.stdout.strip(), "13|chroma_tv_arm|bp1a")
+
     def test_build_scripts_16_need_release_config(self):
         # run from a temp copy of the scripts: the real chroma.conf must never be read
         aosp = os.path.join(self.repo, "tools", "aosp")
@@ -117,6 +126,11 @@ class AndroidSelect(unittest.TestCase):
             self.assertEqual(r.returncode, 1, n)
             self.assertIn("BUILD FAILED: set CHROMA_RELEASE16 (the tag's release config)", r.stdout + r.stderr, n)
             self.assertFalse(os.path.exists(log), n)
+        # CHROMA_ANDROID=13 in the environment beats the conf's 16: build.sh gets past the release check, into docker
+        env["CHROMA_ANDROID"] = "13"
+        r = subprocess.run(["bash", os.path.join(aosp, "build.sh")], cwd=self.repo, env=env, capture_output=True, text=True)
+        self.assertNotIn("CHROMA_RELEASE16", r.stdout + r.stderr)
+        self.assertTrue(os.path.exists(log))
 
 
 if __name__ == "__main__":

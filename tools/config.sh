@@ -7,7 +7,13 @@
 
 # Repository top folder: the first folder above the calling script that holds tools/config.sh.
 CHROMA_REPO=$(cd "$(dirname "$0")" && while [ ! -f tools/config.sh ] && [ "$PWD" != / ]; do cd ..; done; pwd)
+# The environment wins over chroma.conf for the Android version (tools/aosp/switch-tree.sh and one-off builds set it per command,
+# e.g. CHROMA_ANDROID=13 sh tools/aosp/build.sh, whatever chroma.conf pins).
+_env_android=${CHROMA_ANDROID:-}; _env_release16=${CHROMA_RELEASE16:-}
 [ -f "$CHROMA_REPO/chroma.conf" ] && . "$CHROMA_REPO/chroma.conf"
+[ -n "$_env_android" ] && CHROMA_ANDROID=$_env_android
+[ -n "$_env_release16" ] && CHROMA_RELEASE16=$_env_release16
+unset _env_android _env_release16
 
 # --- Where things go on this computer ------------------------------------------------------------
 # Everything large lives under CHROMA_DATA. The Android build alone needs about 250 GB: put it on a

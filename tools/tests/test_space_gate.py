@@ -4,10 +4,12 @@ The scripts are copied into a temp repo layout (own chroma.conf); `docker`, `col
     python3 -m unittest tools/tests/test_space_gate.py -v
 """
 import os
+import select
 import shutil
 import stat
 import subprocess
 import tempfile
+import time
 import types
 import unittest
 
@@ -30,12 +32,13 @@ FAKE_DOCKER = r"""
 echo "docker $*" >> "$FAKE/log"
 cat > /dev/null
 case "$*" in
-  "ps "*) printf '%s' "${FAKE_PS:-}" ;;
+  "ps "*) [ -n "$FAKE_PS_FAIL" ] && exit 1; printf '%s' "${FAKE_PS:-}" ;;
+  *"status --porcelain"*) printf '%s' "${FAKE_DIRTY:-}" ;;
   *"repo info"*) echo "Manifest branch: refs/tags/$(cat "$FAKE/tag")" ;;
   *"repo init -b "*) echo "$*" | sed 's/.*repo init -b \([^ ]*\).*/\1/' > "$FAKE/tag" ;;
   *"repo sync"*) touch "$FAKE/synced"; echo "Fetching:  50% (1/2)"; echo "Fetching: 100% (2/2)" ;;
   *"apply --check -R"*) [ -f "$FAKE/synced" ] && exit 1 ;;
-  *"du -sh /aosp/out"*) [ -f "$FAKE/noout" ] || echo "63G	/aosp/out" ;;
+  *"du -sh /aosp/out"*) [ -n "$FAKE_DU_FAIL" ] && exit 1; [ -f "$FAKE/noout" ] || echo "63G	/aosp/out" ;;
   *"du -sh /aosp"*) echo "120G	/aosp" ;;
   *"df -hP"*) echo "Filesystem Size Used Avail Use% Mounted"; echo "overlay 380G 120G 260G 32% /aosp" ;;
 esac
@@ -165,6 +168,8 @@ class SpaceGate(unittest.TestCase):
         log = self.logged()
         i = self.index(log, "repo info")
         i = self.index(log, "apply --check -R", i)
+        i = self.index(log, "git -C /aosp/build/make apply -R", i)   # revert
+        i = self.index(log, "status --porcelain", i)                  # clean check
         i = self.index(log, "rm -rf /aosp/out", i)
         i = self.index(log, "fstrim -av", i)
         self.assertIn("colima ssh -p aosp -- sudo fstrim -av", log[i])
@@ -180,10 +185,46 @@ class SpaceGate(unittest.TestCase):
         self.assertIn("a build is running", r.stdout)
         self.assertNotIn("rm -rf", "\n".join(self.logged()))
 
+    def test_switch_dirty_project_stops_before_anything_is_deleted(self):
+        r = self.run_script(["bash", "tools/aosp/switch-tree.sh", "16", "--yes"], FAKE_DIRTY="frameworks/base\n")
+        self.assertEqual(r.returncode, 1)
+        self.assertIn("frameworks/base", r.stdout)
+        self.assertNotIn("rm -rf", "\n".join(self.logged()))
+
+    def test_switch_without_yes_reverts_nothing(self):
+        self.run_script(["bash", "tools/aosp/switch-tree.sh", "16"])
+        self.assertNotIn("apply -R", "\n".join(self.logged()))
+
+    def test_switch_continues_after_an_earlier_revert(self):
+        # patches already reverted (check -R fails) but every project is clean: carry on
+        self.fake("docker", FAKE_DOCKER.replace('*"apply --check -R"*) [ -f "$FAKE/synced" ] && exit 1', '*"apply --check -R"*) exit 1'))
+        r = self.run_script(["bash", "tools/aosp/switch-tree.sh", "16", "--yes"])
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+
+    def test_switch_docker_unreachable(self):
+        r = self.run_script(["bash", "tools/aosp/switch-tree.sh", "16", "--yes"], FAKE_PS_FAIL="1")
+        self.assertEqual(r.returncode, 1)
+        self.assertIn("docker is unreachable", r.stdout)
+
+    def test_switch_unreadable_out_size_fails(self):
+        r = self.run_script(["bash", "tools/aosp/switch-tree.sh", "16", "--yes"], FAKE_DU_FAIL="1")
+        self.assertEqual(r.returncode, 1)
+        self.assertNotIn("rm -rf", "\n".join(self.logged()))
+
+    def test_switch_conf_pins_16_but_switching_to_13_works(self):
+        with open(os.path.join(self.repo, "chroma.conf"), "a") as f:
+            f.write("CHROMA_ANDROID=16\n")
+        self.write_tag("android-16.0.0_r4")
+        r = self.run_script(["bash", "tools/aosp/switch-tree.sh", "13", "--yes"])
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+        self.index(self.logged(), "repo init -b android-13.0.0_r84")
+
     def test_switch_wrong_tree(self):
         self.write_tag("android-14.0.0_r1")
         r = self.run_script(["bash", "tools/aosp/switch-tree.sh", "16", "--yes"])
         self.assertEqual(r.returncode, 1)
+        self.assertIn("android-14.0.0_r1", r.stdout)
+        self.assertIn("android-16.0.0_r4", r.stdout)
         self.assertNotIn("rm -rf", "\n".join(self.logged()))
 
     def test_switch_already_at_target_skips_to_sync(self):
@@ -251,6 +292,30 @@ class SpaceGate(unittest.TestCase):
         self.assertIn("SYNC OK", r.stdout)
         self.assertIn("CLEAN DONE", r.stdout)
         self.assertIn("100%", r.stdout)   # repo's own percentage
+
+    def test_sync_bar_moves_while_repo_is_still_running(self):
+        # repo redraws with \r only; the bar must not wait for a newline or for repo to end
+        fake = FAKE_DOCKER.replace('touch "$FAKE/synced"; echo "Fetching:  50% (1/2)"; echo "Fetching: 100% (2/2)"',
+                                   'printf "Fetching:  10%% (1/9)\\r"; /bin/sleep 3; printf "Fetching: 100%% (9/9)\\r"')
+        self.fake("docker", fake)
+        p = subprocess.Popen(["bash", "tools/aosp/sync.sh"], cwd=self.repo, env=self.env(), stdin=subprocess.DEVNULL,
+                             stdout=subprocess.PIPE, stderr=subprocess.DEVNULL)
+        self.addCleanup(lambda: (p.kill(), p.wait(), p.stdout.close()))
+        t0 = time.time()
+        seen = b""
+        while b"10%" not in seen.split(b"SYNC")[0][-300:] and time.time() - t0 < 2.6:
+            r, _, _ = select.select([p.stdout], [], [], 0.1)
+            if r:
+                seen += os.read(p.stdout.fileno(), 4096)
+        self.assertIn(b"\r\x1b[K[", seen)
+        self.assertIn(b" 10%", seen)
+        self.assertIsNone(p.poll(), "the bar only appeared when repo had ended")
+
+    def test_sync_local_first_is_gated_too(self):
+        self.fake("df", BSD_DF.replace("@KB@", str(19 * KB_PER_GB)))
+        r = self.run_script(["bash", "tools/aosp/sync.sh"], CHROMA_SYNC_LOCAL_FIRST="1")
+        self.assertEqual(r.returncode, 1)
+        self.assertNotIn("repo sync", "\n".join(self.logged()))
 
     # --- watch-build ---
     def test_watch_build_stops_the_container_on_low_space(self):
