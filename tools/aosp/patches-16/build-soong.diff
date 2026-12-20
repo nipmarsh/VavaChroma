@@ -1,0 +1,16 @@
+diff --git a/cc/tidy.go b/cc/tidy.go
+index bf273e9..1dbfb38 100644
+--- a/cc/tidy.go
++++ b/cc/tidy.go
+@@ -72,6 +72,11 @@ func (tidy *tidyFeature) flags(ctx ModuleContext, flags Flags) Flags {
+ 	CheckBadTidyFlags(ctx, "tidy_flags", tidy.Properties.Tidy_flags)
+ 	CheckBadTidyChecks(ctx, "tidy_checks", tidy.Properties.Tidy_checks)
+ 
++	// chroma: WITH_TIDY=0 turns clang-tidy off everywhere (it crashes under Rosetta)
++	if ctx.Config().IsEnvFalse("WITH_TIDY") {
++		return flags
++	}
++
+ 	// Check if tidy is explicitly disabled for this module
+ 	if tidy.Properties.Tidy != nil && !*tidy.Properties.Tidy {
+ 		return flags

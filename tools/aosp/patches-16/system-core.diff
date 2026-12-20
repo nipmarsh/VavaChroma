@@ -1,0 +1,35 @@
+diff --git a/init/Android.bp b/init/Android.bp
+index a8e7708..22e17c3 100644
+--- a/init/Android.bp
++++ b/init/Android.bp
+@@ -120,7 +120,7 @@ libinit_cc_defaults {
+     cflags: [
+         "-DALLOW_FIRST_STAGE_CONSOLE=0",
+         "-DALLOW_LOCAL_PROP_OVERRIDE=0",
+-        "-DALLOW_PERMISSIVE_SELINUX=0",
++        "-DALLOW_PERMISSIVE_SELINUX=1", // chroma: VAVA boots permissive (androidboot.selinux), user build too
+         "-DANDROID_BASE_UNIQUE_FD_DISABLE_IMPLICIT_CONVERSION",
+         "-DDUMP_ON_UMOUNT_FAILURE=0",
+         "-DINIT_FULL_SOURCES",
+@@ -434,7 +434,7 @@ init_first_stage_cc_defaults {
+         "-Werror",
+         "-DALLOW_FIRST_STAGE_CONSOLE=0",
+         "-DALLOW_LOCAL_PROP_OVERRIDE=0",
+-        "-DALLOW_PERMISSIVE_SELINUX=0",
++        "-DALLOW_PERMISSIVE_SELINUX=1", // chroma: VAVA boots permissive (androidboot.selinux), user build too
+         "-DREBOOT_BOOTLOADER_ON_PANIC=0",
+         "-DWORLD_WRITABLE_KMSG=0",
+         "-DDUMP_ON_UMOUNT_FAILURE=0",
+diff --git a/rootdir/create_root_structure.mk b/rootdir/create_root_structure.mk
+index 14b0fd1..a42ba2d 100644
+--- a/rootdir/create_root_structure.mk
++++ b/rootdir/create_root_structure.mk
+@@ -28,7 +28,7 @@ endif
+ # create some directories (some are mount points) and symlinks
+ LOCAL_POST_INSTALL_CMD := mkdir -p $(addprefix $(TARGET_ROOT_OUT)/, \
+     dev proc sys system data data_mirror odm oem config storage mnt apex bootstrap-apex debug_ramdisk \
+-    linkerconfig second_stage_resources postinstall tmp $(BOARD_ROOT_EXTRA_FOLDERS)); \
++    linkerconfig second_stage_resources postinstall tmp factory $(BOARD_ROOT_EXTRA_FOLDERS)); \
+     ln -sf /system/bin $(TARGET_ROOT_OUT)/bin; \
+     ln -sf /system/etc $(TARGET_ROOT_OUT)/etc; \
+     ln -sfn /sys/kernel/debug $(TARGET_ROOT_OUT)/d; \
