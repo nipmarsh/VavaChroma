@@ -6,6 +6,7 @@
 #   tools/aosp/sign-release.sh signs with the release keys.
 set -e
 . "$(dirname "$0")/../config.sh"
+. "$(dirname "$0")/size-gate.sh"
 chroma_docker
 chroma_need_release
 chroma_tree_check || exit 1
@@ -31,7 +32,7 @@ keep_awake $$
 ok=
 for try in 1 2 3 4 5; do
     docker rm -f chroma-build >/dev/null 2>&1 || true
-    if $D -t --name chroma-build -e JOBS="$CHROMA_JOBS" -e VARIANT="$VARIANT" -e CHROMA_LUNCH_BASE="$CHROMA_LUNCH_BASE" -e GOAL="$GOAL" "$CHROMA_DOCKER_IMAGE" bash -c '
+    if $D -t --name chroma-build -e JOBS="$CHROMA_JOBS" -e VARIANT="$VARIANT" -e CHROMA_LUNCH_BASE="$CHROMA_LUNCH_BASE" -e CHROMA_ANDROID="$CHROMA_ANDROID" ${CHROMA_S1_MINIMAL:+-e CHROMA_S1_MINIMAL=$CHROMA_S1_MINIMAL} -e GOAL="$GOAL" "$CHROMA_DOCKER_IMAGE" bash -c '
         cd /aosp && source build/envsetup.sh >/dev/null && lunch $CHROMA_LUNCH_BASE-$VARIANT && WITH_TIDY=0 m -j$JOBS $GOAL'; then
         ok=1; break
     fi
@@ -63,6 +64,7 @@ IMG=/aosp/out/target/product/generic/system.img   # user: inside the target-file
 docker cp chroma-out:$IMG "$CHROMA_IMAGES/system.img"
 docker rm chroma-out >/dev/null
 echo "$(sha1 "$CHROMA_IMAGES/system.img")  $CHROMA_IMAGES/system.img"
+chroma_size_gate "$CHROMA_IMAGES/system.img" || exit 1
 python3 "$(dirname "$0")/../check-stale-apps.py" "$CHROMA_IMAGES/system.img" \
     || { echo "BUILD FAILED (the image holds an app that was dropped: delete it from out/target/product/generic/system/ in the build volume and rebuild)"; exit 1; }
 echo "BUILD DONE"

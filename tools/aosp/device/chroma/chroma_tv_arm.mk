@@ -4,6 +4,21 @@ $(call inherit-product, device/google/atv/products/gsi_tv_arm.mk)
 PRODUCT_NAME := chroma_tv_arm
 PRODUCT_MODEL := VAVA Chroma
 
+# Which Android this image is: build.sh passes CHROMA_ANDROID (13 or 16) into the container. The image says it in
+# ro.chroma.android (the pack tools refuse a 16 system with a 13 boot, and the reverse).
+ifeq ($(CHROMA_ANDROID),16)
+# The vendor stays Android 9 (API 28), so the 16 system must not ask for more than 28.
+PRODUCT_SHIPPING_API_LEVEL := 28
+PRODUCT_SYSTEM_PROPERTIES += ro.chroma.android=16
+# S1 (the first 16 image): the GSI, the SMC fan/thermal block, the boot animation and the OTA helper only. Prism and
+# the VAVA apps are behind CHROMA_S1_MINIMAL (default 1 on 16 until the apps are ported, plan task 11).
+CHROMA_S1_MINIMAL ?= 1
+else
+PRODUCT_SYSTEM_PROPERTIES += ro.chroma.android=13
+# 13 always ships the apps (the released 1.0 product is unchanged).
+CHROMA_S1_MINIMAL := 0
+endif
+
 # Smaller system image (v3 was 1.4 GB; the USB installer only ever worked with ~1 GB images).
 # The projector mounts only the unpacked ("flattened") APEX folders (/system_ext/apex/<name>). The GSI
 # (gsi_release.mk: PRODUCT_INSTALL_EXTRA_FLATTENED_APEXES) also installs a packed .apex/.capex copy of
@@ -97,6 +112,7 @@ PRODUCT_DEFAULT_DEV_CERTIFICATE := vendor/chroma/security/releasekey
 # .RecentsActivity, frameworks-base.diff), and its boot jobs (screen sharing name, AirPlay mode, VAVA apps' popup
 # permission: chroma-probe.sh). Its input/help tiles for other launchers are dropped (Prism Home and ProjectivyInputs
 # have the inputs). Sources kept in apps/VavaMenu for rollback.
+ifneq ($(CHROMA_S1_MINIMAL),1)
 PRODUCT_PACKAGES += \
     MtkTvInput LiveTV Arbitratorservice ProjectorSettings PowerMenu \
     GFSettings AVS HotKeyDispatcher AutoPair \
@@ -106,6 +122,7 @@ PRODUCT_PACKAGES += \
 
 # Our settings app (Prism, org.prism.projector), also the home screen.
 PRODUCT_PACKAGES += Prism
+endif # CHROMA_S1_MINIMAL
 
 # Sepolicy: lets platform_app (Prism) look up VAVA's SmcService (device/chroma/sepolicy/private). system_ext: it is
 # device-specific system-side policy that goes with our system image, not with the product partition.

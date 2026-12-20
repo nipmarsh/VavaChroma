@@ -3,7 +3,7 @@
 # progress bar sized to the terminal. Install it for a test with: adb install MODULE.apex (then reboot).
 # usage: tools/aosp/build-apex.sh MODULE   (e.g. com.android.btservices)
 M=${1:?usage: build-apex.sh MODULE}
-. "$(dirname "$0")/../config.sh"; cd "$CHROMA_REPO"; chroma_docker >/dev/null 2>&1
+. "$(dirname "$0")/../config.sh"; cd "$CHROMA_REPO"; chroma_docker >/dev/null 2>&1; chroma_need_release
 D="docker run --rm --platform linux/amd64 -v $CHROMA_DOCKER_VOLUME:/aosp"
 LOG=$CHROMA_WORK/build-$M.log
 line() {
@@ -15,8 +15,8 @@ line() {
     t=$(printf '[%s] %3d%%  %s' "$b" "$1" "$2")
     printf '\r\033[K%s' "${t:0:$((cols - 1))}"
 }
-$D -e JOBS="$CHROMA_JOBS" -e M="$M" "$CHROMA_DOCKER_IMAGE" bash -c '
-  cd /aosp && source build/envsetup.sh >/dev/null && lunch chroma_tv_arm-userdebug >/dev/null &&
+$D -e JOBS="$CHROMA_JOBS" -e M="$M" -e CHROMA_LUNCH_BASE="$CHROMA_LUNCH_BASE" "$CHROMA_DOCKER_IMAGE" bash -c '
+  cd /aosp && source build/envsetup.sh >/dev/null && lunch $CHROMA_LUNCH_BASE-userdebug >/dev/null &&
   WITH_TIDY=0 m -j$JOBS $M 2>&1
   f=out/target/product/generic/system/apex/$M.apex; [ -f $f ] && cat $f > /aosp/out/$M-test.apex' > "$LOG" 2>&1 &
 pid=$!; start=$(date +%s)

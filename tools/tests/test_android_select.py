@@ -112,7 +112,7 @@ class AndroidSelect(unittest.TestCase):
         # run from a temp copy of the scripts: the real chroma.conf must never be read
         aosp = os.path.join(self.repo, "tools", "aosp")
         os.makedirs(aosp)
-        for n in ("build.sh", "build-app.sh", "build-vavamenu.sh", "apply-patches.sh"):
+        for n in ("build.sh", "build-app.sh", "build-vavamenu.sh", "apply-patches.sh", "size-gate.sh"):
             with open(os.path.join(ROOT, "tools", "aosp", n)) as f, open(os.path.join(aosp, n), "w") as g:
                 g.write(f.read())
         open(os.path.join(self.repo, "chroma.conf"), "w").write("CHROMA_ANDROID=16\n")

@@ -19,6 +19,9 @@ import subprocess
 import sys
 import tempfile
 
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import android_mix
+
 HERE = os.path.dirname(os.path.abspath(__file__))
 PACK = os.path.join(HERE, "mstar-pack.py")
 RB_DEFAULT = os.path.join(HERE, "ota", "ota-rollback.bin")
@@ -183,6 +186,9 @@ def main(argv):
         die(f"system is {ssize} bytes, must be {want}")
     if bsize > BOOT_MAX or bsize <= 0 or bsize % 512:
         die(f"boot is {bsize} bytes: must be a positive multiple of 512 and at most 32 MiB")
+    err = android_mix.mixed_error(props.get("ro.chroma.android", "13"), android_mix.boot_android(a.boot))
+    if err:
+        die(err)
     if not os.path.isfile(a.rollback):
         die("rollback file not found")
     if rollback_sizes(a.rollback) != (bsize, ssize):

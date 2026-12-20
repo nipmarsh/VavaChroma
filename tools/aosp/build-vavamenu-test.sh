@@ -3,7 +3,7 @@
 # which adb cannot update, so this builds a test copy (org.chroma.vavamenu.test) of its home screen
 # choice (InterfaceActivity, HomeForwarder) and its quick menu (MenuActivity), and installs it with adb.
 set -e
-. "$(dirname "$0")/../config.sh"; cd "$CHROMA_REPO"; chroma_docker >/dev/null 2>&1
+. "$(dirname "$0")/../config.sh"; cd "$CHROMA_REPO"; chroma_docker >/dev/null 2>&1; chroma_need_release
 D="docker run --rm --platform linux/amd64 -v $CHROMA_DOCKER_VOLUME:/aosp"
 V=tools/aosp/device/chroma/apps/VavaMenu
 W=$(mktemp -d /tmp/vavamenutest.XXXXXX)
@@ -51,8 +51,8 @@ line() {
 }
 LOG=$CHROMA_WORK/build-VavaMenuTest.log
 # The test copy must not stay in out/: the next full build would put it into the system image.
-$D -e JOBS="$CHROMA_JOBS" "$CHROMA_DOCKER_IMAGE" bash -c '
-  cd /aosp && source build/envsetup.sh >/dev/null && lunch chroma_tv_arm-userdebug >/dev/null &&
+$D -e JOBS="$CHROMA_JOBS" -e CHROMA_LUNCH_BASE="$CHROMA_LUNCH_BASE" "$CHROMA_DOCKER_IMAGE" bash -c '
+  cd /aosp && source build/envsetup.sh >/dev/null && lunch $CHROMA_LUNCH_BASE-userdebug >/dev/null &&
   WITH_TIDY=0 m -j$JOBS VavaMenuTest 2>&1
   f=$(find out/target/product/generic -name VavaMenuTest.apk | head -1); cat $f > /aosp/out/VavaMenuTest.apk
   rm -rf /aosp/device/chroma-test out/target/product/generic/system/app/VavaMenuTest \

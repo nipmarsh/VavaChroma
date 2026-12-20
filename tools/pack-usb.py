@@ -10,9 +10,9 @@ VAVA's own boot image cannot start Android 13 (see tools/bootlog/starter.c), so 
 --release-boot: system-VERSION.img (e.g. a CHROMA_VARIANT=user build, not signed: test keys) with the release
 boot, as the release installs it: the final version tried before signing, fixes still installable over ADB.
 
-Writes system (the build) and boot (the boot logger, boot-log3.img, kept until Android 13 boots for
+Writes system (the build) and boot (the boot logger, boot-log3.img, or boot-a16-log.img for an Android 16 system; kept until Android 13 boots for
 sure), formats cache and userdata, and turns the boot fallback off (--disarm), like the earlier test
-installs. Then copies the file to the key and reads it back to compare.
+installs. A system and a boot for different Androids are refused ("mixed Android versions"). Then copies the file to the key and reads it back to compare.
 """
 import os
 import shutil
@@ -20,9 +20,13 @@ import subprocess
 import sys
 import time
 
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import android_mix
+
 REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-G = '/Volumes/Data/chroma-gsi'
-BOOT = G + '/a13/boot-log3.img'
+G = os.environ.get('CHROMA_GSI') or '/Volumes/Data/chroma-gsi'
+BOOT = G + '/a13/boot-log3.img'             # logger boot for an Android 13 system
+BOOT_A16 = G + '/a13/boot-a16-log.img'      # logger boot for an Android 16 system (its starter says chroma-android=16)
 BOOT_RELEASE = G + '/a13/boot-release.img'
 
 
@@ -77,14 +81,26 @@ def main():
             print('system-release.img is older than %s: sign the newest build first' % ', '.join(sorted(newer)))
             return 1
     out = '%s/usb-%s%s' % (images, v, '' if release else '-relboot' if relboot else '-log3')
-    img = out + '/img'
-    os.makedirs(img, exist_ok=True)
-    boot = BOOT_RELEASE if release else BOOT
-    if relboot:
-        boot = BOOT_RELEASE
     if not os.path.isfile(system):
         print('no %s' % system)
         return 1
+    try:
+        sys_a = android_mix.system_android(system)
+    except RuntimeError as e:
+        print('cannot tell which Android %s is for: %s' % (system, e))
+        return 1
+    boot = BOOT_RELEASE if release else BOOT_A16 if sys_a == '16' else BOOT
+    if relboot:
+        boot = BOOT_RELEASE
+    if not os.path.isfile(boot):
+        print('no %s' % boot)
+        return 1
+    err = android_mix.mixed_error(sys_a, android_mix.boot_android(boot))
+    if err:
+        print(err)
+        return 1
+    img = out + '/img'
+    os.makedirs(img, exist_ok=True)
     srcs = [('boot.img', boot), ('system.img', system)]
     for name, src in srcs:
         link = os.path.join(img, name)
