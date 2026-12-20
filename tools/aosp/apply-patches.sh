@@ -1,5 +1,5 @@
 #!/bin/bash
-# Applies our changes to the Android 13 source (patches/ or patches-16/, <project path with - for />.diff).
+# Applies our changes to the Android source (CHROMA_ANDROID: 13 or 16) (patches/ or patches-16/, <project path with - for />.diff).
 # A patch already applied is skipped, so this is safe to run again (after sync.sh, for example).
 # Only say whether the tree holds exactly the patches (changes nothing): tools/aosp/apply-patches.sh --check
 # Save the tree's current changes back into patches/: tools/aosp/apply-patches.sh --export

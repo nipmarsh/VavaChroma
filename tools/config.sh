@@ -79,14 +79,21 @@ chroma_docker() {
     fi
 }
 # Stop when the source tree in the build volume is not the tag CHROMA_ANDROID wants (patches would not apply).
-chroma_tree_check() {
+chroma_tree_check() (
     chroma_docker
-    _out=$(docker run --rm --platform linux/amd64 -v "$CHROMA_DOCKER_VOLUME":/aosp "$CHROMA_DOCKER_IMAGE" \
-        bash -c 'cd /aosp && repo info platform/manifest' 2>&1) || { echo "cannot read the source tree's tag: $_out" >&2; return 1; }
-    _have=$(printf '%s\n' "$_out" | sed -n 's/^Manifest branch: *//p' | head -1 | sed 's|^refs/tags/||; s|^refs/heads/||')
-    if [ "$_have" != "$CHROMA_AOSP_TAG" ]; then
-        echo "tree is ${_have:-unknown}, CHROMA_ANDROID=$CHROMA_ANDROID wants $CHROMA_AOSP_TAG" >&2
-        return 1
+    # repo info exits non-zero on a real tree ("project platform/manifest not found") but still prints the header: ignore its status
+    out=$(docker run --rm --platform linux/amd64 -v "$CHROMA_DOCKER_VOLUME":/aosp "$CHROMA_DOCKER_IMAGE" \
+        bash -c 'cd /aosp && repo info platform/manifest 2>&1 || true' 2>&1) || true
+    have=$(printf '%s\n' "$out" | sed -n 's/^Manifest branch: *//p' | head -1 | sed 's|^refs/tags/||; s|^refs/heads/||')
+    if [ "$have" != "$CHROMA_AOSP_TAG" ]; then
+        echo "tree is ${have:-unknown}, CHROMA_ANDROID=$CHROMA_ANDROID wants $CHROMA_AOSP_TAG" >&2
+        exit 1
+    fi
+)
+# Android 16 needs the tag's release config for lunch (CHROMA_RELEASE16); stop before docker when it is missing.
+chroma_need_release() {
+    if [ "$CHROMA_ANDROID" = 16 ] && [ -z "$CHROMA_RELEASE16" ]; then
+        echo "BUILD FAILED: set CHROMA_RELEASE16 (the tag's release config)"; exit 1
     fi
 }
 # Stop with a clear message when the projector's address is needed and not set.

@@ -11,7 +11,15 @@ import unittest
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
 CONFIG = os.path.join(ROOT, "tools", "config.sh")
-BUILD = os.path.join(ROOT, "tools", "aosp", "build.sh")
+
+REPO_INFO_13 = r"""#!/bin/sh
+# the shape of the real `repo info platform/manifest` (its non-zero exit is swallowed inside the container)
+echo "warning: gpg.ssh.allowedSignersFile needs to be configured"
+echo "error: project platform/manifest not found"
+echo "Manifest branch: refs/tags/android-13.0.0_r84"
+echo "Manifest merge branch: refs/heads/android-13.0.0_r84"
+exit 0
+"""
 
 
 class AndroidSelect(unittest.TestCase):
@@ -30,6 +38,9 @@ class AndroidSelect(unittest.TestCase):
         with open(p, "w") as f:
             f.write("#!/bin/sh\n" + body)
         os.chmod(p, os.stat(p).st_mode | stat.S_IEXEC)
+
+    def fake_text(self, name, text):
+        self.fake(name, text.split("\n", 1)[1])
 
     def sh(self, conf, script):
         with open(os.path.join(self.repo, "chroma.conf"), "w") as f:
@@ -71,7 +82,7 @@ class AndroidSelect(unittest.TestCase):
         self.assertNotIn("reached", r.stdout)
 
     def test_tree_mismatch_refused(self):
-        self.fake("docker", 'echo "Manifest branch: refs/tags/android-13.0.0_r84"\n')
+        self.fake_text("docker", REPO_INFO_13)
         r16 = self.sh("CHROMA_ANDROID=16\n", "chroma_tree_check")
         self.assertEqual(r16.returncode, 1)
         self.assertIn("android-13.0.0_r84", r16.stderr)
@@ -82,16 +93,30 @@ class AndroidSelect(unittest.TestCase):
         self.fake("docker", "echo boom; exit 1\n")
         self.assertEqual(self.sh("", "chroma_tree_check").returncode, 1)
 
-    def test_build_16_needs_release_config(self):
-        self.fake("docker", "echo docker-was-called >> \"$DOCKER_LOG\"; exit 0\n")
-        log = os.path.join(self.tmp.name, "docker.log")
-        env = {k: v for k, v in os.environ.items() if not k.startswith("CHROMA_")}
-        env.update(PATH=self.bin + ":" + env["PATH"], DOCKER_LOG=log, CHROMA_ANDROID="16",
-                   CHROMA_DATA=self.tmp.name)
-        r = subprocess.run(["bash", BUILD], cwd=ROOT, env=env, capture_output=True, text=True)
+    def test_tree_check_no_manifest_line_fails(self):
+        self.fake("docker", "echo 'error: no .repo'; exit 0\n")
+        r = self.sh("", "chroma_tree_check")
         self.assertEqual(r.returncode, 1)
-        self.assertIn("BUILD FAILED: set CHROMA_RELEASE16 (the tag's release config)", r.stdout + r.stderr)
-        self.assertFalse(os.path.exists(log))
+        self.assertIn("tree is unknown", r.stderr)
+
+    def test_build_scripts_16_need_release_config(self):
+        # run from a temp copy of the scripts: the real chroma.conf must never be read
+        aosp = os.path.join(self.repo, "tools", "aosp")
+        os.makedirs(aosp)
+        for n in ("build.sh", "build-app.sh", "build-vavamenu.sh", "apply-patches.sh"):
+            with open(os.path.join(ROOT, "tools", "aosp", n)) as f, open(os.path.join(aosp, n), "w") as g:
+                g.write(f.read())
+        open(os.path.join(self.repo, "chroma.conf"), "w").write("CHROMA_ANDROID=16\n")
+        log = os.path.join(self.tmp.name, "docker.log")
+        self.fake("docker", "echo docker-was-called >> \"$DOCKER_LOG\"; exit 0\n")
+        env = {k: v for k, v in os.environ.items() if not k.startswith("CHROMA_")}
+        env.update(PATH=self.bin + ":" + env["PATH"], DOCKER_LOG=log)
+        for n, args in (("build.sh", []), ("build-app.sh", ["Prism"]), ("build-vavamenu.sh", [])):
+            r = subprocess.run(["bash", os.path.join(aosp, n)] + args, cwd=self.repo, env=env,
+                               capture_output=True, text=True)
+            self.assertEqual(r.returncode, 1, n)
+            self.assertIn("BUILD FAILED: set CHROMA_RELEASE16 (the tag's release config)", r.stdout + r.stderr, n)
+            self.assertFalse(os.path.exists(log), n)
 
 
 if __name__ == "__main__":

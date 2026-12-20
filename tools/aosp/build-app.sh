@@ -9,7 +9,7 @@
 NOINSTALL=0; [ "$1" = --no-install ] && { NOINSTALL=1; shift; }
 SMALI=0; [ "$1" = --smali ] && { SMALI=1; set -- chroma-smc-aidl; }
 M=${1:?usage: build-app.sh MODULE | --smali}
-. "$(dirname "$0")/../config.sh"; cd "$CHROMA_REPO"; chroma_docker >/dev/null 2>&1
+. "$(dirname "$0")/../config.sh"; cd "$CHROMA_REPO"; chroma_docker >/dev/null 2>&1; chroma_need_release; chroma_tree_check || exit 1
 D="docker run --rm --platform linux/amd64 -v $CHROMA_DOCKER_VOLUME:/aosp"
 line() {
     local cols w f i b= t
@@ -24,8 +24,8 @@ line 0 "Copying the apps into the tree"
 COPYFILE_DISABLE=1 tar --no-xattrs -C tools/aosp/device -cf - chroma/apps 2>/dev/null | $D -i "$CHROMA_DOCKER_IMAGE" \
     bash -c 'rm -rf /aosp/device/chroma/apps && tar -C /aosp/device -xf -'
 LOG=$CHROMA_WORK/build-$M.log
-$D -e JOBS="$CHROMA_JOBS" -e M="$M" -e SMALI="$SMALI" "$CHROMA_DOCKER_IMAGE" bash -c '
-  cd /aosp && source build/envsetup.sh >/dev/null && lunch chroma_tv_arm-userdebug >/dev/null && WITH_TIDY=0 m -j$JOBS $M 2>&1
+$D -e JOBS="$CHROMA_JOBS" -e CHROMA_LUNCH_BASE="$CHROMA_LUNCH_BASE" -e M="$M" -e SMALI="$SMALI" "$CHROMA_DOCKER_IMAGE" bash -c '
+  cd /aosp && source build/envsetup.sh >/dev/null && lunch $CHROMA_LUNCH_BASE-userdebug >/dev/null && WITH_TIDY=0 m -j$JOBS $M 2>&1
   if [ "$SMALI" = 1 ]; then
     j=$(find out/soong/.intermediates/device/chroma/apps -path "*$M/android_common/javac/$M.jar" | head -1); echo "JAR: $j"
     rm -rf /aosp/out/chroma-aidl-dex /aosp/out/chroma-aidl-smali && mkdir -p /aosp/out/chroma-aidl-dex

@@ -1,5 +1,5 @@
 #!/bin/bash
-# Build Android TV 13 for the VAVA Chroma on the build machine.
+# Build Android TV (CHROMA_ANDROID: 13 or 16) for the VAVA Chroma on the build machine.
 # Copies device/chroma into the source tree first. Result: $CHROMA_IMAGES/system.img
 #   CHROMA_VARIANT=userdebug (default): test build, network adb and crash logs on.
 #   CHROMA_VARIANT=user: release build (no adb, no root); also builds the target-files zip that
@@ -7,9 +7,7 @@
 set -e
 . "$(dirname "$0")/../config.sh"
 chroma_docker
-if [ "$CHROMA_ANDROID" = 16 ] && [ -z "$CHROMA_RELEASE16" ]; then
-    echo "BUILD FAILED: set CHROMA_RELEASE16 (the tag's release config)"; exit 1
-fi
+chroma_need_release
 chroma_tree_check || exit 1
 cd "$(dirname "$0")"
 VARIANT=${CHROMA_VARIANT:-userdebug}
@@ -27,7 +25,7 @@ COPYFILE_DISABLE=1 tar --no-xattrs -C device -cf - chroma 2>/dev/null | $D -i "$
     bash -c 'rm -rf /aosp/device/chroma && tar -m -C /aosp/device -xf -'
 # The source tree must hold exactly our patches: on 2026-12-20 two changes in patches/ had never reached the tree
 # (no image had them, one a safety rule). --check passes only when every hunk is there.
-bash ./apply-patches.sh --check || { echo "BUILD FAILED: the source tree differs from patches/ (run tools/aosp/apply-patches.sh)"; exit 1; }
+bash ./apply-patches.sh --check || { echo "BUILD FAILED: the source tree differs from $CHROMA_PATCH_DIR (run tools/aosp/apply-patches.sh)"; exit 1; }
 keep_awake $$
 # Rosetta (macOS) now and then crashes a host tool (segfault in clang-tidy, zip2zip...): ninja resumes, so retry.
 ok=
