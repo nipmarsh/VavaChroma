@@ -35,6 +35,12 @@
  *   recovery for a wipe (spec "Why a broken /data is the worst case"). A restart writes nothing itself; it gives
  *   the kernel the misc by-name link its reboot notifier needs to note "boot-poweron" (see erase_restart).
  *
+ * Android 16 builds (-DCHROMA_ANDROID=16): every erase file above is erase16.* instead (erase16.req, .state, .result,
+ * .failed, .support, .kmsg); erase.req is never read as a request. Before the erase16 step, at every start with
+ * cache usable, erase_guard_for_13 keeps a valid "chroma-erase 1 real <nonce>" in /cache/chroma/erase.req: if MBOOT
+ * rolls back to 13, 1.0's starter wipes the 16-upgraded userdata (13 cannot read it). The cache clean-up keeps both
+ * erase.* and erase16.*. 13 builds (the default) are unchanged byte for byte.
+ *
  * Writes no MBOOT env key, opens no partition other than cache and userdata (both checked by name first).
  *
  * Host tests (tools/tests/test_erase_starter.py) build it with -DHOST_TEST: every path is under
@@ -81,11 +87,18 @@ void randombytes(unsigned char *x, unsigned long long n) { (void)x; (void)n; abo
 #define BLK          4096
 
 #define DIR_C     "/cache/chroma"
-#define F_REQ     DIR_C "/erase.req"
-#define F_STATE   DIR_C "/erase.state"
-#define F_RESULT  DIR_C "/erase.result"
-#define F_FAILED  DIR_C "/erase.failed"
-#define F_SUPPORT DIR_C "/erase.support"
+#if CHROMA_ANDROID == 16
+#define ERASE_PFX "erase16."               /* 16's own erase files; erase.req is the rollback guard for 13 */
+#define F_GUARD   DIR_C "/erase.req"
+#define F_GUARD_TMP DIR_C "/.erase.req.tmp"
+#else
+#define ERASE_PFX "erase."
+#endif
+#define F_REQ     DIR_C "/" ERASE_PFX "req"
+#define F_STATE   DIR_C "/" ERASE_PFX "state"
+#define F_RESULT  DIR_C "/" ERASE_PFX "result"
+#define F_FAILED  DIR_C "/" ERASE_PFX "failed"
+#define F_SUPPORT DIR_C "/" ERASE_PFX "support"
 #define F_TPL     "/newroot/system/etc/chroma/userdata-empty.tpl"
 #define DATA_DEV  "/dev/mmcblk0p29"        /* by number, but only after PARTNAME=userdata is checked */
 #define CACHE_DEV "/dev/mmcblk0p24"
@@ -280,7 +293,7 @@ static void save_kmsg(void) {
 #ifndef NO_LOG
   char b[2048];
   int k = open(pth("/dev/kmsg"), O_RDONLY | O_NONBLOCK | O_CLOEXEC);
-  int o = open(pth(DIR_C "/erase.kmsg"), O_WRONLY | O_CREAT | O_TRUNC | O_NOFOLLOW | O_CLOEXEC, 0600);
+  int o = open(pth(DIR_C "/" ERASE_PFX "kmsg"), O_WRONLY | O_CREAT | O_TRUNC | O_NOFOLLOW | O_CLOEXEC, 0600);
   if (k >= 0 && o >= 0) {
     for (;;) {
       ssize_t n = read(k, b, sizeof b - 1);
@@ -936,6 +949,9 @@ static void clean_cache(void) {
       if (!strcmp(e->d_name, ".") || !strcmp(e->d_name, "..") || !strncmp(e->d_name, "erase.", 6) ||
           !strcmp(e->d_name, "testkit"))
         continue;
+#if CHROMA_ANDROID == 16
+      if (!strncmp(e->d_name, ERASE_PFX, sizeof ERASE_PFX - 1)) continue;   /* erase.* (the guard) kept above */
+#endif
       if (rm_tree_at(dirfd(d), e->d_name, 0)) bad = 1;
     }
     closedir(d);
@@ -1109,7 +1125,7 @@ static const char *checks(struct tpl *t, int dry, int *fd) {
     elog("userdata is %llu bytes, the template %llu", (unsigned long long)size, (unsigned long long)t->part);
     return "userdata-size";
   }
-  if (put_file(DIR_C "/erase.probe", "probe\n") || drop_file(DIR_C "/erase.probe")) return "cache-write";
+  if (put_file(DIR_C "/" ERASE_PFX "probe", "probe\n") || drop_file(DIR_C "/" ERASE_PFX "probe")) return "cache-write";
   return NULL;
 }
 
@@ -1243,6 +1259,74 @@ static int handle(void) {
   return 1;
 }
 
+#if CHROMA_ANDROID == 16
+/* ------------------------------------------------------------------ rollback guard for 13 (Android 16 builds)
+ *
+ * 16 upgrades /data on its first start; 13 cannot read it and would loop at start. If MBOOT's boot fallback rolls
+ * the projector back to 13's boot and system, 1.0's unchanged starter must wipe userdata first (user decision
+ * 2026-12-20: data loss on such a rollback is accepted). So at every start, with cache mounted, 16 makes sure
+ * /cache/chroma/erase.req is a request 1.0's starter accepts as a real erase: root's, 0600, one link, exactly
+ * "chroma-erase 1 real <32 lowercase hex>\n". A valid one is left as it is (the nonce stays). 16 never acts on it
+ * itself (its own erase is erase16.*). Any failure is logged and the start goes on: never a restart, never standby.
+ * Nothing but /cache/chroma is touched; userdata is never opened. */
+
+#define GUARD_HEAD "chroma-erase 1 real "
+#define GUARD_LEN  (sizeof GUARD_HEAD - 1 + 32 + 1)
+
+static int guard_valid(void) {
+  struct stat st;
+  char b[GUARD_LEN + 2];
+  if (lstat(pth(F_GUARD), &st) || !S_ISREG(st.st_mode) || (st.st_mode & 07777) != 0600 || st.st_nlink != 1 ||
+      st.st_size != (off_t)GUARD_LEN)
+    return 0;
+#ifndef HOST_TEST
+  if (st.st_uid != 0) return 0;
+#endif
+  if (read_small(F_GUARD, b, sizeof b) != (ssize_t)GUARD_LEN) return 0;
+  if (memcmp(b, GUARD_HEAD, sizeof GUARD_HEAD - 1) || b[GUARD_LEN - 1] != '\n') return 0;
+  b[GUARD_LEN - 1] = 0;
+  return hex32(b + sizeof GUARD_HEAD - 1);
+}
+
+void erase_guard_for_13(void) {
+  unsigned char rnd[16];
+  char line[GUARD_LEN + 1];
+  struct stat st;
+  if (guard_valid()) return;
+  /* random nonce: /dev/urandom (devtmpfs on the projector; never blocks) */
+  int ur = open("/dev/urandom", O_RDONLY | O_CLOEXEC);
+  ssize_t got = ur >= 0 ? read_full(ur, rnd, sizeof rnd, 0) : -1;
+  if (ur >= 0) close(ur);
+  if (got != (ssize_t)sizeof rnd) { elog("rollback guard not written: no random nonce"); return; }
+  memcpy(line, GUARD_HEAD, sizeof GUARD_HEAD - 1);
+  for (int i = 0; i < 16; i++) snprintf(line + sizeof GUARD_HEAD - 1 + 2 * i, 3, "%02x", rnd[i]);
+  line[GUARD_LEN - 1] = '\n';
+  line[GUARD_LEN] = 0;
+  /* a folder there (rename cannot replace it) is removed; a link is replaced by the rename itself */
+  if (!lstat(pth(F_GUARD), &st) && S_ISDIR(st.st_mode)) {
+    int d = open(pth(DIR_C), O_RDONLY | O_DIRECTORY | O_NOFOLLOW | O_CLOEXEC);
+    if (d >= 0) { rm_tree_at(d, "erase.req", 0); close(d); }
+  }
+  unlink(pth(F_GUARD_TMP));
+  int fd = open(pth(F_GUARD_TMP), O_WRONLY | O_CREAT | O_EXCL | O_NOFOLLOW | O_CLOEXEC, 0600);
+  if (fd < 0) { elog("rollback guard not written: errno %d", errno); return; }
+  if (fchmod(fd, 0600) || write_all(fd, line, GUARD_LEN, -1) || fsync(fd)) {
+    elog("rollback guard not written: errno %d", errno);
+    close(fd);
+    unlink(pth(F_GUARD_TMP));
+    return;
+  }
+  close(fd);
+  if (rename(pth(F_GUARD_TMP), pth(F_GUARD))) {
+    elog("rollback guard not written: rename errno %d", errno);
+    unlink(pth(F_GUARD_TMP));
+    return;
+  }
+  if (fsync_dir(DIR_C)) elog("rollback guard: fsync of /cache/chroma failed");
+  elog("rollback guard for 13 written (erase.req)");
+}
+#endif
+
 /* the boot id of this start on cache: chroma-ota booted compares it (the running boot image can erase) */
 static void mark_support(void) {
   char id[80], old[80];
@@ -1316,6 +1400,9 @@ void erase_boot_step(void) {
       cache_unusable();
     } else {
       mark_support();
+#if CHROMA_ANDROID == 16
+      erase_guard_for_13();               /* before the erase16 step: it may restart and never return */
+#endif
       if (handle()) save_kmsg();
       umount_cache();
     }

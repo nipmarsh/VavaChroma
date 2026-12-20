@@ -3330,6 +3330,94 @@ class EraseTest(HelperBase):
         self.assertFalse(self.exists("data/chroma/ota/erase-ok"))
 
 
+GUARD = b"chroma-erase 1 real " + b"7" * 32 + b"\n"
+
+
+class EraseA16Test(HelperBase):
+    """chroma-ota built with -DCHROMA_ANDROID=16: its erase files are erase16.*; erase.req is the rollback guard 16's
+    starter leaves for 1.0's starter (a wipe if MBOOT rolls back to 13) and the helper never names it."""
+
+    @classmethod
+    def setUpClass(cls):
+        super().setUpClass()
+        cls.helper13 = cls.helper
+        cls.helper = os.path.join(cls.tmp, "chroma-ota-a16")
+        defs = [] if cls.system_size == 1887436800 else ["-DOTA_TEST_SYSTEM_SIZE=%d" % cls.system_size]
+        cls.warnings16 = cls.build_helper(cls.helper, defs + ["-DCHROMA_ANDROID=16"])
+
+    def setUp(self):
+        super().setUp()
+        os.makedirs(self.p("proc/sys/kernel/random"))
+        self.put("proc/sys/kernel/random/boot_id", ERASE_BOOT_ID.encode())
+        os.makedirs(self.p("cache/chroma"), 0o700)
+        os.chmod(self.p("cache/chroma"), 0o700)
+        self.put("cache/chroma/erase16.support", ERASE_BOOT_ID.encode())  # what 16's starter leaves at each start
+        self.put("cache/chroma/erase.req", GUARD, 0o600)                   # and its rollback guard
+        self.mp0 = self.read(BYNAME + "/MPOOL")
+
+    def tearDown(self):
+        self.assertEqual(self.read(BYNAME + "/MPOOL"), self.mp0, "erase must never write MPOOL")
+        self.assertEqual(self.read("cache/chroma/erase.req"), GUARD, "the rollback guard was touched")
+        self.assertEqual(stat.S_IMODE(os.stat(self.p("cache/chroma/erase.req")).st_mode), 0o600)
+        super().tearDown()
+
+    def estatus(self):
+        try:
+            return self.read("data/chroma/ota/erase-status").decode()
+        except FileNotFoundError:
+            return None
+
+    def test_build_has_no_warnings(self):
+        self.assertEqual(self.warnings16.strip(), "")
+
+    def test_a16_helper_never_touches_erase_req(self):
+        with open(self.helper, "rb") as f:
+            data = f.read()
+        self.assertFalse(b"erase.req" in data, "the 16 helper names erase.req")     # not assertNotIn: no binary dump
+        self.assertTrue(b"erase16.req" in data)
+        with open(self.helper13, "rb") as f:
+            self.assertFalse(b"erase16" in f.read(), "the 13 helper names erase16")
+        for n in ("erase16.state", "erase16.result", "erase16.failed", "erase16.kmsg"):
+            self.put("cache/chroma/" + n, b"old\n", 0o600)
+        self.run_helper("erase")
+        self.assertRegex(self.read("cache/chroma/erase16.req").decode(), r"\Achroma-erase 1 real [0-9a-f]{32}\n\Z")
+        self.assertEqual(stat.S_IMODE(os.stat(self.p("cache/chroma/erase16.req")).st_mode), 0o600)
+        self.assertTrue(self.estatus().startswith("ERASE_ARMED "), self.estatus())
+        self.assertEqual(sorted(os.listdir(self.p("cache/chroma"))), ["erase.req", "erase16.req", "erase16.support"])
+
+    def test_a16_refusal_keeps_the_guard(self):
+        self.put("props", b"ro.chroma.ota.serial=4\nro.chroma.version=1.1.0\nro.debuggable=1\n")
+        os.makedirs(self.p("data/chroma/probe"), 0o700)
+        self.put("data/secret", b"S")
+        os.symlink(self.p("data/secret"), self.p("data/chroma/probe/adb_keys"))
+        self.run_helper("erase")
+        self.assertTrue(self.estatus().startswith("ERASE_REFUSED_TESTKIT "), self.estatus())
+        self.assertFalse(self.exists("cache/chroma/erase16.req"))
+
+    def test_a16_boot_support_is_erase16(self):
+        os.remove(self.p("cache/chroma/erase16.support"))
+        self.put("cache/chroma/erase.support", ERASE_BOOT_ID.encode())    # 1.0's name: not 16's boot image
+        self.run_helper("erase")
+        self.assertTrue(self.estatus().startswith("ERASE_REFUSED_BOOT "), self.estatus())
+
+    def test_a16_guard_does_not_block_updates(self):
+        self.staged()                                        # the guard is no erase request: stage goes on
+        self.put("cache/chroma/erase16.req", b"chroma-erase 1 real " + b"0" * 32 + b"\n", 0o600)
+        self.run_helper("apply")                             # 16's own request waits: apply does nothing
+        self.assertEqual(self.status(), "STAGED 5 1.2.0\n")
+        self.assertFalse(self.exists("data/chroma/ota/pending"))
+
+    def test_a16_booted_reads_erase16_result(self):
+        os.makedirs(self.p("data/chroma/ota"), exist_ok=True)
+        self.put("data/chroma/ota/erase-status", b"ERASE_ARMED 1766000000\n", 0o644)
+        self.put("cache/chroma/erase.result", b"refused request\n", 0o600)    # 1.0's name: not read
+        self.put("cache/chroma/erase16.result", b"done 1 16 discard\n", 0o600)
+        self.run_helper("booted")
+        self.assertRegex(self.estatus(), r"\AERASE_DONE \d+\n\Z")
+        self.assertFalse(self.exists("cache/chroma/erase16.result"))
+        self.assertEqual(self.read("data/chroma/ota/erase-ok"), b"1\n")
+
+
 # ---- the fallback hook installed from Android by booted (the release way: the release USB stick has no fallback lines)
 
 STOCK_TXT = os.path.join(REPO, "tools", "fallback", "bootcmd-stock.txt")

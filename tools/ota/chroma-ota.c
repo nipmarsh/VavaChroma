@@ -2367,6 +2367,20 @@ static int take_request_any(const char *const cmds[]) {
 #define ERASE_REBOOT "reboot"
 #define ERASE_REQ_MAX 256
 
+/* The erase files' names in /cache/chroma. Android 16 builds (-DCHROMA_ANDROID=16) use erase16.* and never name
+ * erase.req: there 16's starter keeps a valid real erase.req as the rollback guard for 13 (1.0's starter wipes the
+ * 16-upgraded userdata if MBOOT rolls back), and this helper must never delete it. Absent or 13: 1.0's names. */
+#ifndef CHROMA_ANDROID
+#define CHROMA_ANDROID 13
+#endif
+#if CHROMA_ANDROID == 16
+#define ERASE_F(x) "erase16." x
+#elif CHROMA_ANDROID == 13
+#define ERASE_F(x) "erase." x
+#else
+#error "CHROMA_ANDROID must be 13 or 16"
+#endif
+
 static const char *const D_CACHE[] = { "cache", "chroma", NULL };
 
 /* /data/chroma/ota/erase-status (0644, read by Prism): "<WORD> <time>[ <reason>]". Its own file: the OTA status
@@ -2408,7 +2422,7 @@ static int boot_supports_erase(void) {
   char id[64], sup[64];
   int c = cache_dir(0);
   if (c < 0) return 0;
-  ssize_t n = read_small_at(c, "erase.support", sup, 1, sizeof sup - 1);
+  ssize_t n = read_small_at(c, ERASE_F("support"), sup, 1, sizeof sup - 1);
   close(c);
   if (n <= 0) return 0;
   sup[n] = 0;
@@ -2472,8 +2486,8 @@ static int write_testkit(int c) {
 
 /* everything this run wrote to cache is removed again */
 static void erase_undo(int c) {
-  unlinkat(c, "erase.req", 0);
-  unlinkat(c, ".erase.req.tmp", 0);
+  unlinkat(c, ERASE_F("req"), 0);
+  unlinkat(c, "." ERASE_F("req") ".tmp", 0);
   rm_tree(c, "testkit", 0);
   fsync(c);
 }
@@ -2488,7 +2502,7 @@ static int cmd_erase(int word) {   /* word: 0 erase, 1 erase-dry, 2 erase-bare *
   int debuggable = !strcmp(dbg, "1");
   if (word && !debuggable) { logf_("refused: %s only on test builds", word == 1 ? "erase-dry" : "erase-bare"); erase_status("ERASE_REFUSED_REQUEST", NULL); return 0; }
   if (!boot_supports_erase()) {
-    logf_("refused: the running boot image has no erase step (no erase.support for this start)");
+    logf_("refused: the running boot image has no erase step (no " ERASE_F("support") " for this start)");
     erase_status("ERASE_REFUSED_BOOT", NULL);
     return 0;
   }
@@ -2517,10 +2531,10 @@ static int cmd_erase(int word) {   /* word: 0 erase, 1 erase-dry, 2 erase-bare *
     return 0;
   }
   /* leftovers of an earlier request: never acted on now */
-  unlinkat(c, "erase.state", 0);
-  unlinkat(c, "erase.result", 0);
-  unlinkat(c, "erase.failed", 0);
-  unlinkat(c, "erase.kmsg", 0);            /* test builds' starter log of an earlier request */
+  unlinkat(c, ERASE_F("state"), 0);
+  unlinkat(c, ERASE_F("result"), 0);
+  unlinkat(c, ERASE_F("failed"), 0);
+  unlinkat(c, ERASE_F("kmsg"), 0);            /* test builds' starter log of an earlier request */
   if (word == 0 && debuggable) {
     if (write_testkit(c)) {
       erase_undo(c);
@@ -2544,11 +2558,11 @@ static int cmd_erase(int word) {   /* word: 0 erase, 1 erase-dry, 2 erase-bare *
   for (i = 0; i < 16; i++) snprintf(hex + 2 * i, 3, "%02x", rnd[i]);
   n = snprintf(req, sizeof req, "chroma-erase 1 %s %s\n", word == 1 ? "dry" : "real", hex);
   kill_point("erase_before_req");
-  if (write_file_at(c, "erase.req", req, (size_t)n, 0600) ||
-      read_small_at(c, "erase.req", back, 1, sizeof back - 1) != n || memcmp(back, req, (size_t)n)) {
+  if (write_file_at(c, ERASE_F("req"), req, (size_t)n, 0600) ||
+      read_small_at(c, ERASE_F("req"), back, 1, sizeof back - 1) != n || memcmp(back, req, (size_t)n)) {
     erase_undo(c);
     close(c);
-    logf_("refused: erase.req not written or does not read back");
+    logf_("refused: " ERASE_F("req") " not written or does not read back");
     erase_status("ERASE_REFUSED_CACHE", NULL);
     return 0;
   }
@@ -2567,7 +2581,7 @@ static int cmd_erase(int word) {   /* word: 0 erase, 1 erase-dry, 2 erase-bare *
 static int erase_waiting(void) {
   int c = cache_dir(0), r;
   if (c < 0) return 0;
-  r = exists_at(c, "erase.req");
+  r = exists_at(c, ERASE_F("req"));
   close(c);
   return r;
 }
@@ -2596,7 +2610,7 @@ static void erase_booted(void) {
     if (armed) erase_status("ERASE_NO_RESULT", NULL);
     return;
   }
-  ssize_t n = read_small_at(c, "erase.result", res, 1, sizeof res - 1);
+  ssize_t n = read_small_at(c, ERASE_F("result"), res, 1, sizeof res - 1);
   if (n > 0) {
     res[n] = 0;
     res[strcspn(res, "\n")] = 0;
@@ -2607,11 +2621,11 @@ static void erase_booted(void) {
     else if (!strncmp(res, "dry ok", 6)) erase_status("ERASE_DRY_OK", NULL);
     else if (!strncmp(res, "failed ", 7)) erase_status("ERASE_STOPPED", res + 7);
     else if (armed) erase_status(!strncmp(res, "done ", 5) ? "ERASE_DONE" : "ERASE_NO_RESULT", NULL);
-    unlinkat(c, "erase.result", 0);
+    unlinkat(c, ERASE_F("result"), 0);
     fsync(c);
   } else {
-    if (exists_at(c, "erase.result")) unlinkat(c, "erase.result", 0);
-    if (armed && !exists_at(c, "erase.req")) erase_status("ERASE_NO_RESULT", NULL);
+    if (exists_at(c, ERASE_F("result"))) unlinkat(c, ERASE_F("result"), 0);
+    if (armed && !exists_at(c, ERASE_F("req"))) erase_status("ERASE_NO_RESULT", NULL);
   }
   close(c);
   if (boot_supports_erase()) {

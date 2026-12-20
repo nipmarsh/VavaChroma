@@ -694,6 +694,233 @@ class EraseStep(unittest.TestCase):
         self.run_step()
         self.assert_refused("userdata-size")
 
+    # ---------------------------------------------------------------- Android 16 starter (-DCHROMA_ANDROID=16)
+    # 16's own erase uses erase16.*; erase.req is never a request but the rollback guard: a valid real request left
+    # for 1.0's unchanged starter, which wipes the 16-upgraded userdata if MBOOT rolls the projector back to 13.
+
+    GUARD_RE = r"\Achroma-erase 1 real [0-9a-f]{32}\n\Z"
+
+    def build_variant(self, name, *defines):
+        b = os.path.join(self.tmp, name)
+        if not os.path.exists(b):
+            subprocess.run(["cc", "-DHOST_TEST", *defines, "-O1", "-Wall", "-Werror", "-o", b,
+                            os.path.join(BOOTLOG, "erase.c"), os.path.join(REPO, "tools", "ota", "tweetnacl.c")],
+                           check=True, capture_output=True)
+        return b
+
+    def run_a16(self, rc=0, **env):
+        b = self.build_variant("erase-host-a16", "-DERASE_SECURE", "-DCHROMA_ANDROID=16")
+        old, type(self).bin = type(self).bin, b
+        try:
+            return self.run_step(rc, **env)
+        finally:
+            type(self).bin = old
+
+    def assert_guard(self):
+        self.assertRegex(self.get("cache/chroma/erase.req") or "", self.GUARD_RE)
+        st = os.lstat(self.p("cache/chroma/erase.req"))
+        self.assertTrue(stat.S_ISREG(st.st_mode))
+        self.assertEqual(stat.S_IMODE(st.st_mode), 0o600)
+        self.assertFalse(os.path.lexists(self.p("cache/chroma/.erase.req.tmp")))
+
+    def test_a16_writes_guard_when_missing(self):
+        before = self.dev_sha()
+        self.run_a16()
+        self.assert_guard()
+        self.assertEqual(self.dev_sha(), before)
+        self.assertEqual(self.get("cache/chroma/erase16.support"), BOOT_ID)
+        self.assertEqual(sorted(os.listdir(self.p("cache/chroma"))), ["erase.req", "erase16.support"])
+
+    def test_a16_guard_nonce_is_random(self):
+        self.run_a16()
+        a = self.get("cache/chroma/erase.req")
+        os.remove(self.p("cache/chroma/erase.req"))
+        self.run_a16()
+        self.assertNotEqual(a, self.get("cache/chroma/erase.req"))
+
+    def test_a16_ignores_erase_req_as_request(self):
+        self.request()
+        req = self.get("cache/chroma/erase.req")
+        st = os.stat(self.p("cache/chroma/erase.req"))
+        before = self.dev_sha()
+        self.run_a16()
+        self.assertEqual(self.dev_sha(), before)
+        self.assert_untouched()
+        self.assertEqual(self.get("cache/chroma/erase.req"), req)
+        self.assertEqual(os.stat(self.p("cache/chroma/erase.req")).st_ino, st.st_ino)     # left as it is
+        for n in ("erase.state", "erase.result", "erase.failed", "erase16.state", "erase16.result", "erase16.failed"):
+            self.assertIsNone(self.get("cache/chroma/" + n), n)
+
+    def test_a16_replaces_malformed_guard(self):
+        for text, perm in (("garbage", 0o600), ("chroma-erase 1 dry %s\n" % NONCE, 0o600),
+                           ("chroma-erase 1 real %s\n" % NONCE.upper(), 0o600),
+                           ("chroma-erase 1 real %s\n" % NONCE, 0o644),
+                           ("chroma-erase 1 real %s" % NONCE, 0o600), ("", 0o600)):
+            with self.subTest(text=text, perm=oct(perm)):
+                self.request(text=text, perm=perm)
+                before = self.dev_sha()
+                self.run_a16()
+                self.assert_guard()
+                self.assertEqual(self.dev_sha(), before)
+
+    def test_a16_replaces_guard_that_is_a_link_or_folder(self):
+        os.makedirs(self.p("cache/chroma"), mode=0o700)
+        self.put("elsewhere", "chroma-erase 1 real %s\n" % NONCE, 0o600)
+        os.symlink(self.p("elsewhere"), self.p("cache/chroma/erase.req"))
+        self.run_a16()
+        self.assert_guard()
+        self.assertEqual(self.get("elsewhere"), "chroma-erase 1 real %s\n" % NONCE)
+        os.remove(self.p("cache/chroma/erase.req"))
+        self.put("cache/chroma/erase.req/x", "y")
+        self.run_a16()
+        self.assert_guard()
+
+    def test_a16_honours_erase16_req(self):
+        os.makedirs(self.p("cache/chroma"), mode=0o700, exist_ok=True)
+        self.put("cache/chroma/erase16.req", "chroma-erase 1 real %s\n" % NONCE, 0o600)
+        self.put("cache/recovery/last_log", "x")
+        self.run_a16()
+        res = (self.get("cache/chroma/erase16.result") or "").split()
+        self.assertEqual((res[:2], res[3:4]), (["done", "1"], ["secdiscard"]), res)
+        self.assertIsNone(self.get("cache/chroma/erase16.req"))
+        self.assertIsNone(self.get("cache/chroma/erase16.state"))
+        self.assert_fresh_fs("secdiscard")
+        self.assertEqual(self.dev_sha(), self.empty_sha)
+        self.assertEqual(self.get("userdata-done"), NONCE + "\n")
+        # the cache clean-up keeps the guard and 16's own erase files
+        self.assertEqual(sorted(os.listdir(self.p("cache"))), ["chroma"])
+        self.assertEqual(sorted(os.listdir(self.p("cache/chroma"))),
+                         ["erase.req", "erase16.kmsg", "erase16.result", "erase16.support"])
+        self.assert_guard()
+        for n in ("erase.state", "erase.result", "erase.failed", "erase.kmsg", "erase.support"):
+            self.assertIsNone(self.get("cache/chroma/" + n), n)
+
+    def test_a16_cut_mid_wipe_finishes_and_keeps_guard(self):
+        os.makedirs(self.p("cache/chroma"), mode=0o700, exist_ok=True)
+        self.put("cache/chroma/erase16.req", "chroma-erase 1 real %s\n" % NONCE, 0o600)
+        self.run_a16(rc=137, CHROMA_ERASE_KILL_AT="mid_cleanup")
+        self.assert_guard()
+        g = self.get("cache/chroma/erase.req")
+        self.run_a16()
+        self.assertTrue((self.get("cache/chroma/erase16.result") or "").startswith("done "))
+        self.assertEqual(self.get("cache/chroma/erase.req"), g)
+
+    def test_a16_refusal_uses_erase16_names(self):
+        os.makedirs(self.p("cache/chroma"), mode=0o700, exist_ok=True)
+        self.put("cache/chroma/erase16.req", "garbage\n", 0o600)
+        self.run_a16()
+        self.assertEqual(self.get("cache/chroma/erase16.result"), "refused request\n")
+        self.assertIsNotNone(self.get("cache/chroma/erase16.failed"))
+        self.assertIsNone(self.get("cache/chroma/erase16.req"))
+        self.assert_untouched()
+        self.assert_guard()
+
+    def test_a16_cache_unusable_boots(self):
+        self.ext4_magic()
+        shutil.rmtree(self.p("cache"))
+        before = self.dev_sha()
+        out = self.run_a16()                     # rc 0: handed over, no restart, no standby
+        self.assertIn("cache not mounted", out)
+        self.assertEqual(self.dev_sha(), before)
+        self.assertFalse(os.path.lexists(self.p("cache")))
+
+    def test_a16_cache_dir_unusable_boots_without_guard(self):
+        self.ext4_magic()
+        os.makedirs(self.p("cache"), exist_ok=True)
+        os.chmod(self.p("cache"), 0o500)            # /cache/chroma cannot be made
+        try:
+            out = self.run_a16()
+        finally:
+            os.chmod(self.p("cache"), 0o700)
+        self.assertIn("/cache/chroma not usable", out)
+        self.assertFalse(os.path.lexists(self.p("cache/chroma/erase.req")))
+
+    def test_a16_guard_not_writable_still_boots(self):
+        # the starter chmods /cache/chroma back to 0700, so the temp name is blocked by a folder instead
+        os.makedirs(self.p("cache/chroma/.erase.req.tmp/x"))
+        self.put("cache/chroma/erase.req", "garbage", 0o600)
+        before = self.dev_sha()
+        out = self.run_a16()                     # rc 0: handed over, no restart, no standby
+        self.assertIn("rollback guard not written", out)
+        self.assertEqual(self.get("cache/chroma/erase.req"), "garbage")
+        self.assertEqual(self.dev_sha(), before)
+
+    def test_a16_cache_not_named_cache_writes_nothing(self):
+        self.put("sys/class/block/mmcblk0p24/uevent", "PARTNAME=tvconfig\n")
+        self.run_a16()
+        self.assertFalse(os.path.lexists(self.p("cache/chroma")))
+
+    def test_13_build_unchanged(self):
+        # the 13 host binary (the default, and -DCHROMA_ANDROID=13) never writes a guard
+        for b in (type(self).bin, self.build_variant("erase-host-13", "-DERASE_SECURE", "-DCHROMA_ANDROID=13")):
+            with self.subTest(bin=os.path.basename(b)):
+                shutil.rmtree(self.p("cache/chroma"), ignore_errors=True)
+                old, type(self).bin = type(self).bin, b
+                try:
+                    self.run_step()
+                finally:
+                    type(self).bin = old
+                self.assertEqual(sorted(os.listdir(self.p("cache/chroma"))), ["erase.support"])
+
+    def test_other_android_values_refused_at_build(self):
+        r = subprocess.run(["cc", "-DHOST_TEST", "-DCHROMA_ANDROID=14", "-fsyntax-only",
+                            os.path.join(BOOTLOG, "erase.c")], capture_output=True, text=True)
+        self.assertNotEqual(r.returncode, 0)
+        self.assertIn("CHROMA_ANDROID", r.stderr)
+
+
+ZIG = shutil.which("zig")
+STOCK_BOOT = os.path.join(REPO, "backup", "boot.img")
+
+
+@unittest.skipUnless(ZIG, "needs zig")
+class StarterBuild(unittest.TestCase):
+    """the projector build of the starter (zig, 32-bit ARM): the 16 build embeds chroma-android=16 (the pack tools'
+    mixed-image check reads it), the 13 build is the released one byte for byte."""
+
+    def zig(self, out, *defines):
+        subprocess.run([ZIG, "cc", "-target", "arm-linux-musleabi", "-static", "-Os", "-DHB_SECONDS=180", *defines,
+                        "-o", out, os.path.join(BOOTLOG, "starter.c"), os.path.join(BOOTLOG, "erase.c"),
+                        os.path.join(REPO, "tools", "ota", "tweetnacl.c")], check=True, capture_output=True)
+        with open(out, "rb") as f:
+            return f.read()
+
+    def test_a16_starter_embeds_its_android(self):
+        with tempfile.TemporaryDirectory() as d:
+            a16 = self.zig(os.path.join(d, "init16"), "-DCHROMA_ANDROID=16")
+            a13 = self.zig(os.path.join(d, "init13"))
+        # assertTrue/False, not assertIn: a failure would print the whole binary
+        self.assertTrue(b"chroma-android=16\0" in a16)
+        self.assertTrue(b"/cache/chroma/erase16.req\0" in a16)
+        self.assertTrue(b"/cache/chroma/erase.req\0" in a16)    # the guard's name
+        self.assertFalse(b"chroma-android=" in a13)             # 1.0's starter has none: no mark = 13
+        self.assertFalse(b"erase16" in a13)
+
+    @unittest.skipUnless(os.path.isfile(STOCK_BOOT), "needs backup/boot.img (VAVA's stock boot)")
+    def test_13_release_boot_unchanged(self):
+        import importlib.util
+        spec = importlib.util.spec_from_file_location("check_release", os.path.join(REPO, "tools", "aosp",
+                                                                                     "check-release.py"))
+        cr = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(cr)
+        with tempfile.TemporaryDirectory() as d:
+            out = os.path.join(d, "boot.img")
+            env = {k: v for k, v in os.environ.items() if k != "CHROMA_ANDROID"}
+            subprocess.run(["sh", os.path.join(BOOTLOG, "build-boot-release.sh"), STOCK_BOOT, out], check=True,
+                           capture_output=True, env=env)
+            with open(out, "rb") as f:
+                self.assertEqual(hashlib.sha256(f.read()).hexdigest(), cr.RELEASE_BOOT_SHA256)
+            out16 = os.path.join(d, "boot16.img")
+            subprocess.run(["sh", os.path.join(BOOTLOG, "build-boot-release.sh"), STOCK_BOOT, out16], check=True,
+                           capture_output=True, env=dict(env, CHROMA_ANDROID="16"))
+            self.assertEqual(cr.check_boot_image(out16, pin=False), [])
+            with open(out16, "rb") as f:
+                d16 = f.read()
+            ks, _, rs, _, _, _, _, ps = struct.unpack('<8I', d16[8:40])
+            off = ps + ((ks + ps - 1) // ps) * ps
+            import gzip
+            self.assertTrue(b"chroma-android=16" in gzip.decompress(d16[off:off + rs]))
+
 
 @unittest.skipUnless(HAVE, "needs e2fsprogs")
 class Template(unittest.TestCase):

@@ -25,6 +25,9 @@
  * only the erase step, the read-only system mount and the hand-over) never started Android 13 on the device
  * (2026-12-20: VAVA logo, dark screen 1-2 min, restart into standby; cause unknown) and must not be shipped; the
  * logger build started the same system. -DNO_LOG is kept only for bisecting that on a device.
+ * Android 16 builds: -DCHROMA_ANDROID=16 (build-boot-release.sh with CHROMA_ANDROID=16): erase16.* requests and the
+ * rollback guard for 13 (erase.c), and the string "chroma-android=16" for the pack tools. Without it: Android 13,
+ * byte for byte the 1.0 release starter (which has no such string: none means 13).
  * VAVA's own boot image cannot start Android 13: its kernel mounts system read-write (no "ro" in the bootloader's
  * arguments), and our system images have the read-only-only ext4 feature shared_blocks.
  */
@@ -272,6 +275,9 @@ int main(int argc, char **argv)
     struct stat st;
     if (lstat("/newroot/init", &st))
         fail_and_restart("no /init on system");
+#if CHROMA_ANDROID == 16
+    say("%s", "chroma-android=16");   /* the pack tools' mixed-image check reads this string (13: none, as 1.0) */
+#endif
     say("handing over to /init on system (%s)", S_ISLNK(st.st_mode) ? "symlink" : "file");
 
     umount2("/proc", MNT_DETACH);
