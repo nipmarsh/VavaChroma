@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- VAVA's exact strings for the About menu in this language (GFSettings values-fr-rFR; the VAVA resource name is after each string). -->
+<resources>
+    <string name="about_title">À propos</string>  <!-- str_menu_about -->
+    <string name="about_row_device_info">Informations sur l\'appareil</string>  <!-- str_menu_device_info -->
+    <string name="about_row_device_name">Nom de l\'appareil</string>  <!-- str_menu_device_name -->
+    <string name="about_row_disk">Informations disque</string>  <!-- str_menu_disk_info -->
+    <string name="about_row_disclaimer">Clause de non-responsabilité</string>  <!-- str_menu_disclaimer -->
+    <string name="about_row_help">Aide</string>  <!-- str_menu_help -->
+    <string name="about_info_name">- Nom: %s</string>  <!-- str_machine_name -->
+    <string name="about_info_serial">- Numéro de série : %s</string>  <!-- str_serial_num -->
+    <string name="about_info_software">- Version logicielle : %s</string>  <!-- str_software_version -->
+    <string name="about_info_mac">- Adresse MAC : %s</string>  <!-- str_mac_address -->
+    <string name="about_unavailable">Indisponible</string>  <!-- status_unavailable -->
+    <string name="about_mac_randomized">MAC est aléatoire</string>  <!-- wifi_status_mac_randomized -->
+    <string name="about_disk_total">- Capacité totale : %s</string>  <!-- str_disk_total_size -->
+    <string name="about_disk_remain">Espace libre : %s</string>  <!-- str_disk_remain_size -->
+    <string name="about_disk_used">Espace utilisé : %s</string>  <!-- str_disk_used_size -->
+    <string name="about_disk_system">Occupation système : %s</string>  <!-- str_disk_system_size -->
+    <string name="about_calculating">Calcul en cours…</string>  <!-- storage_calculating_size -->
+    <string name="about_name_title">Nom de l\'appareil</string>  <!-- str_menu_device_name -->
+    <string name="about_cancel">Annuler</string>  <!-- str_cancel -->
+    <string name="about_confirm">Confirmer</string>  <!-- str_confirm -->
+    <string name="about_help_title">Aide</string>  <!-- str_help -->
+    <string name="about_help_qa">Q&amp;A</string>  <!-- str_question -->
+
+    <!-- Prism's own About texts (not VAVA's): disclaimer, Help answers and project page. -->
+    <string name="about_disclaimer_title">Avertissement</string>
+    <string name="about_disclaimer_text">Prism est un système indépendant et non officiel pour le projecteur VAVA Chroma. Il n\'est ni fait, ni pris en charge, ni approuvé par VAVA ou Sunvalley. VAVA et Chroma sont des noms appartenant à leurs propriétaires ; ils servent seulement ici à dire pour quel projecteur Prism est fait.\n\nAucune garantie\nPrism est fourni tel quel, sans aucune garantie. Vous l\'installez et l\'utilisez à vos propres risques. Ses auteurs ne sont pas responsables des dommages, pertes de données ou pertes de garantie qui pourraient en résulter.\n\nVotre projecteur\nPrism ne modifie jamais le calibrage d\'usine du projecteur ni ses clés. Si vous avez fait la sauvegarde USB avant d\'installer Prism, vous pouvez remettre le système d\'origine à tout moment à partir de celle-ci (voir la page du projet).\n\nVie privée\nPrism n\'ajoute aucun pistage ni aucune statistique d\'utilisation. Les applications que vous installez, et les services auxquels vous vous connectez, suivent leurs propres règles de confidentialité.\n\nAutres applications\nLes applications que vous choisissez de télécharger, comme une boutique d\'applications ou un autre écran d\'accueil, viennent de leurs développeurs et sont soumises à leurs propres conditions.\n\nOpen source\nPrism est construit sur Android Open Source Project (licence Apache 2.0). La police Inter est utilisée sous licence SIL Open Font License 1.1. Le code source de Prism et ses licences sont sur la page du projet : github.com/nipmarsh/VavaChroma</string>
+    <string name="about_help_project">Projet</string>
+    <string name="about_help_project_head">Projet Prism</string>
+    <string name="about_help_project_text">Prism est un projet libre et indépendant. VAVA ne le prend pas en charge : merci de ne pas contacter VAVA au sujet de ce logiciel.\n\nQuestions, problèmes et idées :\n%s</string>
+    <string name="about_help_q1">Comment rendre l\'image nette ?</string>
+    <string name="about_help_a1">Ouvrez Paramètres > Image > Mise au point électronique. Appuyez sur Gauche ou Droite jusqu\'à ce que les textes et les bords soient nets, puis appuyez sur Retour.</string>
+    <string name="about_help_q2">Comment rendre l\'image bien rectangulaire ?</string>
+    <string name="about_help_a2">Ouvrez Paramètres > Image > Correction du trapèze. Choisissez un coin ou le milieu d\'un bord, puis déplacez-le avec les flèches jusqu\'à obtenir un rectangle droit. Réinitialiser remet tous les points en place.</string>
+    <string name="about_help_q3">L\'image est à l\'envers ou inversée</string>
+    <string name="about_help_a3">Ouvrez Paramètres > Image > Mode projection et choisissez comment le projecteur est placé : sur une table ou au plafond, devant l\'écran ou derrière.</string>
+    <string name="about_help_q4">Comment connecter une enceinte ou un casque Bluetooth ?</string>
+    <string name="about_help_a4">Ouvrez Paramètres > Bluetooth et activez le Commutateur Bluetooth. Réglez Mode connexion Bluetooth sur Haut-parleur/écouteur. Mettez l\'enceinte en mode appairage, puis ouvrez Gestion de l\'appareil et choisissez-la dans Autres appareils.</string>
+    <string name="about_help_q5">La télécommande ne fonctionne pas</string>
+    <string name="about_help_a5">Maintenez les boutons Retour et Menu ensemble pendant 3 secondes, près du projecteur. La télécommande s\'appaire à nouveau toute seule. Si elle ne répond toujours pas, changez ses piles.</string>
+    <string name="about_help_q6">Comment choisir la sortie du son ?</string>
+    <string name="about_help_a6">Ouvrez Paramètres > Audio > Dispositif de sortie : Haut-parleur intégré, SPDIF, HDMI ARC ou Écouteurs. Avec SPDIF ou HDMI ARC, une ligne Mode de sortie apparaît en dessous : RAW envoie le son Dolby et DTS tel quel à votre amplificateur ; choisissez PCM si vous n\'entendez rien.</string>
+    <string name="about_help_q7">Le son est en avance ou en retard sur l\'image</string>
+    <string name="about_help_a7">Ouvrez Paramètres > Audio > Synchronisation audio-vidéo et déplacez le curseur jusqu\'à ce que les voix suivent les lèvres.</string>
+    <string name="about_help_q8">Comment choisir ce qui s\'affiche à l\'allumage ?</string>
+    <string name="about_help_a8">Ouvrez Paramètres > Général > Paramètres de démarrage/d\'arrêt > Canal de démarrage par défaut : la Page d\'accueil, une entrée HDMI ou la Dernière source de signal. Commuter automatiquement la source de signal, dans Général, affiche un appareil dès qu\'il est branché.</string>
+    <string name="about_help_q9">Comment installer des applications ?</string>
+    <string name="about_help_a9">Utilisez une boutique d\'applications comme Aptoide TV, que Prism peut télécharger pour vous après la première configuration. Vous pouvez aussi installer un fichier APK depuis une clé USB avec un gestionnaire de fichiers.</string>
+    <string name="about_help_q10">Comment obtenir les nouvelles versions ?</string>
+    <string name="about_help_a10">Allez dans Paramètres &gt; À propos &gt; Mise à jour logicielle pour rechercher une nouvelle version et l\'installer. Vous pouvez aussi installer une version depuis une clé USB : allumez le projecteur en maintenant son bouton marche.</string>
+    <!-- Prism's own translation (no VAVA text for this language) -->
+    <string name="about_info_eth_mac">- MAC Ethernet : %s</string>
+    <string name="about_help_q11">Est-ce que quelque chose est envoyé quand le projecteur recherche des mises à jour ?</string>
+    <!-- Settings > Toolbox (Prism's own text, 2026-12-20) -->
+    <string name="about_help_q12">Que contient la Boîte à outils ?</string>
+    <string name="about_help_a12">Ouvrez Paramètres &gt; Boîte à outils, pour les développeurs d\'applications et pour résoudre un problème. Options pour les développeurs active ces options d\'Android et les ouvre. Débogage réseau permet à un ordinateur de votre réseau de se connecter avec ADB ; activez-le seulement si besoin, il se désactive à chaque redémarrage. Adresse IP indique l\'adresse du projecteur sur votre réseau.</string>
+</resources>

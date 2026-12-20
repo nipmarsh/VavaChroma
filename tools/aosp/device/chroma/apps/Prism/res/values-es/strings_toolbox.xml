@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Settings > Toolbox (spec docs/superpowers/specs/2026-12-17-prism-toolbox-design.md, section 4). Cancel reuses about_cancel. -->
+<resources>
+    <string name="top_toolbox">Herramientas</string>
+    <string name="tb_title">Herramientas</string>
+    <string name="tb_row_developer">Opciones para desarrolladores</string>
+    <string name="tb_row_netadb">Depuración por red</string>
+    <string name="tb_desc_developer">Las opciones de Android para desarrolladores de aplicaciones.</string>
+    <string name="tb_desc_netadb">Permite que un ordenador de su red se conecte a este proyector con ADB. Se desactiva en cada reinicio.</string>
+    <string name="tb_desc_netadb_test">Versión de prueba: siempre activada.</string>
+    <string name="tb_on">Activada</string>
+    <string name="tb_off">Desactivada</string>
+    <string name="tb_on_address" formatted="true">Activada · %1$s</string>
+    <string name="tb_turn_on">Activar</string>
+    <string name="tb_developer_confirm">¿Activar las opciones para desarrolladores de Android?</string>
+    <string name="tb_netadb_confirm">Mientras esté activada, cualquier ordenador de su red puede pedir controlar este proyector. ¿Activar la depuración por red?</string>
+    <string name="tb_netadb_failed">No se pudo activar la depuración por red.</string>
+    <string name="tb_open_failed">Esta pantalla no está disponible.</string>
+    <string name="tb_row_address">Dirección IP</string>
+    <string name="tb_desc_address">La dirección del proyector en su red.</string>
+    <string name="tb_no_address">No conectado</string>
+</resources>

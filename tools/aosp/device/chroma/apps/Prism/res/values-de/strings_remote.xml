@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="remote_overlay_title">Fernbedienung verbinden</string>
+    <string name="remote_overlay_tip_1">Drücken Sie die「 」</string>
+    <string name="remote_overlay_tip_2">Taste und die!</string>
+    <string name="remote_overlay_tip_3">für 3 Sekunden, um die Bluetooth-Kopplung durchzuführen. Nach erfolgreicher Kopplung kann der Laser-TV in jede Richtung gesteuert werden und das Erlebnis wird besser.</string>
+    <string name="remote_overlay_success">Fernbedienung erfolgreich gekoppelt!</string>
+    <string name="remote_overlay_ok">Okay</string>
+    <string name="remote_overlay_retry">Wiederholung</string>
+    <string name="remote_overlay_cancel">Abbrechen</string>
+    <string name="remote_overlay_failed">Koppeln der Fernbedienung fehlgeschlagen</string>
+    <string name="remote_paired_start">Gerät</string>
+    <string name="remote_paired_pairing">Auto-Kopplung.</string>
+    <string name="remote_paired_bonded">verbunden.</string>
+    <string name="remote_paired_end">gekoppelt.</string>
+    <string name="remote_paired_failed">Auto-Kopplung fehlgeschlagen.</string>
+</resources>

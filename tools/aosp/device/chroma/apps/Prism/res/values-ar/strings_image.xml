@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Image menu (Task 11): VAVA's exact strings, GFSettings values-ar; the VAVA name follows each line. -->
+<resources>
+    <string name="image_title">صورة</string>  <!-- str_menu_image -->
+    <string name="image_light">اعدادات الضوء المُنخفض</string>  <!-- str_menu_light_source_setting -->
+    <string name="image_keystone">تصحيح الإنحراف الرأسي</string>  <!-- str_menu_keystone_correction -->
+    <string name="image_focus">تركيز إلكتروني</string>  <!-- str_menu_electronic_focus -->
+    <string name="image_projection">وضع العرض</string>  <!-- str_menu_projection_mode -->
+    <string name="image_desc_focus">تعديل وضوح الصورة</string>  <!-- str_des_electronic_focus -->
+    <string name="image_desc_projection">اضبط موضع جهاز عرض الليزر مقابل الشاشة</string>  <!-- str_des_projection_mode -->
+    <string name="image_settings">اعدادات الصورة</string>  <!-- str_menu_image_setting -->
+    <string name="image_advanced">إعدادات متقدمة</string>  <!-- str_menu_advance_setting -->
+    <string name="image_reset">إعادة تعيين</string>  <!-- str_menu_reset -->
+    <string name="image_desc_settings">اختر اعداد الصورة المفضل بالنسبة لك</string>  <!-- str_des_image_setting -->
+    <string name="image_desc_advanced">تعديل تفاصيل الصورة</string>  <!-- str_des_advance_setting -->
+    <string name="image_desc_light">التحكم في مصدر ضوء الليزر</string>  <!-- str_des_light_source_setting -->
+    <string name="image_desc_keystone">تعديل تفاصيل الصورة بـ 8 نقاط</string>  <!-- str_des_keystone_correction -->
+    <string name="image_mode">وضع الصورة</string>  <!-- str_menu_image_mode -->
+    <string name="image_brightness">السطوع</string>  <!-- str_menu_brightness -->
+    <string name="image_contrast">التباين</string>  <!-- str_menu_contrast -->
+    <string name="image_chroma">كروما</string>  <!-- str_menu_chroma -->
+    <string name="image_hue">تدرج اللون</string>  <!-- str_menu_hue -->
+    <string name="image_definition">التعريف</string>  <!-- str_menu_definition -->
+    <string name="image_desc_brightness">ضبط تباين الصورة</string>  <!-- str_des_brightness -->
+    <string name="image_desc_contrast">ضبط التباين بين المساحات الفاتحة والداكنة في الصورة</string>  <!-- str_des_contrast -->
+    <string name="image_desc_chroma">ضبط إشراق اللون</string>  <!-- str_des_chroma -->
+    <string name="image_desc_hue">ضبط السطوع النسبي للصورة</string>  <!-- str_des_hue -->
+    <string name="image_desc_definition">ضبط حدة نسيج الصورة وحافتها</string>  <!-- str_des_definition -->
+    <string name="image_opt_standard">قياسي</string>  <!-- str_option_standard -->
+    <string name="image_opt_film">فيلم</string>  <!-- str_option_film -->
+    <string name="image_opt_tv">تلفزيون</string>  <!-- str_option_tv -->
+    <string name="image_opt_pe">رياضة</string>  <!-- str_option_pe -->
+    <string name="image_opt_game">لعبة</string>  <!-- str_option_game -->
+    <string name="image_opt_pc">كمبيوتر مكتبي</string>  <!-- str_option_pc -->
+    <string name="image_opt_customized">مخصص</string>  <!-- str_option_customized -->
+    <string name="image_advanced_title">إعدادات متقدمة</string>  <!-- str_advance -->
+    <string name="image_memc">تقدير وتعويض الحركة</string>  <!-- str_menu_memc -->
+    <string name="image_dynamic_contrast">التباين الديناميكي</string>  <!-- str_menu_dynamic_contrast -->
+    <string name="image_color_temperature">درجة حرارة اللون</string>  <!-- str_menu_color_temperature -->
+    <string name="image_desc_dynamic_contrast">قم بتمكين ضبط تباين الصورة تلقائيًا.</string>  <!-- str_des_dynamic_contrast -->
+    <string name="image_desc_color_temperature">لون مصدر ضوء الشاشة\nقياسي: عادي</string>  <!-- str_des_color_temperature -->
+    <string name="image_opt_close">إيقاف</string>  <!-- str_option_close; VAVA's literal "close" / fr "Francés" replaced by Off (2026-12-18) -->
+    <string name="image_opt_resolution">الدقة</string>  <!-- str_option_resolution -->
+    <string name="image_opt_smooth">ناعم</string>  <!-- str_option_smooth -->
+    <string name="image_color_temp_title">درجة حرارة اللون</string>  <!-- str_color_temp -->
+    <string name="image_color_temp_mode">وضع درجة حرارة اللون</string>  <!-- str_menu_color_temp_mode -->
+    <string name="image_red">أحمر</string>  <!-- str_color_red -->
+    <string name="image_green">أخضر</string>  <!-- str_color_green -->
+    <string name="image_blue">أزرق</string>  <!-- str_color_blue -->
+    <string name="image_opt_cool">لون بارد</string>  <!-- str_option_cool -->
+    <string name="image_opt_warm">لون دافيء</string>  <!-- str_option_warm -->
+    <string name="image_confirm_tip">ما إذا كان سيتم إعادة تعيين معلمة الإعدادات إلى القيمة الافتراضية</string>  <!-- confirm_tip -->
+    <string name="image_cancel">إلغاء</string>  <!-- str_cancel -->
+</resources>

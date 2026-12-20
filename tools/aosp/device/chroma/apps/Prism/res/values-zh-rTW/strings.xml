@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- VAVA's exact strings for this language (GFSettings values-zh-rTW). The status page texts are ours and stay English here. -->
+<resources>
+    <string name="app_name">Prism</string>
+    <string name="light">光源設定</string>
+    <string name="projection_mode0">桌面正投</string>
+    <string name="projection_mode1">桌面背投</string>
+    <string name="projection_mode2">吊裝正投</string>
+    <string name="projection_mode3">吊裝背投</string>
+    <string name="focus_line">請按左右鍵調整，使畫面更清晰</string>
+    <!-- Prism's own translation (no VAVA text for this language): status screen, projection -->
+    <string name="status">狀態</string>
+    <string name="not_available">投影機服務無法使用</string>
+    <string name="row_service">服務</string>
+    <string name="row_service_ok">已連接</string>
+    <string name="row_fans">風扇轉速</string>
+    <string name="row_projection">投影方式</string>
+    <string name="row_keystone">梯形</string>
+    <string name="row_keystone_middle">梯形中心 (X, Y)</string>
+    <string name="row_temps">溫度 (°C)</string>
+    <string name="row_temps_age">最近一次溫度讀數</string>
+    <string name="row_heat">光源調整</string>
+    <string name="unreadable">無法讀取</string>
+    <string name="seconds_ago">%1$d 秒前</string>
+    <string name="heat_open">允許</string>
+    <string name="heat_temperature">已鎖定：溫度達到過熱警告等級，或尚未有 3 次正常讀數</string>
+    <string name="heat_stale">已鎖定：近期沒有溫度讀數</string>
+    <string name="heat_signal">已鎖定：正在顯示過熱警告</string>
+    <string name="projection_failed">設定失敗</string>
+    <string name="files_no_app">沒有可以開啟此檔案的應用程式</string>
+</resources>

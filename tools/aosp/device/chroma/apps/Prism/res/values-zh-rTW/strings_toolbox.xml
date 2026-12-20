@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Settings > Toolbox (spec docs/superpowers/specs/2026-12-17-prism-toolbox-design.md, section 4). Cancel reuses about_cancel. -->
+<resources>
+    <string name="top_toolbox">工具箱</string>
+    <string name="tb_title">工具箱</string>
+    <string name="tb_row_developer">開發人員選項</string>
+    <string name="tb_row_netadb">網路偵錯</string>
+    <string name="tb_desc_developer">給應用程式開發人員的 Android 選項。</string>
+    <string name="tb_desc_netadb">讓您網路中的電腦透過 ADB 連線到本投影機。每次重新啟動後會關閉。</string>
+    <string name="tb_desc_netadb_test">測試版：一律開啟。</string>
+    <string name="tb_on">開啟</string>
+    <string name="tb_off">關閉</string>
+    <string name="tb_on_address" formatted="true">開啟 · %1$s</string>
+    <string name="tb_turn_on">開啟</string>
+    <string name="tb_developer_confirm">要開啟 Android 的開發人員選項嗎？</string>
+    <string name="tb_netadb_confirm">開啟期間，您網路中的任何電腦都能要求控制本投影機。要開啟網路偵錯嗎？</string>
+    <string name="tb_netadb_failed">無法開啟網路偵錯。</string>
+    <string name="tb_open_failed">此畫面無法使用。</string>
+    <string name="tb_row_address">IP 位址</string>
+    <string name="tb_desc_address">投影機在您網路中的位址。</string>
+    <string name="tb_no_address">未連線</string>
+</resources>

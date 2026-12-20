@@ -1,0 +1,13 @@
+# /data/chroma/ota (chroma-ota.rc, tools/ota/chroma-ota.c): the root helper's status, progress and fallback files and
+# Prism's download folder incoming/. Without a label of its own the folder is system_data_file, and the device run of
+# 2026-12-18 logged an avc denial for Prism (platform_app) on /data/chroma/ota/status (permissive: logged only).
+# The helper's files are made with a rename in the folder, so they take the folder's label; chroma-ota.rc relabels
+# the folder at each start (restorecon_recursive) for folders made before this label existed.
+type chroma_ota_file, file_type, data_file_type, core_data_file_type;
+
+# Prism (platform_app) reads the helper's status / progress / fallback lines: read-only, no listing of the folder.
+allow platform_app chroma_ota_file:dir search;
+allow platform_app chroma_ota_file:file { getattr open read };
+# Not added on purpose: any write rule (incoming/ is Prism's own folder by Unix owner and mode; its SELinux rules
+# are left for the enforcing study, .superpowers/sdd/night-1217/selinux-study.md), any other domain. The helper runs
+# as root with seclabel shell (permissive today). Not build-tested here (no docker): the next image build checks it.

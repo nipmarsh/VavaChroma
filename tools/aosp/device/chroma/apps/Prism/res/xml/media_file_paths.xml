@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- MediaFileProvider: only files on the storage volumes (/storage/emulated/0, /storage/<UUID>) can be shared. -->
+<paths>
+    <root-path name="storage" path="/storage"/>
+</paths>

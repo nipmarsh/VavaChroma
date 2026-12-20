@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Gives the apps that hold org.prism.projector.permission.MSTAR_DEVICES (signature: Prism) the drmrpc group. The MStar
+     hardware files (/dev/mik/*, miomap, mma, ttyS1...) are 0660 system:drmrpc (chroma-probe.rc), no longer 0666;
+     Prism runs as an ordinary uid but loads VAVA's TV library (libmtal -> libmi, libteec), which may open them. -->
+<permissions>
+    <permission name="org.prism.projector.permission.MSTAR_DEVICES">
+        <group gid="drmrpc" />
+    </permission>
+</permissions>

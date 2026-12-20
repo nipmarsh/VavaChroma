@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  VAVA Chroma: runtime permissions granted by default (Android's DefaultPermissionGrantPolicy, read from
+  /system/etc/default-permissions/ at first start and after each new image). Android 9 granted these to
+  apps in the system image without asking; on Android 13 each app opened with a permission dialog.
+  Only the dangerous permissions each app requests when it starts (from its code), nothing more:
+  - VAVA App Store (cn.zeasn...vstoresubclient), splash screen: WRITE_EXTERNAL_STORAGE
+  Not fixed: the user can still take them back in Settings > Apps. A choice the user already made
+  (allowed or denied) is kept. Aptoide TV is not in the image (optional download); Android only applies
+  this file to apps in the system image.
+-->
+<exceptions>
+    <exception package="cn.zeasn.sunvalley.mtk9669.vstoresubclient">
+        <permission name="android.permission.WRITE_EXTERNAL_STORAGE" fixed="false" whitelisted="true" />
+    </exception>
+</exceptions>

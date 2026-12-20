@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- LiveTV's source search screens in Prism's look (compat SourceLook, hook-source-search.py) -->
+<resources>
+    <string name="source_searching">جارٍ البحث عن المصدر…</string>
+    <string name="source_no_signal">لم يتم العثور على إشارة</string>
+</resources>

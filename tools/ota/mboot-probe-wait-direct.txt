@@ -1,0 +1,10 @@
+sleep 360
+setenv chroma_probe ${chroma_probe}r
+setenv chroma_probe_env u${upgrade_mode}-m${MstarUpgrade_complete}-o${OadUpgradeStatus}-s${upgrade_status}-i${UpgradeImage}
+setenv chroma_armed 0
+setenv upgrade_mode null
+setenv MstarUpgrade_complete 1
+setenv OadUpgradeStatus finish
+setenv force_onetime_direct 1
+saveenv
+reset

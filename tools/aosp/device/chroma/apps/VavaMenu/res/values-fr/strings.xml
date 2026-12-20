@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Menu VAVA</string>
+    <string name="store">Magasin d\'apps</string>
+    <string name="files">Fichiers</string>
+    <string name="settings">Réglages projecteur</string>
+    <string name="system">Paramètres Android</string>
+    <string name="apps">Gérer les apps</string>
+    <string name="help">Aide</string>
+    <string name="recents">Apps récentes</string>
+    <string name="recents_hint">OK : ouvrir    Bas : fermer l\'app    Menu : tout fermer</string>
+    <string name="recents_none">Aucune app récente</string>
+    <string name="hdmi1_on">HDMI 1 · connecté</string>
+    <string name="hdmi2_on">HDMI 2 · connecté</string>
+    <string name="hdmi3_on">HDMI 3 · connecté</string>
+    <string name="av_on">AV · connecté</string>
+    <string name="home_title">Interface</string>
+    <string name="home_title_first">Choisissez votre écran d\'accueil</string>
+    <string name="home_hint">Seul l\'écran d\'accueil choisi ici s\'ouvre avec la touche Accueil et au démarrage. Vous pouvez le changer à tout moment dans Paramètres, Personnalisation, Interface.</string>
+    <string name="home_prism">Prism</string>
+    <string name="home_projectivy">Projectivy Launcher</string>
+    <string name="home_current">Utilisé</string>
+    <string name="home_download_short">12 Mo</string>
+    <string name="home_percent">%1$d%%</string>
+    <string name="home_failed">Projectivy n\'a pas pu être installé (%1$s). L\'écran d\'accueil VAVA reste utilisé.</string>
+    <string name="inputs">Entrées</string>
+    <string name="tools">Outils</string>
+    <string name="store_aptoide">Boutique Aptoide TV</string>
+    <string name="store_installed">Installée</string>
+    <string name="store_done">Aptoide TV est installée. Vous la trouverez avec vos applications.</string>
+    <string name="store_failed">Aptoide TV n\'a pas pu être installée (%1$s).</string>
+</resources>

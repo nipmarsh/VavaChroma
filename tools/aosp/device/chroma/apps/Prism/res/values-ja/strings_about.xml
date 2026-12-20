@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- VAVA's exact strings for the About menu in this language (GFSettings values-ja-rJP; the VAVA resource name is after each string). -->
+<resources>
+    <string name="about_title">バージョン情報</string>  <!-- str_menu_about -->
+    <string name="about_row_device_info">デバイス情報</string>  <!-- str_menu_device_info -->
+    <string name="about_row_device_name">デバイス名</string>  <!-- str_menu_device_name -->
+    <string name="about_row_disk">内蔵メモリー情報</string>  <!-- str_menu_disk_info -->
+    <string name="about_row_disclaimer">免責事項</string>  <!-- str_menu_disclaimer -->
+    <string name="about_row_help">ヘルプ</string>  <!-- str_menu_help -->
+    <string name="about_info_name">- 名前：%s</string>  <!-- str_machine_name -->
+    <string name="about_info_serial">- シリアル番号：%s</string>  <!-- str_serial_num -->
+    <string name="about_info_software">- ソフトウェアバージョン：%s</string>  <!-- str_software_version -->
+    <string name="about_info_mac">- Macアドレス：%s</string>  <!-- str_mac_address -->
+    <string name="about_unavailable">使用不可</string>  <!-- status_unavailable -->
+    <string name="about_mac_randomized">MACはランダムにされました</string>  <!-- wifi_status_mac_randomized -->
+    <string name="about_disk_total">- 合計容量：%s</string>  <!-- str_disk_total_size -->
+    <string name="about_disk_remain">空き容量：%s</string>  <!-- str_disk_remain_size -->
+    <string name="about_disk_used">使用済容量：%s</string>  <!-- str_disk_used_size -->
+    <string name="about_disk_system">システム使用量：%s</string>  <!-- str_disk_system_size -->
+    <string name="about_calculating">計算中…</string>  <!-- storage_calculating_size -->
+    <string name="about_name_title">デバイス名</string>  <!-- str_menu_device_name -->
+    <string name="about_cancel">キャンセル</string>  <!-- str_cancel -->
+    <string name="about_confirm">確定</string>  <!-- str_confirm -->
+    <string name="about_help_title">ヘルプ</string>  <!-- str_help -->
+    <string name="about_help_qa">Q&amp;A</string>  <!-- str_question -->
+    <!-- Prism's own About texts (not VAVA's): disclaimer, Help answers and project page. -->
+    <string name="about_disclaimer_title">免責事項</string>
+    <string name="about_disclaimer_text">Prism は VAVA Chroma プロジェクター用の、独立した非公式のシステムです。VAVA や Sunvalley が製造、サポート、または推奨するものではありません。VAVA と Chroma はそれぞれの所有者の名称であり、ここでは Prism がどのプロジェクター向けかを示すためにのみ使用しています。\n\n無保証\nPrism は現状のまま提供され、いかなる保証もありません。インストールと使用はご自身の責任で行ってください。これにより生じる損害、データの損失、保証の喪失について、作者は一切責任を負いません。\n\nお使いのプロジェクター\nPrism はプロジェクターの工場キャリブレーションやキーを変更することはありません。Prism をインストールする前に USB バックアップを作成していれば、いつでもそこから元のシステムに戻せます(プロジェクトページを参照)。\n\nプライバシー\nPrism 自体はトラッキングや分析を一切追加しません。インストールしたアプリやサインインしたサービスには、それぞれのプライバシーポリシーが適用されます。\n\nその他のアプリ\nアプリストアや別のホーム画面など、ダウンロードを選んだアプリは各開発者が提供するもので、それぞれの利用規約に従います。\n\nオープンソース\nPrism は Android Open Source Project(Apache License 2.0)をもとに作られています。書体 Inter は SIL Open Font License 1.1 に基づいて使用しています。Prism のソースコードとライセンスはプロジェクトページにあります: github.com/nipmarsh/VavaChroma</string>
+    <string name="about_help_project">プロジェクト</string>
+    <string name="about_help_project_head">Prism プロジェクト</string>
+    <string name="about_help_project_text">Prism は無料の独立したプロジェクトです。VAVA のサポート対象ではありません。このソフトウェアについて VAVA に問い合わせないでください。\n\n質問、問題、アイデアはこちら:\n%s</string>
+    <string name="about_help_q1">映像をくっきりさせるには?</string>
+    <string name="about_help_a1">設定 > 映像 > 電子フォーカス を開きます。画面上の文字や輪郭がくっきり見えるまで左または右を押し、戻るを押します。</string>
+    <string name="about_help_q2">映像をきれいな長方形にするには?</string>
+    <string name="about_help_a2">設定 > 映像 > キーストーン（台形）補正 を開きます。角または辺の中央を選び、矢印キーで動かして映像をまっすぐな長方形にします。Reset ですべての点が元に戻ります。</string>
+    <string name="about_help_q3">映像が上下逆さま、または左右反転している</string>
+    <string name="about_help_a3">設定 > 映像 > 設置モード を開き、プロジェクターの置き方(テーブル置きか天井吊りか、スクリーンの前か後ろか)を選びます。</string>
+    <string name="about_help_q4">Bluetooth スピーカーやヘッドホンをつなぐには?</string>
+    <string name="about_help_a4">設定 > Bluetooth を開き、Bluetooth OFF/ON をオンにします。Bluetooth接続モード を「本機から他のBTスピーカーへ」にします。スピーカーをペアリングモードにしてから デバイス管理 を開き、その他のデバイス から選びます。</string>
+    <string name="about_help_q5">リモコンが動かない</string>
+    <string name="about_help_a5">プロジェクターの近くで、戻るボタンとメニューボタンを同時に 3 秒間押し続けます。リモコンは自動的にペアリングし直します。それでも反応しない場合は、電池を交換してください。</string>
+    <string name="about_help_q6">音の出力先を選ぶには?</string>
+    <string name="about_help_a6">設定 > 音声 > 出力先 を開き、内蔵スピーカー、SPDIF、HDMI ARC、ヘッドフォン（Audio Output）から選びます。SPDIF または HDMI ARC のときはその下に 出力モード の行が表示されます。RAW にすると Dolby や DTS の音声がそのままアンプに送られます。音が出ないときは PCM を選んでください。</string>
+    <string name="about_help_q7">音が映像より早い、または遅れる</string>
+    <string name="about_help_a7">設定 > 音声 > リップシンク を開き、声と口の動きが合うまでスライダーを動かします。</string>
+    <string name="about_help_q8">プロジェクターの電源を入れたときに表示するものを選ぶには?</string>
+    <string name="about_help_a8">設定 > 一般 > 起動/シャットダウン設定 > デフォルトの起動チャンネル を開き、ホームページ、HDMI 入力、前回終了時 から選びます。一般 にある 信号源の自動切換 をオンにすると、機器をつないだときにすぐその映像を表示します。</string>
+    <string name="about_help_q9">アプリをインストールするには?</string>
+    <string name="about_help_a9">Aptoide TV などのアプリストアを使います。Prism は初期設定のあとにこれをダウンロードできます。ファイルマネージャーを使って USB メモリーから APK ファイルをインストールすることもできます。</string>
+    <string name="about_help_q10">新しいバージョンを入手するには?</string>
+    <string name="about_help_a10">新しいバージョンの確認とインストールは、設定 &gt; バージョン情報 &gt; ソフトウェアアップデート で行います。USB メモリーからバージョンをインストールすることもできます。プロジェクターの電源ボタンを押し続けながら起動してください。</string>
+    <!-- Prism's own translation (no VAVA text for this language) -->
+    <string name="about_info_eth_mac">- イーサネットMacアドレス：%s</string>
+    <string name="about_help_q11">アップデートの確認時に何か送信されますか?</string>
+    <!-- Settings > Toolbox (Prism's own text, 2026-12-20) -->
+    <string name="about_help_q12">ツールボックスには何がありますか?</string>
+    <string name="about_help_a12">設定 &gt; ツールボックス を開きます。アプリ開発者向け、また問題解決のための機能です。開発者向けオプション は、アプリ開発者向けの Android のオプションをオンにして開きます。ネットワークデバッグ を使うと、ネットワーク上のコンピューターから ADB で接続できます。必要なときだけオンにしてください。再起動するたびにオフになります。IPアドレス には、ネットワーク上のプロジェクターのアドレスが表示されます。</string>
+</resources>

@@ -1,0 +1,100 @@
+// The SMC binder interfaces of VAVA's SmcService, written again here (our own .aidl files) so Prism can
+// talk to VAVA's running service. Transaction numbers, descriptors and parcel layouts must stay identical to
+// VAVA's; tools/tests/test_smc_interface.py checks that against the decompiled original.
+java_library {
+    name: "chroma-smc-aidl",
+    srcs: [
+        "aidl/**/*.aidl",
+        "aidlsrc/**/*.java",
+    ],
+    aidl: {
+        local_include_dirs: ["aidl"],
+    },
+    platform_apis: true,
+}
+
+// Hardware rules in plain Java (light current table, keystone limits, projection values, focus steps), no Android
+// imports. tools/tests/test_smc_interface.py proves each value equal to the original app's.
+java_library {
+    name: "chroma-projector-core",
+    srcs: ["core/**/*.java"],
+    sdk_version: "core_current",
+}
+
+// The app: menu and screens. Only src/.../HardwareGuard.java and EventClient.java may touch chroma-smc-aidl
+// (tools/tests/test_smc_interface.py ImportRule).
+android_app {
+    name: "Prism",
+    srcs: ["src/**/*.java"],
+    resource_dirs: ["res"],
+    manifest: "AndroidManifest.xml",
+    platform_apis: true,
+    certificate: "platform",
+    privileged: true,
+    static_libs: [
+        "chroma-smc-aidl",
+        "chroma-projector-core",
+        // Media3 1.6.1 playback (libs/media3), for the media apps.
+        "prism-media3-common",
+        "prism-media3-container",
+        "prism-media3-database",
+        "prism-media3-datasource",
+        "prism-media3-decoder",
+        "prism-media3-extractor",
+        "prism-media3-exoplayer",
+        "prism-media3-exoplayer-hls",
+        "prism-media3-exoplayer-rtsp",
+    ],
+    dex_preopt: { enabled: false },
+    // AOSP's sample TV launcher: the ATV base product (gsi_tv_base.mk) installs it. Prism is the home screen now, so
+    // it stays out of the image (VAVA's launcher is gone too; the image must hold no launcher but Prism's Home).
+    overrides: ["TvSampleLeanbackLauncher"],
+    // R8 must keep the MediaTek JNI stubs (src/com/mediatek/...): only native code looks them up, by name.
+    // proguard-media3.flags: what Media3 and Guava need beyond the rules their AARs export.
+    // proguard-coolhold.flags: HardwareGuard.main (the adb fan hold of tools/ota-adb-sim.sh, test builds only).
+    optimize: {
+        proguard_flags_files: [
+            "proguard-tvjni.flags",
+            "proguard-media3.flags",
+            "proguard-coolhold.flags",
+        ],
+    },
+    required: [
+        "privapp-permissions-prism.xml",
+        "default-permissions-prism.xml",
+        "sysconfig-prism.xml",
+        "mstar-devices-prism.xml",
+    ],
+}
+
+// Allows Prism's privileged permissions (WRITE_SECURE_SETTINGS, BLUETOOTH_PRIVILEGED, ...): /system/etc/permissions.
+prebuilt_etc {
+    name: "privapp-permissions-prism.xml",
+    src: "etc/privapp-permissions-prism.xml",
+    sub_dir: "permissions",
+}
+
+// Grants Prism's runtime permissions (BLUETOOTH_CONNECT, BLUETOOTH_SCAN, ACCESS_FINE_LOCATION, READ_MEDIA_IMAGES) at
+// first boot (or after a fingerprint change), so the menus work without a permission prompt:
+// /system/etc/default-permissions.
+prebuilt_etc {
+    name: "default-permissions-prism.xml",
+    src: "etc/default-permissions-prism.xml",
+    sub_dir: "default-permissions",
+}
+
+// Lets VAVA's implicit android.smc.action.HDMI_PLUGGED reach Prism's manifest receiver (InputCardsReceiver, the
+// "connected" input cards for other home screens): /system/etc/sysconfig.
+prebuilt_etc {
+    name: "sysconfig-prism.xml",
+    src: "etc/sysconfig-prism.xml",
+    sub_dir: "sysconfig",
+}
+
+// Maps org.prism.projector.permission.MSTAR_DEVICES to the drmrpc group (the MStar hardware files are 0660
+// system:drmrpc, see chroma-probe.rc): /system/etc/permissions.
+prebuilt_etc {
+    name: "mstar-devices-prism.xml",
+    src: "etc/mstar-devices-prism.xml",
+    sub_dir: "permissions",
+}

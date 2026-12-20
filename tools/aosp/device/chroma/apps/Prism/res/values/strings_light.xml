@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Task 9: the light screens, VAVA's own words (GFSettings str_menu_light_source_setting and the others) -->
+    <string name="light_mode">Light source mode</string>
+    <string name="light_brightness">Light source brightness</string>
+    <string name="light_mode0">Bright</string>
+    <string name="light_mode1">Standard</string>
+    <string name="light_mode2">Customized</string>
+    <string name="light_slider">Brightness</string>
+    <string name="desc_light_brightness">Adjust screen brightness</string>
+    <string name="light_info">Light source mode adjustment</string>
+    <string name="light_info_bright">-Bright: Apply to bright environment maximum brightness</string>
+    <string name="light_info_standard">-Standard: Apply to medium-bright environment, medium brightness</string>
+    <string name="light_info_custom">-Customized: Set your preferences</string>
+    <string name="light_refused">Locked (heat)</string>
+</resources>

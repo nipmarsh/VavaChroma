@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Task 9: the light screens. Prism's own translation (no VAVA text for this language), in this language's terms of the Image menu -->
+<resources>
+    <string name="light_mode">光源モード</string>
+    <string name="light_brightness">光源の輝度</string>
+    <string name="light_mode0">明るい</string>
+    <string name="light_mode1">標準</string>
+    <string name="light_mode2">カスタム</string>
+    <string name="light_slider">輝度</string>
+    <string name="desc_light_brightness">画面の輝度を調整</string>
+    <string name="light_info">光源モードの調整</string>
+    <string name="light_info_bright">-明るい：明るい環境向け、最大輝度</string>
+    <string name="light_info_standard">-標準：やや明るい環境向け、中程度の輝度</string>
+    <string name="light_info_custom">-カスタム：お好みに設定</string>
+    <string name="light_refused">ロック中（高温）</string>
+</resources>

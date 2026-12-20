@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Labels of the tiles Prism gives other home screens (Projectivy): the input cards and their "connected" twins.
+     The Help and All apps tiles reuse home_help and home_all_apps. The connected word is network_connected's. -->
+<resources>
+    <string name="tile_hdmi1" translatable="false">HDMI1</string>  <!-- VAVA's input name, as on the bar -->
+    <string name="tile_hdmi2" translatable="false">HDMI2</string>  <!-- VAVA's input name, as on the bar -->
+    <string name="tile_hdmi3" translatable="false">HDMI3</string>  <!-- VAVA's input name, as on the bar -->
+    <string name="tile_av" translatable="false">AV</string>  <!-- VAVA's input name, as on the bar -->
+    <string name="tile_hdmi1_on">HDMI1 · Connected</string>
+    <string name="tile_hdmi2_on">HDMI2 · Connected</string>
+    <string name="tile_hdmi3_on">HDMI3 · Connected</string>
+    <string name="tile_av_on">AV · Connected</string>
+</resources>

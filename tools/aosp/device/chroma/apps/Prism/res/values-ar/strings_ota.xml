@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The Software update screen (OTA from the project's GitHub releases); English approved by the user 2026-12-16/17 (design 2026-12-17-ota-github, "Texts"). ota_help is also Help's answer 11. -->
+<resources>
+    <string name="ota_title">تحديث البرنامج</string>
+    <string name="ota_current_version">الإصدار المثبّت: %1$s</string>
+    <string name="ota_button_check">تحقّق الآن</string>
+    <string name="ota_status_checking">جارٍ البحث عن تحديثات...</string>
+    <string name="ota_status_up_to_date">جهاز العرض لديك محدّث.</string>
+    <string name="ota_status_available">الإصدار %1$s متاح (%2$s).</string>
+    <string name="ota_status_check_failed">تعذّر البحث عن تحديثات. حاول مرة أخرى لاحقًا.</string>
+    <string name="ota_button_release_notes">ما الجديد</string>
+    <string name="ota_button_download">تنزيل</string>
+    <string name="ota_status_downloading">جارٍ التنزيل... %1$d%%</string>
+    <string name="ota_button_pause">إيقاف مؤقت</string>
+    <string name="ota_button_resume">استئناف</string>
+    <string name="ota_status_verifying">جارٍ التحقق من التنزيل...</string>
+    <string name="ota_status_ready">جاهز للتثبيت.</string>
+    <string name="ota_button_install">التثبيت الآن</string>
+    <string name="ota_install_warning">سيُعاد تشغيل جهاز العرض ويستغرق التحديث عدة دقائق. لا تفصله عن الكهرباء.</string>
+    <string name="ota_status_installing">جارٍ تثبيت التحديث... لا تفصل جهاز العرض عن الكهرباء.</string>
+    <string name="ota_error_verify_failed">تعذّر التحقق من التنزيل وتم حذفه.</string>
+    <string name="ota_error_not_newer">هذا الإصدار ليس أحدث من الإصدار المثبّت.</string>
+    <string name="ota_error_no_space">لا توجد مساحة خالية كافية. حرّر %1$s وحاول مرة أخرى.</string>
+    <string name="ota_error_install_failed">تعذّر تثبيت التحديث. تم الاحتفاظ بإصدارك السابق.</string>
+    <string name="ota_status_rolled_back">فشل التحديث وتمت استعادة الإصدار السابق.</string>
+    <string name="ota_status_installed">تم التحديث إلى الإصدار %1$s.</string>
+    <string name="ota_status_download_failed">توقف التنزيل. حاول مرة أخرى لاحقًا.</string>
+    <string name="ota_status_withdrawn">هذا التحديث لم يعد متاحًا.</string>
+    <string name="ota_status_paused">متوقف مؤقتًا.</string>
+    <string name="ota_status_paused_watching">متوقف مؤقتًا أثناء المشاهدة. يستمر التنزيل عندما تتوقف.</string>
+    <string name="ota_status_waiting_network">في انتظار الشبكة...</string>
+    <string name="ota_setting_auto_check">البحث عن تحديثات يوميًا</string>
+    <string name="ota_setting_auto_check_summary">يتصل بـ GitHub مرة واحدة يوميًا للبحث عن إصدار جديد.</string>
+    <string name="ota_help">تأتي التحديثات من إصدارات المشروع على GitHub. يتيح البحث والتنزيل لـ GitHub رؤية عنوان الإنترنت لجهاز العرض لديك. لا يُرسَل أي شيء آخر عن جهاز العرض لديك.</string>
+    <string name="ota_error_restart_first">أعد تشغيل جهاز العرض، ثم اضغط على التثبيت الآن.</string>
+    <!-- 2026-12-18, waiting for the user's OK: the screen just before the restart, and the one-time notice after a failed update -->
+    <string name="ota_status_restarting">جارٍ إعادة التشغيل للتثبيت...</string>
+    <string name="ota_notice_update_kept">تعذّر تثبيت التحديث. تم الاحتفاظ بالإصدار %1$s.</string>
+</resources>

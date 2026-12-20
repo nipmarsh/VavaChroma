@@ -1,0 +1,2 @@
+# The OTA folder: see chroma_ota.te
+/data/chroma/ota(/.*)?    u:object_r:chroma_ota_file:s0

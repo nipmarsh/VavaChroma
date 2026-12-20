@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Prism HDMI menu (LiveTV's MENU panel): the spec's "Texts" table (2026-12-17-prism-hdmi-menu-design.md), VAVA's LiveTV translations, fixed -->
+<resources>
+    <string name="hdmimenu_3d">3D</string>
+    <string name="hdmimenu_3d_sync">3D同期反転</string>
+    <string name="hdmimenu_hdmi20">HDMI 2.0</string>
+    <string name="hdmimenu_cec">CEC機能</string>
+    <string name="hdmimenu_hdr">HDR</string>
+    <string name="hdmimenu_aspect">アスペクト比</string>
+    <string name="hdmimenu_off">オフ</string>
+    <string name="hdmimenu_3d_lr">左右</string>
+    <string name="hdmimenu_3d_ud">上下</string>
+    <string name="hdmimenu_3d_fp">フレームパッキング</string>
+    <string name="hdmimenu_3d_fs">フレームシーケンシャル</string>
+    <string name="hdmimenu_auto">自動</string>
+    <string name="hdmimenu_zoom1">ズーム 1</string>
+    <string name="hdmimenu_zoom2">ズーム 2</string>
+    <string name="hdmimenu_3d_wait">3D の切り替え中、しばらく画面が黒くなります。お待ちください。</string>
+</resources>

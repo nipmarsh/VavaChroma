@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Prism (org.prism.projector): runtime (dangerous) permissions the system grants by itself, so no screen shows a
+     permission prompt. DefaultPermissionGrantPolicy reads /system/etc/default-permissions, but ONLY on the first boot
+     of a fresh /data or after a build fingerprint change (an image installed over an existing /data with the same
+     fingerprint does not re-run it; then: adb shell pm grant org.prism.projector <permission>).
+     - BLUETOOTH_CONNECT: Bluetooth menu, Audio (Bluetooth audio check), General (mouse switch), About (Bluetooth name)
+     - BLUETOOTH_SCAN: Bluetooth > Device Management (discovery)
+     - ACCESS_FINE_LOCATION: Network > Wi-Fi (scan results)
+     - READ_MEDIA_IMAGES: Personalization > Screensaver (pictures in /sdcard/ScreenSaver), Photos
+     - READ_MEDIA_VIDEO, READ_MEDIA_AUDIO: the media apps' lists (MediaStore, folders)
+     - RECORD_AUDIO: the music visualizer
+     - POST_NOTIFICATIONS: the music player's foreground notification and its toasts (without it Android 13 hides
+       both while Prism is in the background) -->
+<exceptions>
+    <exception package="org.prism.projector">
+        <permission name="android.permission.BLUETOOTH_CONNECT" fixed="false" />
+        <permission name="android.permission.BLUETOOTH_SCAN" fixed="false" />
+        <permission name="android.permission.ACCESS_FINE_LOCATION" fixed="false" />
+        <permission name="android.permission.READ_MEDIA_IMAGES" fixed="false" />
+        <permission name="android.permission.READ_MEDIA_VIDEO" fixed="false" />
+        <permission name="android.permission.READ_MEDIA_AUDIO" fixed="false" />
+        <permission name="android.permission.RECORD_AUDIO" fixed="false" />
+        <permission name="android.permission.POST_NOTIFICATIONS" fixed="false" />
+    </exception>
+</exceptions>

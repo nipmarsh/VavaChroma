@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Not needed to build gsi_tv_arm on Linux: Mac toolchains, emulator, emulator kernels, ML test models. -->
+<manifest>
+  <remove-project name="platform/prebuilts/android-emulator" />
+  <remove-project name="platform/prebuilts/bazel/darwin-x86_64" />
+  <remove-project name="platform/prebuilts/clang/host/darwin-x86" />
+  <remove-project name="platform/prebuilts/go/darwin-x86" />
+  <remove-project name="platform/prebuilts/qemu-kernel" />
+  <remove-project name="platform/test/mlts/models" />
+</manifest>

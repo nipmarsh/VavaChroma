@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Prism tile icon (AV, connected), in the style of ic_launcher.xml: blue tile, white line icon -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="48dp" android:height="48dp" android:viewportWidth="24" android:viewportHeight="24">
+    <path android:fillColor="#FF3D8BFF" android:pathData="M0,0h24v24h-24z" />
+    <group android:scaleX="0.25" android:scaleY="0.25" android:translateX="-8" android:translateY="0.75">
+        <path android:strokeColor="#FFFFFFFF" android:strokeWidth="4.8" android:fillColor="#00000000"
+            android:strokeLineCap="round" android:strokeLineJoin="round"
+            android:pathData="M47,45a9,9 0 1,0 18,0a9,9 0 1,0 -18,0 M71,45a9,9 0 1,0 18,0a9,9 0 1,0 -18,0 M95,45a9,9 0 1,0 18,0a9,9 0 1,0 -18,0 M56,45h0 M80,45h0 M104,45h0" />
+    </group>
+    <path android:fillColor="#FF4CD97B" android:strokeColor="#FF3D8BFF" android:strokeWidth="1"
+        android:pathData="M17,4.5a2.5,2.5 0 1,0 5,0a2.5,2.5 0 1,0 -5,0" />
+</vector>

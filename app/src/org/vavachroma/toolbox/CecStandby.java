@@ -22,10 +22,20 @@ public class CecStandby extends BroadcastReceiver {
     /** root/install.sh: the watcher then runs as root from init, this app has nothing to start. */
     private static final String ROOT_INSTALL = "/system/etc/init/chroma.rc";
 
+    /**
+     * Only on VAVA's Android 9, where the projector ignores the source's CEC standby. The Chroma Android 13
+     * build turns off with the source by itself and sets the power-on settings at start: the watcher would
+     * do it a second time.
+     */
+    static boolean needed() {
+        return android.os.Build.VERSION.SDK_INT < 29;
+    }
+
     @Override
     public void onReceive(Context context, Intent intent) {
         String action = intent.getAction();
         if (!Intent.ACTION_LOCKED_BOOT_COMPLETED.equals(action) && !Intent.ACTION_BOOT_COMPLETED.equals(action)) return;
+        if (!needed()) return;
         // No goAsync(): the background broadcast queue is serial and already clogged at boot on this firmware;
         // holding it would delay every app after us (and our own LightRestore broadcast).
         Context app = context.getApplicationContext();

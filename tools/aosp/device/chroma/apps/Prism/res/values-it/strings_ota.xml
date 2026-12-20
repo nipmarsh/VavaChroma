@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The Software update screen (OTA from the project's GitHub releases); English approved by the user 2026-12-16/17 (design 2026-12-17-ota-github, "Texts"). ota_help is also Help's answer 11. -->
+<resources>
+    <string name="ota_title">Aggiornamento software</string>
+    <string name="ota_current_version">Versione installata: %1$s</string>
+    <string name="ota_button_check">Controlla ora</string>
+    <string name="ota_status_checking">Ricerca aggiornamenti...</string>
+    <string name="ota_status_up_to_date">Il tuo proiettore è aggiornato.</string>
+    <string name="ota_status_available">La versione %1$s è disponibile (%2$s).</string>
+    <string name="ota_status_check_failed">Impossibile cercare aggiornamenti. Riprova più tardi.</string>
+    <string name="ota_button_release_notes">Novità</string>
+    <string name="ota_button_download">Scarica</string>
+    <string name="ota_status_downloading">Download in corso... %1$d%%</string>
+    <string name="ota_button_pause">Pausa</string>
+    <string name="ota_button_resume">Riprendi</string>
+    <string name="ota_status_verifying">Verifica del download...</string>
+    <string name="ota_status_ready">Pronto per l\'installazione.</string>
+    <string name="ota_button_install">Installa ora</string>
+    <string name="ota_install_warning">Il proiettore si riavvierà e l\'aggiornamento richiede diversi minuti. Non scollegarlo.</string>
+    <string name="ota_status_installing">Installazione dell\'aggiornamento... Non scollegare il proiettore.</string>
+    <string name="ota_error_verify_failed">Non è stato possibile verificare il download, che è stato eliminato.</string>
+    <string name="ota_error_not_newer">Questa versione non è più recente di quella installata.</string>
+    <string name="ota_error_no_space">Spazio libero insufficiente. Libera %1$s e riprova.</string>
+    <string name="ota_error_install_failed">Non è stato possibile installare l\'aggiornamento. La tua versione precedente è stata mantenuta.</string>
+    <string name="ota_status_rolled_back">L\'aggiornamento non è riuscito ed è stata ripristinata la versione precedente.</string>
+    <string name="ota_status_installed">Aggiornato alla versione %1$s.</string>
+    <string name="ota_status_download_failed">Il download si è interrotto. Riprova più tardi.</string>
+    <string name="ota_status_withdrawn">Questo aggiornamento non è più disponibile.</string>
+    <string name="ota_status_paused">In pausa.</string>
+    <string name="ota_status_paused_watching">In pausa mentre guardi. Il download riprende quando smetti.</string>
+    <string name="ota_status_waiting_network">In attesa della rete...</string>
+    <string name="ota_setting_auto_check">Cerca aggiornamenti ogni giorno</string>
+    <string name="ota_setting_auto_check_summary">Contatta GitHub una volta al giorno per cercare una nuova versione.</string>
+    <string name="ota_help">Gli aggiornamenti provengono dalle release del progetto su GitHub. Il controllo e il download permettono a GitHub di vedere l\'indirizzo Internet del tuo proiettore. Nient\'altro sul tuo proiettore viene inviato.</string>
+    <string name="ota_error_restart_first">Riavvia il proiettore, poi premi Installa ora.</string>
+    <!-- 2026-12-18, waiting for the user's OK: the screen just before the restart, and the one-time notice after a failed update -->
+    <string name="ota_status_restarting">Riavvio per l\'installazione...</string>
+    <string name="ota_notice_update_kept">Non è stato possibile installare l\'aggiornamento. La versione %1$s è stata mantenuta.</string>
+</resources>

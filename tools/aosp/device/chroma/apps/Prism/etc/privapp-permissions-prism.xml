@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Prism (org.prism.projector, /system/priv-app, platform certificate): every privileged permission it requests.
+     Protection levels read from this device's Android 13 framework-res.apk (chroma-work/apic/a13now/sysfw):
+       WRITE_SECURE_SETTINGS   signature|privileged|development|installer|role
+       MODIFY_AUDIO_ROUTING    signature|privileged|role
+       BLUETOOTH_PRIVILEGED    signature|privileged
+       LOCAL_MAC_ADDRESS       signature|privileged
+       PACKAGE_USAGE_STATS     signature|privileged|development|appop|retailDemo
+       SET_TIME_ZONE           signature|privileged|role
+       CHANGE_CONFIGURATION    signature|privileged|development|role
+       CHANGE_COMPONENT_ENABLED_STATE  signature|privileged|role (first setup disables its own HOME activity)
+       REAL_GET_TASKS          signature|privileged
+       MEDIA_CONTENT_CONTROL   signature|privileged
+       INSTALL_PACKAGES        signature|privileged (Interface: the Projectivy / Aptoide TV download, moved from VavaMenu)
+       MANAGE_USERS            signature|privileged (Interface: hide the home screen not chosen)
+       START_TASKS_FROM_RECENTS  signature|privileged|recents (recent apps screen, moved from VavaMenu)
+       FORCE_STOP_PACKAGES     signature|privileged (recent apps screen: closing an app stops it)
+     Not listed (no privileged flag, granted by the platform certificate through "signature"):
+       SYSTEM_ALERT_WINDOW     signature|setup|appop|installer|pre23|development (0x9e2; the appop's default follows
+                               the granted permission)
+       SYSTEM_APPLICATION_OVERLAY  signature|recents|role|installer (0x6000102)
+       GRANT_RUNTIME_PERMISSIONS  signature|installer|verifier (Aptoide TV's storage permission once installed)
+       REMOVE_TASKS            signature|recents|role (recent apps screen)
+     All levels above read from both the Android 13 source (frameworks/base/core/res/AndroidManifest.xml) and the
+     built framework-res.apk (aapt2 dump xmltree); they agree.
+     Not listed (signature only, granted by the platform certificate, no privileged flag): NETWORK_SETTINGS,
+     NETWORK_STACK, MANAGE_ETHERNET_NETWORKS, WRITE_SETTINGS (signature|appop|pre23|preinstalled|role).
+     Not listed either (appop permissions, no privileged flag): MANAGE_EXTERNAL_STORAGE (signature|appop|preinstalled;
+     Prism Files' full file access, its appop set to allow at boot by chroma-probe.sh) and REQUEST_INSTALL_PACKAGES
+     (signature|appop; Files opens APKs in the system installer). WRITE_MEDIA_STORAGE is not needed: the appop is
+     enough on this device (Task 19 check).
+     This build runs ro.control_privapp_permissions=log: a missing entry is only logged. -->
+<permissions>
+    <privapp-permissions package="org.prism.projector">
+        <permission name="android.permission.WRITE_SECURE_SETTINGS" />
+        <permission name="android.permission.MODIFY_AUDIO_ROUTING" />
+        <permission name="android.permission.BLUETOOTH_PRIVILEGED" />
+        <permission name="android.permission.LOCAL_MAC_ADDRESS" />
+        <permission name="android.permission.PACKAGE_USAGE_STATS" />
+        <permission name="android.permission.SET_TIME_ZONE" />
+        <permission name="android.permission.CHANGE_CONFIGURATION" />
+        <permission name="android.permission.CHANGE_COMPONENT_ENABLED_STATE" />
+        <permission name="android.permission.REAL_GET_TASKS" />
+        <permission name="android.permission.MEDIA_CONTENT_CONTROL" />
+        <permission name="android.permission.INSTALL_PACKAGES" />
+        <permission name="android.permission.MANAGE_USERS" />
+        <permission name="android.permission.START_TASKS_FROM_RECENTS" />
+        <permission name="android.permission.FORCE_STOP_PACKAGES" />
+    </privapp-permissions>
+</permissions>

@@ -1,0 +1,81 @@
+{
+ "about": "Privacy entry for every picture in shots/ (tools/tests/test_help_anims.py checks it). masks: [x, y, w, h] in the 1920x1080 capture, filled with the colour around them by `make-help-anims.swift mask`. reviewed: who looked at the capture, when, and what it shows. An empty note keeps the capture out.",
+ "raw_dir": "~/chroma-work/help-anims/raw",
+ "shots": {
+  "settings.png": {
+   "masks": [],
+   "reviewed": "2026-12-18: Settings list over Prism Home (2026-12-18). Clock faintly behind the glass; nothing private."
+  },
+  "image.png": {
+   "masks": [],
+   "reviewed": "2026-12-18: Image list over Prism Home (2026-12-18). Clock, input names; nothing private."
+  },
+  "audio.png": {
+   "masks": [],
+   "reviewed": "2026-12-18: Audio list over Prism Home (2026-12-18). Built-in Speaker; nothing private."
+  },
+  "bluetooth.png": {
+   "masks": [],
+   "reviewed": "2026-12-18: Bluetooth list (2026-12-18). No device names on this screen."
+  },
+  "general.png": {
+   "masks": [],
+   "reviewed": "2026-12-18: General list (2026-12-18). Toggles only; nothing private."
+  },
+  "home.png": {
+   "masks": [],
+   "reviewed": "2026-12-18: Prism Home, new look (capture 2026-12-18 17:14). Clock, input names (Salon, HDMI2/3, AV, USB), app tiles; no network names, serials or addresses."
+  },
+  "files.png": {
+   "masks": [
+    [
+     726,
+     482,
+     240,
+     56
+    ]
+   ],
+   "reviewed": "2026-12-18: Files root, new cards (2026-12-18). USB stick label covered; sizes kept (not private)."
+  },
+  "bluetooth-devices.png": {
+   "masks": [],
+   "reviewed": "2026-12-18: Device Management (2026-12-18): \"No Bluetooth device\", no names to mask."
+  },
+  "focus.png": {
+   "masks": [],
+   "reviewed": "2026-12-18: Electronic Focus as opened (2026-12-18): test pattern and hint only."
+  },
+  "keystone.png": {
+   "masks": [],
+   "reviewed": "2026-12-18: Keystone 8-point screen as opened (2026-12-18): white test screen only."
+  },
+  "projection.png": {
+   "masks": [],
+   "reviewed": "2026-12-18: Projection Mode bar over Prism Home (2026-12-18). Four placements; nothing private."
+  },
+  "audio-device.png": {
+   "masks": [],
+   "reviewed": "2026-12-18: Output Device bar over Prism Home (2026-12-18). Four outputs; nothing private."
+  },
+  "audio-sync.png": {
+   "masks": [],
+   "reviewed": "2026-12-18: A/V Sync slider over Prism Home (2026-12-18). Salon shows No signal (box in standby); nothing private."
+  },
+  "bluetooth-mode.png": {
+   "masks": [],
+   "reviewed": "2026-12-18: Bluetooth Connection Mode (2026-12-18). Two modes; no device names."
+  },
+  "general-booting.png": {
+   "masks": [],
+   "reviewed": "2026-12-18: Booting/Shutdown Settings (2026-12-18). Default channel, timer Close; nothing private."
+  },
+  "settings-toolbox.png": {
+   "masks": [],
+   "reviewed": "2026-12-20: Settings list over Prism Home, 8 rows with Toolbox last. Clock faintly behind the glass, input names; nothing private."
+  },
+  "toolbox.png": {
+   "masks": [],
+   "reviewed": "2026-12-20: Toolbox as opened, release-mode build. The IP address is a home network one (192.168.x.x), left visible (user 2026-12-20)."
+  }
+ }
+}

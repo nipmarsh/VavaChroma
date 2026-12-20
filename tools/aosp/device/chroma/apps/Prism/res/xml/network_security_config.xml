@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The video player opens plain http:// links (home media servers, LAN HLS); Android 9+ blocks cleartext by default.
+     The update hosts (OtaHosts: GitHub and its two release-asset hosts) never take cleartext: OtaHosts already refuses
+     http for them, and the platform enforces it too. Only these exact hosts; Prism's other GitHub links are https. -->
+<network-security-config>
+    <base-config cleartextTrafficPermitted="true" />
+    <domain-config cleartextTrafficPermitted="false">
+        <domain includeSubdomains="false">github.com</domain>
+        <domain includeSubdomains="false">objects.githubusercontent.com</domain>
+        <domain includeSubdomains="false">release-assets.githubusercontent.com</domain>
+    </domain-config>
+</network-security-config>

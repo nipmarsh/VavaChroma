@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- General > Restore Factory Settings: Prism's own erase of user data (spec 2026-12-17-prism-erase-user-data-design.md,
+     texts approved by the user 2026-12-17) -->
+<resources>
+    <string name="general_factory_title">Restaurer les paramètres d\'usine ?</string>
+    <string name="general_factory_body">Tout le contenu du projecteur sera effacé : applications, comptes, réseaux Wi-Fi, paramètres et fichiers. Cette action est irréversible.</string>
+    <string name="general_factory_confirm">Confirmer</string>
+    <string name="general_factory_cancel">Annuler</string>
+    <string name="general_factory_progress">Effacement... Ne débranchez pas le projecteur.</string>
+    <string name="general_factory_refused_update">Une mise à jour est en cours d\'installation. Réessayez quand elle sera terminée.</string>
+    <string name="general_factory_failed">Effacement impossible. Rien n\'a été modifié.</string>
+    <string name="general_factory_ok">OK</string>
+</resources>

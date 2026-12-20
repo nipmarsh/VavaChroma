@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- General > Restore Factory Settings: Prism's own erase of user data (spec 2026-12-17-prism-erase-user-data-design.md,
+     texts approved by the user 2026-12-17) -->
+<resources>
+    <string name="general_factory_title">Werkseinstellungen wiederherstellen?</string>
+    <string name="general_factory_body">Alles auf dem Projektor wird gelöscht: Apps, Konten, WLAN-Netze, Einstellungen und Dateien. Dies kann nicht rückgängig gemacht werden.</string>
+    <string name="general_factory_confirm">Bestätigen</string>
+    <string name="general_factory_cancel">Abbrechen</string>
+    <string name="general_factory_progress">Wird gelöscht... Projektor nicht vom Strom trennen.</string>
+    <string name="general_factory_refused_update">Ein Update wird installiert. Versuchen Sie es erneut, wenn es abgeschlossen ist.</string>
+    <string name="general_factory_failed">Löschen nicht möglich. Es wurde nichts geändert.</string>
+    <string name="general_factory_ok">OK</string>
+</resources>

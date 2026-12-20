@@ -1,0 +1,171 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    package="org.chroma.vavamenu">
+
+    <uses-feature android:name="android.software.leanback" android:required="false" />
+    <uses-feature android:name="android.hardware.touchscreen" android:required="false" />
+
+    <!-- Task manager (Home pressed twice): list, open and close recent apps -->
+    <uses-permission android:name="android.permission.REAL_GET_TASKS" />
+    <uses-permission android:name="android.permission.REMOVE_TASKS" />
+    <uses-permission android:name="android.permission.MANAGE_ACTIVITY_TASKS" />
+    <uses-permission android:name="android.permission.START_TASKS_FROM_RECENTS" />
+    <uses-permission android:name="android.permission.FORCE_STOP_PACKAGES" />
+    <!-- Home: read which home app is chosen in Android, to open it from VAVA's home stub -->
+    <uses-permission android:name="android.permission.MANAGE_ROLE_HOLDERS" />
+    <uses-permission android:name="android.permission.WRITE_SETTINGS" />
+    <!-- Let VAVA apps open their screens from the background, as on Android 9 -->
+    <uses-permission android:name="android.permission.MANAGE_APP_OPS_MODES" />
+    <!-- Home screen choice (Settings > Interface): download and install Projectivy from its developer,
+         hide the home screen not chosen, store the choice -->
+    <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission android:name="android.permission.INSTALL_PACKAGES" />
+    <!-- Aptoide TV's storage permission, given when it is installed (Home.grantAptoideStorage) -->
+    <uses-permission android:name="android.permission.GRANT_RUNTIME_PERMISSIONS" />
+    <uses-permission android:name="android.permission.MANAGE_USERS" />
+    <uses-permission android:name="android.permission.WRITE_SECURE_SETTINGS" />
+    <!-- see whether Projectivy is installed and find its home screen (Android 11+ hides other apps) -->
+    <uses-permission android:name="android.permission.QUERY_ALL_PACKAGES" />
+
+    <!-- persistent: stays running so it hears the projector's "HDMI plugged" signal at any time -->
+    <application
+        android:name=".MenuApp"
+        android:label="@string/app_name"
+        android:icon="@drawable/ic_apps"
+        android:banner="@drawable/banner_apps"
+        android:persistent="true"
+        android:theme="@android:style/Theme.DeviceDefault.NoActionBar">
+
+        <activity android:name=".MenuActivity" android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+                <category android:name="android.intent.category.LEANBACK_LAUNCHER" />
+            </intent-filter>
+        </activity>
+
+        <!-- Task manager, opened by the system when Home is pressed twice -->
+        <activity android:name=".RecentsActivity" android:exported="true"
+            android:excludeFromRecents="true" android:launchMode="singleTask"
+            android:theme="@android:style/Theme.DeviceDefault.NoActionBar.Fullscreen">
+            <intent-filter>
+                <action android:name="org.chroma.vavamenu.RECENTS" />
+                <category android:name="android.intent.category.DEFAULT" />
+            </intent-filter>
+        </activity>
+
+        <!-- VAVA's home stub opens this in place of VAVA's launcher: it opens the chosen home app -->
+        <activity android:name=".HomeForwarder" android:exported="true"
+            android:theme="@android:style/Theme.NoDisplay" android:excludeFromRecents="true"
+            android:noHistory="true" />
+
+        <!-- Home screen choice: Settings > Interface (opened from VAVA Settings), and once after setup -->
+        <activity android:name=".InterfaceActivity" android:exported="true" android:excludeFromRecents="true"
+            android:theme="@android:style/Theme.Translucent.NoTitleBar.Fullscreen" />
+
+        <!-- Prism's Interface screen writes through this alias: only holders of WRITE_SECURE_SETTINGS (Prism, adb shell) can
+             start it, and InterfaceActivity honours the apply/pick extras only when started through it. -->
+        <activity-alias android:name=".InterfaceAction" android:targetActivity=".InterfaceActivity"
+            android:exported="true" android:excludeFromRecents="true"
+            android:permission="android.permission.WRITE_SECURE_SETTINGS" />
+
+        <!-- One tile per tool: each opens its target and closes at once -->
+        <activity android:name=".ToolActivity" android:exported="false"
+            android:theme="@android:style/Theme.NoDisplay" android:excludeFromRecents="true" />
+
+        <activity-alias android:name=".Hdmi1" android:targetActivity=".ToolActivity" android:exported="true"
+            android:label="@string/hdmi1" android:icon="@drawable/ic_hdmi1" android:banner="@drawable/banner_hdmi1">
+            <meta-data android:name="tool" android:value="hdmi1" />
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+                <category android:name="android.intent.category.LEANBACK_LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <!-- Same card while a device is connected (VavaMenu swaps the two) -->
+        <activity-alias android:name=".Hdmi1On" android:enabled="false" android:targetActivity=".ToolActivity" android:exported="true"
+            android:label="@string/hdmi1_on" android:icon="@drawable/ic_hdmi1_on" android:banner="@drawable/banner_hdmi1_on">
+            <meta-data android:name="tool" android:value="hdmi1" />
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+                <category android:name="android.intent.category.LEANBACK_LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".Hdmi2" android:targetActivity=".ToolActivity" android:exported="true"
+            android:label="@string/hdmi2" android:icon="@drawable/ic_hdmi2" android:banner="@drawable/banner_hdmi2">
+            <meta-data android:name="tool" android:value="hdmi2" />
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+                <category android:name="android.intent.category.LEANBACK_LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <!-- Same card while a device is connected (VavaMenu swaps the two) -->
+        <activity-alias android:name=".Hdmi2On" android:enabled="false" android:targetActivity=".ToolActivity" android:exported="true"
+            android:label="@string/hdmi2_on" android:icon="@drawable/ic_hdmi2_on" android:banner="@drawable/banner_hdmi2_on">
+            <meta-data android:name="tool" android:value="hdmi2" />
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+                <category android:name="android.intent.category.LEANBACK_LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".Hdmi3" android:targetActivity=".ToolActivity" android:exported="true"
+            android:label="@string/hdmi3" android:icon="@drawable/ic_hdmi3" android:banner="@drawable/banner_hdmi3">
+            <meta-data android:name="tool" android:value="hdmi3" />
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+                <category android:name="android.intent.category.LEANBACK_LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <!-- Same card while a device is connected (VavaMenu swaps the two) -->
+        <activity-alias android:name=".Hdmi3On" android:enabled="false" android:targetActivity=".ToolActivity" android:exported="true"
+            android:label="@string/hdmi3_on" android:icon="@drawable/ic_hdmi3_on" android:banner="@drawable/banner_hdmi3_on">
+            <meta-data android:name="tool" android:value="hdmi3" />
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+                <category android:name="android.intent.category.LEANBACK_LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".Av" android:targetActivity=".ToolActivity" android:exported="true"
+            android:label="@string/av" android:icon="@drawable/ic_av" android:banner="@drawable/banner_av">
+            <meta-data android:name="tool" android:value="av" />
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+                <category android:name="android.intent.category.LEANBACK_LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <!-- Same card while a device is connected (VavaMenu swaps the two) -->
+        <activity-alias android:name=".AvOn" android:enabled="false" android:targetActivity=".ToolActivity" android:exported="true"
+            android:label="@string/av_on" android:icon="@drawable/ic_av_on" android:banner="@drawable/banner_av_on">
+            <meta-data android:name="tool" android:value="av" />
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+                <category android:name="android.intent.category.LEANBACK_LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".Help" android:targetActivity=".ToolActivity" android:exported="true"
+            android:label="@string/help" android:icon="@drawable/ic_help" android:banner="@drawable/banner_help">
+            <meta-data android:name="tool" android:value="help" />
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+                <category android:name="android.intent.category.LEANBACK_LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".AppManager" android:targetActivity=".ToolActivity" android:exported="true"
+            android:label="@string/apps" android:icon="@drawable/ic_apps" android:banner="@drawable/banner_apps">
+            <meta-data android:name="tool" android:value="apps" />
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+                <category android:name="android.intent.category.LEANBACK_LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+    </application>
+</manifest>

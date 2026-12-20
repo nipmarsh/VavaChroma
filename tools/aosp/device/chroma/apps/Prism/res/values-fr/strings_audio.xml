@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Audio menu: VAVA's exact strings (GFSettings name after each). -->
+<resources>
+    <string name="audio_title">Audio</string>  <!-- str_menu_audio -->
+    <string name="audio_mode">Mode audio</string>  <!-- str_menu_audio_mode -->
+    <string name="audio_device">Dispositif de sortie</string>  <!-- str_menu_output_device -->
+    <string name="audio_output_mode">Mode de sortie</string>  <!-- str_menu_audio_output_mode -->
+    <string name="audio_sync">Synchronisation audio-vidéo</string>  <!-- str_menu_audio_video_sync -->
+    <string name="audio_reset">Réinitialiser</string>  <!-- str_menu_reset -->
+    <string name="audio_cancel">Annuler</string>  <!-- str_cancel -->
+    <string name="audio_reset_tip">S\'il faut réinitialiser le paramètre Réglages à la valeur par défaut</string>  <!-- confirm_tip -->
+    <string name="audio_desc_mode">Sélectionnez votre effet sonore préféré</string>  <!-- str_des_audio_mode -->
+    <string name="audio_desc_device">Sélectionnez les haut-parleurs, les écouteurs sans fil, etc. en tant que périphériques de sortie audio</string>  <!-- str_des_output_device -->
+    <string name="audio_desc_sync">Ajuster le son de la lecture pour le synchroniser avec l\'image</string>  <!-- str_des_audio_video_sync -->
+    <string name="audio_mode_standard">Standard</string>  <!-- str_option_standard -->
+    <string name="audio_mode_movie">Film</string>  <!-- str_option_movie -->
+    <string name="audio_mode_news">Actualités</string>  <!-- str_option_news -->
+    <string name="audio_mode_sports">Sport</string>  <!-- str_option_sports -->
+    <string name="audio_mode_music">Musique</string>  <!-- str_option_music -->
+    <string name="audio_device_built_in">Haut-parleur intégré</string>  <!-- sound_device_built_in -->
+    <string name="audio_device_spdif">SPDIF</string>  <!-- sound_device_spdif -->
+    <string name="audio_device_arc">HDMI ARC</string>  <!-- sound_device_arc -->
+    <string name="audio_device_headphone">Écouteurs</string>  <!-- sound_device_bluetooth -->
+    <string name="audio_output_raw">RAW</string>  <!-- str_output_mode_raw -->
+    <string name="audio_output_pcm">PCM</string>  <!-- str_output_mode_pcm -->
+</resources>

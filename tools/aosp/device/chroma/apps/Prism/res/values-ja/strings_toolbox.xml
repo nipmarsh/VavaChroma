@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Settings > Toolbox (spec docs/superpowers/specs/2026-12-17-prism-toolbox-design.md, section 4). Cancel reuses about_cancel. -->
+<resources>
+    <string name="top_toolbox">ツールボックス</string>
+    <string name="tb_title">ツールボックス</string>
+    <string name="tb_row_developer">開発者向けオプション</string>
+    <string name="tb_row_netadb">ネットワークデバッグ</string>
+    <string name="tb_desc_developer">アプリ開発者向けの Android のオプション。</string>
+    <string name="tb_desc_netadb">ネットワーク上のコンピューターから ADB でこのプロジェクターに接続できるようにします。再起動するたびにオフになります。</string>
+    <string name="tb_desc_netadb_test">テストビルド：常にオン。</string>
+    <string name="tb_on">オン</string>
+    <string name="tb_off">オフ</string>
+    <string name="tb_on_address" formatted="true">オン · %1$s</string>
+    <string name="tb_turn_on">オンにする</string>
+    <string name="tb_developer_confirm">Android の開発者向けオプションをオンにしますか？</string>
+    <string name="tb_netadb_confirm">オンの間は、ネットワーク上のどのコンピューターでもこのプロジェクターの操作を要求できます。ネットワークデバッグをオンにしますか？</string>
+    <string name="tb_netadb_failed">ネットワークデバッグをオンにできませんでした。</string>
+    <string name="tb_open_failed">この画面は利用できません。</string>
+    <string name="tb_row_address">IPアドレス</string>
+    <string name="tb_desc_address">ネットワーク上のプロジェクターのアドレスです。</string>
+    <string name="tb_no_address">未接続</string>
+</resources>

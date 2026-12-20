@@ -5,7 +5,10 @@ The settings live in the MPOOL partition as two identical U-Boot environment
 copies (64 KiB each, CRC32 header) at offsets 0x2e0000 and 0x2f0000.
 
   mboot-env.py IP:PORT get [NAME]
-  mboot-env.py IP:PORT set NAME VALUE      (VALUE "" deletes NAME)
+  mboot-env.py IP:PORT set NAME VALUE [NAME VALUE ...]
+                                           (VALUE "" deletes NAME; several pairs go in one save)
+  mboot-env.py IP:PORT check-probe [FILE]  read-only: chroma_check_t must equal FILE (default
+                                           tools/fallback/chroma_check.txt, minus one final LF) byte for byte
   mboot-env.py IP:PORT oad-upgrade         set upgrade_mode=oad: the next boot runs
                                            /upgrade/MTKUpgrade.bin from 3rd_rw (internal)
   mboot-env.py IP:PORT usb-upgrade         set upgrade_mode=usb: the next boot
@@ -16,6 +19,7 @@ and upgrade_mode is "usb", it runs custar, which installs /MstarUpgrade.bin.
 On any failure it sets upgrade_status=ERROR, and the next boot clears
 upgrade_mode, so a bad or missing file cannot cause a boot loop.
 """
+import os
 import shlex
 import subprocess
 import sys
@@ -26,8 +30,11 @@ OFFS = (0x2E0000, 0x2F0000)
 SIZE = 0x10000
 
 
+ADB = os.environ.get("ADB") or "adb"
+
+
 def adb(serial, *args, data=None):
-    r = subprocess.run(["adb", "-s", serial, *args], input=data, capture_output=True, timeout=60)
+    r = subprocess.run([ADB, "-s", serial, *args], input=data, capture_output=True, timeout=60)
     if r.returncode:
         sys.exit(f"adb failed: {r.stderr.decode(errors='replace')}")
     return r.stdout
@@ -102,19 +109,42 @@ def save(serial, env):
     print("saved and verified both copies")
 
 
+def probe_check(env, expected):
+    """(ok, message): chroma_check_t as stored by a --fallback-probe stick against the expected text."""
+    got = env.get("chroma_check_t")
+    if got is None:
+        return False, "chroma_check_t is not set"
+    if got == expected:
+        return True, "chroma_check_t equals the expected text (%d bytes)" % len(expected)
+    n = next((i for i, (x, y) in enumerate(zip(got, expected)) if x != y), min(len(got), len(expected)))
+    return False, "chroma_check_t differs at byte %d (stored %d bytes, expected %d)" % (n, len(got), len(expected))
+
+
 def main(a):
     if len(a) < 3:
         sys.exit(__doc__)
     serial, cmd = a[1], a[2]
-    subprocess.run(["adb", "connect", serial], capture_output=True, timeout=15)
+    subprocess.run([ADB, "connect", serial], capture_output=True, timeout=15)
     raw, env = load(serial)
     if cmd == "get":
         for k, v in env.items():
             if len(a) < 4 or k == a[3]:
                 print(f"{k}={v}")
         return
-    if cmd == "set" and len(a) == 5:
-        changes = {a[3]: a[4]}
+    if cmd == "check-probe":
+        path = a[3] if len(a) > 3 else os.path.join(os.path.dirname(os.path.abspath(__file__)), "fallback",
+                                                    "chroma_check.txt")
+        with open(path, "rb") as f:
+            t = f.read().decode("latin1")
+        ok, msg = probe_check(env, t[:-1] if t.endswith("\n") else t)
+        print(("OK: " if ok else "MISMATCH: ") + msg)
+        sys.exit(0 if ok else 1)
+    if cmd == "set" and len(a) >= 5 and len(a) % 2 == 1:
+        changes = dict(zip(a[3::2], a[4::2]))
+        for k in changes:
+            # an empty name would be written as "=v" (some U-Boot importers then drop the whole env)
+            if not k or "=" in k or any(c.isspace() for c in k):
+                sys.exit(f"bad setting name {k!r}: nothing written")
     elif cmd == "usb-upgrade":
         changes = {"upgrade_mode": "usb", "MstarUpgrade_complete": "0"}
     elif cmd == "oad-upgrade":

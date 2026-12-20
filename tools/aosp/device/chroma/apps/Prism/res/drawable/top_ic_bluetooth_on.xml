@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Prism top menu icon (own drawing, bluetooth): focused, solid -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="25dp" android:height="25dp" android:viewportWidth="24" android:viewportHeight="24">
+    <path android:pathData="M6.5,7.5 L17.5,16.5 L12,21 V3 L17.5,7.5 L6.5,16.5" android:strokeColor="#FFFFFFFF" android:strokeWidth="2.2" android:strokeLineCap="round" android:strokeLineJoin="round" android:fillColor="#00000000"/>
+</vector>

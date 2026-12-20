@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The Software update screen (OTA from the project's GitHub releases); English approved by the user 2026-12-16/17 (design 2026-12-17-ota-github, "Texts"). ota_help is also Help's answer 11. -->
+<resources>
+    <string name="ota_title">Atualização de software</string>
+    <string name="ota_current_version">Versão instalada: %1$s</string>
+    <string name="ota_button_check">Verificar agora</string>
+    <string name="ota_status_checking">A procurar atualizações...</string>
+    <string name="ota_status_up_to_date">O seu projetor está atualizado.</string>
+    <string name="ota_status_available">A versão %1$s está disponível (%2$s).</string>
+    <string name="ota_status_check_failed">Não foi possível procurar atualizações. Tente novamente mais tarde.</string>
+    <string name="ota_button_release_notes">Novidades</string>
+    <string name="ota_button_download">Transferir</string>
+    <string name="ota_status_downloading">A transferir... %1$d%%</string>
+    <string name="ota_button_pause">Pausar</string>
+    <string name="ota_button_resume">Retomar</string>
+    <string name="ota_status_verifying">A verificar a transferência...</string>
+    <string name="ota_status_ready">Pronto para instalar.</string>
+    <string name="ota_button_install">Instalar agora</string>
+    <string name="ota_install_warning">O projetor vai reiniciar e a atualização demora vários minutos. Não o desligue da tomada.</string>
+    <string name="ota_status_installing">A instalar a atualização... Não desligue o projetor da tomada.</string>
+    <string name="ota_error_verify_failed">Não foi possível verificar a transferência, que foi eliminada.</string>
+    <string name="ota_error_not_newer">Esta versão não é mais recente do que a instalada.</string>
+    <string name="ota_error_no_space">Espaço livre insuficiente. Liberte %1$s e tente novamente.</string>
+    <string name="ota_error_install_failed">Não foi possível instalar a atualização. A sua versão anterior foi mantida.</string>
+    <string name="ota_status_rolled_back">A atualização falhou e a versão anterior foi restaurada.</string>
+    <string name="ota_status_installed">Atualizado para a versão %1$s.</string>
+    <string name="ota_status_download_failed">A transferência parou. Tente novamente mais tarde.</string>
+    <string name="ota_status_withdrawn">Esta atualização já não está disponível.</string>
+    <string name="ota_status_paused">Em pausa.</string>
+    <string name="ota_status_paused_watching">Em pausa enquanto vê. A transferência continua quando parar.</string>
+    <string name="ota_status_waiting_network">A aguardar a rede...</string>
+    <string name="ota_setting_auto_check">Procurar atualizações diariamente</string>
+    <string name="ota_setting_auto_check_summary">Contacta o GitHub uma vez por dia para procurar uma nova versão.</string>
+    <string name="ota_help">As atualizações vêm das versões publicadas do projeto no GitHub. Procurar e transferir permite ao GitHub ver o endereço de internet do seu projetor. Nada mais sobre o seu projetor é enviado.</string>
+    <string name="ota_error_restart_first">Reinicie o projetor e, em seguida, prima Instalar agora.</string>
+    <!-- 2026-12-18, waiting for the user's OK: the screen just before the restart, and the one-time notice after a failed update -->
+    <string name="ota_status_restarting">A reiniciar para instalar...</string>
+    <string name="ota_notice_update_kept">Não foi possível instalar a atualização. A versão %1$s foi mantida.</string>
+</resources>

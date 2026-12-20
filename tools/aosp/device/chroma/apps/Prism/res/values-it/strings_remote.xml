@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="remote_overlay_title">Collega telecomando</string>
+    <string name="remote_overlay_tip_1">Premi il「 」</string>
+    <string name="remote_overlay_tip_2">pulsante e il!</string>
+    <string name="remote_overlay_tip_3">per 3 secondi per accoppiare il Bluetooth. Dopo l\'avvenuto accoppiamento, la TV laser puòessere controllata in qualsiasi direzione, e l\'esperienza di utilizzo è migliore.</string>
+    <string name="remote_overlay_success">Telecomando collegato con successo!</string>
+    <string name="remote_overlay_ok">Okay</string>
+    <string name="remote_overlay_retry">Ripensa</string>
+    <string name="remote_overlay_cancel">Annulla</string>
+    <string name="remote_overlay_failed">Accoppiamento telecomando fallito</string>
+    <string name="remote_paired_start">Dispositivo</string>
+    <string name="remote_paired_pairing">accoppiamento automatico.</string>
+    <string name="remote_paired_bonded">legato.</string>
+    <string name="remote_paired_end">accoppiato.</string>
+    <string name="remote_paired_failed">accoppiamento automatico fallito.</string>
+</resources>

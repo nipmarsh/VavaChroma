@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The Software update screen (OTA from the project's GitHub releases); English approved by the user 2026-12-16/17 (design 2026-12-17-ota-github, "Texts"). ota_help is also Help's answer 11. -->
+<resources>
+    <string name="ota_title">軟體更新</string>
+    <string name="ota_current_version">已安裝版本：%1$s</string>
+    <string name="ota_button_check">立即檢查</string>
+    <string name="ota_status_checking">正在檢查更新...</string>
+    <string name="ota_status_up_to_date">您的投影機已是最新版本。</string>
+    <string name="ota_status_available">版本 %1$s 可供使用（%2$s）。</string>
+    <string name="ota_status_check_failed">無法檢查更新。請稍後再試。</string>
+    <string name="ota_button_release_notes">新內容</string>
+    <string name="ota_button_download">下載</string>
+    <string name="ota_status_downloading">正在下載... %1$d%%</string>
+    <string name="ota_button_pause">暫停</string>
+    <string name="ota_button_resume">繼續</string>
+    <string name="ota_status_verifying">正在檢查下載內容...</string>
+    <string name="ota_status_ready">已準備好安裝。</string>
+    <string name="ota_button_install">立即安裝</string>
+    <string name="ota_install_warning">投影機將重新啟動，更新需要幾分鐘。請勿拔掉電源。</string>
+    <string name="ota_status_installing">正在安裝更新... 請勿拔掉投影機的電源。</string>
+    <string name="ota_error_verify_failed">下載內容無法驗證，已刪除。</string>
+    <string name="ota_error_not_newer">此版本並不比已安裝的版本新。</string>
+    <string name="ota_error_no_space">可用空間不足。請釋放 %1$s 後再試一次。</string>
+    <string name="ota_error_install_failed">無法安裝更新。已保留您先前的版本。</string>
+    <string name="ota_status_rolled_back">更新失敗，已還原先前的版本。</string>
+    <string name="ota_status_installed">已更新至版本 %1$s。</string>
+    <string name="ota_status_download_failed">下載已停止。請稍後再試。</string>
+    <string name="ota_status_withdrawn">此更新已不再提供。</string>
+    <string name="ota_status_paused">已暫停。</string>
+    <string name="ota_status_paused_watching">觀看時已暫停。停止觀看後會繼續下載。</string>
+    <string name="ota_status_waiting_network">正在等待網路...</string>
+    <string name="ota_setting_auto_check">每天檢查更新</string>
+    <string name="ota_setting_auto_check_summary">每天連線至 GitHub 一次，尋找新版本。</string>
+    <string name="ota_help">更新來自此專案在 GitHub 上發布的版本。檢查和下載時，GitHub 會看到您投影機的網際網路位址。不會傳送其他任何關於您投影機的資訊。</string>
+    <string name="ota_error_restart_first">請重新啟動投影機，然後按「立即安裝」。</string>
+    <!-- 2026-12-18, waiting for the user's OK: the screen just before the restart, and the one-time notice after a failed update -->
+    <string name="ota_status_restarting">正在重新啟動以安裝...</string>
+    <string name="ota_notice_update_kept">無法安裝更新。已保留版本 %1$s。</string>
+</resources>

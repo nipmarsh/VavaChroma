@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The HDMI source on screen went to sleep (SourceStandbyService). Prism's own texts. -->
+<resources>
+    <string name="source_standby_tip">دخل الجهاز المتصل بمدخل HDMI هذا في وضع السكون. سيتم إيقاف تشغيل جهاز العرض بعد قليل.</string>
+    <string name="source_standby_stay_on">إبقاء التشغيل</string>
+</resources>

@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The cooling screen before the update's and the factory reset's restart (CoolDownGate; user texts 2026-12-18, body 2026-12-19) -->
+<resources>
+    <string name="cooldown_title_update">Raffreddamento prima dell\'aggiornamento</string>
+    <string name="cooldown_title_reset">Raffreddamento prima del ripristino</string>
+    <string name="cooldown_body">Le ventole girano alla massima velocità per raffreddare il proiettore: questo rumore è normale. L\'immagine viene scurita per un momento. Si riavvia da solo quando è pronto.</string>
+</resources>

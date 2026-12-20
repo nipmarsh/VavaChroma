@@ -1,0 +1,792 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Prism: our own projector settings, the full replacement of VAVA's GFSettings (Image, Audio, Network, Bluetooth,
+     Personalization, General, About), talking to VAVA's SmcService (found through ServiceManager, open to platform
+     apps; every hardware write goes through HardwareGuard) and to Android's own services. Platform-signed privileged
+     app. Permissions: one line each below, by kind.
+     - signature|privileged ones are listed in etc/privapp-permissions-prism.xml (/system/etc/permissions); this
+       build runs ro.control_privapp_permissions=log, so a missing entry is only logged, never a boot failure;
+     - runtime ones (BLUETOOTH_CONNECT, BLUETOOTH_SCAN, ACCESS_FINE_LOCATION, READ_MEDIA_IMAGES) are pre-granted by
+       etc/default-permissions-prism.xml (/system/etc/default-permissions), applied only on the first boot or after
+       a build fingerprint change;
+     - normal ones are granted at install. -->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    package="org.prism.projector">
+
+    <!-- signature|privileged (privapp-permissions-prism.xml) -->
+    <!-- Settings.Global/Secure writes: projection mode, light, Image, Audio, General, Personalization screensaver -->
+    <uses-permission android:name="android.permission.WRITE_SECURE_SETTINGS" />
+    <!-- Audio > Output Device: AudioManager.setWiredDeviceConnectionState, as VAVA's screen -->
+    <uses-permission android:name="android.permission.MODIFY_AUDIO_ROUTING" />
+    <!-- Bluetooth menu: setPairingConfirmation, removeBond, connect/disconnect, MediaTek tvMode -->
+    <uses-permission android:name="android.permission.BLUETOOTH_PRIVILEGED" />
+    <!-- Network menu: Wi-Fi connect / forget / save (as VAVA's settings app), Ethernet IP settings -->
+    <uses-permission android:name="android.permission.NETWORK_SETTINGS" />
+    <uses-permission android:name="android.permission.NETWORK_STACK" />
+    <uses-permission android:name="android.permission.MANAGE_ETHERNET_NETWORKS" />
+    <!-- About > Device Info: the real Wi-Fi MAC (else 02:00:00:00:00:00) -->
+    <uses-permission android:name="android.permission.LOCAL_MAC_ADDRESS" />
+    <!-- About > Diskinfo: the user's data size (StorageStatsManager; falls back to StatFs when refused). Also appop. -->
+    <uses-permission android:name="android.permission.PACKAGE_USAGE_STATS" />
+    <!-- General > Time Zone Setting (AlarmManager.setTimeZone) -->
+    <uses-permission android:name="android.permission.SET_TIME_ZONE" />
+    <!-- First setup: the wizard disables its own HOME activity when it is done -->
+    <uses-permission android:name="android.permission.CHANGE_COMPONENT_ENABLED_STATE" />
+    <!-- General > Language Settings (LocalePicker.updateLocale) -->
+    <uses-permission android:name="android.permission.CHANGE_CONFIGURATION" />
+    <!-- General 24-hour clock, Personalization Key Tone / screen-off time (Settings.System). Kind
+         signature|appop|pre23|preinstalled|role: granted by the platform certificate, not in the privapp file -->
+    <uses-permission android:name="android.permission.WRITE_SETTINGS" />
+
+    <!-- Shutdown countdown: the 10 s warning is a window over everything, as VAVA's dialog (TYPE_APPLICATION_OVERLAY;
+         signature|setup|appop|installer|pre23|development: granted by the platform certificate, not in the privapp file) -->
+    <uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW" />
+    <!-- and marked a system application overlay (LayoutParams.setSystemApplicationOverlay), so keyguard / "hide
+         non-system overlays" policy does not hide it while the 10 s run (signature|recents|role|installer: granted by
+         the platform certificate, not in the privapp file) -->
+    <uses-permission android:name="android.permission.SYSTEM_APPLICATION_OVERLAY" />
+
+    <!-- Power operations: the one broadcast PowerCalls sends (org.prism.projector.action.POWER, op off|screen_off) is sent
+         with this permission as the receiver permission; the framework receiver (system uid) is the only receiver, and
+         only a platform-signed app can hold it. Prism holds it by being signed with the platform key. -->
+    <permission android:name="org.prism.projector.permission.POWER_OP" android:protectionLevel="signature" />
+    <uses-permission android:name="org.prism.projector.permission.POWER_OP" />
+
+    <!-- MStar hardware files (/dev/mik/*, miomap, mma, ttyS1...): 0660 system:drmrpc since they drive flash, I2C, GPIO and
+         the laser controller. VAVA's TV library, loaded in Prism's process, may open them: this permission brings the
+         drmrpc group (etc/mstar-devices-prism.xml). Signature: no other app can hold it. -->
+    <permission android:name="org.prism.projector.permission.MSTAR_DEVICES" android:protectionLevel="signature" />
+    <uses-permission android:name="org.prism.projector.permission.MSTAR_DEVICES" />
+
+    <!-- Input bar: is the TV app on top (ActivityTaskManager.getTasks), from the switch task on; Home forwarding: is Alexa's
+         sign-in on top (HomeForwarder); recent apps: the full list (RecentsActivity) -->
+    <uses-permission android:name="android.permission.REAL_GET_TASKS" />
+    <!-- Personalization > Interface (moved from VavaMenu): install the Projectivy / Aptoide TV download (HomeDownloads)
+         and hide the home screen not chosen (setApplicationHiddenSettingAsUser) -->
+    <uses-permission android:name="android.permission.INSTALL_PACKAGES" />
+    <uses-permission android:name="android.permission.MANAGE_USERS" />
+    <!-- Recent apps (Home pressed twice, moved from VavaMenu): open a recent task, close it and stop its app -->
+    <uses-permission android:name="android.permission.START_TASKS_FROM_RECENTS" />
+    <uses-permission android:name="android.permission.FORCE_STOP_PACKAGES" />
+    <!-- signature (granted by the platform certificate, not in the privapp file): Aptoide TV's storage permission once
+         it is installed (HomeDownloads), and removing a recent task (RecentsActivity) -->
+    <uses-permission android:name="android.permission.GRANT_RUNTIME_PERMISSIONS" />
+    <uses-permission android:name="android.permission.REMOVE_TASKS" />
+    <!-- normal: Home forwarding puts Alexa's sign-in back in front once after the first setup -->
+    <uses-permission android:name="android.permission.REORDER_TASKS" />
+
+    <!-- runtime (dangerous): pre-granted by default-permissions-prism.xml -->
+    <!-- Bluetooth menu, Audio (BT audio check), General (mouse switch), About (Bluetooth name) -->
+    <uses-permission android:name="android.permission.BLUETOOTH_CONNECT" />
+    <uses-permission android:name="android.permission.BLUETOOTH_SCAN" android:usesPermissionFlags="neverForLocation" />
+    <!-- Network > Wi-Fi: scan results -->
+    <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
+    <!-- Personalization > Screensaver: the pictures in /sdcard/ScreenSaver (READ_EXTERNAL_STORAGE for older APIs) -->
+    <uses-permission android:name="android.permission.READ_MEDIA_IMAGES" />
+    <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE" />
+    <!-- Media apps (process :media): the video and music lists (MediaStore, folders) and the music visualizer -->
+    <uses-permission android:name="android.permission.READ_MEDIA_VIDEO" />
+    <uses-permission android:name="android.permission.READ_MEDIA_AUDIO" />
+    <uses-permission android:name="android.permission.RECORD_AUDIO" />
+    <!-- Music (MusicService): its foreground notification and the "song couldn't be played" toast in the background -->
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <!-- Home's now-playing card reads the PrismMusic session (signature|privileged) -->
+    <uses-permission android:name="android.permission.MEDIA_CONTENT_CONTROL" />
+    <!-- Prism Files: full file access on internal storage and USB volumes (browse, copy, delete), as XMExplorer had
+         through the system uid. signature|appop|preinstalled: the appop is set to allow at every boot by
+         chroma-probe.sh (appops set org.prism.projector MANAGE_EXTERNAL_STORAGE allow). -->
+    <uses-permission android:name="android.permission.MANAGE_EXTERNAL_STORAGE" />
+    <!-- Prism Files: an APK opens in the system package installer (signature|appop) -->
+    <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
+
+    <!-- normal (install time) -->
+    <!-- The shutdown timer service runs in the foreground while a timer counts -->
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <uses-permission android:name="android.permission.ACCESS_WIFI_STATE" />
+    <uses-permission android:name="android.permission.CHANGE_WIFI_STATE" />
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+    <!-- Network > Network Diagnosis: VAVA's ping (sockets need it); the update check (OtaHttp: HTTPS to GitHub's
+         release hosts only, About > Check for Updates and the daily OtaCheckJob). -->
+    <uses-permission android:name="android.permission.INTERNET" />
+    <!-- Bluetooth before Android 12 (ignored on 13) -->
+    <uses-permission android:name="android.permission.BLUETOOTH" android:maxSdkVersion="30" />
+    <uses-permission android:name="android.permission.BLUETOOTH_ADMIN" android:maxSdkVersion="30" />
+    <!-- Input cards for other home screens (InputCardsReceiver): one sync at boot -->
+    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
+
+    <!-- Package visibility: Personalization's "Amazon Alexa" row (does its app exist?). The shutdown timer is Prism's
+         own ShutdownTimerService, so it needs none. -->
+    <queries>
+        <intent><action android:name="com.zeasn.avscore.action.AVS_SETTING" /></intent>
+        <!-- First setup: is the Alexa sign-in there (the Alexa step is shown only then) -->
+        <intent><action android:name="com.zeasn.avscore.action.AVS_LOGIN" /></intent>
+        <!-- Prism Home: the launchable apps of the Apps row, and the Tools targets (Aptoide TV, VAVA's store) -->
+        <intent><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LEANBACK_LAUNCHER" /></intent>
+        <intent><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /></intent>
+        <package android:name="cm.aptoidetv.pt" />
+        <package android:name="cn.zeasn.sunvalley.mtk9669.vstoresubclient" />
+        <!-- Home key: is the chosen or fallback home screen installed (HomeChoice) -->
+        <package android:name="com.spocky.projengmenu" />
+        <!-- Prism Files: who opens a document or an APK (VIEW on application/* and text/plain), -->
+        <intent><action android:name="android.intent.action.VIEW" /><data android:mimeType="application/*" /></intent>
+        <intent><action android:name="android.intent.action.VIEW" /><data android:mimeType="text/plain" /></intent>
+    </queries>
+
+    <uses-feature android:name="android.software.leanback" android:required="false" />
+    <uses-feature android:name="android.hardware.touchscreen" android:required="false" />
+
+    <application
+        android:name=".PrismApp"
+        android:label="@string/app_name"
+        android:networkSecurityConfig="@xml/network_security_config"
+        android:icon="@drawable/ic_launcher"
+        android:banner="@drawable/banner"
+        android:theme="@style/Overlay">
+
+        <!-- Android 12+: an app targeting SDK 31+ may load a vendor public library (/vendor/etc/public.libraries.txt)
+             only when it names it here. The :image process (TvConfig) needs it; without it the Image screen opens with
+             TvConfig closed, as on a device that lacks the library. -->
+        <uses-native-library android:name="libcom_mediatek_twoworlds_tv_jni.so" android:required="false"/>
+
+        <activity android:name=".MainActivity" android:exported="true" android:screenOrientation="landscape" android:configChanges="keyboard|keyboardHidden|navigation">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+                <category android:name="android.intent.category.LEANBACK_LAUNCHER" />
+            </intent-filter>
+        </activity>
+
+        <!-- Started by tools/projector-check.sh and crawl-vava.py (adb shell am start -n org.prism.projector/.StatusActivity):
+             the shell holds WRITE_SECURE_SETTINGS, other apps do not -->
+        <activity android:name=".StatusActivity" android:exported="true" android:screenOrientation="landscape"
+            android:permission="android.permission.WRITE_SECURE_SETTINGS" android:configChanges="keyboard|keyboardHidden|navigation"/>
+
+        <!-- The projection screen: only our Image menu opens it. singleTop, not singleTask: it stays in the Image menu's
+             task, also when LiveTV's HDMI MENU opened that menu in its own task (singleTask would move it to the default
+             task, on top of any Prism menu left there). -->
+        <activity android:name=".ProjectionActivity" android:exported="false" android:launchMode="singleTop"
+            android:screenOrientation="landscape" android:configChanges="keyboard|keyboardHidden|navigation"/>
+
+        <!-- Test hook (tools/projector-check.sh): am start -n org.prism.projector/.ProjectionHook with extra "mode" (int)
+             or "undo" (boolean). Only holders of WRITE_SECURE_SETTINGS (adb shell) can start it; the screen reads
+             the extras only when it was started through this alias. -->
+        <activity-alias android:name=".ProjectionHook" android:targetActivity=".ProjectionActivity"
+            android:exported="true" android:permission="android.permission.WRITE_SECURE_SETTINGS" />
+
+        <!-- The remote pairing overlay: MediaTek's AutoPair (uid system, compat AutoPairHook) starts it where it would add
+             its own window. BLUETOOTH_PRIVILEGED: the system uid passes every component permission check, ordinary apps
+             cannot start it. Its own task (affinity), out of recents, translucent (Overlay theme). -->
+        <activity android:name=".RemotePairActivity" android:exported="true"
+            android:permission="android.permission.BLUETOOTH_PRIVILEGED" android:launchMode="singleTask"
+            android:taskAffinity="org.prism.projector.remote" android:excludeFromRecents="true"
+            android:screenOrientation="landscape" android:theme="@style/Overlay" android:configChanges="keyboard|keyboardHidden|navigation"/>
+
+        <!-- Test hook (tools/projector-check.sh): am start -n org.prism.projector/.RemotePairHook with the string extra
+             "fake" (comma list of pairing,acl,bonding,bonded,hid,none,timeout) feeds the overlay instead of Bluetooth;
+             Retry then sends nothing. Same protection as .ProjectionHook: WRITE_SECURE_SETTINGS holders only (adb
+             shell); the screen reads the extra only when it was started through this alias. -->
+        <activity-alias android:name=".RemotePairHook" android:targetActivity=".RemotePairActivity"
+            android:exported="true" android:permission="android.permission.WRITE_SECURE_SETTINGS" />
+
+        <!-- The electronic focus screen: our Image menu, the first setup and LiveTV's HDMI MENU (hook-livetv.py, a
+             NEW_TASK start from uid 1000) open it. Own affinity, singleTop (not singleTask): opened from our menu it
+             stays in the menu's task (Back returns to the Image menu, the settings key closes both); a NEW_TASK start
+             from LiveTV gets its own task, so Back returns to LiveTV. As singleTask with the default affinity, a start
+             from LiveTV landed on top of a Prism menu task left in the background, and Back then showed that menu. -->
+        <activity android:name=".FocusActivity" android:exported="false" android:launchMode="singleTop"
+            android:taskAffinity="org.prism.projector.focus" android:excludeFromRecents="true"
+            android:screenOrientation="landscape" android:configChanges="keyboard|keyboardHidden|navigation"/>
+
+        <!-- Test hook (tools/projector-check.sh stage3 focus): am start -n org.prism.projector/.FocusHook with extra
+             "steps" (int, -20..20) or "undo" (boolean). Same protection as .ProjectionHook: WRITE_SECURE_SETTINGS
+             holders only (adb shell); the screen reads the extras only when it was started through this alias. -->
+        <activity-alias android:name=".FocusHook" android:targetActivity=".FocusActivity"
+            android:exported="true" android:permission="android.permission.WRITE_SECURE_SETTINGS" />
+
+        <!-- The keystone screen: opaque white (theme Keystone) so the picture's edges show. Opened by our Image menu, the
+             first setup and LiveTV's HDMI MENU: own affinity and singleTop for the same reason as FocusActivity. -->
+        <activity android:name=".KeystoneActivity" android:exported="false" android:launchMode="singleTop"
+            android:taskAffinity="org.prism.projector.keystone" android:excludeFromRecents="true"
+            android:screenOrientation="landscape" android:theme="@style/Keystone" android:configChanges="keyboard|keyboardHidden|navigation"/>
+
+        <!-- Test hook (tools/projector-check.sh stage3 keystone): am start -n org.prism.projector/.KeystoneHook with
+             extra "set" (string, 18 values), "point"/"key"/"presses", "reset" or "read" (booleans). Same protection
+             as .ProjectionHook: WRITE_SECURE_SETTINGS holders only (adb shell); the screen reads the extras only when
+             it was started through this alias. -->
+        <activity-alias android:name=".KeystoneHook" android:targetActivity=".KeystoneActivity"
+            android:exported="true" android:permission="android.permission.WRITE_SECURE_SETTINGS" />
+
+        <!-- The light screen (Light Source Settings: mode picker and brightness slider): only our own menu opens it.
+             No intent filter: VAVA's TEMP_WARNING stays with ProjectorSettings' TempWarningActivity. -->
+        <!-- Also started by LiveTV's HDMI MENU (compat hook-livetv.py, NEW_TASK from uid 1000): own affinity and singleTop,
+             like FocusActivity. From our menus it stays in the caller's task; from LiveTV it gets its own task, so Back
+             returns to LiveTV and never to a Prism menu left in the background of the default task. -->
+        <activity android:name=".LightActivity" android:exported="false" android:launchMode="singleTop"
+            android:taskAffinity="org.prism.projector.light" android:excludeFromRecents="true"
+            android:screenOrientation="landscape" android:configChanges="keyboard|keyboardHidden|navigation"/>
+
+        <!-- Test hook (tools/projector-check.sh stage3 light): am start -n org.prism.projector/.LightHook with extra
+             "model" (int 0..2: OK on that mode tile) or "brightness" (int 1..10: the slider, sent at once).
+             Same protection as .ProjectionHook: WRITE_SECURE_SETTINGS holders only (adb shell); the screen reads the
+             extras only when it was started through this alias. -->
+        <activity-alias android:name=".LightHook" android:targetActivity=".LightActivity"
+            android:exported="true" android:permission="android.permission.WRITE_SECURE_SETTINGS" />
+
+        <!-- VAVA's Image menu (Task 11). Its own process: it loads MediaTek's TV library (TvConfig), whose problems
+             must not take the main menu with them. Only our own menu opens it. -->
+        <!-- Also started by LiveTV's HDMI MENU (compat hook-livetv.py, NEW_TASK from uid 1000): own affinity and singleTop,
+             like FocusActivity. From our menus it stays in the caller's task; from LiveTV it gets its own task, so Back
+             returns to LiveTV and never to a Prism menu left in the background of the default task. -->
+        <activity android:name=".ImageActivity" android:exported="false" android:launchMode="singleTop"
+            android:taskAffinity="org.prism.projector.image" android:excludeFromRecents="true"
+            android:process=":image" android:screenOrientation="landscape" android:configChanges="keyboard|keyboardHidden|navigation"/>
+
+        <!-- Test hook (tools/projector-check.sh stage3 image): am start -n org.prism.projector/.ImageHook with
+             "tv" or "global" (key) + "value" (int), "undo" or "status" (boolean). Same protection as .ProjectionHook:
+             WRITE_SECURE_SETTINGS holders only (adb shell); the screen reads the extras only through this alias. -->
+        <activity-alias android:name=".ImageHook" android:targetActivity=".ImageActivity"
+            android:exported="true" android:permission="android.permission.WRITE_SECURE_SETTINGS" />
+
+        <!-- The Audio menu and its screens: only our own menu opens them -->
+        <activity android:name=".AudioActivity" android:exported="false" android:launchMode="singleTask"
+            android:screenOrientation="landscape" android:configChanges="keyboard|keyboardHidden|navigation"/>
+        <!-- Also started by LiveTV's HDMI MENU (compat hook-livetv.py, NEW_TASK from uid 1000): own affinity and singleTop,
+             like FocusActivity. From our menus it stays in the caller's task; from LiveTV it gets its own task, so Back
+             returns to LiveTV and never to a Prism menu left in the background of the default task. -->
+        <activity android:name=".AudioOptionsActivity" android:exported="false" android:launchMode="singleTop"
+            android:taskAffinity="org.prism.projector.audiobar" android:excludeFromRecents="true"
+            android:screenOrientation="landscape" android:configChanges="keyboard|keyboardHidden|navigation"/>
+        <activity android:name=".AudioOutputModeActivity" android:exported="false" android:launchMode="singleTask"
+            android:screenOrientation="landscape" android:configChanges="keyboard|keyboardHidden|navigation"/>
+        <activity android:name=".AudioSyncActivity" android:exported="false" android:launchMode="singleTask"
+            android:screenOrientation="landscape" android:configChanges="keyboard|keyboardHidden|navigation"/>
+
+        <!-- Test hooks (tools/projector-check.sh stage3 audio), WRITE_SECURE_SETTINGS holders only (adb shell); the
+             screens read the extras only when started through these aliases. .AudioHook: menu + status line,
+             "reset"/"undo" (boolean). .AudioModeHook: "style" (int) or "undo". .AudioDeviceHook: "device" (int) or
+             "undo". .AudioSyncHook: "sync" (int) or "undo". -->
+        <activity-alias android:name=".AudioHook" android:targetActivity=".AudioActivity"
+            android:exported="true" android:permission="android.permission.WRITE_SECURE_SETTINGS" />
+        <activity-alias android:name=".AudioModeHook" android:targetActivity=".AudioOptionsActivity"
+            android:exported="true" android:permission="android.permission.WRITE_SECURE_SETTINGS" />
+        <activity-alias android:name=".AudioDeviceHook" android:targetActivity=".AudioOptionsActivity"
+            android:exported="true" android:permission="android.permission.WRITE_SECURE_SETTINGS" />
+        <activity-alias android:name=".AudioSyncHook" android:targetActivity=".AudioSyncActivity"
+            android:exported="true" android:permission="android.permission.WRITE_SECURE_SETTINGS" />
+
+        <!-- The network menu and its screens: only our own menu opens them -->
+        <activity android:name=".NetworkActivity" android:exported="false" android:launchMode="singleTask"
+            android:screenOrientation="landscape" android:configChanges="keyboard|keyboardHidden|navigation"/>
+        <activity android:name=".NetworkWifiActivity" android:exported="false" android:screenOrientation="landscape" android:configChanges="keyboard|keyboardHidden|navigation"/>
+        <activity android:name=".NetworkPasswordActivity" android:exported="false" android:screenOrientation="landscape"
+            android:windowSoftInputMode="adjustNothing|stateHidden" android:configChanges="keyboard|keyboardHidden|navigation"/>
+        <activity android:name=".NetworkIpActivity" android:exported="false" android:screenOrientation="landscape" android:configChanges="keyboard|keyboardHidden|navigation"/>
+        <activity android:name=".NetworkAddressActivity" android:exported="false" android:screenOrientation="landscape" android:configChanges="keyboard|keyboardHidden|navigation"/>
+        <activity android:name=".NetworkDiagnosisActivity" android:exported="false" android:screenOrientation="landscape" android:configChanges="keyboard|keyboardHidden|navigation"/>
+
+        <!-- Test hook (tools/projector-check.sh stage3 network): am start -n org.prism.projector/.NetworkHook with extra
+             "screen" (wifi | wired | diagnosis). READ ONLY: it opens screens and logs status lines, it never writes
+             (adb runs over this Wi-Fi). Same protection as the other hooks: WRITE_SECURE_SETTINGS holders only. -->
+        <activity-alias android:name=".NetworkHook" android:targetActivity=".NetworkActivity"
+            android:exported="true" android:permission="android.permission.WRITE_SECURE_SETTINGS" />
+
+        <!-- The Bluetooth menu (VAVA BlueToothFragment), its Connection Mode and Device Management screens and the
+             incoming pairing request screen: only our own menu opens them -->
+        <activity android:name=".BluetoothActivity" android:exported="false" android:launchMode="singleTask"
+            android:screenOrientation="landscape" android:configChanges="keyboard|keyboardHidden|navigation"/>
+        <activity android:name=".BluetoothModeActivity" android:exported="false" android:launchMode="singleTask"
+            android:screenOrientation="landscape" android:configChanges="keyboard|keyboardHidden|navigation"/>
+        <activity android:name=".BluetoothDevicesActivity" android:exported="false" android:launchMode="singleTask"
+            android:screenOrientation="landscape" android:configChanges="keyboard|keyboardHidden|navigation"/>
+        <activity android:name=".BluetoothPairingActivity" android:exported="false" android:excludeFromRecents="true"
+            android:screenOrientation="landscape" android:configChanges="keyboard|keyboardHidden|navigation"/>
+
+        <!-- READ-ONLY test hooks (tools/projector-check.sh stage3 bluetooth): open the screen and log one
+             "bluetooth status" line. They take no write extra on purpose: the remote is Bluetooth. Same protection
+             as .FocusHook: WRITE_SECURE_SETTINGS holders only (adb shell). -->
+        <activity-alias android:name=".BluetoothHook" android:targetActivity=".BluetoothActivity"
+            android:exported="true" android:permission="android.permission.WRITE_SECURE_SETTINGS" />
+        <activity-alias android:name=".BluetoothModeHook" android:targetActivity=".BluetoothModeActivity"
+            android:exported="true" android:permission="android.permission.WRITE_SECURE_SETTINGS" />
+        <activity-alias android:name=".BluetoothDevicesHook" android:targetActivity=".BluetoothDevicesActivity"
+            android:exported="true" android:permission="android.permission.WRITE_SECURE_SETTINGS" />
+
+        <!-- Personalization (VAVA's menu of that name): only our own menu opens the screens. The *Hook aliases are the
+             test hooks of tools/projector-check.sh stage3 personalization (WRITE_SECURE_SETTINGS holders only, extras
+             read only when started through the alias): .KeyToneHook (int extra keytone 0 or 1, or boolean undo),
+             .ScreensaverHook (int extra position, or undo), .TimedHook (int extra index 0 to 4, or undo); a boolean
+             extra force writes even when the value is equal. -->
+        <activity android:name=".PersonalizationActivity" android:exported="false" android:launchMode="singleTask"
+            android:screenOrientation="landscape" android:configChanges="keyboard|keyboardHidden|navigation"/>
+        <!-- Interface choice: exported so VAVA Settings' Interface item (compat SettingsHook) can open it; HomeForwarder asks
+             it after the first setup (extra first). It writes the choice and runs the Projectivy / Aptoide TV downloads
+             itself (HomeDownloads). -->
+        <activity android:name=".PersonalizationInterfaceActivity" android:exported="true"
+            android:taskAffinity="org.prism.projector.interface" android:excludeFromRecents="true" android:screenOrientation="landscape" android:configChanges="keyboard|keyboardHidden|navigation"/>
+        <activity-alias android:name=".KeyToneHook" android:targetActivity=".PersonalizationActivity"
+            android:exported="true" android:permission="android.permission.WRITE_SECURE_SETTINGS" />
+        <activity android:name=".PersonalizationScreensaverActivity" android:exported="false" android:launchMode="singleTask"
+            android:screenOrientation="landscape" android:configChanges="keyboard|keyboardHidden|navigation"/>
+        <activity-alias android:name=".ScreensaverHook" android:targetActivity=".PersonalizationScreensaverActivity"
+            android:exported="true" android:permission="android.permission.WRITE_SECURE_SETTINGS" />
+        <activity android:name=".PersonalizationTimedActivity" android:exported="false" android:launchMode="singleTask"
+            android:screenOrientation="landscape" android:configChanges="keyboard|keyboardHidden|navigation"/>
+        <activity-alias android:name=".TimedHook" android:targetActivity=".PersonalizationTimedActivity"
+            android:exported="true" android:permission="android.permission.WRITE_SECURE_SETTINGS" />
+
+        <!-- Prism's own shutdown timer (VAVA PowerMenu TimerService): extra "timer-service" 0..3 on the action
+             org.prism.projector.action.TIMER; started by component from General > Shutdown timer only; it shows the 10 s warning window itself -->
+        <service android:name=".ShutdownTimerService" android:exported="false" />
+        <!-- The HDMI source on screen went to sleep: the 60 s warning before turning off. Started by the system
+             (HdmiCecLocalDeviceTv); DEVICE_POWER (signature|role): no installed app can start it. -->
+        <service android:name=".SourceStandbyService" android:exported="true"
+            android:permission="android.permission.DEVICE_POWER" />
+        <!-- Daily update check (GitHub channel release ota-stable, ota.json + signature): periodic 24 h on Wi-Fi/Ethernet, persisted;
+             scheduled by TimerBootReceiver at boot and by the Settings switch. Only the system binds it. -->
+        <service android:name=".OtaCheckJob" android:exported="false"
+            android:permission="android.permission.BIND_JOB_SERVICE" />
+        <!-- Downloads a verified update (resume, sha256, space check); only Prism starts it. -->
+        <!-- After an update's restart: the one-time notice of its result (scheduled at boot); only the system binds it. -->
+        <service android:name=".OtaResultNoticeJob" android:exported="false"
+            android:permission="android.permission.BIND_JOB_SERVICE" />
+        <!-- The first start after MBOOT wrote an update or a rollback: the cool-down's fan hold until the projector is
+             cool (scheduled at boot); only the system binds it. -->
+        <service android:name=".OtaBootCoolJob" android:exported="false"
+            android:permission="android.permission.BIND_JOB_SERVICE" />
+        <service android:name=".OtaDownloadService" android:exported="false"
+            android:foregroundServiceType="dataSync" />
+        <!-- At boot: closes a shutdown timer stored before this start (power cut), never a power call; schedules the daily
+             update check (OtaCheckJob). Not exported:
+             BOOT_COMPLETED comes from the system uid, which reaches it; no other app can. -->
+        <!-- LOCKED_BOOT_COMPLETED: only asks for OtaBootCoolJob early (no storage, no hardware). Direct-boot aware so the
+             system delivers it before the user unlock; the job itself is not (it runs once unlocked). -->
+        <receiver android:name=".BootCoolEarlyReceiver" android:exported="false" android:directBootAware="true">
+            <intent-filter>
+                <action android:name="android.intent.action.LOCKED_BOOT_COMPLETED" />
+            </intent-filter>
+        </receiver>
+        <receiver android:name=".TimerBootReceiver" android:exported="false">
+            <intent-filter>
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+            </intent-filter>
+        </receiver>
+
+        <!-- VAVA's General menu: only our own menu opens it -->
+        <activity android:name=".GeneralActivity" android:exported="false" android:launchMode="singleTask"
+            android:screenOrientation="landscape" android:configChanges="keyboard|keyboardHidden|navigation"/>
+
+        <!-- Test hook (tools/projector-check.sh stage3 general): am start -n org.prism.projector/.GeneralHook with
+             extras "set" (string) + "value" (int) or "zone" (string), "undo" or "status" (boolean). Same protection
+             as .ProjectionHook: WRITE_SECURE_SETTINGS holders only (adb shell); extras are read only through it. -->
+        <activity-alias android:name=".GeneralHook" android:targetActivity=".GeneralActivity"
+            android:exported="true" android:permission="android.permission.WRITE_SECURE_SETTINGS" />
+
+        <!-- About menu (VAVA's About): our menu opens AboutActivity; it opens the other screens. Hooks for
+             tools/projector-check.sh stage3 about: .AboutHook opens the menu (read only), .AboutNameHook the device
+             name screen, .AboutUpdateHook/.AboutDisclaimerHook/.AboutHelpHook those screens (read only) with extra "name" (string) or "undo" (boolean); WRITE_SECURE_SETTINGS holders only. -->
+        <activity android:name=".AboutActivity" android:exported="false" android:launchMode="singleTask"
+            android:screenOrientation="landscape" android:configChanges="keyboard|keyboardHidden|navigation"/>
+        <activity-alias android:name=".AboutHook" android:targetActivity=".AboutActivity"
+            android:exported="true" android:permission="android.permission.WRITE_SECURE_SETTINGS" />
+        <!-- Settings > Toolbox (Prism's eighth top row, every build): developer options, network debugging -->
+        <activity android:name=".ToolboxActivity" android:exported="false" android:launchMode="singleTask"
+            android:screenOrientation="landscape" android:configChanges="keyboard|keyboardHidden|navigation"/>
+        <activity-alias android:name=".ToolboxHook" android:targetActivity=".ToolboxActivity"
+            android:exported="true" android:permission="android.permission.WRITE_SECURE_SETTINGS" />
+        <activity android:name=".AboutNameActivity" android:exported="false" android:launchMode="singleTask"
+            android:screenOrientation="landscape" android:windowSoftInputMode="stateAlwaysHidden|adjustPan" android:configChanges="keyboard|keyboardHidden|navigation"/>
+        <activity-alias android:name=".AboutNameHook" android:targetActivity=".AboutNameActivity"
+            android:exported="true" android:permission="android.permission.WRITE_SECURE_SETTINGS" />
+        <activity android:name=".AboutUpdateActivity" android:exported="false" android:screenOrientation="landscape" android:configChanges="keyboard|keyboardHidden|navigation"/>
+        <activity-alias android:name=".AboutUpdateHook" android:targetActivity=".AboutUpdateActivity"
+            android:exported="true" android:permission="android.permission.WRITE_SECURE_SETTINGS" />
+        <activity android:name=".AboutDisclaimerActivity" android:exported="false" android:screenOrientation="landscape" android:configChanges="keyboard|keyboardHidden|navigation"/>
+        <activity-alias android:name=".AboutDisclaimerHook" android:targetActivity=".AboutDisclaimerActivity"
+            android:exported="true" android:permission="android.permission.WRITE_SECURE_SETTINGS" />
+        <activity android:name=".AboutHelpActivity" android:exported="false" android:screenOrientation="landscape" android:configChanges="keyboard|keyboardHidden|navigation"/>
+        <activity-alias android:name=".AboutHelpHook" android:targetActivity=".AboutHelpActivity"
+            android:exported="true" android:permission="android.permission.WRITE_SECURE_SETTINGS" />
+
+        <!-- VAVA's input bar (LiveTV InputsPanelActivity), drawn by us. The action com.android.tv.action.VIEW_INPUTS
+             (extra int showSourceId) is on the alias .InputsBar, priority 1 (LiveTV's is 0), ENABLED: every caller that
+             sends the action without a package (Launcher6, SmcHdmiManager.jumpToInputSource, SmcService auto-switch)
+             reaches our bar. LiveTV's own source key and TV menu entry send it with setPackage(LiveTV); they
+             reach us only through the LiveTV compat hook that drops that setPackage (if Prism is missing, LiveTV's bar
+             still answers). singleInstance, out of recents; the theme (Overlay) is translucent with no dim and no
+             window animation. -->
+        <activity android:name=".InputsActivity" android:exported="true" android:launchMode="singleInstance"
+            android:excludeFromRecents="true" android:screenOrientation="landscape" android:configChanges="keyboard|keyboardHidden|navigation"/>
+        <activity-alias android:name=".InputsBar" android:targetActivity=".InputsActivity"
+            android:exported="true">
+            <intent-filter android:priority="1">
+                <action android:name="com.android.tv.action.VIEW_INPUTS" />
+                <category android:name="android.intent.category.DEFAULT" />
+            </intent-filter>
+        </activity-alias>
+
+        <!-- Test hook (tools/projector-check.sh stage3 inputs read | switch): am start -n org.prism.projector/.InputsHook with
+             extra "status" (boolean): logs each bar input's TIF state and general_last_channel and opens nothing;
+             extra "pick" (int N): the same path as OK on tile N (writes general_last_channel and switches, or only
+             closes when N is playing and TV is on top); extra "undo" (boolean): puts general_last_channel back.
+             WRITE_SECURE_SETTINGS holders only (adb shell); the screen reads the extra only through this alias. -->
+        <activity-alias android:name=".InputsHook" android:targetActivity=".InputsActivity"
+            android:exported="true" android:permission="android.permission.WRITE_SECURE_SETTINGS" />
+
+        <!-- VAVA's power menu (PowerMenu MainActivity), drawn by us: Turn Off Screen / Timed Shutdown / Turn Off. Started by
+             the framework's power key handling (not exported, no intent filter), out of recents, translucent window
+             (the Overlay theme: the opaque #2C2C2C is the root view). -->
+        <activity android:name=".PowerMenuActivity" android:exported="false" android:launchMode="singleTask"
+            android:taskAffinity="org.prism.projector.power" android:excludeFromRecents="true" android:screenOrientation="landscape" android:theme="@style/Overlay" android:configChanges="keyboard|keyboardHidden|navigation"/>
+
+        <!-- Test hook (tools/projector-check.sh stage3 power): am start -n org.prism.projector/.PowerMenuHook with extras
+             "read" (boolean: log the state, stay open, write nothing, power_state included), "tile" (int 0 Turn Off Screen,
+             1 Timed Shutdown, 2 Turn Off: refused unless "confirm_off" is true AND Settings.Global prism_power_off_armed
+             is "1"), "timer" (int row 0..5) with "start_ms" (long) and "dry_run" (boolean: sets Settings.Global
+             prism_power_dry_run = 1), "cancel" (boolean). WRITE_SECURE_SETTINGS holders only (adb shell); the screen
+             reads the extras only through this alias. -->
+        <activity-alias android:name=".PowerMenuHook" android:targetActivity=".PowerMenuActivity"
+            android:exported="true" android:permission="android.permission.WRITE_SECURE_SETTINGS" />
+        <!-- Home: VAVA's ProjectorSettings HomeActivity has a HOME filter of priority 1; this one has 2, so it wins and
+             nothing of VAVA's is disabled. Once per boot it jumps to the input chosen for power-on (BootInput), else
+             it passes Home on to .HomeForwarder. -->
+        <activity android:name=".BootHomeActivity" android:exported="true"
+            android:theme="@android:style/Theme.Translucent.NoTitleBar"
+            android:excludeFromRecents="true" android:noHistory="true" android:configChanges="keyboard|keyboardHidden|navigation">
+            <intent-filter android:priority="2">
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.HOME" />
+                <category android:name="android.intent.category.DEFAULT" />
+            </intent-filter>
+        </activity>
+
+        <!-- Opens the home screen chosen in Interface (moved from VavaMenu): BootHomeActivity passes Home here, and VAVA's
+             patched ProjectorSettings home stub starts it by name (patch-vava-apks.sh). Exported with no permission, as
+             VavaMenu's was: it only opens the home screen already chosen. No UI. -->
+        <!-- taskAffinity "": a NEW_TASK start never brings forward the default task, where a Prism menu may wait. -->
+        <activity android:name=".HomeForwarder" android:exported="true" android:taskAffinity=""
+            android:theme="@android:style/Theme.NoDisplay" android:excludeFromRecents="true"
+            android:noHistory="true" android:configChanges="keyboard|keyboardHidden|navigation"/>
+
+        <!-- Recent apps (moved from VavaMenu): the frameworks patch (PhoneWindowManager) sends this action to this package
+             when Home is pressed twice. -->
+        <activity android:name=".RecentsActivity" android:exported="true" android:taskAffinity="org.prism.projector.recents"
+            android:excludeFromRecents="true" android:launchMode="singleTask" android:screenOrientation="landscape"
+            android:theme="@style/Overlay" android:configChanges="keyboard|keyboardHidden|navigation">
+            <intent-filter>
+                <action android:name="org.prism.projector.RECENTS" />
+                <category android:name="android.intent.category.DEFAULT" />
+            </intent-filter>
+        </activity>
+
+        <!-- Tiles for other home screens (Projectivy), moved from VavaMenu: Help, All apps and one card per input.
+             Prism Home never lists them (HomeApps.EXCLUDED has org.prism.projector). Each input has a plain card and a
+             "connected" card (green mark), exactly one enabled: InputCardsReceiver swaps them (core InputCards:
+             connected = TIF state 0) on VAVA's android.smc.action.HDMI_PLUGGED (implicit, allowed by
+             etc/sysconfig-prism.xml), at BOOT_COMPLETED and at every Home press (HomeForwarder). The input cards open
+             InputTileActivity (meta-data "input" = VAVA's input number), the same switch as Prism Home's input tiles.
+             Help and All apps are empty subclasses of AboutHelpActivity / HomeAllAppsActivity, not aliases: an alias takes
+             its target's task affinity, so the tile could open on top of a Prism settings or Prism Home task and Back would
+             land there. Each has its own affinity, so Back from it returns to the launcher. -->
+        <activity android:name=".TileHelpActivity" android:exported="true" android:screenOrientation="landscape"
+            android:taskAffinity="org.prism.projector.tile.help"
+            android:label="@string/home_help" android:icon="@drawable/tile_ic_help" android:banner="@drawable/tile_banner_help" android:configChanges="keyboard|keyboardHidden|navigation">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+                <category android:name="android.intent.category.LEANBACK_LAUNCHER" />
+            </intent-filter>
+        </activity>
+        <activity android:name=".TileAppsActivity" android:exported="true" android:stateNotNeeded="true"
+            android:configChanges="mcc|mnc|keyboard|keyboardHidden|navigation|orientation|screenLayout|screenSize"
+            android:screenOrientation="landscape" android:theme="@style/Home"
+            android:taskAffinity="org.prism.projector.tile.apps"
+            android:label="@string/home_all_apps" android:icon="@drawable/tile_ic_apps" android:banner="@drawable/tile_banner_apps">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+                <category android:name="android.intent.category.LEANBACK_LAUNCHER" />
+            </intent-filter>
+        </activity>
+        <!-- taskAffinity "": a launcher's NEW_TASK start never brings forward the default task (a Prism menu left there). -->
+        <activity android:name=".InputTileActivity" android:exported="false" android:taskAffinity=""
+            android:theme="@android:style/Theme.NoDisplay" android:excludeFromRecents="true" android:noHistory="true" android:configChanges="keyboard|keyboardHidden|navigation"/>
+        <activity-alias android:name=".TileHdmi1" android:targetActivity=".InputTileActivity" android:exported="true"
+            android:label="@string/tile_hdmi1" android:icon="@drawable/tile_ic_hdmi1" android:banner="@drawable/tile_banner_hdmi1">
+            <meta-data android:name="input" android:value="7" />
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+                <category android:name="android.intent.category.LEANBACK_LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".TileHdmi1On" android:enabled="false" android:targetActivity=".InputTileActivity" android:exported="true"
+            android:label="@string/tile_hdmi1_on" android:icon="@drawable/tile_ic_hdmi1_on" android:banner="@drawable/tile_banner_hdmi1_on">
+            <meta-data android:name="input" android:value="7" />
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+                <category android:name="android.intent.category.LEANBACK_LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".TileHdmi2" android:targetActivity=".InputTileActivity" android:exported="true"
+            android:label="@string/tile_hdmi2" android:icon="@drawable/tile_ic_hdmi2" android:banner="@drawable/tile_banner_hdmi2">
+            <meta-data android:name="input" android:value="6" />
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+                <category android:name="android.intent.category.LEANBACK_LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".TileHdmi2On" android:enabled="false" android:targetActivity=".InputTileActivity" android:exported="true"
+            android:label="@string/tile_hdmi2_on" android:icon="@drawable/tile_ic_hdmi2_on" android:banner="@drawable/tile_banner_hdmi2_on">
+            <meta-data android:name="input" android:value="6" />
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+                <category android:name="android.intent.category.LEANBACK_LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".TileHdmi3" android:targetActivity=".InputTileActivity" android:exported="true"
+            android:label="@string/tile_hdmi3" android:icon="@drawable/tile_ic_hdmi3" android:banner="@drawable/tile_banner_hdmi3">
+            <meta-data android:name="input" android:value="5" />
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+                <category android:name="android.intent.category.LEANBACK_LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".TileHdmi3On" android:enabled="false" android:targetActivity=".InputTileActivity" android:exported="true"
+            android:label="@string/tile_hdmi3_on" android:icon="@drawable/tile_ic_hdmi3_on" android:banner="@drawable/tile_banner_hdmi3_on">
+            <meta-data android:name="input" android:value="5" />
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+                <category android:name="android.intent.category.LEANBACK_LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".TileAv" android:targetActivity=".InputTileActivity" android:exported="true"
+            android:label="@string/tile_av" android:icon="@drawable/tile_ic_av" android:banner="@drawable/tile_banner_av">
+            <meta-data android:name="input" android:value="2" />
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+                <category android:name="android.intent.category.LEANBACK_LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".TileAvOn" android:enabled="false" android:targetActivity=".InputTileActivity" android:exported="true"
+            android:label="@string/tile_av_on" android:icon="@drawable/tile_ic_av_on" android:banner="@drawable/tile_banner_av_on">
+            <meta-data android:name="input" android:value="2" />
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+                <category android:name="android.intent.category.LEANBACK_LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <receiver android:name=".InputCardsReceiver" android:exported="true">
+            <intent-filter>
+                <action android:name="android.smc.action.HDMI_PLUGGED" />
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+            </intent-filter>
+        </receiver>
+
+        <!-- First setup (replaces VAVA's GFBootWizard): HOME activity of priority 3, above BootHomeActivity (2) and VAVA's
+             wizard (2). Shipped DISABLED; the system image enables it only while the setup is not done, and it disables
+             itself at the end. Landscape, own task, out of recents. -->
+        <activity android:name=".SetupActivity" android:enabled="false" android:exported="true"
+            android:launchMode="singleTask" android:excludeFromRecents="true" android:screenOrientation="landscape"
+            android:stateNotNeeded="true" android:theme="@style/Home"
+            android:windowSoftInputMode="adjustNothing|stateHidden" android:configChanges="keyboard|keyboardHidden|navigation">
+            <intent-filter android:priority="3">
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.HOME" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.SETUP_WIZARD" />
+            </intent-filter>
+        </activity>
+
+        <!-- Setup's Complete starts this service (startService, fire-and-forget) in the :image process (the only one that loads
+             MediaTek's TV library, about 10 s on a cold start) for the one write g_time__dt_sync_with_ts=0; it logs the result
+             and stops itself. Not exported, not bindable. -->
+        <service android:name=".SetupTvService" android:exported="false" android:process=":image" />
+
+        <!-- Test hook (Task 3 device checks): am start -n org.prism.projector/.SetupHook with the boolean extra dry_run. With dry_run
+             every Complete write and the self-disable are only logged ("setup dry ..."); prism_setup_done,
+             device_provisioned and user_setup_complete are never written, the language may change; the string extra remote_look
+             (searching, paired or failed) only draws that state of the Remote step; dry_step (a step name) seeds the dry run's saved step,
+             net_look (sample, off, empty or connecting) draws the Network step from sample data, writing nothing. WRITE_SECURE_SETTINGS
+             holders only (adb shell), as .BootInputHook; the extra is read only through this alias. -->
+        <activity-alias android:name=".SetupHook" android:targetActivity=".SetupActivity"
+            android:exported="true" android:permission="android.permission.WRITE_SECURE_SETTINGS" />
+
+        <!-- Prism Home: full-screen page (theme Home, not Overlay). No HOME category (BootHomeActivity stays the only
+             Prism HOME filter and starts it), exported without permission, reads no extras; singleTask in its own task
+             affinity so it never lands in a Settings task, stateNotNeeded, out of recents. -->
+        <activity android:name=".HomeActivity" android:exported="true" android:launchMode="singleTask"
+            android:configChanges="mcc|mnc|keyboard|keyboardHidden|navigation|orientation|screenLayout|screenSize"
+            android:stateNotNeeded="true" android:excludeFromRecents="true" android:screenOrientation="landscape"
+            android:taskAffinity="org.prism.projector.home" android:theme="@style/Home" />
+
+        <!-- Prism Home's "All apps" grid: started only by HomeActivity, same task as Home so Back returns to it.
+             configChanges (Home, All apps and the All apps tile, as Files): a keyboard, mouse or orientation change while
+             an opened app is in front no longer relaunches the screen, which lost the focused tile on Back. -->
+        <activity android:name=".HomeAllAppsActivity" android:exported="false" android:stateNotNeeded="true"
+            android:configChanges="mcc|mnc|keyboard|keyboardHidden|navigation|orientation|screenLayout|screenSize"
+            android:excludeFromRecents="true" android:screenOrientation="landscape"
+            android:taskAffinity="org.prism.projector.home" android:theme="@style/Home" />
+
+        <!-- Test hook (tools/projector-check.sh): am start -n org.prism.projector/.BootInputHook with the boolean extra dry_run=true logs
+             "boot input wake=... target=..." and does nothing else (no jump, no Home, no write, not even the boot
+             marker). WRITE_SECURE_SETTINGS holders only (adb shell); the extra is read only through this alias. -->
+        <activity-alias android:name=".BootInputHook" android:targetActivity=".BootHomeActivity"
+            android:exported="true" android:permission="android.permission.WRITE_SECURE_SETTINGS" />
+
+        <!-- Prism Video (VAVA's XMVideoPlayer): full-screen player in the :media process, no launcher entry. VIEW filters as
+             VAVA's player, without the appo/* types (OpenAppoActivity takes those). configChanges = VAVA's 0x5f3. -->
+        <activity android:name=".VideoPlayerActivity" android:exported="true" android:launchMode="singleTask"
+            android:taskAffinity="org.prism.projector.video"
+            android:process=":media" android:theme="@style/Home" android:screenOrientation="landscape"
+            android:configChanges="mcc|mnc|keyboard|keyboardHidden|navigation|orientation|screenLayout|screenSize">
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:scheme="content" />
+                <data android:scheme="file" />
+                <data android:mimeType="video/*" />
+                <data android:mimeType="text/texmacs" />
+            </intent-filter>
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <action android:name="tv.intent.action.external.SCHEME_PLAY" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="http" />
+                <data android:scheme="https" />
+                <data android:scheme="rtsp" />
+                <data android:mimeType="video/mp4" />
+                <data android:mimeType="video/3gp" />
+                <data android:mimeType="video/3gpp" />
+                <data android:mimeType="video/3gpp2" />
+                <data android:mimeType="video/flv" />
+                <data android:mimeType="video/x-flv" />
+                <data android:mimeType="application/x-mpegurl" />
+                <data android:mimeType="application/vnd.apple.mpegurl" />
+            </intent-filter>
+        </activity>
+
+        <!-- Prism Music's now-playing screen: hands the URI and scope to MusicService and binds to it. VIEW filters
+             as VAVA's music player, without the appo/* types (OpenAppoActivity takes those). Own task affinity (as the
+             video player's) so a player never stays in, or clears, a Settings task; Back returns to the task below. -->
+        <activity android:name=".MusicPlayerActivity" android:exported="true" android:launchMode="singleTask"
+            android:taskAffinity="org.prism.projector.music"
+            android:process=":media" android:theme="@style/Home" android:screenOrientation="landscape"
+            android:configChanges="mcc|mnc|keyboard|keyboardHidden|navigation|orientation|screenLayout|screenSize">
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:scheme="content" />
+                <data android:scheme="file" />
+                <data android:mimeType="audio/*" />
+                <data android:mimeType="application/ogg" />
+                <data android:mimeType="application/x-ogg" />
+                <data android:mimeType="application/itunes" />
+                <data android:mimeType="application/x-flac" />
+            </intent-filter>
+        </activity>
+
+        <!-- Prism Photos' viewer (PhotoViewerActivity): one photo full screen, Left/Right through its folder or the
+             PlayScope extra. VIEW with image/* and no scheme (matches content: and file:); the appo/image types go
+             through OpenAppoActivity. Own task affinity, as the video and music players, so it never stays in, or
+             clears, a Settings task. -->
+        <activity android:name=".PhotoViewerActivity" android:exported="true" android:launchMode="singleTask"
+            android:taskAffinity="org.prism.projector.photos"
+            android:process=":media" android:theme="@style/Home" android:screenOrientation="landscape"
+            android:configChanges="mcc|mnc|keyboard|keyboardHidden|navigation|orientation|screenLayout|screenSize">
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:mimeType="image/*" />
+            </intent-filter>
+        </activity>
+
+        <!-- Prism Photos' albums (Files > Image, mockup 14): not exported; Files starts it with the volumeRoot extra.
+             The photos affinity: started with NEW_TASK it shares the viewer's task, so Back from the viewer returns to
+             it; started from Files without NEW_TASK it stays in Files' task. -->
+        <activity android:name=".PhotoAlbumsActivity" android:exported="false"
+            android:taskAffinity="org.prism.projector.photos"
+            android:process=":media" android:theme="@style/Home" android:screenOrientation="landscape"
+            android:configChanges="mcc|mnc|keyboard|keyboardHidden|navigation|orientation|screenLayout|screenSize" />
+
+        <!-- Prism Files (VAVA's XMExplorer, mockups 01 and 02): devices, then one device's categories and folders, with
+             its own Back stack. Exported with no permission (Home, the Inputs bar and LiveTV's USB entry start
+             it by name); it reads nothing from the intent. A launcher entry of its own ("Files", like VAVA's File
+             Management) for Projectivy and other app lists; Prism Home's Apps row and All apps leave org.prism.projector
+             out (HomeApps.EXCLUDED), so Files shows there only as the Tools tile. Own task affinity, as the players,
+             so it never stays in, or clears, a Settings task; the albums it starts (no NEW_TASK) stay in its task. -->
+        <activity android:name=".FilesActivity" android:exported="true" android:launchMode="singleTask"
+            android:label="@string/home_files" android:icon="@drawable/ic_files" android:banner="@drawable/banner_files"
+            android:taskAffinity="org.prism.projector.files"
+            android:process=":media" android:theme="@style/Home" android:screenOrientation="landscape"
+            android:configChanges="mcc|mnc|keyboard|keyboardHidden|navigation|orientation|screenLayout|screenSize">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+                <category android:name="android.intent.category.LEANBACK_LAUNCHER" />
+            </intent-filter>
+        </activity>
+
+        <!-- content:// URIs of files on /storage for the apps Files opens documents and APKs with. Not exported:
+             FilesActivity grants a read of one URI to the resolved target only. -->
+        <provider android:name=".MediaFileProvider" android:authorities="org.prism.projector.files"
+            android:exported="false" android:grantUriPermissions="true" android:process=":media">
+            <meta-data android:name="android.support.FILE_PROVIDER_PATHS" android:resource="@xml/media_file_paths" />
+        </provider>
+
+        <!-- Prism Music's player (MusicService): background play behind the platform MediaSession "PrismMusic", so the
+             media keys work anywhere; foreground (mediaPlayback) while playing. Started with
+             org.prism.projector.music.PLAY (data URI, PlayScope extra) and bound by the music screen. Exported only for
+             WRITE_SECURE_SETTINGS holders (adb shell, device checks), like the player hooks; no other app can start it. -->
+        <service android:name=".MusicService" android:exported="true" android:process=":media"
+            android:permission="android.permission.WRITE_SECURE_SETTINGS"
+            android:foregroundServiceType="mediaPlayback" />
+
+        <!-- Files' copy and move (FileCopyService): foreground (dataSync) while it copies, so leaving Files does not
+             stop it. Not exported: only Prism starts it; its progress goes to Prism only. -->
+        <service android:name=".FileCopyService" android:exported="false" android:process=":media"
+            android:foregroundServiceType="dataSync" />
+
+        <!-- Trampoline for VAVA's appo/* types (see OpenAppoActivity): one activity, so no chooser. No task affinity:
+             started with NEW_TASK it never brings a Settings task forward (the player it starts has its own task). -->
+        <activity android:name=".OpenAppoActivity" android:exported="true" android:process=":media"
+            android:taskAffinity=""
+            android:theme="@android:style/Theme.NoDisplay" android:excludeFromRecents="true" android:noHistory="true" android:configChanges="keyboard|keyboardHidden|navigation">
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:scheme="content" />
+                <data android:scheme="file" />
+                <data android:mimeType="appo/video/*" />
+                <data android:mimeType="appo/audio/*" />
+                <data android:mimeType="appo/image/*" />
+                <data android:mimeType="appo/image/tiff" />
+            </intent-filter>
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:mimeType="appo/video/*" />
+                <data android:mimeType="appo/audio/*" />
+                <data android:mimeType="appo/image/*" />
+                <data android:mimeType="appo/image/tiff" />
+            </intent-filter>
+        </activity>
+
+        <!-- Test hook (Task 6/7 device checks): am start -n org.prism.projector/.VideoPlayerHook [-d URI] with extras
+             engine (platform|media3), loop (ONCE|ONE|ALL), speed (float), subtitle (path), text_track (int, -1 off),
+             log (boolean). WRITE_SECURE_SETTINGS holders only (adb shell); the player reads them only through this alias. -->
+        <activity-alias android:name=".VideoPlayerHook" android:targetActivity=".VideoPlayerActivity"
+            android:exported="true" android:permission="android.permission.WRITE_SECURE_SETTINGS" />
+
+        <!-- Test hook (Task 16 device checks): am start -n org.prism.projector/.PhotoAlbumsHook [es volumeRoot PATH].
+             WRITE_SECURE_SETTINGS holders only (adb shell); PhotoAlbumsActivity itself stays unexported. -->
+        <activity-alias android:name=".PhotoAlbumsHook" android:targetActivity=".PhotoAlbumsActivity"
+            android:exported="true" android:permission="android.permission.WRITE_SECURE_SETTINGS" />
+    </application>
+</manifest>

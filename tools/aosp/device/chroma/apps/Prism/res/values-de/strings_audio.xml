@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Audio menu: VAVA's exact strings (GFSettings name after each). -->
+<resources>
+    <string name="audio_title">Audio</string>  <!-- str_menu_audio -->
+    <string name="audio_mode">Audiomodus</string>  <!-- str_menu_audio_mode -->
+    <string name="audio_device">Ausgabegerät</string>  <!-- str_menu_output_device -->
+    <string name="audio_output_mode">Output Mode</string>  <!-- str_menu_audio_output_mode -->
+    <string name="audio_sync">Audio/Video-Sync</string>  <!-- str_menu_audio_video_sync -->
+    <string name="audio_reset">Zurücksetzen</string>  <!-- str_menu_reset -->
+    <string name="audio_cancel">Abbrechen</string>  <!-- str_cancel -->
+    <string name="audio_reset_tip">Einstellungsparameter auf Standardwert zurücksetzen</string>  <!-- confirm_tip -->
+    <string name="audio_desc_mode">Ihren bevorzugten Toneffekt wählen</string>  <!-- str_des_audio_mode -->
+    <string name="audio_desc_device">Lautsprecher, Drahtlosohrhörer usw. als Tonausgabegeräte wählen</string>  <!-- str_des_output_device -->
+    <string name="audio_desc_sync">Wiedergabeton zur Synchronisierung mit dem Bild anpassen</string>  <!-- str_des_audio_video_sync -->
+    <string name="audio_mode_standard">Standard</string>  <!-- str_option_standard -->
+    <string name="audio_mode_movie">Film</string>  <!-- str_option_movie -->
+    <string name="audio_mode_news">Nachrichten</string>  <!-- str_option_news -->
+    <string name="audio_mode_sports">Sport</string>  <!-- str_option_sports -->
+    <string name="audio_mode_music">Musik</string>  <!-- str_option_music -->
+    <string name="audio_device_built_in">Integrierter Lautsprecher</string>  <!-- sound_device_built_in -->
+    <string name="audio_device_spdif">SPDIF</string>  <!-- sound_device_spdif -->
+    <string name="audio_device_arc">HDMI ARC</string>  <!-- sound_device_arc -->
+    <string name="audio_device_headphone">Kopfhörer</string>  <!-- sound_device_bluetooth -->
+    <string name="audio_output_raw">RAW</string>  <!-- str_output_mode_raw -->
+    <string name="audio_output_pcm">PCM</string>  <!-- str_output_mode_pcm -->
+</resources>

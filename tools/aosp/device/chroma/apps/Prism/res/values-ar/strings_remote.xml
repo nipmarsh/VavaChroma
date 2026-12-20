@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="remote_overlay_title">وحدة التحكم عن بعد</string>
+    <string name="remote_overlay_tip_1">اضغط على 「 」</string>
+    <string name="remote_overlay_tip_2">الزر و</string>
+    <string name="remote_overlay_tip_3">لمدة 3 ثوانٍ لإقران Bluetooth. بعد الإقران بنجاح, يمكن التحكم بتلفاز laser TV بأي إتجاه, وتكون التجربة أفضل.</string>
+    <string name="remote_overlay_success">تم الاتصال عن بعد بنجاح!</string>
+    <string name="remote_overlay_ok">حسناً</string>
+    <string name="remote_overlay_retry">إعادة المحاولة</string>
+    <string name="remote_overlay_cancel">ألغى</string>
+    <string name="remote_overlay_failed">فشل إقران وحدة التحكم عن بعد</string>
+    <string name="remote_paired_start">الجهاز</string>
+    <string name="remote_paired_pairing">الإقران التلقائي.</string>
+    <string name="remote_paired_bonded">مرتبط.</string>
+    <string name="remote_paired_end">مقرون.</string>
+    <string name="remote_paired_failed">فشل الإقران التلقائي.</string>
+</resources>

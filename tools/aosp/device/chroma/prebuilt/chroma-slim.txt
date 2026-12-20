@@ -1,0 +1,6 @@
+# Modules of the Android 13 GSI left out of this image (device/chroma/Android.mk, chroma_slim):
+NetworkStack ManagedProvisioning PrintSpooler SecureElement CompanionDeviceManager
+DynamicSystemInstallationService com.android.apex.cts.shim cameraserver com.android.neuralnetworks
+TvProvision (com.android.tv.provision: Prism's first setup is the only setup, Prism the only Home)
+# Stopped at boot: vendor neuralnetworks_hal_service_gpunn (/system/etc/init/chroma-nnapi-off.rc)
+# Packed APEX files (/system/apex/*.apex, *.capex): not installed, the flattened folders are used.

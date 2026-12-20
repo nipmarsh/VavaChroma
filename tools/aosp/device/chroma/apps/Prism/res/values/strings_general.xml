@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- VAVA GFSettings strings of the General menu (resources of signed-GFSettings.apk, locale "default"), copied as VAVA has
+     them, its mistakes included, except str_option_close (fr "Francés", "close" elsewhere): Off since 2026-12-18. Names: general_* = VAVA's name in the comment. -->
+<resources>
+    <string name="general_title">General</string>  <!-- str_menu_general -->
+    <string name="general_booting">Booting/Shutdown Settings</string>  <!-- str_menu_booting_shutdown_setting -->
+    <string name="general_language_row">Language Settings</string>  <!-- str_menu_language_setting -->
+    <string name="general_time_row">Time Settings</string>  <!-- str_menu_time_setting -->
+    <string name="general_auto_switch">Auto-switch Signal Source</string>  <!-- str_menu_auto_switch_signal_source -->
+    <string name="general_eye">Eye protection switch</string>  <!-- str_menu_eye_protection_switch -->
+    <string name="general_factory">Restore Factory Settings</string>  <!-- str_menu_factory_reset -->
+    <string name="general_bt_mouse">Bluetooth mouse switch</string>  <!-- str_menu_bluetooth_mouse_switch -->
+    <string name="general_desc_eye">Protect human eyes from laser damage. When the laser is blocked, the system turns off the screen</string>  <!-- str_des_eye_protection_switch -->
+    <string name="general_boot_channel">Default Boot Channel</string>  <!-- str_menu_default_boot_channel -->
+    <string name="general_timer">Shutdown timer</string>  <!-- str_menu_shutdown_timer -->
+    <string name="general_light_effect">Shutdown light effect</string>  <!-- str_menu_shutdown_light_effect -->
+    <string name="general_last_source">Last signal source</string>  <!-- str_menu_last_signal_source -->
+    <string name="general_homepage">Homepage</string>  <!-- str_menu_homepage -->
+    <string name="general_close">Off</string>  <!-- str_option_close; VAVA's literal "close" / fr "Francés" replaced by Off (2026-12-18) -->
+    <string name="general_minutes">%s minutes</string>  <!-- str_minutes -->
+    <string name="general_language_title">Language Setting</string>  <!-- str_language_setting -->
+    <string name="general_time_title">Time Setting</string>  <!-- str_time_setting -->
+    <string name="general_zone_title">Time Zone Setting</string>  <!-- str_time_zone_setting -->
+    <string name="general_beijing">Bei Jing</string>  <!-- shiqu_beijing -->
+    <string name="general_clock24">24-hour clock</string>  <!-- array/time_setting_labels[1] -->
+    <string name="general_lang_en" translatable="false">English</string>  <!-- str_language_en (same in every locale) -->
+    <string name="general_lang_zh" translatable="false">中文 (繁體)</string>  <!-- str_language_zh (same in every locale) -->
+    <string name="general_lang_zh_cn" translatable="false">中文 (简体)</string>  <!-- not in VAVA's list: Prism's first setup offers it (UI walk S9); its own name, as SetupLanguageStep -->
+    <string name="general_lang_de" translatable="false">Deutsch</string>  <!-- str_language_de (same in every locale) -->
+    <string name="general_lang_fr" translatable="false">Français</string>  <!-- str_language_fr (same in every locale) -->
+    <string name="general_lang_it" translatable="false">Italiano</string>  <!-- str_language_it (same in every locale) -->
+    <string name="general_lang_ar" translatable="false">عربى</string>  <!-- str_language_ar (same in every locale) -->
+    <string name="general_lang_es" translatable="false">Español</string>  <!-- str_language_es (same in every locale) -->
+    <string name="general_lang_jp" translatable="false">日本語</string>  <!-- str_language_jp (same in every locale) -->
+    <string name="general_lang_pt" translatable="false">Português</string>  <!-- str_language_pt (same in every locale) -->
+    <!-- array/language_values -->
+    <string-array name="general_language_tags" translatable="false">
+        <item>en-US</item>
+        <item>zh-TW</item>
+        <item>zh-CN</item>
+        <item>de-DE</item>
+        <item>fr-FR</item>
+        <item>it-IT</item>
+        <item>ar-EG</item>
+        <item>es-ES</item>
+        <item>ja-JP</item>
+        <item>pt-PT</item>
+    </string-array>
+</resources>

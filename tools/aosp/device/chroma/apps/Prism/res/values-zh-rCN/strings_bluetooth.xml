@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="bt_title">蓝牙</string>  <!-- str_menu_bluetooth -->
+    <string name="bt_switch">蓝牙开关</string>  <!-- str_menu_bluetooth_switch -->
+    <string name="bt_mode">蓝牙连接模式</string>  <!-- str_menu_bluetooth_connection_mode -->
+    <string name="bt_devices">设备管理</string>  <!-- str_menu_device_manager -->
+    <string name="bt_desc_mode">设置蓝牙的使用模式</string>  <!-- str_des_bluetooth_connection_mode -->
+    <string name="bt_desc_devices">管理附近的蓝牙设备</string>  <!-- str_des_device_manager -->
+    <string name="bt_mode_phone">移动电话</string>  <!-- str_bt_mode_phone -->
+    <string name="bt_mode_stereo">音箱/耳机</string>  <!-- str_bt_mode_stereo -->
+    <string name="bt_my_devices">我的设备</string>  <!-- str_device_my -->
+    <string name="bt_other_devices">其它设备</string>  <!-- str_device_other -->
+    <string name="bt_state_connected">已连接</string>  <!-- connected -->
+    <string name="bt_state_disconnected">已断开</string>  <!-- disconnect -->
+    <string name="bt_state_connecting">正在连接</string>  <!-- connecting -->
+    <string name="bt_is_connected">已连接</string>  <!-- str_bt_is_connected -->
+    <string name="bt_connect_device">连接设备</string>  <!-- str_connect_device -->
+    <string name="bt_cancel_pair">取消配对</string>  <!-- str_cancel_pair -->
+    <string name="bt_disconnect">断开连接</string>  <!-- str_disconnected -->
+    <string name="bt_pairing_title" formatted="false">%s 配对码</string>  <!-- str_bt_pairing_title -->
+    <string name="bt_pairing_tip">请在设备中确认或输入配对码</string>  <!-- str_bt_pairing_tip -->
+    <string name="bt_pairing_input_tip">请输入配对码</string>  <!-- str_bt_pairing_need_input_tip -->
+    <string name="bt_confirm">确认</string>  <!-- str_confirm -->
+    <string name="bt_cancel">取消</string>  <!-- str_cancel -->
+    <string name="bt_toast_pairing">正在配对…</string>  <!-- accessory_state_pairing -->
+    <string name="bt_toast_connecting">正在连接…</string>  <!-- accessory_state_connecting -->
+    <string name="bt_toast_error">无法配对</string>  <!-- accessory_state_error -->
+    <!-- Prism's own translation (no VAVA text for this language) -->
+    <string name="bt_no_device">没有蓝牙设备</string>
+</resources>

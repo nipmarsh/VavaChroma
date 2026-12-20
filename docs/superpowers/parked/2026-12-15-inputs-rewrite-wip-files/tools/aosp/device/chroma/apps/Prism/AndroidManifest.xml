@@ -1,0 +1,282 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Prism: our own projector settings, the full replacement of VAVA's GFSettings (Image, Audio, Network, Bluetooth,
+     Personalization, General, About), talking to VAVA's SmcService (found through ServiceManager, open to platform
+     apps; every hardware write goes through HardwareGuard) and to Android's own services. Platform-signed privileged
+     app like VavaMenu. Permissions: one line each below, by kind.
+     - signature|privileged ones are listed in etc/privapp-permissions-prism.xml (/system/etc/permissions); this
+       build runs ro.control_privapp_permissions=log, so a missing entry is only logged, never a boot failure;
+     - runtime ones (BLUETOOTH_CONNECT, BLUETOOTH_SCAN, ACCESS_FINE_LOCATION, READ_MEDIA_IMAGES) are pre-granted by
+       etc/default-permissions-prism.xml (/system/etc/default-permissions), applied only on the first boot or after
+       a build fingerprint change;
+     - normal ones are granted at install. -->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    package="org.prism.projector">
+
+    <!-- signature|privileged (privapp-permissions-prism.xml) -->
+    <!-- Settings.Global/Secure writes: projection mode, light, Image, Audio, General, Personalization screensaver -->
+    <uses-permission android:name="android.permission.WRITE_SECURE_SETTINGS" />
+    <!-- Audio > Output Device: AudioManager.setWiredDeviceConnectionState, as VAVA's screen -->
+    <uses-permission android:name="android.permission.MODIFY_AUDIO_ROUTING" />
+    <!-- Bluetooth menu: setPairingConfirmation, removeBond, connect/disconnect, MediaTek tvMode -->
+    <uses-permission android:name="android.permission.BLUETOOTH_PRIVILEGED" />
+    <!-- Network menu: Wi-Fi connect / forget / save (as VAVA's settings app), Ethernet IP settings -->
+    <uses-permission android:name="android.permission.NETWORK_SETTINGS" />
+    <uses-permission android:name="android.permission.NETWORK_STACK" />
+    <uses-permission android:name="android.permission.MANAGE_ETHERNET_NETWORKS" />
+    <!-- About > Device Info: the real Wi-Fi MAC (else 02:00:00:00:00:00) -->
+    <uses-permission android:name="android.permission.LOCAL_MAC_ADDRESS" />
+    <!-- About > Diskinfo: the user's data size (StorageStatsManager; falls back to StatFs when refused). Also appop. -->
+    <uses-permission android:name="android.permission.PACKAGE_USAGE_STATS" />
+    <!-- General > Time Zone Setting (AlarmManager.setTimeZone) -->
+    <uses-permission android:name="android.permission.SET_TIME_ZONE" />
+    <!-- General > Language Settings (LocalePicker.updateLocale) -->
+    <uses-permission android:name="android.permission.CHANGE_CONFIGURATION" />
+    <!-- General 24-hour clock, Personalization Key Tone / screen-off time (Settings.System). Kind
+         signature|appop|pre23|preinstalled|role: granted by the platform certificate, not in the privapp file -->
+    <uses-permission android:name="android.permission.WRITE_SETTINGS" />
+
+    <!-- Input bar: is the TV app on top (ActivityTaskManager.getTasks); used only for that, from the switch task on -->
+    <uses-permission android:name="android.permission.REAL_GET_TASKS" />
+
+    <!-- runtime (dangerous): pre-granted by default-permissions-prism.xml -->
+    <!-- Bluetooth menu, Audio (BT audio check), General (mouse switch), About (Bluetooth name) -->
+    <uses-permission android:name="android.permission.BLUETOOTH_CONNECT" />
+    <uses-permission android:name="android.permission.BLUETOOTH_SCAN" android:usesPermissionFlags="neverForLocation" />
+    <!-- Network > Wi-Fi: scan results -->
+    <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
+    <!-- Personalization > Screensaver: the pictures in /sdcard/ScreenSaver (READ_EXTERNAL_STORAGE for older APIs) -->
+    <uses-permission android:name="android.permission.READ_MEDIA_IMAGES" />
+    <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE" />
+
+    <!-- normal (install time) -->
+    <uses-permission android:name="android.permission.ACCESS_WIFI_STATE" />
+    <uses-permission android:name="android.permission.CHANGE_WIFI_STATE" />
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+    <!-- Network > Network Diagnosis: VAVA's ping (sockets need it). The About update screen still contacts nothing:
+         stage3 about checks the app's open sockets. -->
+    <uses-permission android:name="android.permission.INTERNET" />
+    <!-- Bluetooth before Android 12 (ignored on 13) -->
+    <uses-permission android:name="android.permission.BLUETOOTH" android:maxSdkVersion="30" />
+    <uses-permission android:name="android.permission.BLUETOOTH_ADMIN" android:maxSdkVersion="30" />
+
+    <!-- Package visibility: Personalization's "Amazon Alexa" row (does its app exist?) and General's shutdown timer
+         (VAVA's PowerMenu TimerService) -->
+    <queries>
+        <intent><action android:name="com.zeasn.avscore.action.AVS_SETTING" /></intent>
+        <package android:name="com.smc.gf.powermenu" />
+    </queries>
+
+    <uses-feature android:name="android.software.leanback" android:required="false" />
+    <uses-feature android:name="android.hardware.touchscreen" android:required="false" />
+
+    <application
+        android:label="@string/app_name"
+        android:icon="@drawable/ic_launcher"
+        android:banner="@drawable/banner"
+        android:theme="@style/Overlay">
+
+        <!-- Android 12+: an app targeting SDK 31+ may load a vendor public library (/vendor/etc/public.libraries.txt)
+             only when it names it here. The :image process (TvConfig) needs it; without it the Image screen opens with
+             TvConfig closed, as on a device that lacks the library. -->
+        <uses-native-library android:name="libcom_mediatek_twoworlds_tv_jni.so" android:required="false"/>
+
+        <activity android:name=".MainActivity" android:exported="true" android:screenOrientation="landscape">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+                <category android:name="android.intent.category.LEANBACK_LAUNCHER" />
+            </intent-filter>
+        </activity>
+
+        <!-- Started by tools/projector-check.sh and crawl-vava.py (adb shell am start -n org.prism.projector/.StatusActivity):
+             the shell holds WRITE_SECURE_SETTINGS, other apps do not -->
+        <activity android:name=".StatusActivity" android:exported="true" android:screenOrientation="landscape"
+            android:permission="android.permission.WRITE_SECURE_SETTINGS" />
+
+        <!-- The projection screen: only our own menu opens it -->
+        <activity android:name=".ProjectionActivity" android:exported="false" android:launchMode="singleTask"
+            android:screenOrientation="landscape" />
+
+        <!-- Test hook (tools/projector-check.sh): am start -n org.prism.projector/.ProjectionHook with extra "mode" (int)
+             or "undo" (boolean). Only holders of WRITE_SECURE_SETTINGS (adb shell) can start it; the screen reads
+             the extras only when it was started through this alias. -->
+        <activity-alias android:name=".ProjectionHook" android:targetActivity=".ProjectionActivity"
+            android:exported="true" android:permission="android.permission.WRITE_SECURE_SETTINGS" />
+
+        <!-- The electronic focus screen: only our own menu opens it -->
+        <activity android:name=".FocusActivity" android:exported="false" android:launchMode="singleTask"
+            android:screenOrientation="landscape" />
+
+        <!-- Test hook (tools/projector-check.sh stage3 focus): am start -n org.prism.projector/.FocusHook with extra
+             "steps" (int, -20..20) or "undo" (boolean). Same protection as .ProjectionHook: WRITE_SECURE_SETTINGS
+             holders only (adb shell); the screen reads the extras only when it was started through this alias. -->
+        <activity-alias android:name=".FocusHook" android:targetActivity=".FocusActivity"
+            android:exported="true" android:permission="android.permission.WRITE_SECURE_SETTINGS" />
+
+        <!-- The keystone screen: only our own menu opens it -->
+        <activity android:name=".KeystoneActivity" android:exported="false" android:launchMode="singleTask"
+            android:screenOrientation="landscape" />
+
+        <!-- Test hook (tools/projector-check.sh stage3 keystone): am start -n org.prism.projector/.KeystoneHook with
+             extra "set" (string, 18 values), "point"/"key"/"presses", "reset" or "read" (booleans). Same protection
+             as .ProjectionHook: WRITE_SECURE_SETTINGS holders only (adb shell); the screen reads the extras only when
+             it was started through this alias. -->
+        <activity-alias android:name=".KeystoneHook" android:targetActivity=".KeystoneActivity"
+            android:exported="true" android:permission="android.permission.WRITE_SECURE_SETTINGS" />
+
+        <!-- The light screen (Light Source Settings: mode picker and brightness slider): only our own menu opens it.
+             No intent filter: VAVA's TEMP_WARNING stays with ProjectorSettings' TempWarningActivity. -->
+        <activity android:name=".LightActivity" android:exported="false" android:launchMode="singleTask"
+            android:screenOrientation="landscape" />
+
+        <!-- Test hook (tools/projector-check.sh stage3 light): am start -n org.prism.projector/.LightHook with extra
+             "model" (int 0..2: OK on that mode tile) or "brightness" (int 1..10: the slider, sent 500 ms later).
+             Same protection as .ProjectionHook: WRITE_SECURE_SETTINGS holders only (adb shell); the screen reads the
+             extras only when it was started through this alias. -->
+        <activity-alias android:name=".LightHook" android:targetActivity=".LightActivity"
+            android:exported="true" android:permission="android.permission.WRITE_SECURE_SETTINGS" />
+
+        <!-- VAVA's Image menu (Task 11). Its own process: it loads MediaTek's TV library (TvConfig), whose problems
+             must not take the main menu with them. Only our own menu opens it. -->
+        <activity android:name=".ImageActivity" android:exported="false" android:launchMode="singleTask"
+            android:process=":image" android:screenOrientation="landscape" />
+
+        <!-- Test hook (tools/projector-check.sh stage3 image): am start -n org.prism.projector/.ImageHook with
+             "tv" or "global" (key) + "value" (int), "undo" or "status" (boolean). Same protection as .ProjectionHook:
+             WRITE_SECURE_SETTINGS holders only (adb shell); the screen reads the extras only through this alias. -->
+        <activity-alias android:name=".ImageHook" android:targetActivity=".ImageActivity"
+            android:exported="true" android:permission="android.permission.WRITE_SECURE_SETTINGS" />
+
+        <!-- The Audio menu and its screens: only our own menu opens them -->
+        <activity android:name=".AudioActivity" android:exported="false" android:launchMode="singleTask"
+            android:screenOrientation="landscape" />
+        <activity android:name=".AudioOptionsActivity" android:exported="false" android:launchMode="singleTask"
+            android:screenOrientation="landscape" />
+        <activity android:name=".AudioOutputModeActivity" android:exported="false" android:launchMode="singleTask"
+            android:screenOrientation="landscape" />
+        <activity android:name=".AudioSyncActivity" android:exported="false" android:launchMode="singleTask"
+            android:screenOrientation="landscape" />
+
+        <!-- Test hooks (tools/projector-check.sh stage3 audio), WRITE_SECURE_SETTINGS holders only (adb shell); the
+             screens read the extras only when started through these aliases. .AudioHook: menu + status line,
+             "reset"/"undo" (boolean). .AudioModeHook: "style" (int) or "undo". .AudioDeviceHook: "device" (int) or
+             "undo". .AudioSyncHook: "sync" (int) or "undo". -->
+        <activity-alias android:name=".AudioHook" android:targetActivity=".AudioActivity"
+            android:exported="true" android:permission="android.permission.WRITE_SECURE_SETTINGS" />
+        <activity-alias android:name=".AudioModeHook" android:targetActivity=".AudioOptionsActivity"
+            android:exported="true" android:permission="android.permission.WRITE_SECURE_SETTINGS" />
+        <activity-alias android:name=".AudioDeviceHook" android:targetActivity=".AudioOptionsActivity"
+            android:exported="true" android:permission="android.permission.WRITE_SECURE_SETTINGS" />
+        <activity-alias android:name=".AudioSyncHook" android:targetActivity=".AudioSyncActivity"
+            android:exported="true" android:permission="android.permission.WRITE_SECURE_SETTINGS" />
+
+        <!-- The network menu and its screens: only our own menu opens them -->
+        <activity android:name=".NetworkActivity" android:exported="false" android:launchMode="singleTask"
+            android:screenOrientation="landscape" />
+        <activity android:name=".NetworkWifiActivity" android:exported="false" android:screenOrientation="landscape" />
+        <activity android:name=".NetworkPasswordActivity" android:exported="false" android:screenOrientation="landscape"
+            android:windowSoftInputMode="adjustNothing|stateHidden" />
+        <activity android:name=".NetworkIpActivity" android:exported="false" android:screenOrientation="landscape" />
+        <activity android:name=".NetworkAddressActivity" android:exported="false" android:screenOrientation="landscape" />
+        <activity android:name=".NetworkDiagnosisActivity" android:exported="false" android:screenOrientation="landscape" />
+
+        <!-- Test hook (tools/projector-check.sh stage3 network): am start -n org.prism.projector/.NetworkHook with extra
+             "screen" (wifi | wired | diagnosis). READ ONLY: it opens screens and logs status lines, it never writes
+             (adb runs over this Wi-Fi). Same protection as the other hooks: WRITE_SECURE_SETTINGS holders only. -->
+        <activity-alias android:name=".NetworkHook" android:targetActivity=".NetworkActivity"
+            android:exported="true" android:permission="android.permission.WRITE_SECURE_SETTINGS" />
+
+        <!-- The Bluetooth menu (VAVA BlueToothFragment), its Connection Mode and Device Management screens and the
+             incoming pairing request screen: only our own menu opens them -->
+        <activity android:name=".BluetoothActivity" android:exported="false" android:launchMode="singleTask"
+            android:screenOrientation="landscape" />
+        <activity android:name=".BluetoothModeActivity" android:exported="false" android:launchMode="singleTask"
+            android:screenOrientation="landscape" />
+        <activity android:name=".BluetoothDevicesActivity" android:exported="false" android:launchMode="singleTask"
+            android:screenOrientation="landscape" />
+        <activity android:name=".BluetoothPairingActivity" android:exported="false" android:excludeFromRecents="true"
+            android:screenOrientation="landscape" />
+
+        <!-- READ-ONLY test hooks (tools/projector-check.sh stage3 bluetooth): open the screen and log one
+             "bluetooth status" line. They take no write extra on purpose: the remote is Bluetooth. Same protection
+             as .FocusHook: WRITE_SECURE_SETTINGS holders only (adb shell). -->
+        <activity-alias android:name=".BluetoothHook" android:targetActivity=".BluetoothActivity"
+            android:exported="true" android:permission="android.permission.WRITE_SECURE_SETTINGS" />
+        <activity-alias android:name=".BluetoothModeHook" android:targetActivity=".BluetoothModeActivity"
+            android:exported="true" android:permission="android.permission.WRITE_SECURE_SETTINGS" />
+        <activity-alias android:name=".BluetoothDevicesHook" android:targetActivity=".BluetoothDevicesActivity"
+            android:exported="true" android:permission="android.permission.WRITE_SECURE_SETTINGS" />
+
+        <!-- Personalization (VAVA's menu of that name): only our own menu opens the screens. The *Hook aliases are the
+             test hooks of tools/projector-check.sh stage3 personalization (WRITE_SECURE_SETTINGS holders only, extras
+             read only when started through the alias): .KeyToneHook (int extra keytone 0 or 1, or boolean undo),
+             .ScreensaverHook (int extra position, or undo), .TimedHook (int extra index 0 to 4, or undo); a boolean
+             extra force writes even when the value is equal. -->
+        <activity android:name=".PersonalizationActivity" android:exported="false" android:launchMode="singleTask"
+            android:screenOrientation="landscape" />
+        <activity-alias android:name=".KeyToneHook" android:targetActivity=".PersonalizationActivity"
+            android:exported="true" android:permission="android.permission.WRITE_SECURE_SETTINGS" />
+        <activity android:name=".PersonalizationScreensaverActivity" android:exported="false" android:launchMode="singleTask"
+            android:screenOrientation="landscape" />
+        <activity-alias android:name=".ScreensaverHook" android:targetActivity=".PersonalizationScreensaverActivity"
+            android:exported="true" android:permission="android.permission.WRITE_SECURE_SETTINGS" />
+        <activity android:name=".PersonalizationTimedActivity" android:exported="false" android:launchMode="singleTask"
+            android:screenOrientation="landscape" />
+        <activity-alias android:name=".TimedHook" android:targetActivity=".PersonalizationTimedActivity"
+            android:exported="true" android:permission="android.permission.WRITE_SECURE_SETTINGS" />
+
+        <!-- VAVA's General menu: only our own menu opens it -->
+        <activity android:name=".GeneralActivity" android:exported="false" android:launchMode="singleTask"
+            android:screenOrientation="landscape" />
+
+        <!-- Test hook (tools/projector-check.sh stage3 general): am start -n org.prism.projector/.GeneralHook with
+             extras "set" (string) + "value" (int) or "zone" (string), "undo" or "status" (boolean). Same protection
+             as .ProjectionHook: WRITE_SECURE_SETTINGS holders only (adb shell); extras are read only through it. -->
+        <activity-alias android:name=".GeneralHook" android:targetActivity=".GeneralActivity"
+            android:exported="true" android:permission="android.permission.WRITE_SECURE_SETTINGS" />
+
+        <!-- About menu (VAVA's About): our menu opens AboutActivity; it opens the other screens. Hooks for
+             tools/projector-check.sh stage3 about: .AboutHook opens the menu (read only), .AboutNameHook the device
+             name screen, .AboutUpdateHook/.AboutDisclaimerHook/.AboutHelpHook those screens (read only) with extra "name" (string) or "undo" (boolean); WRITE_SECURE_SETTINGS holders only. -->
+        <activity android:name=".AboutActivity" android:exported="false" android:launchMode="singleTask"
+            android:screenOrientation="landscape" />
+        <activity-alias android:name=".AboutHook" android:targetActivity=".AboutActivity"
+            android:exported="true" android:permission="android.permission.WRITE_SECURE_SETTINGS" />
+        <activity android:name=".AboutNameActivity" android:exported="false" android:launchMode="singleTask"
+            android:screenOrientation="landscape" android:windowSoftInputMode="stateAlwaysHidden|adjustPan" />
+        <activity-alias android:name=".AboutNameHook" android:targetActivity=".AboutNameActivity"
+            android:exported="true" android:permission="android.permission.WRITE_SECURE_SETTINGS" />
+        <activity android:name=".AboutUpdateActivity" android:exported="false" android:screenOrientation="landscape" />
+        <activity-alias android:name=".AboutUpdateHook" android:targetActivity=".AboutUpdateActivity"
+            android:exported="true" android:permission="android.permission.WRITE_SECURE_SETTINGS" />
+        <activity android:name=".AboutDisclaimerActivity" android:exported="false" android:screenOrientation="landscape" />
+        <activity-alias android:name=".AboutDisclaimerHook" android:targetActivity=".AboutDisclaimerActivity"
+            android:exported="true" android:permission="android.permission.WRITE_SECURE_SETTINGS" />
+        <activity android:name=".AboutHelpActivity" android:exported="false" android:screenOrientation="landscape" />
+        <activity-alias android:name=".AboutHelpHook" android:targetActivity=".AboutHelpActivity"
+            android:exported="true" android:permission="android.permission.WRITE_SECURE_SETTINGS" />
+        <activity android:name=".AboutAnswerActivity" android:exported="false" android:screenOrientation="landscape" />
+
+        <!-- VAVA's input bar (LiveTV InputsPanelActivity), drawn by us. Opened by component for now. The action
+             com.android.tv.action.VIEW_INPUTS (extra int showSourceId) is on the alias .InputsBar, priority 1 (LiveTV's
+             is 0), DISABLED until the switch works (Task 5 sets enabled="true"): this build only reads, so it must not
+             capture the real callers (Launcher, ProjectorSettings, SmcService auto-switch, VavaMenu). LiveTV's own
+             source key and TV menu use setPackage and keep VAVA's bar. singleInstance, out of recents; the theme
+             (Overlay) is translucent with no dim and no window animation. -->
+        <activity android:name=".InputsActivity" android:exported="true" android:launchMode="singleInstance"
+            android:excludeFromRecents="true" android:screenOrientation="landscape" />
+        <activity-alias android:name=".InputsBar" android:targetActivity=".InputsActivity"
+            android:exported="true" android:enabled="false">
+            <intent-filter android:priority="1">
+                <action android:name="com.android.tv.action.VIEW_INPUTS" />
+                <category android:name="android.intent.category.DEFAULT" />
+            </intent-filter>
+        </activity-alias>
+
+        <!-- Test hook (tools/projector-check.sh stage3 inputs read): am start -n org.prism.projector/.InputsHook with
+             extra "status" (boolean): logs each bar input's TIF state and general_last_channel and opens nothing.
+             WRITE_SECURE_SETTINGS holders only (adb shell); the screen reads the extra only through this alias. -->
+        <activity-alias android:name=".InputsHook" android:targetActivity=".InputsActivity"
+            android:exported="true" android:permission="android.permission.WRITE_SECURE_SETTINGS" />
+    </application>
+</manifest>

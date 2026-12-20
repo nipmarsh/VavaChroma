@@ -1,0 +1,60 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- VAVA's exact strings for the About menu (GFSettings values; the VAVA resource name is after each string). -->
+<resources>
+    <string name="about_title">About</string>  <!-- str_menu_about -->
+    <string name="about_row_device_info">Device Info</string>  <!-- str_menu_device_info -->
+    <string name="about_row_device_name">Device Name</string>  <!-- str_menu_device_name -->
+    <string name="about_row_disk">Diskinfo</string>  <!-- str_menu_disk_info -->
+    <string name="about_row_disclaimer">Disclaimer</string>  <!-- str_menu_disclaimer -->
+    <string name="about_row_help">Help</string>  <!-- str_menu_help -->
+    <string name="about_info_name">- Machine Name: %s</string>  <!-- str_machine_name -->
+    <string name="about_info_serial">- The Serial Number: %s</string>  <!-- str_serial_num -->
+    <string name="about_info_software">- Software Version: %s</string>  <!-- str_software_version -->
+    <string name="about_info_eth_mac">- Ethernet Mac: %s</string>  <!-- str_ethernet_mac -->
+    <string name="about_info_mac">- MAC Address: %s</string>  <!-- str_mac_address -->
+    <string name="about_unavailable">Unavailable</string>  <!-- status_unavailable -->
+    <string name="about_mac_randomized">MAC is randomized</string>  <!-- wifi_status_mac_randomized -->
+    <string name="about_disk_total">- Total capacity: %s</string>  <!-- str_disk_total_size -->
+    <string name="about_disk_remain">Free space: %s</string>  <!-- str_disk_remain_size -->
+    <string name="about_disk_used">Used Space: %s</string>  <!-- str_disk_used_size -->
+    <string name="about_disk_system">System Occupancy: %s</string>  <!-- str_disk_system_size -->
+    <string name="about_calculating">Calculating…</string>  <!-- storage_calculating_size -->
+    <string name="about_name_title">Device Name</string>  <!-- str_menu_device_name -->
+    <string name="about_cancel">Cancel</string>  <!-- str_cancel -->
+    <string name="about_confirm">Confirm</string>  <!-- str_confirm -->
+    <string name="about_help_title">Help</string>  <!-- str_help -->
+    <string name="about_help_qa">Q&amp;A</string>  <!-- str_question -->
+
+    <!-- Prism's own About texts (not VAVA's): disclaimer, Help answers and project page. -->
+    <string name="prism_project_url" translatable="false">github.com/nipmarsh/VavaChroma/issues</string>
+    <string name="about_disclaimer_title">Disclaimer</string>
+    <string name="about_disclaimer_text">Prism is an independent, unofficial system for the VAVA Chroma projector. It is not made, supported or endorsed by VAVA or Sunvalley. VAVA and Chroma are names of their owners; they are used here only to say which projector Prism is for.\n\nNo warranty\nPrism is provided as is, without any warranty. You install and use it at your own risk. Its authors are not liable for any damage, loss of data or loss of warranty that may result.\n\nYour projector\nPrism never changes the projector\'s factory calibration or its keys. If you made the USB backup before installing Prism, you can put the original system back from it at any time (see the project page).\n\nPrivacy\nPrism adds no tracking and no analytics of its own. Apps you install, and services you sign in to, follow their own privacy policies.\n\nOther apps\nApps you choose to download, such as an app store or another home screen, come from their developers and are governed by their own terms.\n\nOpen source\nPrism is built on the Android Open Source Project (Apache License 2.0). The Inter typeface is used under the SIL Open Font License 1.1. Prism\'s own source code and licences are on the project page: github.com/nipmarsh/VavaChroma</string>
+    <string name="about_help_project">Project</string>
+    <string name="about_help_project_head">Prism project</string>
+    <string name="about_help_project_text">Prism is a free, independent project. VAVA does not support it: please do not contact VAVA about this software.\n\nQuestions, problems and ideas:\n%s</string>
+    <string name="about_help_q1">How do I make the picture sharp?</string>
+    <string name="about_help_a1">Open Settings > Image > Electronic Focus. Press Left or Right until the text and edges on the screen look sharp, then press Back.</string>
+    <string name="about_help_q2">How do I make the picture square?</string>
+    <string name="about_help_a2">Open Settings > Image > Keystone Correction. Choose a corner or the middle of an edge, then move it with the arrow keys until the picture is a straight rectangle. Reset puts every point back.</string>
+    <string name="about_help_q3">The picture is upside down or mirrored</string>
+    <string name="about_help_a3">Open Settings > Image > Projection Mode and choose how the projector is placed: on a table or on the ceiling, in front of the screen or behind it.</string>
+    <string name="about_help_q4">How do I connect a Bluetooth speaker or headphones?</string>
+    <string name="about_help_a4">Open Settings > Bluetooth and turn on the Bluetooth Switch. Set Bluetooth Connection Mode to Speaker/earphone. Put the speaker in pairing mode, then open Device Management and choose it under Other Equipment.</string>
+    <string name="about_help_q5">The remote control does not work</string>
+    <string name="about_help_a5">Hold the Back and Menu buttons together for 3 seconds, close to the projector. The remote pairs again by itself. If it still does not answer, change its batteries.</string>
+    <string name="about_help_q6">How do I choose where the sound comes out?</string>
+    <string name="about_help_a6">Open Settings > Audio > Output Device: Built-in Speaker, SPDIF, HDMI ARC or Headphone. With SPDIF or HDMI ARC, an Output Mode row appears under it: RAW sends Dolby and DTS sound unchanged to your amplifier; choose PCM if you hear nothing.</string>
+    <string name="about_help_q7">The sound is ahead of or behind the picture</string>
+    <string name="about_help_a7">Open Settings > Audio > Audio-video Sync and move the slider until voices match the lips.</string>
+    <string name="about_help_q8">How do I choose what starts when I turn the projector on?</string>
+    <string name="about_help_a8">Open Settings > General > Booting/Shutdown Settings > Default Boot Channel: the Homepage, an HDMI input or the Last signal source. Auto-switch Signal Source, in General, shows a device as soon as it is plugged in.</string>
+    <string name="about_help_q9">How do I install apps?</string>
+    <string name="about_help_a9">Use an app store such as Aptoide TV, which Prism can download for you after the first setup. You can also install an APK file from a USB stick with a file manager.</string>
+    <string name="about_help_q10">How do I get new versions?</string>
+    <string name="about_help_a10">Go to Settings &gt; About &gt; Software update to check for a new version and install it. You can also install a version from a USB stick: start the projector while holding its power button.</string>
+    <string name="about_help_q11">Is anything sent when the projector checks for updates?</string>
+    <string name="about_help_a11">@string/ota_help</string>
+    <!-- Settings > Toolbox (Prism's own text, 2026-12-20) -->
+    <string name="about_help_q12">What is in the Toolbox?</string>
+    <string name="about_help_a12">Open Settings &gt; Toolbox, for app developers and for solving problems. Developer options turns on Android\'s options for app developers and opens them. Network debugging lets a computer on your network connect with ADB; turn it on only while you need it, it turns off at every restart. IP address shows the projector\'s address on your network.</string>
+</resources>

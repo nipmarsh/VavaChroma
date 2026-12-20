@@ -1,0 +1,1402 @@
+{
+ "size": [
+  960,
+  540
+ ],
+ "fps": 24,
+ "max_bytes": 3000000,
+ "fade": 0.4,
+ "glide": 0.28,
+ "dip": 0.7,
+ "end_hold": 1.4,
+ "answers": [
+  {
+   "id": "a1",
+   "steps": [
+    {
+     "shot": "settings.png",
+     "focus": {
+      "text": "Image",
+      "rect": [
+       1204,
+       72,
+       656,
+       96
+      ],
+      "radius": 20
+     },
+     "hold": 1.0,
+     "key": [
+      "OK"
+     ]
+    },
+    {
+     "shot": "image.png",
+     "focus": {
+      "text": "Image Settings",
+      "rect": [
+       1204,
+       184,
+       656,
+       96
+      ],
+      "radius": 20
+     },
+     "hold": 0.6,
+     "key": [
+      "DOWN"
+     ]
+    },
+    {
+     "shot": "image.png",
+     "focus": {
+      "text": "Advanced Settings",
+      "rect": [
+       1204,
+       286,
+       656,
+       96
+      ],
+      "radius": 20
+     },
+     "hold": 0.4,
+     "key": [
+      "DOWN"
+     ]
+    },
+    {
+     "shot": "image.png",
+     "focus": {
+      "text": "Light Source Settings",
+      "rect": [
+       1204,
+       388,
+       656,
+       96
+      ],
+      "radius": 20
+     },
+     "hold": 0.4,
+     "key": [
+      "DOWN"
+     ]
+    },
+    {
+     "shot": "image.png",
+     "focus": {
+      "text": "Keystone Correction",
+      "rect": [
+       1204,
+       490,
+       656,
+       96
+      ],
+      "radius": 20
+     },
+     "hold": 0.4,
+     "key": [
+      "DOWN"
+     ]
+    },
+    {
+     "shot": "image.png",
+     "focus": {
+      "text": "Electronic Focus",
+      "rect": [
+       1204,
+       592,
+       656,
+       96
+      ],
+      "radius": 20
+     },
+     "hold": 1.0,
+     "key": [
+      "OK"
+     ]
+    },
+    {
+     "shot": "focus.png",
+     "hold": 1.2,
+     "key": [
+      "LEFT"
+     ],
+     "capture": "am start .FocusHook, no extras: the screen as opened, no key"
+    },
+    {
+     "shot": "focus.png",
+     "hold": 0.8,
+     "key": [
+      "RIGHT"
+     ],
+     "capture": "am start .FocusHook, no extras: the screen as opened, no key"
+    },
+    {
+     "shot": "focus.png",
+     "hold": 1.0,
+     "key": [
+      "BACK"
+     ],
+     "capture": "am start .FocusHook, no extras: the screen as opened, no key"
+    },
+    {
+     "shot": "image.png",
+     "focus": {
+      "text": "Electronic Focus",
+      "rect": [
+       1204,
+       592,
+       656,
+       96
+      ],
+      "radius": 20
+     },
+     "hold": 1.0
+    }
+   ]
+  },
+  {
+   "id": "a2",
+   "steps": [
+    {
+     "shot": "settings.png",
+     "focus": {
+      "text": "Image",
+      "rect": [
+       1204,
+       72,
+       656,
+       96
+      ],
+      "radius": 20
+     },
+     "hold": 1.0,
+     "key": [
+      "OK"
+     ]
+    },
+    {
+     "shot": "image.png",
+     "focus": {
+      "text": "Image Settings",
+      "rect": [
+       1204,
+       184,
+       656,
+       96
+      ],
+      "radius": 20
+     },
+     "hold": 0.6,
+     "key": [
+      "DOWN"
+     ]
+    },
+    {
+     "shot": "image.png",
+     "focus": {
+      "text": "Advanced Settings",
+      "rect": [
+       1204,
+       286,
+       656,
+       96
+      ],
+      "radius": 20
+     },
+     "hold": 0.4,
+     "key": [
+      "DOWN"
+     ]
+    },
+    {
+     "shot": "image.png",
+     "focus": {
+      "text": "Light Source Settings",
+      "rect": [
+       1204,
+       388,
+       656,
+       96
+      ],
+      "radius": 20
+     },
+     "hold": 0.4,
+     "key": [
+      "DOWN"
+     ]
+    },
+    {
+     "shot": "image.png",
+     "focus": {
+      "text": "Keystone Correction",
+      "rect": [
+       1204,
+       490,
+       656,
+       96
+      ],
+      "radius": 20
+     },
+     "hold": 1.0,
+     "key": [
+      "OK"
+     ]
+    },
+    {
+     "shot": "keystone.png",
+     "hold": 1.2,
+     "key": [
+      "OK"
+     ],
+     "capture": "am start .KeystoneHook, no extras: the 8-point screen as opened, no key"
+    },
+    {
+     "shot": "keystone.png",
+     "hold": 0.8,
+     "key": [
+      "RIGHT"
+     ],
+     "capture": "am start .KeystoneHook, no extras: the 8-point screen as opened, no key"
+    },
+    {
+     "shot": "keystone.png",
+     "hold": 0.8,
+     "key": [
+      "DOWN"
+     ],
+     "capture": "am start .KeystoneHook, no extras: the 8-point screen as opened, no key"
+    },
+    {
+     "shot": "keystone.png",
+     "hold": 1.0,
+     "key": [
+      "BACK"
+     ],
+     "capture": "am start .KeystoneHook, no extras: the 8-point screen as opened, no key"
+    },
+    {
+     "shot": "image.png",
+     "focus": {
+      "text": "Keystone Correction",
+      "rect": [
+       1204,
+       490,
+       656,
+       96
+      ],
+      "radius": 20
+     },
+     "hold": 1.0
+    }
+   ]
+  },
+  {
+   "id": "a3",
+   "remote": "left-mid",
+   "steps": [
+    {
+     "shot": "settings.png",
+     "focus": {
+      "text": "Image",
+      "rect": [
+       1204,
+       72,
+       656,
+       96
+      ],
+      "radius": 20
+     },
+     "hold": 1.0,
+     "key": [
+      "OK"
+     ]
+    },
+    {
+     "shot": "image.png",
+     "focus": {
+      "text": "Image Settings",
+      "rect": [
+       1204,
+       184,
+       656,
+       96
+      ],
+      "radius": 20
+     },
+     "hold": 0.6,
+     "key": [
+      "DOWN"
+     ]
+    },
+    {
+     "shot": "image.png",
+     "focus": {
+      "text": "Advanced Settings",
+      "rect": [
+       1204,
+       286,
+       656,
+       96
+      ],
+      "radius": 20
+     },
+     "hold": 0.35,
+     "key": [
+      "DOWN"
+     ]
+    },
+    {
+     "shot": "image.png",
+     "focus": {
+      "text": "Light Source Settings",
+      "rect": [
+       1204,
+       388,
+       656,
+       96
+      ],
+      "radius": 20
+     },
+     "hold": 0.35,
+     "key": [
+      "DOWN"
+     ]
+    },
+    {
+     "shot": "image.png",
+     "focus": {
+      "text": "Keystone Correction",
+      "rect": [
+       1204,
+       490,
+       656,
+       96
+      ],
+      "radius": 20
+     },
+     "hold": 0.35,
+     "key": [
+      "DOWN"
+     ]
+    },
+    {
+     "shot": "image.png",
+     "focus": {
+      "text": "Electronic Focus",
+      "rect": [
+       1204,
+       592,
+       656,
+       96
+      ],
+      "radius": 20
+     },
+     "hold": 0.35,
+     "key": [
+      "DOWN"
+     ]
+    },
+    {
+     "shot": "image.png",
+     "focus": {
+      "text": "Projection Mode",
+      "rect": [
+       1204,
+       694,
+       656,
+       96
+      ],
+      "radius": 20
+     },
+     "hold": 1.0,
+     "key": [
+      "OK"
+     ]
+    },
+    {
+     "shot": "projection.png",
+     "hold": 1.2,
+     "key": [
+      "RIGHT"
+     ],
+     "capture": "am start .ProjectionHook, no extras: the four placements as opened, no key"
+    },
+    {
+     "shot": "projection.png",
+     "hold": 1.2,
+     "key": [
+      "OK"
+     ],
+     "capture": "am start .ProjectionHook, no extras: the four placements as opened, no key"
+    }
+   ]
+  },
+  {
+   "id": "a4",
+   "steps": [
+    {
+     "shot": "settings.png",
+     "focus": {
+      "text": "Image",
+      "rect": [
+       1204,
+       72,
+       656,
+       96
+      ],
+      "radius": 20
+     },
+     "hold": 0.8,
+     "key": [
+      "DOWN"
+     ]
+    },
+    {
+     "shot": "settings.png",
+     "focus": {
+      "text": "Audio",
+      "rect": [
+       1204,
+       174,
+       656,
+       96
+      ],
+      "radius": 20
+     },
+     "hold": 0.4,
+     "key": [
+      "DOWN"
+     ]
+    },
+    {
+     "shot": "settings.png",
+     "focus": {
+      "text": "Network",
+      "rect": [
+       1204,
+       276,
+       656,
+       96
+      ],
+      "radius": 20
+     },
+     "hold": 0.4,
+     "key": [
+      "DOWN"
+     ]
+    },
+    {
+     "shot": "settings.png",
+     "focus": {
+      "text": "Bluetooth",
+      "rect": [
+       1204,
+       378,
+       656,
+       96
+      ],
+      "radius": 20
+     },
+     "hold": 1.0,
+     "key": [
+      "OK"
+     ]
+    },
+    {
+     "shot": "bluetooth.png",
+     "focus": {
+      "text": "Bluetooth Switch",
+      "rect": [
+       1204,
+       184,
+       656,
+       96
+      ],
+      "radius": 20
+     },
+     "hold": 1.4,
+     "key": [
+      "DOWN"
+     ]
+    },
+    {
+     "shot": "bluetooth.png",
+     "focus": {
+      "text": "Bluetooth Connection Mode",
+      "rect": [
+       1204,
+       286,
+       656,
+       96
+      ],
+      "radius": 20
+     },
+     "hold": 1.0,
+     "key": [
+      "OK"
+     ]
+    },
+    {
+     "shot": "bluetooth-mode.png",
+     "hold": 1.4,
+     "key": [
+      "BACK"
+     ],
+     "capture": "am start .BluetoothModeHook: Connection Mode as opened"
+    },
+    {
+     "shot": "bluetooth.png",
+     "focus": {
+      "text": "Bluetooth Connection Mode",
+      "rect": [
+       1204,
+       286,
+       656,
+       96
+      ],
+      "radius": 20
+     },
+     "hold": 0.6,
+     "key": [
+      "DOWN"
+     ]
+    },
+    {
+     "shot": "bluetooth.png",
+     "focus": {
+      "text": "Device Management",
+      "rect": [
+       1204,
+       388,
+       656,
+       96
+      ],
+      "radius": 20
+     },
+     "hold": 1.0,
+     "key": [
+      "OK"
+     ]
+    },
+    {
+     "shot": "bluetooth-devices.png",
+     "hold": 1.8,
+     "capture": "am start .BluetoothDevicesHook: device names MUST be masked before use"
+    }
+   ]
+  },
+  {
+   "id": "a5",
+   "remote": "center",
+   "steps": [
+    {
+     "shot": null,
+     "hold": 1.0
+    },
+    {
+     "shot": null,
+     "hold": 3.0,
+     "key": [
+      "BACK",
+      "MENU"
+     ],
+     "key_hold": true
+    },
+    {
+     "shot": null,
+     "hold": 1.8,
+     "pulse": true
+    }
+   ]
+  },
+  {
+   "id": "a6",
+   "remote": "left-mid",
+   "steps": [
+    {
+     "shot": "settings.png",
+     "focus": {
+      "text": "Image",
+      "rect": [
+       1204,
+       72,
+       656,
+       96
+      ],
+      "radius": 20
+     },
+     "hold": 0.8,
+     "key": [
+      "DOWN"
+     ]
+    },
+    {
+     "shot": "settings.png",
+     "focus": {
+      "text": "Audio",
+      "rect": [
+       1204,
+       174,
+       656,
+       96
+      ],
+      "radius": 20
+     },
+     "hold": 1.0,
+     "key": [
+      "OK"
+     ]
+    },
+    {
+     "shot": "audio.png",
+     "focus": {
+      "text": "Audio Mode",
+      "rect": [
+       1204,
+       184,
+       656,
+       96
+      ],
+      "radius": 20
+     },
+     "hold": 0.6,
+     "key": [
+      "DOWN"
+     ]
+    },
+    {
+     "shot": "audio.png",
+     "focus": {
+      "text": "Output Device",
+      "rect": [
+       1204,
+       286,
+       656,
+       96
+      ],
+      "radius": 20
+     },
+     "hold": 1.0,
+     "key": [
+      "OK"
+     ]
+    },
+    {
+     "shot": "audio-device.png",
+     "hold": 1.6,
+     "key": [
+      "BACK"
+     ],
+     "capture": "am start .AudioDeviceHook: the Output Device list as opened"
+    },
+    {
+     "shot": "audio.png",
+     "focus": {
+      "text": "Output Device",
+      "rect": [
+       1204,
+       286,
+       656,
+       96
+      ],
+      "radius": 20
+     },
+     "hold": 0.6,
+     "key": [
+      "DOWN"
+     ]
+    },
+    {
+     "shot": "audio-output-mode.png",
+     "hold": 1.6,
+     "capture": "Audio > Output Mode (RAW/PCM): only shown with SPDIF/HDMI ARC; no hook, by hand"
+    }
+   ]
+  },
+  {
+   "id": "a7",
+   "remote": "left-mid",
+   "steps": [
+    {
+     "shot": "settings.png",
+     "focus": {
+      "text": "Image",
+      "rect": [
+       1204,
+       72,
+       656,
+       96
+      ],
+      "radius": 20
+     },
+     "hold": 0.8,
+     "key": [
+      "DOWN"
+     ]
+    },
+    {
+     "shot": "settings.png",
+     "focus": {
+      "text": "Audio",
+      "rect": [
+       1204,
+       174,
+       656,
+       96
+      ],
+      "radius": 20
+     },
+     "hold": 1.0,
+     "key": [
+      "OK"
+     ]
+    },
+    {
+     "shot": "audio.png",
+     "focus": {
+      "text": "Audio Mode",
+      "rect": [
+       1204,
+       184,
+       656,
+       96
+      ],
+      "radius": 20
+     },
+     "hold": 0.6,
+     "key": [
+      "DOWN"
+     ]
+    },
+    {
+     "shot": "audio.png",
+     "focus": {
+      "text": "Output Device",
+      "rect": [
+       1204,
+       286,
+       656,
+       96
+      ],
+      "radius": 20
+     },
+     "hold": 0.4,
+     "key": [
+      "DOWN"
+     ]
+    },
+    {
+     "shot": "audio.png",
+     "focus": {
+      "text": "Audio-video Sync",
+      "rect": [
+       1204,
+       388,
+       656,
+       96
+      ],
+      "radius": 20
+     },
+     "hold": 1.0,
+     "key": [
+      "OK"
+     ]
+    },
+    {
+     "shot": "audio-sync.png",
+     "hold": 1.0,
+     "key": [
+      "LEFT"
+     ],
+     "capture": "am start .AudioSyncHook: the slider as opened, no key"
+    },
+    {
+     "shot": "audio-sync.png",
+     "hold": 1.0,
+     "key": [
+      "RIGHT"
+     ],
+     "capture": "am start .AudioSyncHook: the slider as opened, no key"
+    },
+    {
+     "shot": "audio-sync.png",
+     "hold": 1.0,
+     "capture": "am start .AudioSyncHook: the slider as opened, no key"
+    }
+   ]
+  },
+  {
+   "id": "a8",
+   "steps": [
+    {
+     "shot": "settings.png",
+     "focus": {
+      "text": "Image",
+      "rect": [
+       1204,
+       72,
+       656,
+       96
+      ],
+      "radius": 20
+     },
+     "hold": 0.8,
+     "key": [
+      "DOWN"
+     ]
+    },
+    {
+     "shot": "settings.png",
+     "focus": {
+      "text": "Audio",
+      "rect": [
+       1204,
+       174,
+       656,
+       96
+      ],
+      "radius": 20
+     },
+     "hold": 0.3,
+     "key": [
+      "DOWN"
+     ]
+    },
+    {
+     "shot": "settings.png",
+     "focus": {
+      "text": "Network",
+      "rect": [
+       1204,
+       276,
+       656,
+       96
+      ],
+      "radius": 20
+     },
+     "hold": 0.3,
+     "key": [
+      "DOWN"
+     ]
+    },
+    {
+     "shot": "settings.png",
+     "focus": {
+      "text": "Bluetooth",
+      "rect": [
+       1204,
+       378,
+       656,
+       96
+      ],
+      "radius": 20
+     },
+     "hold": 0.3,
+     "key": [
+      "DOWN"
+     ]
+    },
+    {
+     "shot": "settings.png",
+     "focus": {
+      "text": "Personalization",
+      "rect": [
+       1204,
+       480,
+       656,
+       96
+      ],
+      "radius": 20
+     },
+     "hold": 0.3,
+     "key": [
+      "DOWN"
+     ]
+    },
+    {
+     "shot": "settings.png",
+     "focus": {
+      "text": "General",
+      "rect": [
+       1204,
+       582,
+       656,
+       96
+      ],
+      "radius": 20
+     },
+     "hold": 1.0,
+     "key": [
+      "OK"
+     ]
+    },
+    {
+     "shot": "general.png",
+     "focus": {
+      "text": "Booting/Shutdown Settings",
+      "rect": [
+       1204,
+       184,
+       656,
+       96
+      ],
+      "radius": 20
+     },
+     "hold": 1.0,
+     "key": [
+      "OK"
+     ]
+    },
+    {
+     "shot": "general-booting.png",
+     "focus": {
+      "text": "Default Boot Channel"
+     },
+     "hold": 1.6,
+     "key": [
+      "BACK"
+     ],
+     "capture": "General, OK on Booting/Shutdown Settings (navigation only)"
+    },
+    {
+     "shot": "general.png",
+     "focus": {
+      "text": "Booting/Shutdown Settings",
+      "rect": [
+       1204,
+       184,
+       656,
+       96
+      ],
+      "radius": 20
+     },
+     "hold": 0.5,
+     "key": [
+      "DOWN"
+     ]
+    },
+    {
+     "shot": "general.png",
+     "focus": {
+      "text": "Language Settings",
+      "rect": [
+       1204,
+       286,
+       656,
+       96
+      ],
+      "radius": 20
+     },
+     "hold": 0.3,
+     "key": [
+      "DOWN"
+     ]
+    },
+    {
+     "shot": "general.png",
+     "focus": {
+      "text": "Time Settings",
+      "rect": [
+       1204,
+       388,
+       656,
+       96
+      ],
+      "radius": 20
+     },
+     "hold": 0.3,
+     "key": [
+      "DOWN"
+     ]
+    },
+    {
+     "shot": "general.png",
+     "focus": {
+      "text": "Auto-switch Signal Source",
+      "rect": [
+       1204,
+       490,
+       656,
+       96
+      ],
+      "radius": 20
+     },
+     "hold": 1.6
+    }
+   ]
+  },
+  {
+   "id": "a9",
+   "remote": "right",
+   "steps": [
+    {
+     "shot": "home.png",
+     "focus": {
+      "text": "Salon",
+      "rect": [
+       90,
+       229,
+       276,
+       176
+      ],
+      "radius": 24
+     },
+     "hold": 0.8,
+     "key": [
+      "DOWN"
+     ]
+    },
+    {
+     "shot": "home.png",
+     "focus": {
+      "text": "All apps",
+      "rect": [
+       97,
+       511,
+       178,
+       178
+      ],
+      "radius": 24
+     },
+     "hold": 0.5,
+     "key": [
+      "DOWN"
+     ]
+    },
+    {
+     "shot": "home.png",
+     "focus": {
+      "text": "Files",
+      "rect": [
+       97,
+       805,
+       248,
+       110
+      ],
+      "radius": 24
+     },
+     "hold": 0.5,
+     "key": [
+      "RIGHT"
+     ]
+    },
+    {
+     "shot": "home.png",
+     "focus": {
+      "text": "Store",
+      "rect": [
+       375,
+       805,
+       248,
+       110
+      ],
+      "radius": 24
+     },
+     "hold": 1.4,
+     "key": [
+      "OK"
+     ]
+    },
+    {
+     "shot": "home.png",
+     "focus": {
+      "text": "Store",
+      "rect": [
+       375,
+       805,
+       248,
+       110
+      ],
+      "radius": 24
+     },
+     "hold": 0.6,
+     "key": [
+      "LEFT"
+     ],
+     "enter": "dip"
+    },
+    {
+     "shot": "home.png",
+     "focus": {
+      "text": "Files",
+      "rect": [
+       97,
+       805,
+       248,
+       110
+      ],
+      "radius": 24
+     },
+     "hold": 1.0,
+     "key": [
+      "OK"
+     ]
+    },
+    {
+     "shot": "files.png",
+     "focus": {
+      "text": "Local storage",
+      "rect": [
+       84,
+       322,
+       484,
+       346
+      ],
+      "radius": 24
+     },
+     "hold": 0.6,
+     "key": [
+      "RIGHT"
+     ]
+    },
+    {
+     "shot": "files.png",
+     "focus": {
+      "rect": [
+       689,
+       323,
+       574,
+       344
+      ],
+      "radius": 24
+     },
+     "hold": 1.4
+    }
+   ],
+   "todo": "The USB stick part (the stick's folder with an APK, then OK) is captured BY HAND only: with a separate stick holding only a test file, and only when the user is there. capture.sh never opens a USB stick. Until then the clip stops at Files with the stick's card focused."
+  },
+  {
+   "id": "a10",
+   "steps": [
+    {
+     "shot": null,
+     "hold": 1.6,
+     "usb": true
+    },
+    {
+     "shot": null,
+     "hold": 5.0,
+     "key": [
+      "POWER"
+     ],
+     "key_hold": true
+    },
+    {
+     "shot": null,
+     "hold": 2.2,
+     "beam": true
+    }
+   ],
+   "remote": "none",
+   "scene": "projector",
+   "todo": "Needs a new clip: the answer now starts with Settings > About > Software update (text changed 2026-12-17); the current clip shows only the USB-stick install."
+  },
+  {
+   "id": "a11",
+   "remote": "none",
+   "todo": "Text-only by design (ruling 2026-12-19): the answer says what the update check sends, and no screen shows that.",
+   "steps": []
+  },
+  {
+   "id": "a12",
+   "steps": [
+    {
+     "shot": "settings-toolbox.png",
+     "focus": {
+      "text": "Image",
+      "rect": [
+       1212,
+       71,
+       640,
+       96
+      ],
+      "radius": 20
+     },
+     "hold": 1.0,
+     "key": [
+      "DOWN"
+     ],
+     "capture": "am start .MainActivity, no key: the Settings list as opened (Image focused), with its 8th row Toolbox"
+    },
+    {
+     "shot": "settings-toolbox.png",
+     "focus": {
+      "text": "Audio",
+      "rect": [
+       1212,
+       173,
+       640,
+       96
+      ],
+      "radius": 20
+     },
+     "hold": 0.3,
+     "key": [
+      "DOWN"
+     ],
+     "capture": "am start .MainActivity, no key: the Settings list as opened (Image focused), with its 8th row Toolbox"
+    },
+    {
+     "shot": "settings-toolbox.png",
+     "focus": {
+      "text": "Network",
+      "rect": [
+       1212,
+       275,
+       640,
+       96
+      ],
+      "radius": 20
+     },
+     "hold": 0.3,
+     "key": [
+      "DOWN"
+     ],
+     "capture": "am start .MainActivity, no key: the Settings list as opened (Image focused), with its 8th row Toolbox"
+    },
+    {
+     "shot": "settings-toolbox.png",
+     "focus": {
+      "text": "Bluetooth",
+      "rect": [
+       1212,
+       377,
+       640,
+       96
+      ],
+      "radius": 20
+     },
+     "hold": 0.3,
+     "key": [
+      "DOWN"
+     ],
+     "capture": "am start .MainActivity, no key: the Settings list as opened (Image focused), with its 8th row Toolbox"
+    },
+    {
+     "shot": "settings-toolbox.png",
+     "focus": {
+      "text": "Personalization",
+      "rect": [
+       1212,
+       479,
+       640,
+       96
+      ],
+      "radius": 20
+     },
+     "hold": 0.3,
+     "key": [
+      "DOWN"
+     ],
+     "capture": "am start .MainActivity, no key: the Settings list as opened (Image focused), with its 8th row Toolbox"
+    },
+    {
+     "shot": "settings-toolbox.png",
+     "focus": {
+      "text": "General",
+      "rect": [
+       1212,
+       581,
+       640,
+       96
+      ],
+      "radius": 20
+     },
+     "hold": 0.3,
+     "key": [
+      "DOWN"
+     ],
+     "capture": "am start .MainActivity, no key: the Settings list as opened (Image focused), with its 8th row Toolbox"
+    },
+    {
+     "shot": "settings-toolbox.png",
+     "focus": {
+      "text": "About",
+      "rect": [
+       1212,
+       683,
+       640,
+       96
+      ],
+      "radius": 20
+     },
+     "hold": 0.3,
+     "key": [
+      "DOWN"
+     ],
+     "capture": "am start .MainActivity, no key: the Settings list as opened (Image focused), with its 8th row Toolbox"
+    },
+    {
+     "shot": "settings-toolbox.png",
+     "focus": {
+      "text": "Toolbox",
+      "rect": [
+       1212,
+       785,
+       640,
+       96
+      ],
+      "radius": 20
+     },
+     "hold": 1.0,
+     "key": [
+      "OK"
+     ],
+     "capture": "am start .MainActivity, no key: the Settings list as opened (Image focused), with its 8th row Toolbox"
+    },
+    {
+     "shot": "toolbox.png",
+     "focus": {
+      "text": "Developer options",
+      "rect": [
+       1204,
+       184,
+       656,
+       96
+      ],
+      "radius": 20
+     },
+     "hold": 1.4,
+     "key": [
+      "DOWN"
+     ],
+     "capture": "am start .MainActivity, 7x DOWN, ENTER on Toolbox: the Toolbox as opened; the IP address row's home network address may show"
+    },
+    {
+     "shot": "toolbox.png",
+     "focus": {
+      "text": "Network debugging",
+      "rect": [
+       1204,
+       286,
+       656,
+       96
+      ],
+      "radius": 20
+     },
+     "hold": 0.8,
+     "capture": "am start .MainActivity, 7x DOWN, ENTER on Toolbox: the Toolbox as opened; the IP address row's home network address may show",
+     "key": [
+      "DOWN"
+     ]
+    },
+    {
+     "shot": "toolbox.png",
+     "focus": {
+      "text": "IP address",
+      "rect": [
+       1204,
+       388,
+       656,
+       96
+      ],
+      "radius": 20
+     },
+     "hold": 1.6,
+     "capture": "am start .MainActivity, 7x DOWN, ENTER on Toolbox: the Toolbox as opened; the IP address row's home network address may show"
+    }
+   ]
+  }
+ ]
+}

@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="bt_title">Bluetooth</string>  <!-- str_menu_bluetooth -->
+    <string name="bt_switch">Bluetooth-Schalter</string>  <!-- str_menu_bluetooth_switch -->
+    <string name="bt_mode">Bluetooth-Verbindungsmodus</string>  <!-- str_menu_bluetooth_connection_mode -->
+    <string name="bt_devices">Geräteverwaltung</string>  <!-- str_menu_device_manager -->
+    <string name="bt_desc_mode">Bluetooth-Betriebsmodus einrichten</string>  <!-- str_des_bluetooth_connection_mode -->
+    <string name="bt_desc_devices">Bluetooth-Geräte in der Nähe verwalten</string>  <!-- str_des_device_manager -->
+    <string name="bt_mode_phone">Mobiltelefon</string>  <!-- str_bt_mode_phone -->
+    <string name="bt_mode_stereo">Lautsprecher/Ohrhörer</string>  <!-- str_bt_mode_stereo -->
+    <string name="bt_my_devices">Meine Geräte</string>  <!-- str_device_my -->
+    <string name="bt_other_devices">Andere Geräte</string>  <!-- str_device_other -->
+    <string name="bt_state_connected">Verbunden</string>  <!-- connected -->
+    <string name="bt_state_disconnected">Getrennt</string>  <!-- disconnect -->
+    <string name="bt_state_connecting">Verbindung wird hergestellt</string>  <!-- connecting -->
+    <string name="bt_is_connected">Ist verbunden</string>  <!-- str_bt_is_connected -->
+    <string name="bt_connect_device">Geräte verbinden</string>  <!-- str_connect_device -->
+    <string name="bt_cancel_pair">Kopplung abbrechen</string>  <!-- str_cancel_pair -->
+    <string name="bt_disconnect">Getrennt</string>  <!-- str_disconnected -->
+    <string name="bt_pairing_title" formatted="false">%s Kopplungscode</string>  <!-- str_bt_pairing_title -->
+    <string name="bt_pairing_tip">Bitte bestätigen oder Kopplungscode am Gerät eingeben</string>  <!-- str_bt_pairing_tip -->
+    <string name="bt_pairing_input_tip">Bitte Kopplungscode eingeben</string>  <!-- str_bt_pairing_need_input_tip -->
+    <string name="bt_confirm">Bestätigen</string>  <!-- str_confirm -->
+    <string name="bt_cancel">Abbrechen</string>  <!-- str_cancel -->
+    <string name="bt_toast_pairing">Kopplung…</string>  <!-- accessory_state_pairing -->
+    <string name="bt_toast_connecting">Connecting…</string>  <!-- accessory_state_connecting -->
+    <string name="bt_toast_error">Couldn\'t pair</string>  <!-- accessory_state_error -->
+    <!-- Prism's own translation (no VAVA text for this language) -->
+    <string name="bt_no_device">Kein Bluetooth-Gerät</string>
+</resources>

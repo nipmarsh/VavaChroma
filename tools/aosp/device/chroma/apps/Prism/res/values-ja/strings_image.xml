@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Image menu (Task 11): VAVA's exact strings, GFSettings values-ja-rJP; the VAVA name follows each line. -->
+<resources>
+    <string name="image_title">映像</string>  <!-- str_menu_image -->
+    <string name="image_light">光源設定</string>  <!-- str_menu_light_source_setting -->
+    <string name="image_keystone">キーストーン（台形）補正</string>  <!-- str_menu_keystone_correction -->
+    <string name="image_focus">電子フォーカス</string>  <!-- str_menu_electronic_focus -->
+    <string name="image_projection">設置モード</string>  <!-- str_menu_projection_mode -->
+    <string name="image_desc_focus">画像のフォーカスを調整する</string>  <!-- str_des_electronic_focus -->
+    <string name="image_desc_projection">调整激光主机相对屏幕放置方式</string>  <!-- str_des_projection_mode -->
+    <string name="image_settings">映像設定</string>  <!-- str_menu_image_setting -->
+    <string name="image_advanced">詳細設定</string>  <!-- str_menu_advance_setting -->
+    <string name="image_reset">リセット</string>  <!-- str_menu_reset -->
+    <string name="image_desc_settings">好みの画像処理を選ぶ</string>  <!-- str_des_image_setting -->
+    <string name="image_desc_advanced">画像の細部を調整する</string>  <!-- str_des_advance_setting -->
+    <string name="image_desc_light">レーザー光源の制御</string>  <!-- str_des_light_source_setting -->
+    <string name="image_desc_keystone">8ポイントで画像の歪みを補正する</string>  <!-- str_des_keystone_correction -->
+    <string name="image_mode">映像モード</string>  <!-- str_menu_image_mode -->
+    <string name="image_brightness">輝度</string>  <!-- str_menu_brightness -->
+    <string name="image_contrast">コントラスト</string>  <!-- str_menu_contrast -->
+    <string name="image_chroma">彩度</string>  <!-- str_menu_chroma -->
+    <string name="image_hue">色相</string>  <!-- str_menu_hue -->
+    <string name="image_definition">シャープネス</string>  <!-- str_menu_definition -->
+    <string name="image_desc_brightness">画像の輝度を調整する</string>  <!-- str_des_brightness -->
+    <string name="image_desc_contrast">画像の明るい箇所と暗い箇所のコントラストを調整する</string>  <!-- str_des_contrast -->
+    <string name="image_desc_chroma">色の彩度を調整する</string>  <!-- str_des_chroma -->
+    <string name="image_desc_hue">画像の相対輝度を調整する</string>  <!-- str_des_hue -->
+    <string name="image_desc_definition">画像のテクスチャとエッジの鮮明度を調整する</string>  <!-- str_des_definition -->
+    <string name="image_opt_standard">標準</string>  <!-- str_option_standard -->
+    <string name="image_opt_film">映画</string>  <!-- str_option_film -->
+    <string name="image_opt_tv">TV</string>  <!-- str_option_tv -->
+    <string name="image_opt_pe">スポーツ</string>  <!-- str_option_pe -->
+    <string name="image_opt_game">ゲーム</string>  <!-- str_option_game -->
+    <string name="image_opt_pc">PC</string>  <!-- str_option_pc -->
+    <string name="image_opt_customized">カスタム</string>  <!-- str_option_customized -->
+    <string name="image_advanced_title">詳細設定</string>  <!-- str_advance -->
+    <string name="image_memc">MEMC(動き推定、動き補償)</string>  <!-- str_menu_memc -->
+    <string name="image_dynamic_contrast">ダイナミックコントラスト</string>  <!-- str_menu_dynamic_contrast -->
+    <string name="image_color_temperature">色温度</string>  <!-- str_menu_color_temperature -->
+    <string name="image_desc_dynamic_contrast">画像のコントラストを自動で調整します。</string>  <!-- str_des_dynamic_contrast -->
+    <string name="image_desc_color_temperature">画面の光源色\n標準：通常\n寒色：青み\n暖色：赤み</string>  <!-- str_des_color_temperature -->
+    <string name="image_opt_close">オフ</string>  <!-- str_option_close -->
+    <string name="image_opt_resolution">解像度</string>  <!-- str_option_resolution -->
+    <string name="image_opt_smooth">スムーズ</string>  <!-- str_option_smooth -->
+    <string name="image_color_temp_title">色温度</string>  <!-- str_color_temp -->
+    <string name="image_color_temp_mode">色温度モード</string>  <!-- str_menu_color_temp_mode -->
+    <string name="image_red">赤</string>  <!-- str_color_red -->
+    <string name="image_green">緑</string>  <!-- str_color_green -->
+    <string name="image_blue">青</string>  <!-- str_color_blue -->
+    <string name="image_opt_cool">寒色</string>  <!-- str_option_cool -->
+    <string name="image_opt_warm">暖色</string>  <!-- str_option_warm -->
+    <string name="image_confirm_tip">設定パラメータをデフォルト値へリセットしますか</string>  <!-- confirm_tip -->
+    <string name="image_cancel">キャンセル</string>  <!-- str_cancel -->
+</resources>

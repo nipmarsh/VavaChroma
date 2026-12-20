@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Prism HDMI menu (LiveTV's MENU panel): the spec's "Texts" table (2026-12-17-prism-hdmi-menu-design.md), VAVA's LiveTV translations, fixed -->
+<resources>
+    <string name="hdmimenu_3d">3D</string>
+    <string name="hdmimenu_3d_sync">عكس التزامن ثلاثي الأبعاد</string>
+    <string name="hdmimenu_hdmi20">HDMI 2.0</string>
+    <string name="hdmimenu_cec">وظيفة CEC</string>
+    <string name="hdmimenu_hdr">HDR</string>
+    <string name="hdmimenu_aspect">نسبة العرض إلى الارتفاع</string>
+    <string name="hdmimenu_off">إيقاف</string>
+    <string name="hdmimenu_3d_lr">يسار ويمين</string>
+    <string name="hdmimenu_3d_ud">أعلى وأسفل</string>
+    <string name="hdmimenu_3d_fp">تعبئة الإطارات</string>
+    <string name="hdmimenu_3d_fs">تسلسل الإطارات</string>
+    <string name="hdmimenu_auto">تلقائي</string>
+    <string name="hdmimenu_zoom1">تكبير 1</string>
+    <string name="hdmimenu_zoom2">تكبير 2</string>
+    <string name="hdmimenu_3d_wait">ستظهر شاشة سوداء لفترة قصيرة أثناء تبديل 3D. يرجى الانتظار.</string>
+</resources>

@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Keystone screen: the point in direction mode (130x130 of 1920x1080 around the point), our own drawing of VAVA's
+     look (vava-ui/6-keystone-screen.png), dark for the white screen: four dark arrows (the right one blue while its key is down), a blue dot with a soft shadow. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt"
+    android:width="130dp" android:height="130dp"
+    android:viewportWidth="159" android:viewportHeight="159">
+    <path android:pathData="M53.5,82.5 a26,26 0 1,0 52,0 a26,26 0 1,0 -52,0 Z">
+        <aapt:attr name="android:fillColor">
+            <gradient android:type="radial" android:centerX="79.5" android:centerY="82.5" android:gradientRadius="26">
+                <item android:offset="0" android:color="#30000000" />
+                <item android:offset="0.65" android:color="#30000000" />
+                <item android:offset="1" android:color="#00000000" />
+            </gradient>
+        </aapt:attr>
+    </path>
+    <path android:fillColor="#FF3D8BFF" android:pathData="M60,80 a19.5,19.5 0 1,0 39,0 a19.5,19.5 0 1,0 -39,0 Z" />
+    <path android:fillColor="#FF2C2C2E" android:pathData="M79.5,0 L100,45 L79.5,39 L59,45 Z" />
+    <path android:fillColor="#FF2C2C2E" android:pathData="M79.5,159 L59,114 L79.5,120 L100,114 Z" />
+    <path android:fillColor="#FF2C2C2E" android:pathData="M0,79.5 L45,59 L39,79.5 L45,100 Z" />
+    <path android:fillColor="#FF3D8BFF" android:pathData="M159,79.5 L114,100 L120,79.5 L114,59 Z" />
+</vector>

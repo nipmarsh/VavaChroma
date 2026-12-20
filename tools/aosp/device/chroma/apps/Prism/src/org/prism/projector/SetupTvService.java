@@ -1,0 +1,61 @@
+package org.prism.projector;
+
+import android.app.Service;
+import android.content.Intent;
+import android.os.IBinder;
+import android.util.Log;
+
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+
+import org.prism.projector.core.ImageValues;
+
+/**
+ * Runs in the {@code :image} process, the one that may load MediaTek's TV library. The first setup's Complete starts it
+ * (startService, action {@link #ACTION_SYNC_OFF}) and does not wait: the first load of that library can take about 10 s.
+ * On its own thread the service does the one write it needs, {@code g_time__dt_sync_with_ts = 0}, through
+ * {@link HardwareGuard#tvConfigSet} (which checks the allow-list), logs {@code setup write mtk ok=} here in {@code :image},
+ * then stops itself. Writes run one at a time on a single-thread executor, so a later start cannot stop the service
+ * ({@code stopSelf(startId)}, in start order) while an earlier write is still running. The request carries nothing: key and value are fixed here. Not exported, not bindable.
+ */
+public class SetupTvService extends Service {
+    static final String ACTION_SYNC_OFF = "org.prism.projector.action.SETUP_SYNC_OFF";
+
+    private ExecutorService worker;
+
+    @Override
+    public void onCreate() {
+        super.onCreate();
+        worker = Executors.newSingleThreadExecutor(r -> new Thread(r, "setup-tv"));
+    }
+
+    @Override
+    public void onDestroy() {
+        worker.shutdownNow();     // only runs once the last start stopped the service: nothing is queued
+        super.onDestroy();
+    }
+
+    @Override
+    public int onStartCommand(Intent intent, int flags, final int startId) {
+        if (intent == null || !ACTION_SYNC_OFF.equals(intent.getAction())) {
+            stopSelf(startId);
+            return START_NOT_STICKY;
+        }
+        worker.execute(() -> {
+            boolean ok = false;
+            try {
+                ok = HardwareGuard.get(SetupTvService.this).tvConfigSet(ImageValues.TIME_SYNC, 0, false);
+            } catch (Throwable t) {
+                Log.w(HardwareGuard.TAG, "setup mtk write failed: " + t);
+            }
+            Log.i(HardwareGuard.TAG, "setup write mtk ok=" + ok);
+            stopSelf(startId);
+        });
+        return START_NOT_STICKY;
+    }
+
+    @Override
+    public IBinder onBind(Intent i) {
+        return null;
+    }
+}

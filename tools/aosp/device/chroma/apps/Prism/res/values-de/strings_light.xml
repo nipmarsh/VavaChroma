@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Task 9: the light screens. Prism's own translation (no VAVA text for this language), in this language's terms of the Image menu -->
+<resources>
+    <string name="light_mode">Lichtquellenmodus</string>
+    <string name="light_brightness">Helligkeit der Lichtquelle</string>
+    <string name="light_mode0">Hell</string>
+    <string name="light_mode1">Standard</string>
+    <string name="light_mode2">Angepasst</string>
+    <string name="light_slider">Helligkeit</string>
+    <string name="desc_light_brightness">Bildschirmhelligkeit anpassen</string>
+    <string name="light_info">Einstellung des Lichtquellenmodus</string>
+    <string name="light_info_bright">-Hell: Für helle Umgebungen, maximale Helligkeit</string>
+    <string name="light_info_standard">-Standard: Für mittelhelle Umgebungen, mittlere Helligkeit</string>
+    <string name="light_info_custom">-Angepasst: Eigene Einstellungen festlegen</string>
+    <string name="light_refused">Gesperrt (Hitze)</string>
+</resources>

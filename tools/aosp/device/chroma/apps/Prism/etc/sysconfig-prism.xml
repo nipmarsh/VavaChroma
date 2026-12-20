@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Prism (org.prism.projector): /system/etc/sysconfig. VAVA's SmcService (MonitorService) sends
+     android.smc.action.HDMI_PLUGGED without a package; Android 8+ delivers such implicit broadcasts only to
+     registered receivers, unless the action is listed here. Prism's manifest receiver InputCardsReceiver needs it to
+     swap the "connected" input cards for other home screens (VavaMenu, persistent, used a TvInputCallback instead). -->
+<config>
+    <allow-implicit-broadcast action="android.smc.action.HDMI_PLUGGED" />
+</config>

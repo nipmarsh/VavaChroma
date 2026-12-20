@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Quick menu line icon, drawn in the style of VAVA's home screen (thin white strokes, tinted by state) -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="40dp" android:height="40dp" android:viewportWidth="24" android:viewportHeight="24">
+    <path android:strokeColor="#FFFFFFFF" android:strokeWidth="1.4" android:fillColor="#00000000"
+        android:strokeLineCap="round" android:strokeLineJoin="round"
+        android:pathData="M5,8.5h14l-1,11.5h-12z M9,8.5v-1.5a3,3 0 0,1 6,0v1.5" />
+</vector>

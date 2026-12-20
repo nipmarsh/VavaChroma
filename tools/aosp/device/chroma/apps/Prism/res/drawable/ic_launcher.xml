@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- App icon: blue tile with the projector line icon -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="48dp" android:height="48dp" android:viewportWidth="24" android:viewportHeight="24">
+    <path android:fillColor="#FF3D8BFF" android:pathData="M0,0h24v24h-24z" />
+    <path android:strokeColor="#FFFFFFFF" android:strokeWidth="1.2" android:fillColor="#00000000"
+        android:strokeLineCap="round" android:strokeLineJoin="round"
+        android:pathData="M3.5,8.5h17v8h-17z M13.5,12.5a2.2,2.2 0 1,0 4.4,0a2.2,2.2 0 1,0 -4.4,0 M6,11h4.5 M6,14h4.5" />
+</vector>

@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- VAVA's exact strings for the About menu in this language (GFSettings values-de-rDE; the VAVA resource name is after each string). -->
+<resources>
+    <string name="about_title">Info</string>  <!-- str_menu_about -->
+    <string name="about_row_device_info">Geräteinfo</string>  <!-- str_menu_device_info -->
+    <string name="about_row_device_name">Gerätename</string>  <!-- str_menu_device_name -->
+    <string name="about_row_disk">Datenträgerinfo</string>  <!-- str_menu_disk_info -->
+    <string name="about_row_disclaimer">Haftungsausschluss</string>  <!-- str_menu_disclaimer -->
+    <string name="about_row_help">Hilfe</string>  <!-- str_menu_help -->
+    <string name="about_info_name">- Name: %s</string>  <!-- str_machine_name -->
+    <string name="about_info_serial">- Seriennummer: %s</string>  <!-- str_serial_num -->
+    <string name="about_info_software">- Software-Version: %s</string>  <!-- str_software_version -->
+    <string name="about_info_mac">- MAC-Adresse: %s</string>  <!-- str_mac_address -->
+    <string name="about_unavailable">Nicht verfügbar</string>  <!-- status_unavailable -->
+    <string name="about_mac_randomized">MAC ist randomisiert</string>  <!-- wifi_status_mac_randomized -->
+    <string name="about_disk_total">- Gesamtkapazität:%s</string>  <!-- str_disk_total_size -->
+    <string name="about_disk_remain">Freier Speicher: %s</string>  <!-- str_disk_remain_size -->
+    <string name="about_disk_used">Belegter Speicher:%s</string>  <!-- str_disk_used_size -->
+    <string name="about_disk_system">Vom System belegt:%s</string>  <!-- str_disk_system_size -->
+    <string name="about_calculating">Berechnung…</string>  <!-- storage_calculating_size -->
+    <string name="about_name_title">Gerätename</string>  <!-- str_menu_device_name -->
+    <string name="about_cancel">Abbrechen</string>  <!-- str_cancel -->
+    <string name="about_confirm">Bestätigen</string>  <!-- str_confirm -->
+    <string name="about_help_title">Hilfe</string>  <!-- str_help -->
+    <string name="about_help_qa">Q&amp;A</string>  <!-- str_question -->
+    <!-- Prism's own About texts (not VAVA's): disclaimer, Help answers and project page. -->
+    <string name="about_disclaimer_title">Haftungsausschluss</string>
+    <string name="about_disclaimer_text">Prism ist ein unabhängiges, inoffizielles System für den Projektor VAVA Chroma. Es wird weder von VAVA noch von Sunvalley hergestellt, unterstützt oder empfohlen. VAVA und Chroma sind Namen ihrer jeweiligen Inhaber; sie werden hier nur verwendet, um zu sagen, für welchen Projektor Prism gedacht ist.\n\nKeine Gewährleistung\nPrism wird ohne Mängelgewähr und ohne jede Garantie bereitgestellt. Sie installieren und verwenden es auf eigenes Risiko. Die Autoren haften nicht für Schäden, Datenverluste oder den Verlust der Garantie, die daraus entstehen können.\n\nIhr Projektor\nPrism ändert niemals die Werkskalibrierung des Projektors oder seine Schlüssel. Wenn Sie vor der Installation von Prism die USB-Sicherung erstellt haben, können Sie damit jederzeit das ursprüngliche System wiederherstellen (siehe Projektseite).\n\nDatenschutz\nPrism fügt selbst kein Tracking und keine Analysen hinzu. Apps, die Sie installieren, und Dienste, bei denen Sie sich anmelden, folgen ihren eigenen Datenschutzrichtlinien.\n\nAndere Apps\nApps, die Sie herunterladen, etwa ein App-Store oder ein anderer Startbildschirm, stammen von ihren Entwicklern und unterliegen deren eigenen Bedingungen.\n\nOpen Source\nPrism basiert auf dem Android Open Source Project (Apache License 2.0). Die Schrift Inter wird unter der SIL Open Font License 1.1 verwendet. Der Quellcode und die Lizenzen von Prism stehen auf der Projektseite: github.com/nipmarsh/VavaChroma</string>
+    <string name="about_help_project">Projekt</string>
+    <string name="about_help_project_head">Projekt Prism</string>
+    <string name="about_help_project_text">Prism ist ein freies, unabhängiges Projekt. VAVA unterstützt es nicht: Bitte wenden Sie sich wegen dieser Software nicht an VAVA.\n\nFragen, Probleme und Ideen:\n%s</string>
+    <string name="about_help_q1">Wie stelle ich das Bild scharf?</string>
+    <string name="about_help_a1">Öffnen Sie Einstellungen > Bild > Elektronischer Fokus. Drücken Sie Links oder Rechts, bis Text und Kanten auf dem Bild scharf aussehen, und drücken Sie dann Zurück.</string>
+    <string name="about_help_q2">Wie mache ich das Bild rechteckig?</string>
+    <string name="about_help_a2">Öffnen Sie Einstellungen > Bild > Trapezkorrektur. Wählen Sie eine Ecke oder die Mitte einer Kante und verschieben Sie sie mit den Pfeiltasten, bis das Bild ein gerades Rechteck ist. Reset setzt alle Punkte zurück.</string>
+    <string name="about_help_q3">Das Bild steht auf dem Kopf oder ist gespiegelt</string>
+    <string name="about_help_a3">Öffnen Sie Einstellungen > Bild > Projektionsmodus und wählen Sie, wie der Projektor aufgestellt ist: auf einem Tisch oder an der Decke, vor der Leinwand oder dahinter.</string>
+    <string name="about_help_q4">Wie verbinde ich einen Bluetooth-Lautsprecher oder -Kopfhörer?</string>
+    <string name="about_help_a4">Öffnen Sie Einstellungen > Bluetooth und schalten Sie den Bluetooth-Schalter ein. Stellen Sie Bluetooth-Verbindungsmodus auf Lautsprecher/Ohrhörer. Versetzen Sie den Lautsprecher in den Kopplungsmodus, öffnen Sie dann Geräteverwaltung und wählen Sie ihn unter Andere Geräte aus.</string>
+    <string name="about_help_q5">Die Fernbedienung funktioniert nicht</string>
+    <string name="about_help_a5">Halten Sie nahe am Projektor die Tasten Zurück und Menü 3 Sekunden lang gleichzeitig gedrückt. Die Fernbedienung koppelt sich dann von selbst neu. Reagiert sie immer noch nicht, wechseln Sie die Batterien.</string>
+    <string name="about_help_q6">Wie wähle ich, wo der Ton ausgegeben wird?</string>
+    <string name="about_help_a6">Öffnen Sie Einstellungen > Audio > Ausgabegerät: Integrierter Lautsprecher, SPDIF, HDMI ARC oder Kopfhörer. Bei SPDIF oder HDMI ARC erscheint darunter die Zeile Output Mode: RAW sendet den Dolby- und DTS-Ton unverändert an Ihren Verstärker; wählen Sie PCM, wenn Sie nichts hören.</string>
+    <string name="about_help_q7">Der Ton ist dem Bild voraus oder hinkt hinterher</string>
+    <string name="about_help_a7">Öffnen Sie Einstellungen > Audio > Audio/Video-Sync und verschieben Sie den Regler, bis die Stimmen zu den Lippen passen.</string>
+    <string name="about_help_q8">Wie wähle ich, was beim Einschalten des Projektors startet?</string>
+    <string name="about_help_a8">Öffnen Sie Einstellungen > Allgemein > Start-/Abschalteinstellungen > Standardstartkanal: die Startseite, ein HDMI-Eingang oder die Letzte Signalquelle. Automatischer Signalquellenwechsel unter Allgemein zeigt ein Gerät an, sobald es angeschlossen wird.</string>
+    <string name="about_help_q9">Wie installiere ich Apps?</string>
+    <string name="about_help_a9">Verwenden Sie einen App-Store wie Aptoide TV, den Prism nach der ersten Einrichtung für Sie herunterladen kann. Sie können auch mit einem Dateimanager eine APK-Datei von einem USB-Stick installieren.</string>
+    <string name="about_help_q10">Wie erhalte ich neue Versionen?</string>
+    <string name="about_help_a10">Öffnen Sie Einstellungen &gt; Info &gt; Softwareupdate, um nach einer neuen Version zu suchen und sie zu installieren. Sie können eine Version auch von einem USB-Stick installieren: Schalten Sie den Projektor ein, während Sie seine Ein/Aus-Taste gedrückt halten.</string>
+    <!-- Prism's own translation (no VAVA text for this language) -->
+    <string name="about_info_eth_mac">- Ethernet-MAC: %s</string>
+    <string name="about_help_q11">Wird etwas gesendet, wenn der Projektor nach Updates sucht?</string>
+    <!-- Settings > Toolbox (Prism's own text, 2026-12-20) -->
+    <string name="about_help_q12">Was ist in den Werkzeugen?</string>
+    <string name="about_help_a12">Öffnen Sie Einstellungen &gt; Werkzeuge, für App-Entwickler und zur Fehlersuche. Entwickleroptionen schaltet die Android-Optionen für App-Entwickler ein und öffnet sie. Netzwerk-Debugging erlaubt einem Computer in Ihrem Netzwerk eine Verbindung per ADB; nur bei Bedarf einschalten, es schaltet sich bei jedem Neustart aus. IP-Adresse zeigt die Adresse des Projektors in Ihrem Netzwerk.</string>
+</resources>

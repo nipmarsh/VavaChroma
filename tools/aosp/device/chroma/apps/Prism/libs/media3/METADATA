@@ -1,0 +1,27 @@
+name: "media3"
+description:
+    "AndroidX Media3 1.6.1 (common, container, database, datasource, decoder, extractor, exoplayer, "
+    "exoplayer-hls, exoplayer-rtsp) and Guava 33.3.1-android with failureaccess 1.0.2, as prebuilt AARs and "
+    "jars for Prism's media apps. Fetched and verified by tools/aosp/fetch-media3.sh (SHA256SUMS)."
+
+third_party {
+  url {
+    type: HOMEPAGE
+    value: "https://github.com/androidx/media"
+  }
+  url {
+    type: ARCHIVE
+    value: "https://dl.google.com/android/maven2/androidx/media3/"
+  }
+  url {
+    type: ARCHIVE
+    value: "https://repo1.maven.org/maven2/com/google/guava/guava/33.3.1-android/"
+  }
+  url {
+    type: ARCHIVE
+    value: "https://repo1.maven.org/maven2/com/google/guava/failureaccess/1.0.2/"
+  }
+  version: "1.6.1"
+  last_upgrade_date { year: 2026 month: 12 day: 15 }
+  license_type: NOTICE
+}

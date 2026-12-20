@@ -10,7 +10,7 @@
 # Log: logcat -s ChromaHook
 D=/data/chroma
 JAR=/system/framework/services.jar
-log() { /system/bin/log -t ChromaHook "$*"; }
+log() { /system/bin/log -t ChromaHook "$*"; echo "$(date '+%F %T') $*" >> "$D/hook.log" 2>/dev/null; }
 count() { c=$(cat "$D/$1" 2>/dev/null); case "$c" in [0-9]*) ;; *) c=0 ;; esac; echo "$c"; }
 mounted() { grep -q " $JAR " /proc/mounts; }
 
@@ -19,7 +19,7 @@ mounted() { grep -q " $JAR " /proc/mounts; }
 # inside it (at late-fs: /data/vendor/tmp) is merged entry by entry instead of moved, so the mount stays.
 hasmount() { grep -q " $1[/ ]" /proc/mounts; }
 data_return() {
-    o="$D/other-$(date +%Y%m%d%H%M%S)"; mkdir -p "$o"
+    o="$D/other-$(date +%Y%m%d%H%M%S)"; mkdir -p "$o"; chmod 700 "$o"
     for e in /data/* /data/.[!.]*; do
         n=${e##*/}
         case "$n" in chroma|lost+found|'*'|'.[!.]*') continue ;; esac
@@ -36,15 +36,33 @@ data_return() {
         n=${e##*/}
         case "$n" in lost+found|'*'|'.[!.]*') continue ;; esac
         if [ -d "/data/$n" ]; then
+            # Android 9's copy wins: an entry already there is moved to $o (never Android 9's copy deleted),
+            # unless something is mounted on it.
             for c in "$e"/* "$e"/.[!.]*; do
-                { [ -e "$c" ] || [ -L "$c" ]; } || continue; [ -e "/data/$n/${c##*/}" ] && continue; mv "$c" "/data/$n/"
+                { [ -e "$c" ] || [ -L "$c" ]; } || continue
+                t="/data/$n/${c##*/}"
+                if [ -e "$t" ] || [ -L "$t" ]; then
+                    hasmount "$t" && { log "kept mounted $t"; continue; }
+                    mkdir -p "$o/$n"; mv "$t" "$o/$n/" || { log "could not move $t aside"; continue; }
+                fi
+                mv "$c" "/data/$n/" || log "could not put back $c"
             done
-            rm -rf "$e"
+            rmdir "$e" 2>/dev/null || { mkdir -p "$o/a9left"; mv "$e" "$o/a9left/"; }
         else
             mv "$e" /data/
         fi
     done
-    rm -rf "$D/a9data"; rm -f "$D/probe/wifi-copied"; sync
+    rmdir "$D/a9data" 2>/dev/null || { mkdir -p "$o/a9left"; mv "$D/a9data" "$o/a9left/"; }
+    rm -f "$D/probe/wifi-copied"
+    # Android 9 keeps app data in /data/data and /data/user/0 must point there; a folder in its place
+    # makes every app fail ("Data directory doesn't exist") and the projector restart in a loop.
+    if [ -e /data/user/0 ] && [ ! -L /data/user/0 ]; then
+        mkdir -p "$o/user"; mv /data/user/0 "$o/user/"; log "/data/user/0 was a folder: moved to $o/user"
+    fi
+    if [ -d /data/user ] && [ ! -e /data/user/0 ]; then
+        ln -s /data/data /data/user/0; chcon -h u:object_r:system_data_file:s0 /data/user/0 2>/dev/null
+    fi
+    sync
     log "Android 9 data put back ($1), other data kept in $o"
 }
 

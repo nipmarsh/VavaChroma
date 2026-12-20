@@ -1,0 +1,13 @@
+// Projectivy's input buttons on the VAVA Chroma. Projectivy numbers the HDMI inputs by Android's port
+// number (its "HDMI 1" = HW5), while VAVA's labels on the projector go the other way (HW5 is "HDMI 3")
+// and VAVA has an AV input instead of a fourth HDMI. Projectivy first asks the input helper of some TVs
+// (package com.fengmi.tvinput): this app answers under that name and opens the input VAVA means.
+android_app {
+    name: "ProjectivyInputs",
+    srcs: ["src/**/*.java"],
+    sdk_version: "current",
+    static_libs: ["chroma-projector-core"],
+    certificate: "platform",
+    product_specific: true,
+    dex_preopt: { enabled: false },
+}

@@ -1,0 +1,19 @@
+# VAVA's vendor starts a neural-network (NNAPI) GPU driver service at boot (vendor/etc/init/
+# android.hardware.neuralnetworks@1.1-service-gpunn.rc, ~22-35 MB of RAM). Its only client would be
+# Android's NNAPI module (com.android.neuralnetworks), which this image leaves out (nothing on the
+# projector uses NNAPI), so it is stopped as soon as it starts. The vendor file stays untouched.
+# "stop" also marks the service disabled, so it is not started again until the next boot.
+on property:init.svc.neuralnetworks_hal_service_gpunn=running
+    stop neuralnetworks_hal_service_gpunn
+
+# The second vendor NNAPI driver (MediaTek neuron, ~8 MB) has no client either.
+on property:init.svc.neuralnetworks_hal_service_neuron_ann=running
+    stop neuralnetworks_hal_service_neuron_ann
+
+# The projector has no camera (0 cameras, no /dev/video*), and this image leaves out cameraserver,
+# the only client of the vendor camera providers (~9 + 14 MB). Stop both once they start.
+on property:init.svc.vendor.camera-provider-2-4=running
+    stop vendor.camera-provider-2-4
+
+on property:init.svc.vendor.camera-provider-2-4-ext=running
+    stop vendor.camera-provider-2-4-ext

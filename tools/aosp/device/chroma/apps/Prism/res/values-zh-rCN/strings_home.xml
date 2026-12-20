@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Prism Home texts. Brand names (Prism, Projectivy, VAVA, Aptoide TV) stay as they are. -->
+<resources>
+    <string name="home_inputs">输入源</string>
+    <string name="home_apps">应用</string>
+    <string name="home_tools">工具</string>
+    <string name="home_all_apps">全部应用</string>
+    <string name="home_files">文件</string>
+    <string name="home_store">商店</string>
+    <string name="home_settings">设置</string>
+    <string name="home_help">帮助</string>
+    <string name="home_no_signal">无信号</string>
+    <string name="home_store_aptoide">Aptoide TV 商店</string>
+    <string name="home_download_short">12 MB</string>
+    <string name="home_installed">已安装</string>
+    <string name="home_projectivy_failed">无法安装 Projectivy（%1$s）。继续使用 Prism。</string>
+    <string name="home_aptoide_done">Aptoide TV 已安装。可在您的应用中找到它。</string>
+    <string name="home_aptoide_failed">无法安装 Aptoide TV（%1$s）。</string>
+    <string name="recents_title">最近使用的应用</string>
+    <string name="recents_hint">OK：打开    下：关闭应用    Menu：全部关闭</string>
+    <string name="recents_none">没有最近使用的应用</string>
+</resources>

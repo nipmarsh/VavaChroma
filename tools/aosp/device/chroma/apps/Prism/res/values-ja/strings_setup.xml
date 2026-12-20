@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="setup_language_title">言語</string>
+    <string name="setup_remote_title">リモート接続</string>
+    <string name="setup_remote_hint">戻るボタンとメニューボタンを同時に 3 秒間押し続けてください。</string>
+    <string name="setup_remote_connected">リモート接続完了！</string>
+    <string name="setup_ok">OK</string>
+    <string name="setup_skip">スキップ</string>
+    <string name="setup_retry">再試行</string>
+    <string name="setup_next">次へ</string>
+    <string name="setup_network_title">ネットワーク照合</string>
+    <string name="setup_ethernet">イーサネット</string>
+    <string name="setup_not_connected">未接続</string>
+    <string name="setup_ip_settings">IP設定</string>
+    <string name="setup_dhcp">DHCP</string>
+    <string name="setup_static">固定</string>
+    <string name="setup_picture_title">画面の調整</string>
+    <string name="setup_picture_hint">映像の中心と四隅がくっきりしているか確認してください。</string>
+    <string name="setup_complete">完了</string>
+    <string name="setup_alexa_title">Alexaにサインイン</string>
+    <string name="setup_sign_in">サインイン</string>
+    <string name="setup_not_now">今はしない</string>
+    <string name="setup_done_title">準備完了</string>
+    <string name="setup_continue">続ける</string>
+    <string name="setup_wifi_turn_on">Wi-Fiをオンにする</string>
+    <string name="setup_apps_title">ホーム画面とアプリ</string>
+    <string name="setup_apps_hint">ホーム画面を選んでください。Projectivy と Aptoide TV ストアは、設定を続けている間に開発元からダウンロードされます。</string>
+</resources>

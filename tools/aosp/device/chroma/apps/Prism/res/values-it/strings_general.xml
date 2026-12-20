@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- VAVA GFSettings strings of the General menu (resources of signed-GFSettings.apk, locale "it-rIT"), copied as VAVA has
+     them, its mistakes included, except str_option_close (fr "Francés", "close" elsewhere): Off since 2026-12-18. Names: general_* = VAVA's name in the comment. -->
+<resources>
+    <string name="general_title">Generale</string>  <!-- str_menu_general -->
+    <string name="general_booting">Impostazioni di avvio/spegnimento</string>  <!-- str_menu_booting_shutdown_setting -->
+    <string name="general_language_row">Impostazioni lingua</string>  <!-- str_menu_language_setting -->
+    <string name="general_time_row">Impostazioni ora</string>  <!-- str_menu_time_setting -->
+    <string name="general_auto_switch">Commutazione automatica sorgente segnale</string>  <!-- str_menu_auto_switch_signal_source -->
+    <string name="general_eye">Interruttore di protezione per gli occhi</string>  <!-- str_menu_eye_protection_switch -->
+    <string name="general_factory">Ripristina impostazioni predefinite</string>  <!-- str_menu_factory_reset -->
+    <string name="general_bt_mouse">Pulsante Bluetooth</string>  <!-- str_menu_bluetooth_mouse_switch -->
+    <string name="general_desc_eye">Proteggi gli occhi umani dai danni del laser. Quando il laser è bloccato, il sistema spegne lo schermo</string>  <!-- str_des_eye_protection_switch -->
+    <string name="general_boot_channel">Canale di avvio predefinito</string>  <!-- str_menu_default_boot_channel -->
+    <string name="general_timer">Timer di spegnimento</string>  <!-- str_menu_shutdown_timer -->
+    <string name="general_light_effect">Effetto di illuminazione spegnimento</string>  <!-- str_menu_shutdown_light_effect -->
+    <string name="general_last_source">Ultima sorgente del segnale</string>  <!-- str_menu_last_signal_source -->
+    <string name="general_homepage">Homepage</string>  <!-- str_menu_homepage -->
+    <string name="general_close">Disattivato</string>  <!-- str_option_close; VAVA's literal "close" / fr "Francés" replaced by Off (2026-12-18) -->
+    <string name="general_minutes">%s minuti</string>  <!-- str_minutes -->
+    <string name="general_language_title">Impostazione lingua</string>  <!-- str_language_setting -->
+    <string name="general_time_title">Impostazione ora</string>  <!-- str_time_setting -->
+    <string name="general_zone_title">Impostazione fuso orario</string>  <!-- str_time_zone_setting -->
+    <string name="general_beijing">Pechino</string>  <!-- shiqu_beijing -->
+    <string name="general_clock24">Formato 24 ore</string>  <!-- array/time_setting_labels[1] -->
+    <!-- array/language_values (it-rIT) -->
+    <string-array name="general_language_tags">
+        <item>en-US</item>
+        <item>zh-TW</item>
+        <item>zh-CN</item>
+        <item>de-DE</item>
+        <item>fr-FR</item>
+        <item>it-IT</item>
+        <item>ar-EG</item>
+        <item>es-ES</item>
+        <item>pt-PT</item>
+        <item>ja-JP</item>
+    </string-array>
+</resources>

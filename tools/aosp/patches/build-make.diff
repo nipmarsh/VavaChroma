@@ -1,0 +1,30 @@
+diff --git a/core/board_config.mk b/core/board_config.mk
+index dc50a689ad927feea7f90ed713af96a163ec76a8..f7cfcade8d7c76170d577f2cfdf610e81ab2477e 100644
+--- a/core/board_config.mk
++++ b/core/board_config.mk
+@@ -198,9 +198,8 @@ _board_strip_readonly_list += $(_build_broken_var_list) \
+   BUILD_BROKEN_NINJA_USES_ENV_VARS
+ 
+ # Conditional to building on linux, as dex2oat currently does not work on darwin.
+-ifeq ($(HOST_OS),linux)
+-  WITH_DEXPREOPT := true
+-endif
++# chroma: no build-time dex2oat; under Rosetta it cannot get the low (MAP_32BIT) memory a 32-bit target needs
++WITH_DEXPREOPT := false
+ 
+ # ###############################################################
+ # Broken build defaults
+diff --git a/core/dex_preopt_config.mk b/core/dex_preopt_config.mk
+index d5293cf697b8d77e729e8ab6c82402b27aeaadd3..672020402fea6f9f3288808ad2488219ac102371 100644
+--- a/core/dex_preopt_config.mk
++++ b/core/dex_preopt_config.mk
+@@ -67,7 +67,8 @@ ifeq ($(HOST_OS),linux)
+   ifeq (,$(filter eng, $(TARGET_BUILD_VARIANT)))
+     ifneq (true,$(WITH_DEXPREOPT))
+       ifneq (true,$(WITH_DEXPREOPT_BOOT_IMG_AND_SYSTEM_SERVER_ONLY))
+-        $(call pretty-error, DEXPREOPT must be enabled for user and userdebug builds)
++        # chroma: odrefresh compiles on the device at first boot instead
++        $(warning DEXPREOPT off: the device compiles at first boot)
+       endif
+     endif
+   endif

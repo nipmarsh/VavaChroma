@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">VAVA Menu</string>
+    <string name="hdmi1">HDMI 1</string>
+    <string name="hdmi2">HDMI 2</string>
+    <string name="hdmi3">HDMI 3</string>
+    <string name="av">AV</string>
+    <string name="store">App store</string>
+    <string name="files">Files</string>
+    <string name="settings">Projector settings</string>
+    <string name="system">Android settings</string>
+    <string name="apps">Manage apps</string>
+    <string name="help">Help</string>
+    <string name="recents">Recent apps</string>
+    <string name="recents_hint">OK: open    Down: close the app    Menu: close all</string>
+    <string name="recents_none">No recent apps</string>
+    <string name="hdmi1_on">HDMI 1 · connected</string>
+    <string name="hdmi2_on">HDMI 2 · connected</string>
+    <string name="hdmi3_on">HDMI 3 · connected</string>
+    <string name="av_on">AV · connected</string>
+    <string name="home_title">Interface</string>
+    <string name="home_title_first">Choose your home screen</string>
+    <string name="home_hint">Only the home screen chosen here opens with the Home key and at start-up. You can change it any time in Settings, Personalization, Interface.</string>
+    <string name="home_prism">Prism</string>
+    <string name="home_projectivy">Projectivy Launcher</string>
+    <string name="home_current">In use</string>
+    <string name="home_download_short">12 MB</string>
+    <string name="home_percent">%1$d%%</string>
+    <string name="home_failed">Projectivy could not be installed (%1$s). The VAVA home screen stays in use.</string>
+    <string name="inputs">Inputs</string>
+    <string name="tools">Tools</string>
+    <string name="store_aptoide">Aptoide TV app store</string>
+    <string name="store_installed">Installed</string>
+    <string name="store_done">Aptoide TV is installed. You find it with your apps.</string>
+    <string name="store_failed">Aptoide TV could not be installed (%1$s).</string>
+</resources>

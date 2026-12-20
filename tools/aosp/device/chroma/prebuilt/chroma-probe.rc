@@ -1,0 +1,390 @@
+# VAVA Chroma probe: crash logging, network adb, Wi-Fi from Android 9, boot token for the MBOOT fallback
+on post-fs-data
+    # Rescue Party (crash recovery) can restart into recovery to wipe /data after repeated crashes: off while testing.
+    setprop persist.sys.disable_rescue true
+    exec u:r:shell:s0 root root -- /system/bin/sh /system/etc/chroma-probe.sh early
+
+# VAVA's decoder (OMX.MS) needs VAVA's own Android 9 media libraries: the stock VNDK v28 copies send
+# OMX version 1.0, the decoder only accepts 1.2, and the decoder service crashes (black video).
+# The VNDK APEX is active once init.rc's post-fs-data waits for apexd; the decoder service starts later.
+on post-fs-data
+    mount none /system/lib/chroma-vndk28/libstagefright_omx.so /apex/com.android.vndk.v28/lib/libstagefright_omx.so bind
+    mount none /system/lib/chroma-vndk28/libstagefright_foundation.so /apex/com.android.vndk.v28/lib/libstagefright_foundation.so bind
+    mount none /system/lib/chroma-vndk28/libmedia_omx.so /apex/com.android.vndk.v28/lib/libmedia_omx.so bind
+    mount none /system/lib/chroma-vndk28/android.hardware.media.omx@1.0.so /apex/com.android.vndk.v28/lib/android.hardware.media.omx@1.0.so bind
+    mount none /system/lib/chroma-vndk28/libstagefright_bufferqueue_helper.so /apex/com.android.vndk.v28/lib/libstagefright_bufferqueue_helper.so bind
+    mount none /system/lib/chroma-vndk28/libstagefright_omx_utils.so /apex/com.android.vndk.v28/lib/libstagefright_omx_utils.so bind
+    mount none /system/lib/chroma-vndk28/libstagefright_xmlparser.so /apex/com.android.vndk.v28/lib/libstagefright_xmlparser.so bind
+
+on property:sys.boot_completed=1
+    exec u:r:shell:s0 root root -- /system/bin/sh /system/etc/chroma-probe.sh booted
+
+# VAVA Settings' "System update" (menu and background check) asks VAVA's server at the address in this
+# property; the update it gets would install VAVA's Android 9 over this system. Point it nowhere, also
+# if a vendor script sets it again at boot. (Installing through recovery is refused in RecoverySystemService too.)
+on early-boot
+    setprop vendor.appo.sw.otaPath http://127.0.0.1:9
+on boot
+    setprop vendor.appo.sw.otaPath http://127.0.0.1:9
+on property:sys.boot_completed=1
+    setprop vendor.appo.sw.otaPath http://127.0.0.1:9
+
+on shutdown
+    exec u:r:shell:s0 root root -- /system/bin/sh /system/etc/chroma-probe.sh down
+
+
+# Android 9's init.rc runs "trigger misystem" then "trigger pre-bspko" between fs and post-fs; the vendor's
+# init.fusion.rc loads the MStar drivers (mik.ko, utpa2k.ko, ...) and starts midaemon there. Android 13's
+# init.rc never fires these triggers, so the same steps run here, at the start of post-fs.
+on post-fs
+    # The vendor's remote-microphone audio file uses a MediaTek-only device type (AUDIO_DEVICE_IN_BLEHID)
+    # that Android 13 rejects, which throws away the whole audio setup (no HDMI/tuner audio, no volume).
+    # Mount a copy that uses the standard BLE input type instead, before the audio server starts.
+    mount none /system/etc/chroma/blehid_audio_policy_configuration.xml /vendor/etc/blehid_audio_policy_configuration.xml bind
+    # Android 13 only links HDMI/tuner/line-in straight to the speaker when a route says so; without one it
+    # adds a software copy of the sound on top of the hardware path (echo). The copy adds those sources.
+    mount none /system/etc/chroma/audio_policy_configuration.xml /vendor/etc/audio_policy_configuration.xml bind
+    # Media volume on the speaker: flat in software, the hardware applies it (spk_volume, sent by the framework)
+    mount none /system/etc/chroma/audio_policy_volumes.xml /vendor/etc/audio_policy_volumes.xml bind
+    # VAVA's key map from Android 9: the remote's mic key opens the assistant (Android 13's map makes it
+    # Search, which VAVA turns into a volume change), its back key is Back, and its mute key is F12.
+    mount none /system/etc/chroma/Generic.kl /system/usr/keylayout/Generic.kl bind
+    write /proc/boottime "misystem start"
+    start console
+    start optee
+    start intertaca
+    start servicemanager
+    start hwservicemanager
+    start vndservicemanager
+    start midaemon
+    write /proc/boottime "bspko start"
+    insmod /vendor/lib/modules/iniparser.ko
+    insmod /vendor/lib/modules/kdrv_platform.ko
+    insmod /vendor/lib/modules/kdrv_xc.ko
+    insmod /vendor/lib/modules/kdrv_alg.ko
+    insmod /vendor/lib/modules/kdrv_dolby_vision.ko
+    insmod /vendor/lib/modules/kdrv_tch_vision.ko
+    insmod /vendor/lib/modules/kdrv_hdr10plus_ref.ko
+    insmod /vendor/lib/modules/libdmdbraslia.ko
+    write /proc/boottime "utpa2k.ko start"
+    insmod /vendor/lib/modules/utpa2k.ko
+    write /proc/boottime "utpa2k.ko end"
+    insmod /vendor/lib/modules/hdcp1x.ko
+    insmod /vendor/lib/modules/hdcp2x.ko
+    insmod /vendor/lib/modules/xcker.ko
+    insmod /vendor/lib/modules/mwgifker.ko
+    insmod /vendor/lib/modules/heaac_encoder.ko
+    insmod /vendor/lib/modules/misck.ko
+    write /proc/boottime "mik.ko start"
+    insmod /vendor/lib/modules/mik.ko
+    write /proc/boottime "mik.ko end"
+    start bootvideo
+    start cpu-audio
+    # Vendor libraries open /dev/mik!NAME (Android 9's ueventd name); Android 13 makes /dev/mik/NAME.
+    # 0660 system:drmrpc, not VAVA's 0666: these drive flash, I2C, GPIO, PWM, watchdog... Apps never need them
+    # (an ordinary app drawing GL or playing video holds only mali0/ion); vendor services run as system or
+    # carry group drmrpc; Prism gets drmrpc from org.prism.projector.permission.MSTAR_DEVICES.
+    wait /dev/mik/sys 5
+    chown system drmrpc /dev/mik/acap
+    chmod 0660 /dev/mik/acap
+    symlink /dev/mik/acap /dev/mik!acap
+    chown system drmrpc /dev/mik/aextin
+    chmod 0660 /dev/mik/aextin
+    symlink /dev/mik/aextin /dev/mik!aextin
+    chown system drmrpc /dev/mik/aout
+    chmod 0660 /dev/mik/aout
+    symlink /dev/mik/aout /dev/mik!aout
+    chown system drmrpc /dev/mik/audio
+    chmod 0660 /dev/mik/audio
+    symlink /dev/mik/audio /dev/mik!audio
+    chown system drmrpc /dev/mik/cap
+    chmod 0660 /dev/mik/cap
+    symlink /dev/mik/cap /dev/mik!cap
+    chown system drmrpc /dev/mik/cec
+    chmod 0660 /dev/mik/cec
+    symlink /dev/mik/cec /dev/mik!cec
+    chown system drmrpc /dev/mik/cipher
+    chmod 0660 /dev/mik/cipher
+    symlink /dev/mik/cipher /dev/mik!cipher
+    chown system drmrpc /dev/mik/disp
+    chmod 0660 /dev/mik/disp
+    symlink /dev/mik/disp /dev/mik!disp
+    chown system drmrpc /dev/mik/dispout
+    chmod 0660 /dev/mik/dispout
+    symlink /dev/mik/dispout /dev/mik!dispout
+    chown system drmrpc /dev/mik/dmx
+    chmod 0660 /dev/mik/dmx
+    symlink /dev/mik/dmx /dev/mik!dmx
+    chown system drmrpc /dev/mik/dsc
+    chmod 0660 /dev/mik/dsc
+    symlink /dev/mik/dsc /dev/mik!dsc
+    chown system drmrpc /dev/mik/extin
+    chmod 0660 /dev/mik/extin
+    symlink /dev/mik/extin /dev/mik!extin
+    chown system drmrpc /dev/mik/flash
+    chmod 0660 /dev/mik/flash
+    symlink /dev/mik/flash /dev/mik!flash
+    chown system drmrpc /dev/mik/gi
+    chmod 0660 /dev/mik/gi
+    symlink /dev/mik/gi /dev/mik!gi
+    chown system drmrpc /dev/mik/gpio
+    chmod 0660 /dev/mik/gpio
+    symlink /dev/mik/gpio /dev/mik!gpio
+    chown system drmrpc /dev/mik/iic
+    chmod 0660 /dev/mik/iic
+    symlink /dev/mik/iic /dev/mik!iic
+    chown system drmrpc /dev/mik/imgdec
+    chmod 0660 /dev/mik/imgdec
+    symlink /dev/mik/imgdec /dev/mik!imgdec
+    chown system drmrpc /dev/mik/inject
+    chmod 0660 /dev/mik/inject
+    symlink /dev/mik/inject /dev/mik!inject
+    chown system drmrpc /dev/mik/ir
+    chmod 0660 /dev/mik/ir
+    symlink /dev/mik/ir /dev/mik!ir
+    chown system drmrpc /dev/mik/os
+    chmod 0660 /dev/mik/os
+    symlink /dev/mik/os /dev/mik!os
+    chown system drmrpc /dev/mik/osd
+    chmod 0660 /dev/mik/osd
+    symlink /dev/mik/osd /dev/mik!osd
+    chown system drmrpc /dev/mik/pcm
+    chmod 0660 /dev/mik/pcm
+    symlink /dev/mik/pcm /dev/mik!pcm
+    chown system drmrpc /dev/mik/pcmcia
+    chmod 0660 /dev/mik/pcmcia
+    symlink /dev/mik/pcmcia /dev/mik!pcmcia
+    chown system drmrpc /dev/mik/pm
+    chmod 0660 /dev/mik/pm
+    symlink /dev/mik/pm /dev/mik!pm
+    chown system drmrpc /dev/mik/pwm
+    chmod 0660 /dev/mik/pwm
+    symlink /dev/mik/pwm /dev/mik!pwm
+    chown system drmrpc /dev/mik/sar
+    chmod 0660 /dev/mik/sar
+    symlink /dev/mik/sar /dev/mik!sar
+    chown system drmrpc /dev/mik/svp
+    chmod 0660 /dev/mik/svp
+    symlink /dev/mik/svp /dev/mik!svp
+    chown system drmrpc /dev/mik/sync
+    chmod 0660 /dev/mik/sync
+    symlink /dev/mik/sync /dev/mik!sync
+    chown system drmrpc /dev/mik/sys
+    chmod 0660 /dev/mik/sys
+    symlink /dev/mik/sys /dev/mik!sys
+    chown system drmrpc /dev/mik/tsio
+    chmod 0660 /dev/mik/tsio
+    symlink /dev/mik/tsio /dev/mik!tsio
+    chown system drmrpc /dev/mik/tsr
+    chmod 0660 /dev/mik/tsr
+    symlink /dev/mik/tsr /dev/mik!tsr
+    chown system drmrpc /dev/mik/tuner
+    chmod 0660 /dev/mik/tuner
+    symlink /dev/mik/tuner /dev/mik!tuner
+    chown system drmrpc /dev/mik/uart
+    chmod 0660 /dev/mik/uart
+    symlink /dev/mik/uart /dev/mik!uart
+    chown system drmrpc /dev/mik/vbi
+    chmod 0660 /dev/mik/vbi
+    symlink /dev/mik/vbi /dev/mik!vbi
+    chown system drmrpc /dev/mik/venc
+    chmod 0660 /dev/mik/venc
+    symlink /dev/mik/venc /dev/mik!venc
+    chown system drmrpc /dev/mik/video
+    chmod 0660 /dev/mik/video
+    symlink /dev/mik/video /dev/mik!video
+    chown system drmrpc /dev/mik/vmon
+    chmod 0660 /dev/mik/vmon
+    symlink /dev/mik/vmon /dev/mik!vmon
+    chown system drmrpc /dev/mik/wdt
+    chmod 0660 /dev/mik/wdt
+    symlink /dev/mik/wdt /dev/mik!wdt
+
+# VAVA fan/thermal app: start its SmcService the way VAVA's Android 9 system_server does
+service chroma_smc /system/bin/sh /system/etc/chroma-smc.sh
+    user root
+    group root
+    seclabel u:r:shell:s0
+    oneshot
+    disabled
+
+on property:init.svc.bootanim=running
+    start chroma_smc
+
+# VAVA picture quality (MEMC, eye protection) and AI audio. The vendor's own entries add /system/lib to
+# LD_LIBRARY_PATH, which pulls Android 13's libraries in place of the Android 9 ones those programs need,
+# so they stop at start ("cannot locate symbol"). Start them again without /system/lib.
+service chroma_aipq /vendor/bin/AIPQService /vendor/etc/aipq/aipq.ini /vendor/etc/aipq/pqactor.json
+    setenv LD_LIBRARY_PATH /vendor/lib:/vendor/lib/aipq
+    class main
+    user system
+    group system
+    oneshot
+    seclabel u:r:AIPQService:s0
+
+service chroma_aiaq /vendor/bin/aiaq_audio
+    class main
+    user system
+    group system
+    oneshot
+    seclabel u:r:mt_aiaq_audio-svc:s0
+
+# VAVA's power-off services (ShutDownService, RebootService) drive the laser and GPIOs through the
+# MediaTek factory HAL, which only answers when /factory/bin/factory_svc exists. Android 9 mounted
+# the factory partition there (it holds only two empty marker files); Android 13 had no /factory
+# folder, so the mount was skipped and power-off left the hardware half on. The folder now exists;
+# keep the partition read-only so nothing is ever written to it.
+on post-fs
+    mount ext4 /dev/block/platform/mstar_mci.0/by-name/factory_a /factory remount ro
+
+# USB port in host mode, as on Android 9, so USB keys get power. Android 9 never named the USB
+# device controller, so its gadget (adb over a cable) never bound to the port. Android 13 names it
+# Mstar-udc and binds it, which puts the dual-role port in device mode (no power to the key).
+# adb over the network is not affected.
+on property:sys.usb.controller=Mstar-udc
+    setprop sys.usb.controller none
+    write /config/usb_gadget/g1/UDC ""
+    write /sys/devices/Mstar-otg/software_id 0
+
+on property:sys.boot_completed=1
+    write /sys/devices/Mstar-otg/software_id 0
+
+# The other MStar files VAVA's ueventd.rc opens to everyone (0666): memory and register mapping (miomap, mma,
+# malloc, cmapool), the fan/laser controller's serial lines (ttyS1, ttyS2), TEE, scaler, tuner... Same rule as
+# /dev/mik above: 0660 system:drmrpc. Left open: mali0, ion, sw_sync (every app draws with them).
+on boot
+    chown system drmrpc /dev/miomap
+    chmod 0660 /dev/miomap
+    chown system drmrpc /dev/malloc
+    chmod 0660 /dev/malloc
+    chown system drmrpc /dev/mma
+    chmod 0660 /dev/mma
+    chown system drmrpc /dev/cmapool
+    chmod 0660 /dev/cmapool
+    chown system drmrpc /dev/mstar_share_resource
+    chmod 0660 /dev/mstar_share_resource
+    chown system drmrpc /dev/semutex
+    chmod 0660 /dev/semutex
+    chown system drmrpc /dev/scaler
+    chmod 0660 /dev/scaler
+    chown system drmrpc /dev/tuner
+    chmod 0660 /dev/tuner
+    chown system drmrpc /dev/system
+    chmod 0660 /dev/system
+    chown system drmrpc /dev/gflip
+    chmod 0660 /dev/gflip
+    chown system drmrpc /dev/msmailbox
+    chmod 0660 /dev/msmailbox
+    chown system drmrpc /dev/mdlactl
+    chmod 0660 /dev/mdlactl
+    chown system drmrpc /dev/smart
+    chmod 0660 /dev/smart
+    chown system drmrpc /dev/ir
+    chmod 0660 /dev/ir
+    chown system drmrpc /dev/apm_bios
+    chmod 0660 /dev/apm_bios
+    chown system drmrpc /dev/rtc0
+    chmod 0660 /dev/rtc0
+    chown system drmrpc /dev/ttyS1
+    chmod 0660 /dev/ttyS1
+    chown system drmrpc /dev/ttyS2
+    chmod 0660 /dev/ttyS2
+    chown system drmrpc /dev/tee0
+    chmod 0660 /dev/tee0
+    chown system drmrpc /dev/teepriv0
+    chmod 0660 /dev/teepriv0
+    chown system drmrpc /dev/opteearmtz00
+    chmod 0660 /dev/opteearmtz00
+
+# Undo switch (test builds, adb): setprop persist.chroma.devices_open 1, then restart: VAVA's 0666 again.
+on boot && property:persist.chroma.devices_open=1
+    chmod 0666 /dev/mik/acap
+    chmod 0666 /dev/mik/aextin
+    chmod 0666 /dev/mik/aout
+    chmod 0666 /dev/mik/audio
+    chmod 0666 /dev/mik/cap
+    chmod 0666 /dev/mik/cec
+    chmod 0666 /dev/mik/cipher
+    chmod 0666 /dev/mik/disp
+    chmod 0666 /dev/mik/dispout
+    chmod 0666 /dev/mik/dmx
+    chmod 0666 /dev/mik/dsc
+    chmod 0666 /dev/mik/extin
+    chmod 0666 /dev/mik/flash
+    chmod 0666 /dev/mik/gi
+    chmod 0666 /dev/mik/gpio
+    chmod 0666 /dev/mik/iic
+    chmod 0666 /dev/mik/imgdec
+    chmod 0666 /dev/mik/inject
+    chmod 0666 /dev/mik/ir
+    chmod 0666 /dev/mik/os
+    chmod 0666 /dev/mik/osd
+    chmod 0666 /dev/mik/pcm
+    chmod 0666 /dev/mik/pcmcia
+    chmod 0666 /dev/mik/pm
+    chmod 0666 /dev/mik/pwm
+    chmod 0666 /dev/mik/sar
+    chmod 0666 /dev/mik/svp
+    chmod 0666 /dev/mik/sync
+    chmod 0666 /dev/mik/sys
+    chmod 0666 /dev/mik/tsio
+    chmod 0666 /dev/mik/tsr
+    chmod 0666 /dev/mik/tuner
+    chmod 0666 /dev/mik/uart
+    chmod 0666 /dev/mik/vbi
+    chmod 0666 /dev/mik/venc
+    chmod 0666 /dev/mik/video
+    chmod 0666 /dev/mik/vmon
+    chmod 0666 /dev/mik/wdt
+    chmod 0666 /dev/miomap
+    chmod 0666 /dev/malloc
+    chmod 0666 /dev/mma
+    chmod 0666 /dev/cmapool
+    chmod 0666 /dev/mstar_share_resource
+    chmod 0666 /dev/semutex
+    chmod 0666 /dev/scaler
+    chmod 0666 /dev/tuner
+    chmod 0666 /dev/system
+    chmod 0666 /dev/gflip
+    chmod 0666 /dev/msmailbox
+    chmod 0666 /dev/mdlactl
+    chmod 0666 /dev/smart
+    chmod 0666 /dev/ir
+    chmod 0666 /dev/apm_bios
+    chmod 0666 /dev/rtc0
+    chmod 0666 /dev/ttyS1
+    chmod 0666 /dev/ttyS2
+    chmod 0666 /dev/tee0
+    chmod 0666 /dev/teepriv0
+    chmod 0666 /dev/opteearmtz00
+
+# Settings > Toolbox > Network debugging, release builds (Prism spec 2026-12-17-prism-toolbox-design.md). Prism
+# writes its request file and rings sys.chroma.tool; chroma-probe.sh netadb checks the file and sets only the
+# non-persistent TCP port. Test builds keep their network adb from the probe's early/booted steps.
+service chroma-netadb-on /system/bin/sh /system/etc/chroma-probe.sh netadb on
+    user root
+    group root
+    seclabel u:r:shell:s0
+    oneshot
+    disabled
+
+service chroma-netadb-off /system/bin/sh /system/etc/chroma-probe.sh netadb off
+    user root
+    group root
+    seclabel u:r:shell:s0
+    oneshot
+    disabled
+
+on property:sys.chroma.tool=netadb-on
+    start chroma-netadb-on
+
+on property:sys.chroma.tool=netadb-off
+    start chroma-netadb-off
+
+# Off at every restart (release): Android saves "USB debugging on" as persist.sys.usb.config=adb, which would start
+# the debugging daemon at the next start. Cleared once the saved properties are loaded, before init.usb.rc's
+# "on boot" reads it; AdbService then reads adb_enabled=0 from it. The saved TCP port of a test build that was
+# updated to a release build keeping its data goes too (check-release.py allows these two lines only here).
+on early-boot && property:ro.debuggable=0
+    setprop persist.sys.usb.config none
+    setprop persist.adb.tcp.port 0

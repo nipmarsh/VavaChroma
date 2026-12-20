@@ -1,0 +1,241 @@
+# VAVA Chroma restore file, built toolbox by tools/mstar-pack.py
+setenv chroma_prev f${chroma_fail}-c${chroma_cid}-a${chroma_armed}-u${upgrade_mode}-r${chroma_restore}-l${chroma_flash}-o${OadUpgradeStatus}-m${MstarUpgrade_complete}
+saveenv
+# boot: 0x2000000 bytes from boot.img
+filepartload 0x25000000 MstarUpgrade.bin 0x4000 0x2000000
+mmc write.p 0x25000000 boot 0x2000000 0
+# recovery: 0x2000000 bytes from recovery.img
+filepartload 0x25000000 MstarUpgrade.bin 0x2004000 0x2000000
+mmc write.p 0x25000000 recovery 0x2000000 0
+# dtb: 0x100000 bytes from dtb.img
+filepartload 0x25000000 MstarUpgrade.bin 0x4004000 0x100000
+mmc write.p 0x25000000 dtb 0x100000 0
+# vbmeta_a: 0x100000 bytes from vbmeta_a.img
+filepartload 0x25000000 MstarUpgrade.bin 0x4104000 0x100000
+mmc write.p 0x25000000 vbmeta_a 0x100000 0
+# vendor: 0x15e00000 bytes from vendor.img
+filepartload 0x25000000 MstarUpgrade.bin 0x4204000 0x2000000
+mmc write.p.continue 0x25000000 vendor 0x0 0x2000000 0
+filepartload 0x25000000 MstarUpgrade.bin 0x6204000 0x2000000
+mmc write.p.continue 0x25000000 vendor 0x10000 0x2000000 0
+filepartload 0x25000000 MstarUpgrade.bin 0x8204000 0x2000000
+mmc write.p.continue 0x25000000 vendor 0x20000 0x2000000 0
+filepartload 0x25000000 MstarUpgrade.bin 0xa204000 0x2000000
+mmc write.p.continue 0x25000000 vendor 0x30000 0x2000000 0
+filepartload 0x25000000 MstarUpgrade.bin 0xc204000 0x2000000
+mmc write.p.continue 0x25000000 vendor 0x40000 0x2000000 0
+filepartload 0x25000000 MstarUpgrade.bin 0xe204000 0x2000000
+mmc write.p.continue 0x25000000 vendor 0x50000 0x2000000 0
+filepartload 0x25000000 MstarUpgrade.bin 0x10204000 0x2000000
+mmc write.p.continue 0x25000000 vendor 0x60000 0x2000000 0
+filepartload 0x25000000 MstarUpgrade.bin 0x12204000 0x2000000
+mmc write.p.continue 0x25000000 vendor 0x70000 0x2000000 0
+filepartload 0x25000000 MstarUpgrade.bin 0x14204000 0x2000000
+mmc write.p.continue 0x25000000 vendor 0x80000 0x2000000 0
+filepartload 0x25000000 MstarUpgrade.bin 0x16204000 0x2000000
+mmc write.p.continue 0x25000000 vendor 0x90000 0x2000000 0
+filepartload 0x25000000 MstarUpgrade.bin 0x18204000 0x1e00000
+mmc write.p.continue 0x25000000 vendor 0xa0000 0x1e00000 0
+# system: 0x70800000 bytes from system.img
+filepartload 0x25000000 MstarUpgrade.bin 0x1a004000 0x2000000
+mmc write.p.continue 0x25000000 system 0x0 0x2000000 0
+filepartload 0x25000000 MstarUpgrade.bin 0x1c004000 0x2000000
+mmc write.p.continue 0x25000000 system 0x10000 0x2000000 0
+filepartload 0x25000000 MstarUpgrade.bin 0x1e004000 0x2000000
+mmc write.p.continue 0x25000000 system 0x20000 0x2000000 0
+filepartload 0x25000000 MstarUpgrade.bin 0x20004000 0x2000000
+mmc write.p.continue 0x25000000 system 0x30000 0x2000000 0
+filepartload 0x25000000 MstarUpgrade.bin 0x22004000 0x2000000
+mmc write.p.continue 0x25000000 system 0x40000 0x2000000 0
+filepartload 0x25000000 MstarUpgrade.bin 0x24004000 0x2000000
+mmc write.p.continue 0x25000000 system 0x50000 0x2000000 0
+filepartload 0x25000000 MstarUpgrade.bin 0x26004000 0x2000000
+mmc write.p.continue 0x25000000 system 0x60000 0x2000000 0
+filepartload 0x25000000 MstarUpgrade.bin 0x28004000 0x2000000
+mmc write.p.continue 0x25000000 system 0x70000 0x2000000 0
+filepartload 0x25000000 MstarUpgrade.bin 0x2a004000 0x2000000
+mmc write.p.continue 0x25000000 system 0x80000 0x2000000 0
+filepartload 0x25000000 MstarUpgrade.bin 0x2c004000 0x2000000
+mmc write.p.continue 0x25000000 system 0x90000 0x2000000 0
+filepartload 0x25000000 MstarUpgrade.bin 0x2e004000 0x2000000
+mmc write.p.continue 0x25000000 system 0xa0000 0x2000000 0
+filepartload 0x25000000 MstarUpgrade.bin 0x30004000 0x2000000
+mmc write.p.continue 0x25000000 system 0xb0000 0x2000000 0
+filepartload 0x25000000 MstarUpgrade.bin 0x32004000 0x2000000
+mmc write.p.continue 0x25000000 system 0xc0000 0x2000000 0
+filepartload 0x25000000 MstarUpgrade.bin 0x34004000 0x2000000
+mmc write.p.continue 0x25000000 system 0xd0000 0x2000000 0
+filepartload 0x25000000 MstarUpgrade.bin 0x36004000 0x2000000
+mmc write.p.continue 0x25000000 system 0xe0000 0x2000000 0
+filepartload 0x25000000 MstarUpgrade.bin 0x38004000 0x2000000
+mmc write.p.continue 0x25000000 system 0xf0000 0x2000000 0
+filepartload 0x25000000 MstarUpgrade.bin 0x3a004000 0x2000000
+mmc write.p.continue 0x25000000 system 0x100000 0x2000000 0
+filepartload 0x25000000 MstarUpgrade.bin 0x3c004000 0x2000000
+mmc write.p.continue 0x25000000 system 0x110000 0x2000000 0
+filepartload 0x25000000 MstarUpgrade.bin 0x3e004000 0x2000000
+mmc write.p.continue 0x25000000 system 0x120000 0x2000000 0
+filepartload 0x25000000 MstarUpgrade.bin 0x40004000 0x2000000
+mmc write.p.continue 0x25000000 system 0x130000 0x2000000 0
+filepartload 0x25000000 MstarUpgrade.bin 0x42004000 0x2000000
+mmc write.p.continue 0x25000000 system 0x140000 0x2000000 0
+filepartload 0x25000000 MstarUpgrade.bin 0x44004000 0x2000000
+mmc write.p.continue 0x25000000 system 0x150000 0x2000000 0
+filepartload 0x25000000 MstarUpgrade.bin 0x46004000 0x2000000
+mmc write.p.continue 0x25000000 system 0x160000 0x2000000 0
+filepartload 0x25000000 MstarUpgrade.bin 0x48004000 0x2000000
+mmc write.p.continue 0x25000000 system 0x170000 0x2000000 0
+filepartload 0x25000000 MstarUpgrade.bin 0x4a004000 0x2000000
+mmc write.p.continue 0x25000000 system 0x180000 0x2000000 0
+filepartload 0x25000000 MstarUpgrade.bin 0x4c004000 0x2000000
+mmc write.p.continue 0x25000000 system 0x190000 0x2000000 0
+filepartload 0x25000000 MstarUpgrade.bin 0x4e004000 0x2000000
+mmc write.p.continue 0x25000000 system 0x1a0000 0x2000000 0
+filepartload 0x25000000 MstarUpgrade.bin 0x50004000 0x2000000
+mmc write.p.continue 0x25000000 system 0x1b0000 0x2000000 0
+filepartload 0x25000000 MstarUpgrade.bin 0x52004000 0x2000000
+mmc write.p.continue 0x25000000 system 0x1c0000 0x2000000 0
+filepartload 0x25000000 MstarUpgrade.bin 0x54004000 0x2000000
+mmc write.p.continue 0x25000000 system 0x1d0000 0x2000000 0
+filepartload 0x25000000 MstarUpgrade.bin 0x56004000 0x2000000
+mmc write.p.continue 0x25000000 system 0x1e0000 0x2000000 0
+filepartload 0x25000000 MstarUpgrade.bin 0x58004000 0x2000000
+mmc write.p.continue 0x25000000 system 0x1f0000 0x2000000 0
+filepartload 0x25000000 MstarUpgrade.bin 0x5a004000 0x2000000
+mmc write.p.continue 0x25000000 system 0x200000 0x2000000 0
+filepartload 0x25000000 MstarUpgrade.bin 0x5c004000 0x2000000
+mmc write.p.continue 0x25000000 system 0x210000 0x2000000 0
+filepartload 0x25000000 MstarUpgrade.bin 0x5e004000 0x2000000
+mmc write.p.continue 0x25000000 system 0x220000 0x2000000 0
+filepartload 0x25000000 MstarUpgrade.bin 0x60004000 0x2000000
+mmc write.p.continue 0x25000000 system 0x230000 0x2000000 0
+filepartload 0x25000000 MstarUpgrade.bin 0x62004000 0x2000000
+mmc write.p.continue 0x25000000 system 0x240000 0x2000000 0
+filepartload 0x25000000 MstarUpgrade.bin 0x64004000 0x2000000
+mmc write.p.continue 0x25000000 system 0x250000 0x2000000 0
+filepartload 0x25000000 MstarUpgrade.bin 0x66004000 0x2000000
+mmc write.p.continue 0x25000000 system 0x260000 0x2000000 0
+filepartload 0x25000000 MstarUpgrade.bin 0x68004000 0x2000000
+mmc write.p.continue 0x25000000 system 0x270000 0x2000000 0
+filepartload 0x25000000 MstarUpgrade.bin 0x6a004000 0x2000000
+mmc write.p.continue 0x25000000 system 0x280000 0x2000000 0
+filepartload 0x25000000 MstarUpgrade.bin 0x6c004000 0x2000000
+mmc write.p.continue 0x25000000 system 0x290000 0x2000000 0
+filepartload 0x25000000 MstarUpgrade.bin 0x6e004000 0x2000000
+mmc write.p.continue 0x25000000 system 0x2a0000 0x2000000 0
+filepartload 0x25000000 MstarUpgrade.bin 0x70004000 0x2000000
+mmc write.p.continue 0x25000000 system 0x2b0000 0x2000000 0
+filepartload 0x25000000 MstarUpgrade.bin 0x72004000 0x2000000
+mmc write.p.continue 0x25000000 system 0x2c0000 0x2000000 0
+filepartload 0x25000000 MstarUpgrade.bin 0x74004000 0x2000000
+mmc write.p.continue 0x25000000 system 0x2d0000 0x2000000 0
+filepartload 0x25000000 MstarUpgrade.bin 0x76004000 0x2000000
+mmc write.p.continue 0x25000000 system 0x2e0000 0x2000000 0
+filepartload 0x25000000 MstarUpgrade.bin 0x78004000 0x2000000
+mmc write.p.continue 0x25000000 system 0x2f0000 0x2000000 0
+filepartload 0x25000000 MstarUpgrade.bin 0x7a004000 0x2000000
+mmc write.p.continue 0x25000000 system 0x300000 0x2000000 0
+filepartload 0x25000000 MstarUpgrade.bin 0x7c004000 0x2000000
+mmc write.p.continue 0x25000000 system 0x310000 0x2000000 0
+filepartload 0x25000000 MstarUpgrade.bin 0x7e004000 0x2000000
+mmc write.p.continue 0x25000000 system 0x320000 0x2000000 0
+filepartload 0x25000000 MstarUpgrade.bin 0x80004000 0x2000000
+mmc write.p.continue 0x25000000 system 0x330000 0x2000000 0
+filepartload 0x25000000 MstarUpgrade.bin 0x82004000 0x2000000
+mmc write.p.continue 0x25000000 system 0x340000 0x2000000 0
+filepartload 0x25000000 MstarUpgrade.bin 0x84004000 0x2000000
+mmc write.p.continue 0x25000000 system 0x350000 0x2000000 0
+filepartload 0x25000000 MstarUpgrade.bin 0x86004000 0x2000000
+mmc write.p.continue 0x25000000 system 0x360000 0x2000000 0
+filepartload 0x25000000 MstarUpgrade.bin 0x88004000 0x2000000
+mmc write.p.continue 0x25000000 system 0x370000 0x2000000 0
+filepartload 0x25000000 MstarUpgrade.bin 0x8a004000 0x800000
+mmc write.p.continue 0x25000000 system 0x380000 0x800000 0
+# tvservice: 0x8c00000 bytes from tvservice.img
+filepartload 0x25000000 MstarUpgrade.bin 0x8a804000 0x2000000
+mmc write.p.continue 0x25000000 tvservice 0x0 0x2000000 0
+filepartload 0x25000000 MstarUpgrade.bin 0x8c804000 0x2000000
+mmc write.p.continue 0x25000000 tvservice 0x10000 0x2000000 0
+filepartload 0x25000000 MstarUpgrade.bin 0x8e804000 0x2000000
+mmc write.p.continue 0x25000000 tvservice 0x20000 0x2000000 0
+filepartload 0x25000000 MstarUpgrade.bin 0x90804000 0x2000000
+mmc write.p.continue 0x25000000 tvservice 0x30000 0x2000000 0
+filepartload 0x25000000 MstarUpgrade.bin 0x92804000 0xc00000
+mmc write.p.continue 0x25000000 tvservice 0x40000 0xc00000 0
+mmc erase.p misc
+mmc erase.p cache
+# cache: 0x700000 of 0x3e800000 bytes from cache.img
+filepartload 0x25000000 MstarUpgrade.bin 0x93404000 0x100000
+mmc write.p.continue 0x25000000 cache 0x0 0x100000 0
+filepartload 0x25000000 MstarUpgrade.bin 0x93504000 0x100000
+mmc write.p.continue 0x25000000 cache 0x7800 0x100000 0
+filepartload 0x25000000 MstarUpgrade.bin 0x93604000 0x100000
+mmc write.p.continue 0x25000000 cache 0x40000 0x100000 0
+filepartload 0x25000000 MstarUpgrade.bin 0x93704000 0x100000
+mmc write.p.continue 0x25000000 cache 0x80000 0x100000 0
+filepartload 0x25000000 MstarUpgrade.bin 0x93804000 0x100000
+mmc write.p.continue 0x25000000 cache 0xc0000 0x100000 0
+filepartload 0x25000000 MstarUpgrade.bin 0x93904000 0x100000
+mmc write.p.continue 0x25000000 cache 0x140000 0x100000 0
+filepartload 0x25000000 MstarUpgrade.bin 0x93a04000 0x100000
+mmc write.p.continue 0x25000000 cache 0x1c0000 0x100000 0
+mmc erase.p userdata
+# userdata: 0x1d00000 of 0x669f9f000 bytes from userdata.img
+filepartload 0x25000000 MstarUpgrade.bin 0x93b04000 0x500000
+mmc write.p.continue 0x25000000 userdata 0x0 0x500000 0
+filepartload 0x25000000 MstarUpgrade.bin 0x94004000 0x100000
+mmc write.p.continue 0x25000000 userdata 0x12000 0x100000 0
+filepartload 0x25000000 MstarUpgrade.bin 0x94104000 0x100000
+mmc write.p.continue 0x25000000 userdata 0x40000 0x100000 0
+filepartload 0x25000000 MstarUpgrade.bin 0x94204000 0x100000
+mmc write.p.continue 0x25000000 userdata 0xc0000 0x100000 0
+filepartload 0x25000000 MstarUpgrade.bin 0x94304000 0x100000
+mmc write.p.continue 0x25000000 userdata 0x140000 0x100000 0
+filepartload 0x25000000 MstarUpgrade.bin 0x94404000 0x100000
+mmc write.p.continue 0x25000000 userdata 0x1c0000 0x100000 0
+filepartload 0x25000000 MstarUpgrade.bin 0x94504000 0x100000
+mmc write.p.continue 0x25000000 userdata 0x240000 0x100000 0
+filepartload 0x25000000 MstarUpgrade.bin 0x94604000 0x100000
+mmc write.p.continue 0x25000000 userdata 0x400000 0x100000 0
+filepartload 0x25000000 MstarUpgrade.bin 0x94704000 0x100000
+mmc write.p.continue 0x25000000 userdata 0x640000 0x100000 0
+filepartload 0x25000000 MstarUpgrade.bin 0x94804000 0x100000
+mmc write.p.continue 0x25000000 userdata 0x6c0000 0x100000 0
+filepartload 0x25000000 MstarUpgrade.bin 0x94904000 0x100000
+mmc write.p.continue 0x25000000 userdata 0x800000 0x100000 0
+filepartload 0x25000000 MstarUpgrade.bin 0x94a04000 0x100000
+mmc write.p.continue 0x25000000 userdata 0xc00000 0x100000 0
+filepartload 0x25000000 MstarUpgrade.bin 0x94b04000 0x100000
+mmc write.p.continue 0x25000000 userdata 0xc40000 0x100000 0
+filepartload 0x25000000 MstarUpgrade.bin 0x94c04000 0x100000
+mmc write.p.continue 0x25000000 userdata 0x1000000 0x100000 0
+filepartload 0x25000000 MstarUpgrade.bin 0x94d04000 0x100000
+mmc write.p.continue 0x25000000 userdata 0x1400000 0x100000 0
+filepartload 0x25000000 MstarUpgrade.bin 0x94e04000 0x100000
+mmc write.p.continue 0x25000000 userdata 0x1440000 0x100000 0
+filepartload 0x25000000 MstarUpgrade.bin 0x94f04000 0x100000
+mmc write.p.continue 0x25000000 userdata 0x1800000 0x100000 0
+filepartload 0x25000000 MstarUpgrade.bin 0x95004000 0x100000
+mmc write.p.continue 0x25000000 userdata 0x1840000 0x100000 0
+filepartload 0x25000000 MstarUpgrade.bin 0x95104000 0x100000
+mmc write.p.continue 0x25000000 userdata 0x1c00000 0x100000 0
+filepartload 0x25000000 MstarUpgrade.bin 0x95204000 0x100000
+mmc write.p.continue 0x25000000 userdata 0x1f40000 0x100000 0
+filepartload 0x25000000 MstarUpgrade.bin 0x95304000 0x100000
+mmc write.p.continue 0x25000000 userdata 0x2000000 0x100000 0
+filepartload 0x25000000 MstarUpgrade.bin 0x95404000 0x100000
+mmc write.p.continue 0x25000000 userdata 0x2400000 0x100000 0
+filepartload 0x25000000 MstarUpgrade.bin 0x95504000 0x100000
+mmc write.p.continue 0x25000000 userdata 0x2800000 0x100000 0
+filepartload 0x25000000 MstarUpgrade.bin 0x95604000 0x100000
+mmc write.p.continue 0x25000000 userdata 0x2c00000 0x100000 0
+filepartload 0x25000000 MstarUpgrade.bin 0x95704000 0x100000
+mmc write.p.continue 0x25000000 userdata 0x3000000 0x100000 0
+setenv chroma_armed 0
+setenv chroma_fail
+setenv chroma_restore toolbox
+saveenv
+setenv MstarUpgrade_complete 1
+saveenv
+% <- this is end of file symbol
+ÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿ

@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Settings > Toolbox (spec docs/superpowers/specs/2026-12-17-prism-toolbox-design.md, section 4). Cancel reuses about_cancel. -->
+<resources>
+    <string name="top_toolbox">Boîte à outils</string>
+    <string name="tb_title">Boîte à outils</string>
+    <string name="tb_row_developer">Options pour les développeurs</string>
+    <string name="tb_row_netadb">Débogage réseau</string>
+    <string name="tb_desc_developer">Les options d\'Android pour les développeurs d\'applications.</string>
+    <string name="tb_desc_netadb">Permet à un ordinateur de votre réseau de se connecter à ce projecteur avec ADB. Se désactive à chaque redémarrage.</string>
+    <string name="tb_desc_netadb_test">Version de test : toujours activé.</string>
+    <string name="tb_on">Activé</string>
+    <string name="tb_off">Désactivé</string>
+    <string name="tb_on_address" formatted="true">Activé · %1$s</string>
+    <string name="tb_turn_on">Activer</string>
+    <string name="tb_developer_confirm">Activer les options pour les développeurs d\'Android ?</string>
+    <string name="tb_netadb_confirm">Tant qu\'il est activé, n\'importe quel ordinateur de votre réseau peut demander à contrôler ce projecteur. Activer le débogage réseau ?</string>
+    <string name="tb_netadb_failed">Le débogage réseau n\'a pas pu être activé.</string>
+    <string name="tb_open_failed">Cet écran n\'est pas disponible.</string>
+    <string name="tb_row_address">Adresse IP</string>
+    <string name="tb_desc_address">L\'adresse du projecteur sur votre réseau.</string>
+    <string name="tb_no_address">Non connecté</string>
+</resources>

@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Power menu, Turn Off Screen tile icon (own drawing, 70 dp): thin light-grey crescent moon with two small "+" sparkles.
+     Fixed, it does not change on focus. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="70dp" android:height="70dp" android:viewportWidth="24" android:viewportHeight="24">
+    <path android:pathData="M13.5,4.8 A7.6,7.6 0 1 0 19.2,14.5 A6,6 0 0 1 13.5,4.8 z" android:strokeColor="#FFF0F0F0"
+        android:strokeWidth="0.6" android:strokeLineJoin="round" android:fillColor="#00000000"/>
+    <path android:pathData="M18.5,4.5 L18.5,7.5 M17,6 L20,6 M21,9.5 L21,11.5 M20,10.5 L22,10.5" android:strokeColor="#FFF0F0F0"
+        android:strokeWidth="0.5" android:strokeLineCap="round" android:fillColor="#00000000"/>
+</vector>

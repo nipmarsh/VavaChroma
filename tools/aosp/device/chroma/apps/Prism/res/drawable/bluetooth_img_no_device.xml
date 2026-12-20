@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 'No Bluetooth device' picture (67x92dp, VAVA's img_bluetooths size): grey rounded shape with the Bluetooth rune. Our own drawing; no VAVA image is used. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="67dp" android:height="92dp"
+    android:viewportWidth="67" android:viewportHeight="92">
+    <path android:fillColor="#FF4C4D4F" android:pathData="M33.5,4a29.5,29.5 0,0 1,29.5 29.5v25a29.5,29.5 0,0 1,-59 0v-25A29.5,29.5 0,0 1,33.5,4z" />
+    <group android:scaleX="2.2" android:scaleY="2.2" android:translateX="7.1" android:translateY="19.6">
+        <path android:fillColor="#FFF0F0F0" android:pathData="M17.71,7.71L12,2h-1v7.59L6.41,5L5,6.41L10.59,12L5,17.59L6.41,19L11,14.41V22h1l5.71,-5.71L13.41,12L17.71,7.71zM13,5.83l1.88,1.88L13,9.59V5.83zM14.88,16.29L13,18.17v-3.76L14.88,16.29z" />
+    </group>
+</vector>

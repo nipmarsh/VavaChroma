@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The cooling screen before the update's and the factory reset's restart (CoolDownGate; user texts 2026-12-18, body 2026-12-19) -->
+<resources>
+    <string name="cooldown_title_update">A arrefecer antes da atualização</string>
+    <string name="cooldown_title_reset">A arrefecer antes da reposição</string>
+    <string name="cooldown_body">As ventoinhas rodam à velocidade máxima para arrefecer o projetor: este ruído é normal. A imagem fica mais escura por um momento. Reinicia sozinho quando estiver pronto.</string>
+</resources>

@@ -1,0 +1,4 @@
+# The MediaTek TV library (libcom_mediatek_twoworlds_tv_jni.so) finds these classes and members by name from native
+# code (JNI_OnLoad, see tools/aosp/gen-tvjni-stubs.py). Nothing in Java uses them, so R8 must neither remove nor
+# rename them: a missing one aborts the :image process.
+-keep class com.mediatek.twoworlds.tv.** { *; }

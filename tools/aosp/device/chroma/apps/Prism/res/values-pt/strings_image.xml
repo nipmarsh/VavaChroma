@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Image menu (Task 11): VAVA's exact strings, GFSettings values-pt-rPT; the VAVA name follows each line. -->
+<resources>
+    <string name="image_title">Imagem</string>  <!-- str_menu_image -->
+    <string name="image_light">Definições de fonte de luz</string>  <!-- str_menu_light_source_setting -->
+    <string name="image_keystone">Correção de distorção</string>  <!-- str_menu_keystone_correction -->
+    <string name="image_focus">Focagem eletrónica</string>  <!-- str_menu_electronic_focus -->
+    <string name="image_projection">Modo de projeção</string>  <!-- str_menu_projection_mode -->
+    <string name="image_desc_focus">Ajustar claridade da imagem</string>  <!-- str_des_electronic_focus -->
+    <string name="image_desc_projection">Ajustar a colocação do projetor a laser do lado oposto do ecrã</string>  <!-- str_des_projection_mode -->
+    <string name="image_settings">Definições de imagem</string>  <!-- str_menu_image_setting -->
+    <string name="image_advanced">Definições avançadas</string>  <!-- str_menu_advance_setting -->
+    <string name="image_reset">Reiniciar</string>  <!-- str_menu_reset -->
+    <string name="image_desc_settings">Escolha o seu efeito de imagem favorito</string>  <!-- str_des_image_setting -->
+    <string name="image_desc_advanced">Ajustar detalhes de imagem</string>  <!-- str_des_advance_setting -->
+    <string name="image_desc_light">Controlo de fonte de luz laser</string>  <!-- str_des_light_source_setting -->
+    <string name="image_desc_keystone">Ajustar detalhes da imagem em 8 pontos</string>  <!-- str_des_keystone_correction -->
+    <string name="image_mode">Modo de imagem</string>  <!-- str_menu_image_mode -->
+    <string name="image_brightness">Brilho</string>  <!-- str_menu_brightness -->
+    <string name="image_contrast">Contraste</string>  <!-- str_menu_contrast -->
+    <string name="image_chroma">Croma</string>  <!-- str_menu_chroma -->
+    <string name="image_hue">Tonalidade</string>  <!-- str_menu_hue -->
+    <string name="image_definition">Definição</string>  <!-- str_menu_definition -->
+    <string name="image_desc_brightness">Ajustar o brilho da imagem</string>  <!-- str_des_brightness -->
+    <string name="image_desc_contrast">Ajustar o contraste entre as áreas claras e escuras da imagem</string>  <!-- str_des_contrast -->
+    <string name="image_desc_chroma">Ajustar brilho da cor</string>  <!-- str_des_chroma -->
+    <string name="image_desc_hue">Ajustar brilho relativo da imagem</string>  <!-- str_des_hue -->
+    <string name="image_desc_definition">Ajustar a nitidez da textura e extremidade da imagem</string>  <!-- str_des_definition -->
+    <string name="image_opt_standard">Padrão</string>  <!-- str_option_standard -->
+    <string name="image_opt_film">Filme</string>  <!-- str_option_film -->
+    <string name="image_opt_tv">TV</string>  <!-- str_option_tv -->
+    <string name="image_opt_pe">PE</string>  <!-- str_option_pe -->
+    <string name="image_opt_game">Jogo</string>  <!-- str_option_game -->
+    <string name="image_opt_pc">PC</string>  <!-- str_option_pc -->
+    <string name="image_opt_customized">Personalizado</string>  <!-- str_option_customized -->
+    <string name="image_advanced_title">Definições avançadas</string>  <!-- str_advance -->
+    <string name="image_memc">Estimativa de movimento, Compensação de movimento (MEMC)</string>  <!-- str_menu_memc -->
+    <string name="image_dynamic_contrast">Contraste dinâmico</string>  <!-- str_menu_dynamic_contrast -->
+    <string name="image_color_temperature">Temperatura da cor</string>  <!-- str_menu_color_temperature -->
+    <string name="image_desc_dynamic_contrast">Ativar para ajustar automaticamente o contraste da imagem.</string>  <!-- str_des_dynamic_contrast -->
+    <string name="image_desc_color_temperature">Cor da fonte de luz do ecrã\nPadrão: regular\nCor fria: azulada\nCor quente: avermelhada</string>  <!-- str_des_color_temperature -->
+    <string name="image_opt_close">Desligado</string>  <!-- str_option_close; VAVA's literal "close" / fr "Francés" replaced by Off (2026-12-18) -->
+    <string name="image_opt_resolution">Resolução</string>  <!-- str_option_resolution -->
+    <string name="image_opt_smooth">Suave</string>  <!-- str_option_smooth -->
+    <string name="image_color_temp_title">Temperatura da cor</string>  <!-- str_color_temp -->
+    <string name="image_color_temp_mode">Modo de temperatura da cor</string>  <!-- str_menu_color_temp_mode -->
+    <string name="image_red">Vermelho</string>  <!-- str_color_red -->
+    <string name="image_green">Verde</string>  <!-- str_color_green -->
+    <string name="image_blue">Azul</string>  <!-- str_color_blue -->
+    <string name="image_opt_cool">Cor fria</string>  <!-- str_option_cool -->
+    <string name="image_opt_warm">Cor quente</string>  <!-- str_option_warm -->
+    <string name="image_confirm_tip">Defina se pretende repor os valores predefinidos do parâmetro Definições</string>  <!-- confirm_tip -->
+    <string name="image_cancel">Cancelar</string>  <!-- str_cancel -->
+</resources>

@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Prism HDMI menu (LiveTV's MENU panel): the spec's "Texts" table (2026-12-17-prism-hdmi-menu-design.md), VAVA's LiveTV translations, fixed -->
+<resources>
+    <string name="hdmimenu_3d">3D</string>
+    <string name="hdmimenu_3d_sync">3D Sync Invert</string>
+    <string name="hdmimenu_hdmi20">HDMI 2.0</string>
+    <string name="hdmimenu_cec">CEC Function</string>
+    <string name="hdmimenu_hdr">HDR</string>
+    <string name="hdmimenu_aspect">Aspect ratio</string>
+    <string name="hdmimenu_off">Off</string>
+    <string name="hdmimenu_3d_lr">Left and Right</string>
+    <string name="hdmimenu_3d_ud">Up and Down</string>
+    <string name="hdmimenu_3d_fp">Frame packing</string>
+    <string name="hdmimenu_3d_fs">Frame sequential</string>
+    <string name="hdmimenu_auto">Auto</string>
+    <string name="hdmimenu_zoom1">Zoom 1</string>
+    <string name="hdmimenu_zoom2">Zoom 2</string>
+    <string name="hdmimenu_3d_wait">The screen goes black for a moment while 3D switches. Please wait.</string>
+    <string name="hdmimenu_r16_9" translatable="false">16:9</string>
+    <string name="hdmimenu_r4_3" translatable="false">4:3</string>
+    <string name="hdmimenu_r14_9" translatable="false">14:9</string>
+</resources>

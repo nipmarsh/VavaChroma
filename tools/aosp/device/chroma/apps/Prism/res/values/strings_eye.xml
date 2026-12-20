@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The eye protection warning, drawn by org.chroma.compat.EyeLook inside VAVA's ProjectorSettings (user 2026-12-20) -->
+<resources>
+    <string name="eye_title">Eye protection</string>
+    <string name="eye_body">Someone is close to the lens. The light is turned down to its lowest. Step back, or remove what is in front of it.</string>
+    <string name="eye_hint">Press any key to go back</string>
+    <string name="eye_turn_off">Turn off eye protection</string>
+</resources>

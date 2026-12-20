@@ -1,0 +1,118 @@
+diff --git a/Settings/src/com/android/tv/settings/accounts/AccountsFragment.java b/Settings/src/com/android/tv/settings/accounts/AccountsFragment.java
+index a7d576af7edf368b588beb677da148775ead5921..1834a34c5c3ace44e1b6c0052dd921e79bd162c9 100644
+--- a/Settings/src/com/android/tv/settings/accounts/AccountsFragment.java
++++ b/Settings/src/com/android/tv/settings/accounts/AccountsFragment.java
+@@ -201,7 +201,10 @@ public class AccountsFragment extends SettingsPreferenceFragment {
+                 allowableAccountTypes.toArray(new String[allowableAccountTypes.size()]));
+ 
+                 // If there are available account types, show the "add account" button.
+-        preference.setVisible(!allowableAccountTypes.isEmpty());
++        // chroma: and only when there is a picker for them (see AccountsUtil.hasAccountTypePicker); with no
++        // account yet, this also leaves the "Accounts & sign-in" entry out of the main page.
++        preference.setVisible(!allowableAccountTypes.isEmpty()
++                && AccountsUtil.hasAccountTypePicker(context));
+         preference.setIntent(i);
+         preference.setOnPreferenceClickListener(
+                 preference1 -> {
+diff --git a/Settings/src/com/android/tv/settings/accounts/AccountsUtil.java b/Settings/src/com/android/tv/settings/accounts/AccountsUtil.java
+index a5c004bde9bb5d2c1a3b1a2bbbf57d77b63e7012..475a6d7b090ee249376d555e76c6c1ed51200e13 100644
+--- a/Settings/src/com/android/tv/settings/accounts/AccountsUtil.java
++++ b/Settings/src/com/android/tv/settings/accounts/AccountsUtil.java
+@@ -50,6 +50,16 @@ public class AccountsUtil {
+     public static final int ACCOUNTS_FRAGMENT_RESTRICTED = 4;
+ 
+     private static final String ACTION_ACCOUNTS = "com.android.tv.settings.ACCOUNTS";
++    private static final String ACTION_CHOOSE_ACCOUNT_TYPE =
++            "com.google.android.gms.common.account.CHOOSE_ACCOUNT_TYPE";
++
++    /**
++     * chroma: AddAccountWithTypeActivity hands the choice of account type to Google Play services'
++     * picker. Without it (no GMS) "Add account" can only crash, so it is offered only when it exists.
++     */
++    public static boolean hasAccountTypePicker(Context context) {
++        return new Intent(ACTION_CHOOSE_ACCOUNT_TYPE).resolveActivity(context.getPackageManager()) != null;
++    }
+ 
+     /**
+      *  Get the correct accounts settings fragment based on restrictions and other features.
+diff --git a/Settings/src/com/android/tv/settings/device/display/daydream/DaydreamFragment.java b/Settings/src/com/android/tv/settings/device/display/daydream/DaydreamFragment.java
+index 45318c8947c218142c40cae995bd532f5fece4c2..e99baea0ff1e358784dfafa3590a104ebe8206eb 100644
+--- a/Settings/src/com/android/tv/settings/device/display/daydream/DaydreamFragment.java
++++ b/Settings/src/com/android/tv/settings/device/display/daydream/DaydreamFragment.java
+@@ -35,6 +35,9 @@ import android.os.UserManager;
+ import android.provider.Settings;
+ import android.text.format.DateUtils;
+ import android.util.ArrayMap;
++import android.icu.text.MeasureFormat;
++import android.icu.util.Measure;
++import android.icu.util.MeasureUnit;
+ import android.util.Log;
+ 
+ import androidx.annotation.Keep;
+@@ -48,6 +51,7 @@ import com.android.tv.settings.SettingsPreferenceFragment;
+ import com.android.tv.settings.library.overlay.FlavorUtils;
+ 
+ import java.util.List;
++import java.util.Locale;
+ import java.util.Map;
+ import java.util.Objects;
+ 
+@@ -68,6 +72,13 @@ public class DaydreamFragment extends SettingsPreferenceFragment
+     private static final String PACKAGE_SCHEME = "package";
+ 
+     private static final int DEFAULT_DREAM_TIME_MS = (int) (30 * DateUtils.MINUTE_IN_MILLIS);
++    /**
++     * chroma: the projector's screen saver times, the same as VAVA's own Timed Screensaver. "Never"
++     * (Integer.MAX_VALUE) is what the projector keeps by default (it must not go to sleep); Android's
++     * list (5 minutes to 2 hours) had no entry for it, and showed "After  of inactivity".
++     */
++    private static final int[] CHROMA_DREAM_TIMES_MS =
++            {Integer.MAX_VALUE, 60000, 120000, 300000, 600000};
+ 
+     private final PackageReceiver mPackageReceiver = new PackageReceiver();
+ 
+@@ -137,6 +148,7 @@ public class DaydreamFragment extends SettingsPreferenceFragment
+ 
+         final ListPreference dreamTimePref = (ListPreference) findPreference(KEY_DREAM_TIME);
+         if (dreamTimePref != null) {
++            setChromaDreamTimes(dreamTimePref);
+             dreamTimePref.setValue(Integer.toString(getDreamTime()));
+             dreamTimePref.setOnPreferenceChangeListener(this);
+             mDreamTimePref = RestrictedPreferenceAdapter.adapt(dreamTimePref, userRestriction);
+@@ -146,6 +158,22 @@ public class DaydreamFragment extends SettingsPreferenceFragment
+         dreamNowPref.setEnabled(mBackend.isEnabled());
+     }
+ 
++    private void setChromaDreamTimes(ListPreference pref) {
++        final MeasureFormat format = MeasureFormat.getInstance(Locale.getDefault(),
++                MeasureFormat.FormatWidth.WIDE);
++        final CharSequence[] entries = new CharSequence[CHROMA_DREAM_TIMES_MS.length];
++        final CharSequence[] values = new CharSequence[CHROMA_DREAM_TIMES_MS.length];
++        for (int i = 0; i < CHROMA_DREAM_TIMES_MS.length; i++) {
++            final int ms = CHROMA_DREAM_TIMES_MS[i];
++            values[i] = Integer.toString(ms);
++            // "Never": an existing, translated TvSettings string
++            entries[i] = ms == Integer.MAX_VALUE ? getString(R.string.match_content_frame_rate_never)
++                    : format.format(new Measure(ms / 60000, MeasureUnit.MINUTE));
++        }
++        pref.setEntries(entries);
++        pref.setEntryValues(values);
++    }
++
+     private void refreshActiveDreamPref() {
+         if (mActiveDreamPref == null) {
+             return;
+diff --git a/Settings/src/com/android/tv/settings/device/display/daydream/DreamTimePreference.java b/Settings/src/com/android/tv/settings/device/display/daydream/DreamTimePreference.java
+index 6d46e861791c026155235972c0e45595a6c5f2c7..91d60ff0c42bbefdd9e06766342b632bec5ea1de 100644
+--- a/Settings/src/com/android/tv/settings/device/display/daydream/DreamTimePreference.java
++++ b/Settings/src/com/android/tv/settings/device/display/daydream/DreamTimePreference.java
+@@ -45,7 +45,8 @@ public class DreamTimePreference extends ListPreference {
+ 
+     @Override
+     public CharSequence getSummary() {
+-        if (TextUtils.equals(getValue(), "-1")) {
++        if (TextUtils.equals(getValue(), "-1")
++                || TextUtils.equals(getValue(), Integer.toString(Integer.MAX_VALUE))) {
+             return getEntry();
+         } else {
+             return super.getSummary();

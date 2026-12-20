@@ -1,0 +1,66 @@
+#!/bin/bash
+# Build Android TV 13 for the VAVA Chroma on the build machine.
+# Copies device/chroma into the source tree first. Result: $CHROMA_IMAGES/system.img
+#   CHROMA_VARIANT=userdebug (default): test build, network adb and crash logs on.
+#   CHROMA_VARIANT=user: release build (no adb, no root); also builds the target-files zip that
+#   tools/aosp/sign-release.sh signs with the release keys.
+set -e
+. "$(dirname "$0")/../config.sh"
+chroma_docker
+cd "$(dirname "$0")"
+VARIANT=${CHROMA_VARIANT:-userdebug}
+GOAL=systemimage
+[ "$VARIANT" = user ] && GOAL=target-files-package
+# CHROMA_MODULES="Prism ...": build only these modules (quick device tests on a test install), copy each
+# module's installed files to $CHROMA_IMAGES/modules/, no image.
+[ -n "$CHROMA_MODULES" ] && GOAL=$CHROMA_MODULES
+D="docker run --rm --platform linux/amd64 -v $CHROMA_DOCKER_VOLUME:/aosp"
+# The Chroma Toolbox (app/) is not part of the Android 13 image (it needs network ADB, off in release builds);
+# it only ships as the Android 9 stick APK (tools/make-release-a13.sh).
+# -m on extract: files get the copy time, so a source edited before the last compile but copied after it
+# is still newer than its build output (ninja compares mtimes; stale Prism.apk in v6b).
+COPYFILE_DISABLE=1 tar --no-xattrs -C device -cf - chroma 2>/dev/null | $D -i "$CHROMA_DOCKER_IMAGE" \
+    bash -c 'rm -rf /aosp/device/chroma && tar -m -C /aosp/device -xf -'
+# The source tree must hold exactly our patches: on 2026-12-20 two changes in patches/ had never reached the tree
+# (no image had them, one a safety rule). --check passes only when every hunk is there.
+bash ./apply-patches.sh --check || { echo "BUILD FAILED: the source tree differs from patches/ (run tools/aosp/apply-patches.sh)"; exit 1; }
+keep_awake $$
+# Rosetta (macOS) now and then crashes a host tool (segfault in clang-tidy, zip2zip...): ninja resumes, so retry.
+ok=
+for try in 1 2 3 4 5; do
+    docker rm -f chroma-build >/dev/null 2>&1 || true
+    if $D -t --name chroma-build -e JOBS="$CHROMA_JOBS" -e VARIANT="$VARIANT" -e GOAL="$GOAL" "$CHROMA_DOCKER_IMAGE" bash -c '
+        cd /aosp && source build/envsetup.sh >/dev/null && lunch chroma_tv_arm-$VARIANT && WITH_TIDY=0 m -j$JOBS $GOAL'; then
+        ok=1; break
+    fi
+    $D "$CHROMA_DOCKER_IMAGE" grep -q -i -E "segmentation fault|signal: (bus error|illegal instruction)" /aosp/out/error.log \
+        || { echo "BUILD FAILED (a real error, not a crash: not retrying)"; exit 1; }
+    echo "=== build try $try crashed (segfault), retrying in 10 s ==="; sleep 10
+done
+[ -n "$ok" ] || { echo "BUILD FAILED after 5 tries"; exit 1; }
+mkdir -p "$CHROMA_IMAGES"
+if [ -n "$CHROMA_MODULES" ]; then
+    # docker cp, like the image below (the build VM does not see every Mac folder as a mount)
+    rm -rf "$CHROMA_IMAGES/modules"; mkdir -p "$CHROMA_IMAGES/modules"
+    docker rm -f chroma-out >/dev/null 2>&1 || true
+    docker create --name chroma-out -v "$CHROMA_DOCKER_VOLUME":/aosp "$CHROMA_DOCKER_IMAGE" >/dev/null
+    for m in $CHROMA_MODULES; do
+        for f in system/priv-app/$m system/app/$m system_ext/priv-app/$m system_ext/app/$m system_ext/apex/$m system/apex/$m; do
+            if docker cp chroma-out:/aosp/out/target/product/generic/$f "$CHROMA_IMAGES/modules/$(echo $f | tr / _)" >/dev/null 2>&1; then
+                echo "module file: $f"
+            fi
+        done
+    done
+    docker rm chroma-out >/dev/null
+    echo "BUILD DONE (modules: $CHROMA_MODULES)"; exit 0
+fi
+docker rm -f chroma-out >/dev/null 2>&1 || true
+docker create --name chroma-out -v "$CHROMA_DOCKER_VOLUME":/aosp "$CHROMA_DOCKER_IMAGE" >/dev/null
+IMG=/aosp/out/target/product/generic/system.img   # user: inside the target-files folder (unsigned)
+[ "$VARIANT" = user ] && IMG=/aosp/out/target/product/generic/obj/PACKAGING/target_files_intermediates/chroma_tv_arm-target_files-eng.root/IMAGES/system.img
+docker cp chroma-out:$IMG "$CHROMA_IMAGES/system.img"
+docker rm chroma-out >/dev/null
+echo "$(sha1 "$CHROMA_IMAGES/system.img")  $CHROMA_IMAGES/system.img"
+python3 "$(dirname "$0")/../check-stale-apps.py" "$CHROMA_IMAGES/system.img" \
+    || { echo "BUILD FAILED (the image holds an app that was dropped: delete it from out/target/product/generic/system/ in the build volume and rebuild)"; exit 1; }
+echo "BUILD DONE"

@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- A Prism screen opening (user, 2026-12-18: transitions were abrupt): fade in while sliding 40 px from the right. -->
+<set xmlns:android="http://schemas.android.com/apk/res/android"
+    android:interpolator="@android:interpolator/decelerate_cubic" android:shareInterpolator="true">
+    <alpha android:fromAlpha="0" android:toAlpha="1" android:duration="220" />
+    <translate android:fromXDelta="2%p" android:toXDelta="0" android:duration="220" />
+</set>

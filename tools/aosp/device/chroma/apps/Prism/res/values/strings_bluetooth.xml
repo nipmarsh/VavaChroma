@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Bluetooth menu: VAVA GFSettings' exact strings in VAVA's languages (VAVA name after each). -->
+<resources>
+    <string name="bt_title">Bluetooth</string>  <!-- str_menu_bluetooth -->
+    <string name="bt_switch">Bluetooth Switch</string>  <!-- str_menu_bluetooth_switch -->
+    <string name="bt_mode">Bluetooth Connection Mode</string>  <!-- str_menu_bluetooth_connection_mode -->
+    <string name="bt_devices">Device Management</string>  <!-- str_menu_device_manager -->
+    <string name="bt_desc_mode">Set up Bluetooth operating mode</string>  <!-- str_des_bluetooth_connection_mode -->
+    <string name="bt_desc_devices">Manage nearby Bluetooth devices</string>  <!-- str_des_device_manager -->
+    <string name="bt_mode_phone">Cell phone</string>  <!-- str_bt_mode_phone -->
+    <string name="bt_mode_stereo">Speaker/earphone</string>  <!-- str_bt_mode_stereo -->
+    <string name="bt_my_devices">My Device</string>  <!-- str_device_my -->
+    <string name="bt_other_devices">Other Equipment</string>  <!-- str_device_other -->
+    <string name="bt_no_device">No Bluetooth device</string>  <!-- str_no_device -->
+    <string name="bt_state_connected">Connected</string>  <!-- connected -->
+    <string name="bt_state_disconnected">Disconnected</string>  <!-- disconnect -->
+    <string name="bt_state_connecting">Connecting</string>  <!-- connecting -->
+    <string name="bt_is_connected">It\'s connected</string>  <!-- str_bt_is_connected -->
+    <string name="bt_connect_device">Connect devices</string>  <!-- str_connect_device -->
+    <string name="bt_cancel_pair">Cancel Pairing</string>  <!-- str_cancel_pair -->
+    <string name="bt_disconnect">Disconnect</string>  <!-- str_disconnected -->
+    <string name="bt_pairing_title" formatted="false">%s Pairing Code</string>  <!-- str_bt_pairing_title -->
+    <string name="bt_pairing_tip">Please confirm or enter the pairing code in the device</string>  <!-- str_bt_pairing_tip -->
+    <string name="bt_pairing_input_tip">Please input the pairing code</string>  <!-- str_bt_pairing_need_input_tip -->
+    <string name="bt_confirm">Confirm</string>  <!-- str_confirm -->
+    <string name="bt_cancel">Cancel</string>  <!-- str_cancel -->
+    <string name="bt_toast_pairing">Pairing…</string>  <!-- accessory_state_pairing -->
+    <string name="bt_toast_connecting">Connecting…</string>  <!-- accessory_state_connecting -->
+    <string name="bt_toast_error">Couldn\'t pair</string>  <!-- accessory_state_error -->
+</resources>

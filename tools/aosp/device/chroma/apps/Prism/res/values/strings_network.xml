@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Network menu: VAVA GFSettings's own strings (VAVA resource name after each), generated from the
+     decoded APK. Untranslated entries fall back to the default language, as in VAVA. -->
+<resources>
+    <string name="network_menu_network">Network</string>  <!-- str_menu_network -->
+    <string name="network_wifi">Wi-Fi</string>  <!-- str_menu_wifi -->
+    <string name="network_wired">Wired Network</string>  <!-- str_menu_wired_network -->
+    <string name="network_diagnosis">Network Diagnosis</string>  <!-- str_menu_network_diagnosis -->
+    <string name="network_desc_diagnosis">Check the network connection</string>  <!-- str_des_network_diagnosis -->
+    <string name="network_connected">Connected</string>  <!-- connected -->
+    <string name="network_disconnected">Disconnected</string>  <!-- disconnect -->
+    <string name="network_connecting">Connecting</string>  <!-- connecting -->
+    <string name="network_saved">Saved</string>  <!-- saved -->
+    <string name="network_connect_exception">Connection Exception</string>  <!-- connect_exception -->
+    <string name="network_connect_failed">Connect Failed</string>  <!-- str_connect_failed -->
+    <string name="network_wifi_off_tip">Wi-Fi off, unable to connect to the network, please turn on</string>  <!-- str_net_wifi_off_tip -->
+    <string name="network_refresh">Refresh</string>  <!-- str_net_refresh -->
+    <string name="network_add_network">Add network</string>  <!-- str_net_add_network -->
+    <string name="network_save_connect">Connect</string>  <!-- str_save_connect -->
+    <string name="network_ignore">Ignore Network</string>  <!-- str_net_ignore -->
+    <string name="network_cancel">Cancel</string>  <!-- str_cancel -->
+    <string name="network_confirm">Confirm</string>  <!-- str_confirm -->
+    <string name="network_ignore_network">Ignore this network?</string>  <!-- str_net_ignore_network -->
+    <string name="network_ignore_choice">Ignore the network「 %s 」?</string>  <!-- str_net_ignore_choice_network -->
+    <string name="network_manual_ip">Manually configure IP</string>  <!-- str_net_manually_config_ip -->
+    <string name="network_ip_address">IP address</string>  <!-- str_net_ip_address -->
+    <string name="network_mask">Subnet mask</string>  <!-- str_net_mask -->
+    <string name="network_dns">DNS server</string>  <!-- str_net_dns -->
+    <string name="network_gateway">Gateway</string>  <!-- str_net_gateway -->
+    <string name="network_save">Save</string>  <!-- str_save -->
+    <string name="network_invalid_dns">Enter a valid DNS address</string>  <!-- str_wifi_ip_settings_invalid_dns -->
+    <string name="network_invalid_gateway">Enter a valid gateway address</string>  <!-- str_wifi_ip_settings_invalid_gateway -->
+    <string name="network_invalid_ip">Enter a valid IP address</string>  <!-- str_wifi_ip_settings_invalid_ip_address -->
+    <string name="network_static_ip_failed">Set static ip failed</string>  <!-- str_set_static_ip_failed -->
+    <string name="network_unknown_error">Unknown error</string>  <!-- str_unknown_error -->
+    <string name="network_show_password">Show the password</string>  <!-- show_password -->
+    <string name="network_diag_fail_1">Connection exception</string>  <!-- diagnosis_fail_tip_1 -->
+    <string name="network_diag_fail_2">Network unavailable</string>  <!-- diagnosis_fail_tip_2 -->
+    <string name="network_diag_fail_3">Can\'t connect to the server</string>  <!-- diagnosis_fail_tip_3 -->
+    <string name="network_diag_ok_1">Network info acquisition is normal!</string>  <!-- diagnosis_success_tip_1 -->
+    <string name="network_diag_ok_2">Internet connection is normal!</string>  <!-- diagnosis_success_tip_2 -->
+    <string name="network_diag_ok_3">Network connection is normal!</string>  <!-- diagnosis_success_tip_3 -->
+    <string name="network_diag_button">Set up network</string>  <!-- diagnosis_set_network -->
+</resources>

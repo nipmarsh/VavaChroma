@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Dialog picture (130dp) for phones. Our own drawing; no VAVA image is used. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="130dp" android:height="130dp"
+    android:viewportWidth="120" android:viewportHeight="120">
+    <path android:fillColor="#FF4C4D4F" android:pathData="M60,6a54,54 0,1 1,0 108a54,54 0,1 1,0 -108z" />
+    <group android:scaleX="2.5" android:scaleY="2.5" android:translateX="30" android:translateY="30">
+        <path android:strokeColor="#FFF0F0F0" android:strokeWidth="1.6" android:strokeLineCap="round" android:strokeLineJoin="round" android:pathData="M8,2.5h8a1.8,1.8 0,0 1,1.8 1.8v15.4a1.8,1.8 0,0 1,-1.8 1.8h-8a1.8,1.8 0,0 1,-1.8 -1.8V4.3A1.8,1.8 0,0 1,8,2.5z" />
+        <path android:strokeColor="#FFF0F0F0" android:strokeWidth="1.6" android:strokeLineCap="round" android:strokeLineJoin="round" android:pathData="M10.5,18.5h3" />
+    </group>
+</vector>

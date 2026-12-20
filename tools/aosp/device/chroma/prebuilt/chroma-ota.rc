@@ -1,0 +1,62 @@
+# Over-the-air updates from our GitHub releases (docs/superpowers/plans/2026-12-17-ota-github.md).
+# Prism's Software update screen sets sys.chroma.ota to stage, apply or clear (General > Restore Factory Settings:
+# erase); init then starts the root helper
+# /system/bin/chroma-ota once with that command. The helper checks everything again with the public key in
+# /system/etc/chroma/ota-pub.bin and sets the property back to idle at its end. Any other value starts nothing.
+# "booted" is not a service: chroma-probe.sh runs it after the boot token is written.
+
+# Prism (its own app uid) must reach /data/chroma/ota/status (root 0644) and its download folder
+# /data/chroma/ota/incoming/ (owned by Prism, 0700, made by the helper at each boot): search-only (0711) on the two
+# folders above it, no listing. encryption=None: MBOOT reads the staged and rollback images from /chroma/ota/ on
+# the data partition, so these folders must stay unencrypted (as /data/chroma is today).
+# Everything else under /data/chroma (Android 9's /data in a9data, other-<time>, test-build folders, fallback
+# images) is made root-only right after, by chroma-probe.sh early (lock_chroma_dir; this file runs first).
+on post-fs-data
+    mkdir /data/chroma 0711 root root encryption=None
+    mkdir /data/chroma/ota 0711 root root encryption=None
+    # its own label (sepolicy/private/chroma_ota.te: Prism may read the status and progress lines), also on a folder
+    # made before the label existed
+    restorecon_recursive /data/chroma/ota
+
+service chroma-ota-stage /system/bin/chroma-ota stage
+    user root
+    group root
+    seclabel u:r:shell:s0
+    disabled
+    oneshot
+
+service chroma-ota-apply /system/bin/chroma-ota apply
+    user root
+    group root
+    seclabel u:r:shell:s0
+    disabled
+    oneshot
+
+service chroma-ota-clear /system/bin/chroma-ota clear
+    user root
+    group root
+    seclabel u:r:shell:s0
+    disabled
+    oneshot
+
+# Restore Factory Settings: checks that no update is armed or pending, writes /cache/chroma/erase.req and restarts;
+# the boot image's starter erases userdata before Android starts (docs/superpowers/specs/2026-12-17-prism-erase-
+# user-data-design.md). Prism's incoming/REQUEST must hold erase (erase-dry / erase-bare: test builds only).
+service chroma-ota-erase /system/bin/chroma-ota erase
+    user root
+    group root
+    seclabel u:r:shell:s0
+    disabled
+    oneshot
+
+on property:sys.chroma.ota=stage
+    start chroma-ota-stage
+
+on property:sys.chroma.ota=apply
+    start chroma-ota-apply
+
+on property:sys.chroma.ota=clear
+    start chroma-ota-clear
+
+on property:sys.chroma.ota=erase
+    start chroma-ota-erase

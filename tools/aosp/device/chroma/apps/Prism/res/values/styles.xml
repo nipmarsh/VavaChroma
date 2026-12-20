@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Every screen is drawn over the live picture: translucent window, nothing behind it dimmed or painted -->
+    <!-- Overlay screens open and close with a short fade and slide (user, 2026-12-18: "transitions between menus are
+         abrupt, going in and back"); the screen under them is faded by PrismApp. -->
+    <style name="PrismWindowAnim" parent="@android:style/Animation.Activity">
+        <item name="android:activityOpenEnterAnimation">@anim/prism_open_enter</item>
+        <item name="android:activityOpenExitAnimation">@anim/prism_none</item>
+        <item name="android:activityCloseEnterAnimation">@anim/prism_none</item>
+        <item name="android:activityCloseExitAnimation">@anim/prism_close_exit</item>
+        <item name="android:taskOpenEnterAnimation">@anim/prism_open_enter</item>
+        <item name="android:taskOpenExitAnimation">@anim/prism_none</item>
+        <item name="android:taskCloseEnterAnimation">@anim/prism_none</item>
+        <item name="android:taskCloseExitAnimation">@anim/prism_close_exit</item>
+        <item name="android:taskToFrontEnterAnimation">@anim/prism_open_enter</item>
+        <item name="android:taskToFrontExitAnimation">@anim/prism_none</item>
+        <item name="android:taskToBackEnterAnimation">@anim/prism_none</item>
+        <item name="android:taskToBackExitAnimation">@anim/prism_close_exit</item>
+    </style>
+
+    <style name="Overlay" parent="@android:style/Theme.DeviceDefault.NoActionBar">
+        <item name="android:windowIsTranslucent">true</item>
+        <item name="android:windowBackground">@android:color/transparent</item>
+        <item name="android:backgroundDimEnabled">false</item>
+        <item name="android:windowNoTitle">true</item>
+        <item name="android:windowFullscreen">false</item>
+        <item name="android:windowAnimationStyle">@style/PrismWindowAnim</item>
+        <!-- Prism's dark glass look: Inter (res/font, SIL OFL, licence in res/raw/inter_ofl.txt) for any text not set by Ui.text -->
+        <item name="android:fontFamily">@font/inter</item>
+    </style>
+
+    <!-- The keystone screen: Overlay (same lifecycle over the live picture, no animation), but its window is opaque
+         white from the first frame and full screen, so the projected picture's edges show and no dark band or dark
+         flash appears around KeystoneScreen's white root -->
+    <style name="Keystone" parent="@style/Overlay">
+        <item name="android:windowBackground">@color/keystone_background</item>
+        <item name="android:windowFullscreen">true</item>
+        <item name="android:statusBarColor">@color/keystone_background</item>
+        <item name="android:navigationBarColor">@color/keystone_background</item>
+    </style>
+    <color name="keystone_background">#FFFFFFFF</color>
+
+    <!-- Prism Home: the one full-screen, opaque Prism page (nothing plays behind it); the window is Home's #0A0A0D
+         so no other colour flashes before the first frame -->
+    <style name="Home" parent="@android:style/Theme.DeviceDefault.NoActionBar.Fullscreen">
+        <item name="android:windowBackground">@color/home_background</item>
+        <item name="android:windowNoTitle">true</item>
+        <item name="android:windowFullscreen">true</item>
+        <item name="android:fontFamily">@font/inter</item>
+    </style>
+    <color name="home_background">#FF0A0A0D</color>
+</resources>

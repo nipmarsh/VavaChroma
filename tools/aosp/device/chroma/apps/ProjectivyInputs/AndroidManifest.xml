@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="com.fengmi.tvinput">
+    <uses-sdk android:minSdkVersion="28" android:targetSdkVersion="33" />
+    <!-- signature permission: granted by the platform certificate; writes general_last_channel -->
+    <uses-permission android:name="android.permission.WRITE_SECURE_SETTINGS" />
+    <application android:label="Inputs" android:hasCode="true">
+        <activity android:name="org.chroma.inputs.MainActivity" android:exported="true"
+            android:theme="@android:style/Theme.Translucent.NoTitleBar" android:excludeFromRecents="true"
+            android:noHistory="true">
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:scheme="content" android:host="android.media.tv" />
+            </intent-filter>
+        </activity>
+        <activity-alias android:name="com.fengmi.tvinput.MainActivity" android:exported="true"
+            android:targetActivity="org.chroma.inputs.MainActivity" />
+    </application>
+</manifest>

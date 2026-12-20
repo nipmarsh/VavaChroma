@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Network menu: VAVA GFSettings's own strings (VAVA resource name after each), generated from the
+     decoded APK. Untranslated entries fall back to the default language, as in VAVA. -->
+<resources>
+    <string name="network_menu_network">Rete</string>  <!-- str_menu_network -->
+    <string name="network_wifi">Wi-Fi</string>  <!-- str_menu_wifi -->
+    <string name="network_wired">Rete cablata</string>  <!-- str_menu_wired_network -->
+    <string name="network_diagnosis">Diagnosi di rete</string>  <!-- str_menu_network_diagnosis -->
+    <string name="network_desc_diagnosis">Controlla connessione di rete</string>  <!-- str_des_network_diagnosis -->
+    <string name="network_connected">Connesso</string>  <!-- connected -->
+    <string name="network_disconnected">Disconnesso</string>  <!-- disconnect -->
+    <string name="network_connecting">Connessione in corso</string>  <!-- connecting -->
+    <string name="network_saved">Salva</string>  <!-- saved -->
+    <string name="network_connect_exception">Esclusione di connessione</string>  <!-- connect_exception -->
+    <string name="network_connect_failed">Connessione non riuscita</string>  <!-- str_connect_failed -->
+    <string name="network_wifi_off_tip">Wi-Fi spento. Impossibile connettersi alla rete. Accendere</string>  <!-- str_net_wifi_off_tip -->
+    <string name="network_refresh">Aggiornare</string>  <!-- str_net_refresh -->
+    <string name="network_add_network">Aggiungi rete</string>  <!-- str_net_add_network -->
+    <string name="network_ignore">Ignora rete</string>  <!-- str_net_ignore -->
+    <string name="network_cancel">Annulla</string>  <!-- str_cancel -->
+    <string name="network_confirm">Conferma</string>  <!-- str_confirm -->
+    <string name="network_ignore_network">Ignorare questa rete?</string>  <!-- str_net_ignore_network -->
+    <string name="network_ignore_choice">Ignorare la rete「 %s 」?</string>  <!-- str_net_ignore_choice_network -->
+    <string name="network_manual_ip">Configurazione manuale IP</string>  <!-- str_net_manually_config_ip -->
+    <string name="network_ip_address">Indirizzo IP</string>  <!-- str_net_ip_address -->
+    <string name="network_mask">Subnet mask</string>  <!-- str_net_mask -->
+    <string name="network_dns">Server DNS</string>  <!-- str_net_dns -->
+    <string name="network_gateway">Gateway</string>  <!-- str_net_gateway -->
+    <string name="network_save">Salva</string>  <!-- str_save -->
+    <string name="network_invalid_dns">Inserisci un indirizzo DNS valido</string>  <!-- str_wifi_ip_settings_invalid_dns -->
+    <string name="network_invalid_gateway">Inserisci un indirizzo gateway valido</string>  <!-- str_wifi_ip_settings_invalid_gateway -->
+    <string name="network_invalid_ip">Inserisci un indirizzo IP valido</string>  <!-- str_wifi_ip_settings_invalid_ip_address -->
+    <string name="network_static_ip_failed">Impostazione IP stati non riuscito</string>  <!-- str_set_static_ip_failed -->
+    <string name="network_unknown_error">Errore sconosciuto</string>  <!-- str_unknown_error -->
+    <string name="network_show_password">Mostra password.</string>  <!-- show_password -->
+    <string name="network_diag_fail_1">(styled string) \"Eccezione di \" connessione:13,12</string>  <!-- diagnosis_fail_tip_1 -->
+    <string name="network_diag_fail_2">Rete non disponibile</string>  <!-- diagnosis_fail_tip_2 -->
+    <string name="network_diag_fail_3">Impossibile connettersi a server</string>  <!-- diagnosis_fail_tip_3 -->
+    <string name="network_diag_ok_1">Acquisizione info di rete normale!</string>  <!-- diagnosis_success_tip_1 -->
+    <string name="network_diag_ok_2">Connessione Internet normale!</string>  <!-- diagnosis_success_tip_2 -->
+    <string name="network_diag_ok_3">Connessione di rete normale!</string>  <!-- diagnosis_success_tip_3 -->
+    <string name="network_diag_button">Configura rete</string>  <!-- diagnosis_set_network -->
+    <!-- Prism's own translation (no VAVA text for this language) -->
+    <string name="network_save_connect">connetti</string>
+</resources>

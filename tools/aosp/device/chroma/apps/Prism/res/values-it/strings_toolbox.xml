@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Settings > Toolbox (spec docs/superpowers/specs/2026-12-17-prism-toolbox-design.md, section 4). Cancel reuses about_cancel. -->
+<resources>
+    <string name="top_toolbox">Strumenti</string>
+    <string name="tb_title">Strumenti</string>
+    <string name="tb_row_developer">Opzioni sviluppatore</string>
+    <string name="tb_row_netadb">Debug di rete</string>
+    <string name="tb_desc_developer">Le opzioni di Android per gli sviluppatori di app.</string>
+    <string name="tb_desc_netadb">Permette a un computer della tua rete di collegarsi a questo proiettore con ADB. Si disattiva a ogni riavvio.</string>
+    <string name="tb_desc_netadb_test">Versione di prova: sempre attivo.</string>
+    <string name="tb_on">Attivo</string>
+    <string name="tb_off">Disattivo</string>
+    <string name="tb_on_address" formatted="true">Attivo · %1$s</string>
+    <string name="tb_turn_on">Attiva</string>
+    <string name="tb_developer_confirm">Attivare le opzioni sviluppatore di Android?</string>
+    <string name="tb_netadb_confirm">Finché è attivo, qualsiasi computer della tua rete può chiedere di controllare questo proiettore. Attivare il debug di rete?</string>
+    <string name="tb_netadb_failed">Non è stato possibile attivare il debug di rete.</string>
+    <string name="tb_open_failed">Questa schermata non è disponibile.</string>
+    <string name="tb_row_address">Indirizzo IP</string>
+    <string name="tb_desc_address">L\'indirizzo del proiettore sulla tua rete.</string>
+    <string name="tb_no_address">Non connesso</string>
+</resources>

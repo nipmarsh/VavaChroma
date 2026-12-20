@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- General > Restore Factory Settings: Prism's own erase of user data (spec 2026-12-17-prism-erase-user-data-design.md,
+     texts approved by the user 2026-12-17) -->
+<resources>
+    <string name="general_factory_title">Restore factory settings?</string>
+    <string name="general_factory_body">Everything on the projector will be erased: apps, accounts, Wi-Fi networks, settings and files. This cannot be undone.</string>
+    <string name="general_factory_confirm">Confirm</string>
+    <string name="general_factory_cancel">Cancel</string>
+    <string name="general_factory_progress">Erasing... Do not unplug the projector.</string>
+    <string name="general_factory_refused_update">An update is being installed. Try again when it has finished.</string>
+    <string name="general_factory_failed">Could not erase. Nothing was changed.</string>
+    <string name="general_factory_ok">OK</string>
+</resources>

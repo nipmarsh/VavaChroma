@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- General > Restore Factory Settings: Prism's own erase of user data (spec 2026-12-17-prism-erase-user-data-design.md,
+     texts approved by the user 2026-12-17) -->
+<resources>
+    <string name="general_factory_title">¿Restaurar la configuración de fábrica?</string>
+    <string name="general_factory_body">Se borrará todo el contenido del proyector: aplicaciones, cuentas, redes Wi-Fi, ajustes y archivos. No se puede deshacer.</string>
+    <string name="general_factory_confirm">Confirmar</string>
+    <string name="general_factory_cancel">Cancelar</string>
+    <string name="general_factory_progress">Borrando... No desenchufe el proyector.</string>
+    <string name="general_factory_refused_update">Se está instalando una actualización. Vuelva a intentarlo cuando haya terminado.</string>
+    <string name="general_factory_failed">No se pudo borrar. No se ha cambiado nada.</string>
+    <string name="general_factory_ok">Aceptar</string>
+</resources>

@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The cooling screen before the update's and the factory reset's restart (CoolDownGate; user texts 2026-12-18, body 2026-12-19) -->
+<resources>
+    <string name="cooldown_title_update">Enfriando antes de la actualización</string>
+    <string name="cooldown_title_reset">Enfriando antes del restablecimiento</string>
+    <string name="cooldown_body">Los ventiladores giran a máxima velocidad para enfriar el proyector: este ruido es normal. La imagen se oscurece un momento. Se reinicia solo cuando esté listo.</string>
+</resources>

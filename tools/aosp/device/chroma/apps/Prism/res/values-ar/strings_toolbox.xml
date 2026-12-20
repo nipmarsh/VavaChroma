@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Settings > Toolbox (spec docs/superpowers/specs/2026-12-17-prism-toolbox-design.md, section 4). Cancel reuses about_cancel. -->
+<resources>
+    <string name="top_toolbox">صندوق الأدوات</string>
+    <string name="tb_title">صندوق الأدوات</string>
+    <string name="tb_row_developer">خيارات المطوّرين</string>
+    <string name="tb_row_netadb">تصحيح الأخطاء عبر الشبكة</string>
+    <string name="tb_desc_developer">خيارات Android لمطوّري التطبيقات.</string>
+    <string name="tb_desc_netadb">يسمح لحاسوب على شبكتك بالاتصال بجهاز العرض هذا عبر ADB. يتوقف عند كل إعادة تشغيل.</string>
+    <string name="tb_desc_netadb_test">إصدار تجريبي: مفعّل دائمًا.</string>
+    <string name="tb_on">مفعّل</string>
+    <string name="tb_off">متوقف</string>
+    <string name="tb_on_address" formatted="true">مفعّل · %1$s</string>
+    <string name="tb_turn_on">تفعيل</string>
+    <string name="tb_developer_confirm">هل تريد تفعيل خيارات المطوّرين في Android؟</string>
+    <string name="tb_netadb_confirm">ما دام مفعّلًا، يمكن لأي حاسوب على شبكتك أن يطلب التحكم بجهاز العرض هذا. هل تريد تفعيل تصحيح الأخطاء عبر الشبكة؟</string>
+    <string name="tb_netadb_failed">تعذّر تفعيل تصحيح الأخطاء عبر الشبكة.</string>
+    <string name="tb_open_failed">هذه الشاشة غير متاحة.</string>
+    <string name="tb_row_address">عنوان IP</string>
+    <string name="tb_desc_address">عنوان جهاز العرض على شبكتك.</string>
+    <string name="tb_no_address">غير متصل</string>
+</resources>

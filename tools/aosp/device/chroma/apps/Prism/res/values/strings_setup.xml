@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="setup_language_title">Language</string>
+    <string name="setup_remote_title">Connect Remote</string>
+    <string name="setup_remote_hint">Hold Back and Menu together for 3 seconds.</string>
+    <string name="setup_remote_connected">Remote Connected Successfully!</string>
+    <string name="setup_ok">OK</string>
+    <string name="setup_skip">Skip</string>
+    <string name="setup_retry">Retry</string>
+    <string name="setup_next">Next</string>
+    <string name="setup_network_title">Network Matching</string>
+    <string name="setup_ethernet">Ethernet</string>
+    <string name="setup_not_connected">Not connected</string>
+    <string name="setup_ip_settings">IP Settings</string>
+    <string name="setup_dhcp">DHCP</string>
+    <string name="setup_static">Static</string>
+    <string name="setup_picture_title">Screen Adjustment</string>
+    <string name="setup_picture_hint">Check that the centre and corners of the picture are sharp.</string>
+    <string name="setup_complete">Complete</string>
+    <string name="setup_alexa_title">Sign in to Alexa</string>
+    <string name="setup_sign_in">Sign in</string>
+    <string name="setup_not_now">Not now</string>
+    <string name="setup_done_title">You\'re all set</string>
+    <string name="setup_continue">Continue</string>
+    <string name="setup_wifi_turn_on">Turn on Wi-Fi</string>
+    <string name="setup_apps_title">Home Screen and Apps</string>
+    <string name="setup_apps_hint">Choose the home screen. Projectivy and the Aptoide TV store download from their developers while you finish the setup.</string>
+</resources>

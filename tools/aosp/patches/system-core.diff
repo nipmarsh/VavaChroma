@@ -1,0 +1,35 @@
+diff --git a/init/Android.bp b/init/Android.bp
+index dd67d04c0309fa00076a572edeb8ead5a181faf9..2f80c49119115d6a8bff0250a5a39138b377eb71 100644
+--- a/init/Android.bp
++++ b/init/Android.bp
+@@ -115,7 +115,7 @@ libinit_cc_defaults {
+         "-Wthread-safety",
+         "-DALLOW_FIRST_STAGE_CONSOLE=0",
+         "-DALLOW_LOCAL_PROP_OVERRIDE=0",
+-        "-DALLOW_PERMISSIVE_SELINUX=0",
++        "-DALLOW_PERMISSIVE_SELINUX=1", // chroma: VAVA boots permissive (androidboot.selinux), user build too
+         "-DREBOOT_BOOTLOADER_ON_PANIC=0",
+         "-DWORLD_WRITABLE_KMSG=0",
+         "-DDUMP_ON_UMOUNT_FAILURE=0",
+@@ -372,7 +372,7 @@ cc_binary {
+         "-Werror",
+         "-DALLOW_FIRST_STAGE_CONSOLE=0",
+         "-DALLOW_LOCAL_PROP_OVERRIDE=0",
+-        "-DALLOW_PERMISSIVE_SELINUX=0",
++        "-DALLOW_PERMISSIVE_SELINUX=1", // chroma: VAVA boots permissive (androidboot.selinux), user build too
+         "-DREBOOT_BOOTLOADER_ON_PANIC=0",
+         "-DWORLD_WRITABLE_KMSG=0",
+         "-DDUMP_ON_UMOUNT_FAILURE=0",
+diff --git a/rootdir/Android.mk b/rootdir/Android.mk
+index fe23b6206408a234352149922db01a3fad5df6e2..7dacd76c19a080019a32fd5100e790740fa2c05d 100644
+--- a/rootdir/Android.mk
++++ b/rootdir/Android.mk
+@@ -92,7 +92,7 @@ endif
+ # create some directories (some are mount points) and symlinks
+ LOCAL_POST_INSTALL_CMD := mkdir -p $(addprefix $(TARGET_ROOT_OUT)/, \
+     dev proc sys system data data_mirror odm oem acct config storage mnt apex debug_ramdisk \
+-    linkerconfig second_stage_resources postinstall $(BOARD_ROOT_EXTRA_FOLDERS)); \
++    linkerconfig second_stage_resources postinstall factory $(BOARD_ROOT_EXTRA_FOLDERS)); \
+     ln -sf /system/bin $(TARGET_ROOT_OUT)/bin; \
+     ln -sf /system/etc $(TARGET_ROOT_OUT)/etc; \
+     ln -sf /data/user_de/0/com.android.shell/files/bugreports $(TARGET_ROOT_OUT)/bugreports; \

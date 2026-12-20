@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Task 9: the light screens. Prism's own translation (no VAVA text for this language), in this language's terms of the Image menu -->
+<resources>
+    <string name="light_mode">Modalità sorgente luminosa</string>
+    <string name="light_brightness">Luminosità della sorgente luminosa</string>
+    <string name="light_mode0">Luminoso</string>
+    <string name="light_mode1">Standard</string>
+    <string name="light_mode2">Personalizzato</string>
+    <string name="light_slider">Luminosità</string>
+    <string name="desc_light_brightness">Regola la luminosità dello schermo</string>
+    <string name="light_info">Regolazione della modalità sorgente luminosa</string>
+    <string name="light_info_bright">-Luminoso: per ambienti luminosi, luminosità massima</string>
+    <string name="light_info_standard">-Standard: per ambienti mediamente luminosi, luminosità media</string>
+    <string name="light_info_custom">-Personalizzato: imposta le tue preferenze</string>
+    <string name="light_refused">Bloccato (calore)</string>
+</resources>

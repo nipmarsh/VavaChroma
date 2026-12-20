@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- General > Restore Factory Settings: Prism's own erase of user data (spec 2026-12-17-prism-erase-user-data-design.md,
+     texts approved by the user 2026-12-17) -->
+<resources>
+    <string name="general_factory_title">確定要恢復出廠設定？</string>
+    <string name="general_factory_body">投影機上的所有內容（應用程式、帳戶、Wi-Fi 網路、設定和檔案）都將被清除。此操作無法復原。</string>
+    <string name="general_factory_confirm">確認</string>
+    <string name="general_factory_cancel">取消</string>
+    <string name="general_factory_progress">正在清除... 請勿拔下投影機電源。</string>
+    <string name="general_factory_refused_update">正在安裝更新。請在更新完成後再試一次。</string>
+    <string name="general_factory_failed">無法清除。未做任何變更。</string>
+    <string name="general_factory_ok">確定</string>
+</resources>

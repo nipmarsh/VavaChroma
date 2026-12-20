@@ -1,0 +1,44 @@
+# Expected failures of tools/native-lib-check.py: one per line, "Package:lib  reason".
+# Package = the app's folder (or APK) name in the image, e.g. EShareServer; "*" matches every app.
+# lib = the loadLibrary name (androidcap) or the file name (libandroidcap.so). Covers MISSING LIB, MISSING SYMBOL and
+# NOT LOADABLE for that library. Keep a reason on every line; remove a line when the check says it no longer fails.
+
+# B11: libandroidcap.so is an Android 4.0 screen-capture helper; its only loadLibrary is behind SDK_INT <= 15.
+EShareServer:androidcap  dead code, gated SDK_INT <= 15 (B11)
+
+# B11b: EAirPlay bundles MStar TvManager Java classes whose JNI libraries do not exist on VAVA's Android 9 either
+# (never loaded on this projector; mirroring does not use them).
+EAirPlay:audiomanager_jni  MStar tv-manager JNI, absent on Android 9 too (B11b)
+EAirPlay:camanager_jni  MStar tv-manager JNI, absent on Android 9 too (B11b)
+EAirPlay:cecmanager_jni  MStar tv-manager JNI, absent on Android 9 too (B11b)
+EAirPlay:channelmanager_jni  MStar tv-manager JNI, absent on Android 9 too (B11b)
+EAirPlay:cimanager_jni  MStar tv-manager JNI, absent on Android 9 too (B11b)
+EAirPlay:databasemanager_jni  MStar tv-manager JNI, absent on Android 9 too (B11b)
+EAirPlay:epgmanager_jni  MStar tv-manager JNI, absent on Android 9 too (B11b)
+EAirPlay:factorymanager_jni  MStar tv-manager JNI, absent on Android 9 too (B11b)
+EAirPlay:gingamanager_jni  MStar tv-manager JNI, absent on Android 9 too (B11b)
+EAirPlay:hbbtvmanager_jni  MStar tv-manager JNI, absent on Android 9 too (B11b)
+EAirPlay:logomanager_jni  MStar tv-manager JNI, absent on Android 9 too (B11b)
+EAirPlay:mhlmanager_jni  MStar tv-manager JNI, absent on Android 9 too (B11b)
+EAirPlay:oadmanager_jni  MStar tv-manager JNI, absent on Android 9 too (B11b)
+EAirPlay:parentalcontrolmanager_jni  MStar tv-manager JNI, absent on Android 9 too (B11b)
+EAirPlay:picturemanager_jni  MStar tv-manager JNI, absent on Android 9 too (B11b)
+EAirPlay:pipmanager_jni  MStar tv-manager JNI, absent on Android 9 too (B11b)
+EAirPlay:playerimpl_jni  MStar tv-manager JNI, absent on Android 9 too (B11b)
+EAirPlay:pvrmanager_jni  MStar tv-manager JNI, absent on Android 9 too (B11b)
+EAirPlay:scanmanagerimpl_jni  MStar tv-manager JNI, absent on Android 9 too (B11b)
+EAirPlay:subtitlemanager_jni  MStar tv-manager JNI, absent on Android 9 too (B11b)
+EAirPlay:threedimensionmanager_jni  MStar tv-manager JNI, absent on Android 9 too (B11b)
+EAirPlay:timermanager_jni  MStar tv-manager JNI, absent on Android 9 too (B11b)
+EAirPlay:tvmanager_jni  MStar tv-manager JNI, absent on Android 9 too (B11b)
+
+# B12 (2026-12-20): loads that no reachable code makes on this projector. The first three libraries exist on VAVA's
+# Android 9, but their callers were traced in the decompiled apps; the other five are absent on Android 9 too.
+EAirPlay:mmedia_jni  MStar MMediaPlayer, no user outside its own package in the app (B12)
+MtkTvInput:dmpdmr  MediaTek DLNA player/renderer classes, no user in the app (B12)
+MtkTvInput:mediaplayer_mtk  only the tuner's recording playback (RecordPlayView, TunerInputService); no tuner here (B12)
+EAirPlay:NTEventLogAppender  log4j's Windows event log helper, absent on Android 9 too (B12)
+EDLNA:libedlna.so  first try at a /system path, absent on Android 9 too; the app bundles the library (B12)
+EDLNA:libpl_droidsonroids_gif.so  first try at a /system path, absent on Android 9 too; the app bundles the library (B12)
+AppStore:libhitvclient.so  /system path absent on Android 9 too; the store opens and loads its content (B12)
+AVS:webp_base  absent on Android 9 too (B12)

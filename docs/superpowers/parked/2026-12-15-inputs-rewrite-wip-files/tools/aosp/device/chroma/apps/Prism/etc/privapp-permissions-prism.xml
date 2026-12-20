@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Prism (org.prism.projector, /system/priv-app, platform certificate): every privileged permission it requests.
+     Protection levels read from this device's Android 13 framework-res.apk (chroma-work/apic/a13now/sysfw):
+       WRITE_SECURE_SETTINGS   signature|privileged|development|installer|role
+       MODIFY_AUDIO_ROUTING    signature|privileged|role
+       BLUETOOTH_PRIVILEGED    signature|privileged
+       LOCAL_MAC_ADDRESS       signature|privileged
+       PACKAGE_USAGE_STATS     signature|privileged|development|appop|retailDemo
+       SET_TIME_ZONE           signature|privileged|role
+       CHANGE_CONFIGURATION    signature|privileged|development|role
+       REAL_GET_TASKS          signature|privileged (AOSP manifest; not yet read from this device's framework-res.apk)
+     Not listed (signature only, granted by the platform certificate, no privileged flag): NETWORK_SETTINGS,
+     NETWORK_STACK, MANAGE_ETHERNET_NETWORKS, WRITE_SETTINGS (signature|appop|pre23|preinstalled|role).
+     This build runs ro.control_privapp_permissions=log: a missing entry is only logged. -->
+<permissions>
+    <privapp-permissions package="org.prism.projector">
+        <permission name="android.permission.WRITE_SECURE_SETTINGS" />
+        <permission name="android.permission.MODIFY_AUDIO_ROUTING" />
+        <permission name="android.permission.BLUETOOTH_PRIVILEGED" />
+        <permission name="android.permission.LOCAL_MAC_ADDRESS" />
+        <permission name="android.permission.PACKAGE_USAGE_STATS" />
+        <permission name="android.permission.SET_TIME_ZONE" />
+        <permission name="android.permission.CHANGE_CONFIGURATION" />
+        <permission name="android.permission.REAL_GET_TASKS" />
+    </privapp-permissions>
+</permissions>

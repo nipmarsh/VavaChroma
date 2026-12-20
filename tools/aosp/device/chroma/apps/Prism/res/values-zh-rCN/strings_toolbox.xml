@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Settings > Toolbox (spec docs/superpowers/specs/2026-12-17-prism-toolbox-design.md, section 4). Cancel reuses about_cancel. -->
+<resources>
+    <string name="top_toolbox">工具箱</string>
+    <string name="tb_title">工具箱</string>
+    <string name="tb_row_developer">开发者选项</string>
+    <string name="tb_row_netadb">网络调试</string>
+    <string name="tb_desc_developer">面向应用开发者的 Android 选项。</string>
+    <string name="tb_desc_netadb">允许您网络中的电脑通过 ADB 连接本投影仪。每次重启后自动关闭。</string>
+    <string name="tb_desc_netadb_test">测试版：始终开启。</string>
+    <string name="tb_on">开</string>
+    <string name="tb_off">关</string>
+    <string name="tb_on_address" formatted="true">开 · %1$s</string>
+    <string name="tb_turn_on">开启</string>
+    <string name="tb_developer_confirm">要开启 Android 的开发者选项吗？</string>
+    <string name="tb_netadb_confirm">开启期间，您网络中的任何电脑都可以请求控制本投影仪。要开启网络调试吗？</string>
+    <string name="tb_netadb_failed">无法开启网络调试。</string>
+    <string name="tb_open_failed">此界面不可用。</string>
+    <string name="tb_row_address">IP 地址</string>
+    <string name="tb_desc_address">投影仪在您网络中的地址。</string>
+    <string name="tb_no_address">未连接</string>
+</resources>

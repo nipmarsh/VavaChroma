@@ -1,0 +1,344 @@
+// Media3 1.6.1 (androidx.media3, pure Java AARs) and Guava 33.3.1-android for Prism's media apps. The files come
+// from Google Maven and Maven Central through tools/aosp/fetch-media3.sh, which checks them against SHA256SUMS.
+// Each module's static_libs follow its POM; the androidx and kotlin modules come from the tree's prebuilts
+// (prebuilts/sdk/current/androidx, external/kotlinc).
+//
+// The AARs on disk stay byte-identical to Maven. Each one goes through prism-strip-methodparams first (a genrule
+// per AAR), which drops the MethodParameters attribute: Media3's javac wrote unnamed entries on bridge methods,
+// and Android 13's D8/R8 3.3.20 crashes on them (NullPointerException, first in DrmInitData$1). See
+// strip_method_parameters.py. Guava's entries all have names, so its jars are used as downloaded.
+//
+// As in prebuilts/sdk/current/androidx, each AAR is an android_library_import "-nodeps" wrapped by an
+// android_library of the plain name: an import's static_libs are only on its classpath, while the wrapper links
+// them into the app (Guava, androidx.annotation, ...). manifests/ holds each AAR's own AndroidManifest.xml.
+package {
+    default_applicable_licenses: ["prism-media3-license"],
+}
+
+license {
+    name: "prism-media3-license",
+    visibility: [":__subpackages__"],
+    license_kinds: ["SPDX-license-identifier-Apache-2.0"],
+    license_text: ["LICENSE"],
+}
+
+python_binary_host {
+    name: "prism-strip-methodparams",
+    main: "strip_method_parameters.py",
+    srcs: ["strip_method_parameters.py"],
+}
+
+// Guava is bundled because the tree's guava (31.0.1) is older than the one Media3 1.6.1 was built against.
+java_import {
+    name: "prism-guava",
+    jars: [
+        "guava-33.3.1-android.jar",
+        "failureaccess-1.0.2.jar",
+    ],
+    sdk_version: "core_current",
+}
+
+genrule {
+    name: "prism-media3-common-stripped",
+    tools: ["prism-strip-methodparams"],
+    srcs: ["media3-common-1.6.1.aar"],
+    out: ["media3-common-1.6.1-stripped.aar"],
+    cmd: "$(location prism-strip-methodparams) $(in) $(out)",
+}
+
+android_library_import {
+    name: "prism-media3-common-nodeps",
+    aars: [":prism-media3-common-stripped"],
+    sdk_version: "current",
+    min_sdk_version: "21",
+    static_libs: [
+        "prism-guava",
+        "androidx.annotation_annotation",
+        "androidx.annotation_annotation-experimental",
+    ],
+}
+
+android_library {
+    name: "prism-media3-common",
+    manifest: "manifests/prism-media3-common/AndroidManifest.xml",
+    sdk_version: "current",
+    min_sdk_version: "21",
+    static_libs: [
+        "prism-media3-common-nodeps",
+        "prism-guava",
+        "androidx.annotation_annotation",
+        "androidx.annotation_annotation-experimental",
+    ],
+}
+
+genrule {
+    name: "prism-media3-container-stripped",
+    tools: ["prism-strip-methodparams"],
+    srcs: ["media3-container-1.6.1.aar"],
+    out: ["media3-container-1.6.1-stripped.aar"],
+    cmd: "$(location prism-strip-methodparams) $(in) $(out)",
+}
+
+android_library_import {
+    name: "prism-media3-container-nodeps",
+    aars: [":prism-media3-container-stripped"],
+    sdk_version: "current",
+    min_sdk_version: "21",
+    static_libs: [
+        "prism-media3-common",
+        "androidx.annotation_annotation",
+    ],
+}
+
+android_library {
+    name: "prism-media3-container",
+    manifest: "manifests/prism-media3-container/AndroidManifest.xml",
+    sdk_version: "current",
+    min_sdk_version: "21",
+    static_libs: [
+        "prism-media3-container-nodeps",
+        "prism-media3-common",
+        "androidx.annotation_annotation",
+    ],
+}
+
+genrule {
+    name: "prism-media3-database-stripped",
+    tools: ["prism-strip-methodparams"],
+    srcs: ["media3-database-1.6.1.aar"],
+    out: ["media3-database-1.6.1-stripped.aar"],
+    cmd: "$(location prism-strip-methodparams) $(in) $(out)",
+}
+
+android_library_import {
+    name: "prism-media3-database-nodeps",
+    aars: [":prism-media3-database-stripped"],
+    sdk_version: "current",
+    min_sdk_version: "21",
+    static_libs: [
+        "prism-media3-common",
+        "androidx.annotation_annotation",
+    ],
+}
+
+android_library {
+    name: "prism-media3-database",
+    manifest: "manifests/prism-media3-database/AndroidManifest.xml",
+    sdk_version: "current",
+    min_sdk_version: "21",
+    static_libs: [
+        "prism-media3-database-nodeps",
+        "prism-media3-common",
+        "androidx.annotation_annotation",
+    ],
+}
+
+genrule {
+    name: "prism-media3-datasource-stripped",
+    tools: ["prism-strip-methodparams"],
+    srcs: ["media3-datasource-1.6.1.aar"],
+    out: ["media3-datasource-1.6.1-stripped.aar"],
+    cmd: "$(location prism-strip-methodparams) $(in) $(out)",
+}
+
+android_library_import {
+    name: "prism-media3-datasource-nodeps",
+    aars: [":prism-media3-datasource-stripped"],
+    sdk_version: "current",
+    min_sdk_version: "21",
+    static_libs: [
+        "prism-media3-common",
+        "prism-media3-database",
+        "androidx.annotation_annotation",
+        "androidx.exifinterface_exifinterface",
+    ],
+}
+
+android_library {
+    name: "prism-media3-datasource",
+    manifest: "manifests/prism-media3-datasource/AndroidManifest.xml",
+    sdk_version: "current",
+    min_sdk_version: "21",
+    static_libs: [
+        "prism-media3-datasource-nodeps",
+        "prism-media3-common",
+        "prism-media3-database",
+        "androidx.annotation_annotation",
+        "androidx.exifinterface_exifinterface",
+    ],
+}
+
+genrule {
+    name: "prism-media3-decoder-stripped",
+    tools: ["prism-strip-methodparams"],
+    srcs: ["media3-decoder-1.6.1.aar"],
+    out: ["media3-decoder-1.6.1-stripped.aar"],
+    cmd: "$(location prism-strip-methodparams) $(in) $(out)",
+}
+
+android_library_import {
+    name: "prism-media3-decoder-nodeps",
+    aars: [":prism-media3-decoder-stripped"],
+    sdk_version: "current",
+    min_sdk_version: "21",
+    static_libs: [
+        "prism-media3-common",
+        "androidx.annotation_annotation",
+    ],
+}
+
+android_library {
+    name: "prism-media3-decoder",
+    manifest: "manifests/prism-media3-decoder/AndroidManifest.xml",
+    sdk_version: "current",
+    min_sdk_version: "21",
+    static_libs: [
+        "prism-media3-decoder-nodeps",
+        "prism-media3-common",
+        "androidx.annotation_annotation",
+    ],
+}
+
+genrule {
+    name: "prism-media3-extractor-stripped",
+    tools: ["prism-strip-methodparams"],
+    srcs: ["media3-extractor-1.6.1.aar"],
+    out: ["media3-extractor-1.6.1-stripped.aar"],
+    cmd: "$(location prism-strip-methodparams) $(in) $(out)",
+}
+
+android_library_import {
+    name: "prism-media3-extractor-nodeps",
+    aars: [":prism-media3-extractor-stripped"],
+    sdk_version: "current",
+    min_sdk_version: "21",
+    static_libs: [
+        "prism-media3-common",
+        "prism-media3-container",
+        "prism-media3-decoder",
+        "androidx.annotation_annotation",
+    ],
+}
+
+android_library {
+    name: "prism-media3-extractor",
+    manifest: "manifests/prism-media3-extractor/AndroidManifest.xml",
+    sdk_version: "current",
+    min_sdk_version: "21",
+    static_libs: [
+        "prism-media3-extractor-nodeps",
+        "prism-media3-common",
+        "prism-media3-container",
+        "prism-media3-decoder",
+        "androidx.annotation_annotation",
+    ],
+}
+
+genrule {
+    name: "prism-media3-exoplayer-stripped",
+    tools: ["prism-strip-methodparams"],
+    srcs: ["media3-exoplayer-1.6.1.aar"],
+    out: ["media3-exoplayer-1.6.1-stripped.aar"],
+    cmd: "$(location prism-strip-methodparams) $(in) $(out)",
+}
+
+android_library_import {
+    name: "prism-media3-exoplayer-nodeps",
+    aars: [":prism-media3-exoplayer-stripped"],
+    sdk_version: "current",
+    min_sdk_version: "21",
+    static_libs: [
+        "prism-media3-common",
+        "prism-media3-container",
+        "prism-media3-datasource",
+        "prism-media3-decoder",
+        "prism-media3-extractor",
+        "prism-media3-database",
+        "androidx.annotation_annotation",
+        "androidx.collection_collection",
+        "androidx.core_core",
+        "androidx.exifinterface_exifinterface",
+    ],
+}
+
+android_library {
+    name: "prism-media3-exoplayer",
+    manifest: "manifests/prism-media3-exoplayer/AndroidManifest.xml",
+    sdk_version: "current",
+    min_sdk_version: "21",
+    static_libs: [
+        "prism-media3-exoplayer-nodeps",
+        "prism-media3-common",
+        "prism-media3-container",
+        "prism-media3-datasource",
+        "prism-media3-decoder",
+        "prism-media3-extractor",
+        "prism-media3-database",
+        "androidx.annotation_annotation",
+        "androidx.collection_collection",
+        "androidx.core_core",
+        "androidx.exifinterface_exifinterface",
+    ],
+}
+
+genrule {
+    name: "prism-media3-exoplayer-hls-stripped",
+    tools: ["prism-strip-methodparams"],
+    srcs: ["media3-exoplayer-hls-1.6.1.aar"],
+    out: ["media3-exoplayer-hls-1.6.1-stripped.aar"],
+    cmd: "$(location prism-strip-methodparams) $(in) $(out)",
+}
+
+android_library_import {
+    name: "prism-media3-exoplayer-hls-nodeps",
+    aars: [":prism-media3-exoplayer-hls-stripped"],
+    sdk_version: "current",
+    min_sdk_version: "21",
+    static_libs: [
+        "prism-media3-exoplayer",
+        "androidx.annotation_annotation",
+    ],
+}
+
+android_library {
+    name: "prism-media3-exoplayer-hls",
+    manifest: "manifests/prism-media3-exoplayer-hls/AndroidManifest.xml",
+    sdk_version: "current",
+    min_sdk_version: "21",
+    static_libs: [
+        "prism-media3-exoplayer-hls-nodeps",
+        "prism-media3-exoplayer",
+        "androidx.annotation_annotation",
+    ],
+}
+
+genrule {
+    name: "prism-media3-exoplayer-rtsp-stripped",
+    tools: ["prism-strip-methodparams"],
+    srcs: ["media3-exoplayer-rtsp-1.6.1.aar"],
+    out: ["media3-exoplayer-rtsp-1.6.1-stripped.aar"],
+    cmd: "$(location prism-strip-methodparams) $(in) $(out)",
+}
+
+android_library_import {
+    name: "prism-media3-exoplayer-rtsp-nodeps",
+    aars: [":prism-media3-exoplayer-rtsp-stripped"],
+    sdk_version: "current",
+    min_sdk_version: "21",
+    static_libs: [
+        "prism-media3-exoplayer",
+        "androidx.annotation_annotation",
+    ],
+}
+
+android_library {
+    name: "prism-media3-exoplayer-rtsp",
+    manifest: "manifests/prism-media3-exoplayer-rtsp/AndroidManifest.xml",
+    sdk_version: "current",
+    min_sdk_version: "21",
+    static_libs: [
+        "prism-media3-exoplayer-rtsp-nodeps",
+        "prism-media3-exoplayer",
+        "androidx.annotation_annotation",
+    ],
+}

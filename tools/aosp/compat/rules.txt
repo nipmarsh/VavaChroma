@@ -1,0 +1,60 @@
+# chroma-compat: Android 9 members VAVA's apps use that Android 13 removed, renamed or changed.
+# Applied by rewrite.py (format described there) to the apps patch-vava-apks.sh lists.
+# Every target is in compat/src/org/chroma/compat and only calls stock Android 13.
+
+# --- Bluetooth
+M Landroid/bluetooth/BluetoothAdapter;->getTvMode()I                         Lorg/chroma/compat/Bt;->getTvMode
+M Landroid/bluetooth/BluetoothAdapter;->setTvMode(I)Z                        Lorg/chroma/compat/Bt;->setTvMode
+M Landroid/bluetooth/BluetoothAdapter;->setScanMode(I)Z                      Lorg/chroma/compat/Bt;->setScanMode
+M Landroid/bluetooth/BluetoothAdapter;->setScanMode(II)Z                     Lorg/chroma/compat/Bt;->setScanMode
+M Landroid/bluetooth/BluetoothAdapter;->setDiscoverableTimeout(I)V           Lorg/chroma/compat/Bt;->setDiscoverableTimeout
+M Landroid/bluetooth/BluetoothAdapter;->getProfileProxy(Landroid/content/Context;Landroid/bluetooth/BluetoothProfile$ServiceListener;I)Z  Lorg/chroma/compat/Bt;->getProfileProxy
+M Landroid/bluetooth/BluetoothAdapter;->closeProfileProxy(ILandroid/bluetooth/BluetoothProfile;)V  Lorg/chroma/compat/Bt;->closeProfileProxy
+M Landroid/bluetooth/BluetoothDevice;->getAliasName()Ljava/lang/String;      Lorg/chroma/compat/Bt;->getAliasName
+M Landroid/bluetooth/BluetoothDevice;->setAlias(Ljava/lang/String;)Z         Lorg/chroma/compat/Bt;->setAlias
+M Landroid/bluetooth/BluetoothDevice;->isBluetoothDock()Z                    Lorg/chroma/compat/Bt;->isBluetoothDock
+M Landroid/bluetooth/BluetoothDevice;->setPasskey(I)Z                        Lorg/chroma/compat/Bt;->setPasskey
+M Landroid/bluetooth/BluetoothDevice;->setRemoteOutOfBandData()Z             Lorg/chroma/compat/Bt;->setRemoteOutOfBandData
+M Landroid/bluetooth/BluetoothDevice;->cancelPairingUserInput()Z             Lorg/chroma/compat/Bt;->cancelPairingUserInput
+M Landroid/bluetooth/BluetoothCodecStatus;->getCodecsSelectableCapabilities()[Landroid/bluetooth/BluetoothCodecConfig;  Lorg/chroma/compat/Bt;->getCodecsSelectableCapabilities
+M Landroid/bluetooth/BluetoothA2dp;->supportsOptionalCodecs(Landroid/bluetooth/BluetoothDevice;)I    Lorg/chroma/compat/Bt;->supportsOptionalCodecs
+M Landroid/bluetooth/BluetoothA2dp;->getOptionalCodecsEnabled(Landroid/bluetooth/BluetoothDevice;)I  Lorg/chroma/compat/Bt;->getOptionalCodecsEnabled
+M Landroid/bluetooth/BluetoothA2dpSink;->isA2dpPlaying(Landroid/bluetooth/BluetoothDevice;)Z        Lorg/chroma/compat/Bt;->isA2dpPlaying
+M Landroid/bluetooth/BluetoothHeadset;->isAudioOn()Z                         Lorg/chroma/compat/Bt;->isAudioOn
+M Landroid/bluetooth/BluetoothHeadset;->setPriority(Landroid/bluetooth/BluetoothDevice;I)Z  Lorg/chroma/compat/Bt;->setPriority
+M Landroid/bluetooth/BluetoothHearingAid;->getVolume()I                      Lorg/chroma/compat/Bt;->getVolume
+M Landroid/bluetooth/BluetoothPbap;->isConnected(Landroid/bluetooth/BluetoothDevice;)Z  Lorg/chroma/compat/Bt;->isConnected
+= Landroid/bluetooth/BluetoothPbap$ServiceListener;                          Lorg/chroma/compat/PbapListener;
+= Landroid/bluetooth/BluetoothUuid;->AudioSink:                              Lorg/chroma/compat/BtUuid;->AudioSink:
+= Landroid/bluetooth/BluetoothUuid;->AudioSource:                            Lorg/chroma/compat/BtUuid;->AudioSource:
+= Landroid/bluetooth/BluetoothUuid;->AdvAudioDist:                           Lorg/chroma/compat/BtUuid;->AdvAudioDist:
+= Landroid/bluetooth/BluetoothUuid;->Handsfree:                              Lorg/chroma/compat/BtUuid;->Handsfree:
+= Landroid/bluetooth/BluetoothUuid;->Handsfree_AG:                           Lorg/chroma/compat/BtUuid;->Handsfree_AG:
+= Landroid/bluetooth/BluetoothUuid;->HearingAid:                             Lorg/chroma/compat/BtUuid;->HearingAid:
+= Landroid/bluetooth/BluetoothUuid;->Hid:                                    Lorg/chroma/compat/BtUuid;->Hid:
+= Landroid/bluetooth/BluetoothUuid;->Hogp:                                   Lorg/chroma/compat/BtUuid;->Hogp:
+= Landroid/bluetooth/BluetoothUuid;->ObexObjectPush:                         Lorg/chroma/compat/BtUuid;->ObexObjectPush:
+= Landroid/bluetooth/BluetoothUuid;->isUuidPresent(                          Lorg/chroma/compat/BtUuid;->isUuidPresent(
+
+# --- Wi-Fi
+F Landroid/net/wifi/ScanResult;->isCarrierAp:Z                               Lorg/chroma/compat/Wifi;->isCarrierAp
+F Landroid/net/wifi/ScanResult;->carrierApEapType:I                          Lorg/chroma/compat/Wifi;->carrierApEapType
+F Landroid/net/wifi/ScanResult;->carrierName:Ljava/lang/String;              Lorg/chroma/compat/Wifi;->carrierName
+F Landroid/net/wifi/WifiInfo;->txBadRate:D                                   Lorg/chroma/compat/Wifi;->txBadRate
+F Landroid/net/wifi/WifiInfo;->txRetriesRate:D                               Lorg/chroma/compat/Wifi;->txRetriesRate
+F Landroid/net/wifi/WifiInfo;->txSuccessRate:D                               Lorg/chroma/compat/Wifi;->txSuccessRate
+F Landroid/net/wifi/WifiInfo;->rxSuccessRate:D                               Lorg/chroma/compat/Wifi;->rxSuccessRate
+M Landroid/net/wifi/WifiConfiguration$NetworkSelectionStatus;->isNotRecommended()Z  Lorg/chroma/compat/Wifi;->isNotRecommended
+# renamed, same meaning and type
+= Landroid/net/wifi/WifiConfiguration;->requirePMF:Z                          Landroid/net/wifi/WifiConfiguration;->requirePmf:Z
+= Landroid/net/wifi/WifiConfiguration$NetworkSelectionStatus;->getNetworkDisableReasonString(I)  Landroid/net/wifi/WifiConfiguration$NetworkSelectionStatus;->getNetworkSelectionDisableReasonString(I)
+
+# --- Time zone page
+= Llibcore/util/TimeZoneFinder;                                              Lorg/chroma/compat/TimeZoneFinder;
+
+# --- Other
+M Landroid/app/usage/StorageStats;->getCodeBytes()J                          Lorg/chroma/compat/Misc;->getCodeBytes
+M Landroid/net/LinkProperties;->getServerAddress()Ljava/lang/String;         Lorg/chroma/compat/Misc;->getServerAddress
+# settingslib reads the dropped bool enable_pbap_pce_profile by its Android 9 id
+M Landroid/content/res/Resources;->getBoolean(I)Z                            Lorg/chroma/compat/Misc;->getBoolean  if=0x11200e8
+C Landroid/bluetooth/BluetoothPbap;-><init>(Landroid/content/Context;Landroid/bluetooth/BluetoothPbap$ServiceListener;)V  Lorg/chroma/compat/Bt;->newPbap

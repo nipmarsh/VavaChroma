@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The eye protection warning, drawn by org.chroma.compat.EyeLook inside VAVA's ProjectorSettings (user 2026-12-20) -->
+<resources>
+    <string name="eye_title">護眼模式</string>
+    <string name="eye_body">有人靠近鏡頭。亮度已降至最低。請後退，或移開鏡頭前的物體。</string>
+    <string name="eye_hint">按任意鍵返回</string>
+    <string name="eye_turn_off">關閉護眼模式</string>
+</resources>

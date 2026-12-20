@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Connected status / checked mode (VAVA's ic_signal_white look): a light disc with the tick cut out. Our own drawing; no VAVA image is used. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="20dp" android:height="20dp"
+    android:viewportWidth="24" android:viewportHeight="24">
+    <path android:fillColor="#FFF0F0F0" android:fillType="evenOdd" android:pathData="M12,1a11,11 0,1 1,0 22a11,11 0,1 1,0 -22zM6.5,12.3l1.6,-1.6l2.6,2.6l5.2,-5.2l1.6,1.6l-6.8,6.8z" />
+</vector>

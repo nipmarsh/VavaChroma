@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Android TV banner (320x180 dp): near-black tile, blue projector icon -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="320dp" android:height="180dp" android:viewportWidth="160" android:viewportHeight="90">
+    <path android:fillColor="#FF0A0A0D" android:pathData="M0,0h160v90h-160z" />
+    <path android:strokeColor="#FF3D8BFF" android:strokeWidth="3" android:fillColor="#00000000"
+        android:strokeLineCap="round" android:strokeLineJoin="round"
+        android:pathData="M45,30h70v34h-70z M88,47a8,8 0 1,0 16,0a8,8 0 1,0 -16,0 M55,41h18 M55,52h18" />
+</vector>

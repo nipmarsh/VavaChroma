@@ -1,0 +1,7 @@
+# R8 rules for Media3 1.6.1 and Guava (libs/media3). The AARs export their own proguard.txt rules; this file only
+# holds what Prism's build still needs on top of them.
+
+# Android 15 (API 35) class that Media3's MediaCodec code uses only on API 35+ (LoudnessCodecController$1 and
+# friends); Android 13's framework does not have it.
+-dontwarn android.media.LoudnessCodecController
+-dontwarn android.media.LoudnessCodecController$OnLoudnessCodecUpdateListener

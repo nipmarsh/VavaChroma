@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Device row icon, phones (major class 0x200). Our own drawing; no VAVA image is used. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="20dp" android:height="20dp"
+    android:viewportWidth="24" android:viewportHeight="24">
+    <path android:strokeColor="#FFF0F0F0" android:strokeWidth="1.6" android:strokeLineCap="round" android:strokeLineJoin="round" android:pathData="M8,2.5h8a1.8,1.8 0,0 1,1.8 1.8v15.4a1.8,1.8 0,0 1,-1.8 1.8h-8a1.8,1.8 0,0 1,-1.8 -1.8V4.3A1.8,1.8 0,0 1,8,2.5z" />
+    <path android:strokeColor="#FFF0F0F0" android:strokeWidth="1.6" android:strokeLineCap="round" android:strokeLineJoin="round" android:pathData="M10.5,18.5h3" />
+</vector>

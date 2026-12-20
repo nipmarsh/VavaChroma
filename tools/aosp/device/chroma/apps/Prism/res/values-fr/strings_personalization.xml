@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Personalization menu texts: VAVA's exact strings (name in VAVA's resources after each; VAVA's French "Close" and "minutes"
+     texts are copied as they are). -->
+<resources>
+    <string name="pers_title">Personnalisation</string>      <!-- str_menu_personalization -->
+    <string name="pers_screensaver">Économiseur d\'écran</string>      <!-- str_menu_screensaver -->
+    <string name="pers_timed">Économiseur d\'écran temporisé</string>      <!-- str_menu_timed_screensaver -->
+    <string name="pers_key_tone">Tonalité des touches</string>      <!-- str_menu_key_tone -->
+    <string name="pers_alexa">Amazon Alexa</string>      <!-- str_menu_alexa is lower case; the brand spelling is what our compat patch shows on the live screen -->
+    <string name="pers_minutes" formatted="false">%s minutes</string>      <!-- str_minutes -->
+    <string name="pers_one_minute">1 minute</string>  <!-- pers_minutes says "1 minutes" (UI walk N3) -->
+    <string name="pers_close">Désactivé</string>      <!-- str_option_close; VAVA's literal "close" / fr "Francés" replaced by Off (2026-12-18) -->
+    <string name="pers_custom_title">Économiseur d\'écran personnalisé</string>      <!-- str_customized_screensaver -->
+    <string name="pers_press_menu">Appuyer sur le bouton Menu pour prévisualiser</string>      <!-- str_press_menu_key_to_preview -->
+    <string name="pers_default_image">L’image par défaut</string>      <!-- str_screensaver_default -->
+    <string name="pers_app_not_installed">Appli non installée</string>      <!-- str_app_not_install -->
+</resources>

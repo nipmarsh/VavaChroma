@@ -1,0 +1,236 @@
+diff --git a/system/gd/hci/acl_manager/le_impl.h b/system/gd/hci/acl_manager/le_impl.h
+index baa38c22d7442bd6eacdaa0a1481d5bc67d8af9d..70cd8ad54482f8ea07c29fab6608c87ab0f5630b 100644
+--- a/system/gd/hci/acl_manager/le_impl.h
++++ b/system/gd/hci/acl_manager/le_impl.h
+@@ -119,7 +119,8 @@ struct le_impl : public bluetooth::hci::LeAddressManagerCallback {
+         handler_,
+         controller->GetMacAddress(),
+         controller->GetLeFilterAcceptListSize(),
+-        controller->GetLeResolvingListSize());
++        controller->GetLeResolvingListSize(),
++        controller);
+   }
+ 
+   ~le_impl() {
+diff --git a/system/gd/hci/acl_manager/le_impl_test.cc b/system/gd/hci/acl_manager/le_impl_test.cc
+index d84f95b127db59d494a36ed8d49eddce17316e81..0a1b0f4b64f11ae66acd0dc98c9dae2a75389a93 100644
+--- a/system/gd/hci/acl_manager/le_impl_test.cc
++++ b/system/gd/hci/acl_manager/le_impl_test.cc
+@@ -1135,6 +1135,7 @@ TEST_F(LeImplTest, DISABLED_add_device_to_resolving_list) {
+ 
+ TEST_F(LeImplTest, add_device_to_resolving_list__SupportsBlePrivacy) {
+   controller_->supports_ble_privacy_ = true;
++  controller_->AddSupported(OpCode::LE_SET_PRIVACY_MODE);
+ 
+   // Some kind of privacy policy must be set for LeAddressManager to operate properly
+   set_privacy_policy_for_initiator_address(fixed_address_, LeAddressManager::AddressPolicy::USE_PUBLIC_ADDRESS);
+diff --git a/system/gd/hci/controller.cc b/system/gd/hci/controller.cc
+index 9dac2b6a84ad8e17e8834e9a3074c3f2d02d100b..c349f884bbde9bf95b1917d703f279a2221a4e1c 100644
+--- a/system/gd/hci/controller.cc
++++ b/system/gd/hci/controller.cc
+@@ -556,7 +556,12 @@ struct Controller::impl {
+     ASSERT(view.IsValid());
+     auto status_view = T::Create(view);
+     ASSERT(status_view.IsValid());
+-    ASSERT(status_view.GetStatus() == ErrorCode::SUCCESS);
++    // Chroma: the projector's MediaTek controller refuses Android 13's LE event mask; carry on instead
++    // of stopping the whole Bluetooth stack (the controller keeps its previous mask).
++    if (status_view.GetStatus() != ErrorCode::SUCCESS) {
++      LOG_WARN("Command %s refused by the controller: %s", OpCodeText(view.GetCommandOpCode()).c_str(),
++               ErrorCodeText(status_view.GetStatus()).c_str());
++    }
+   }
+ 
+ #define OP_CODE_MAPPING(name)                                                  \
+diff --git a/system/gd/hci/hci_layer.cc b/system/gd/hci/hci_layer.cc
+index 5def729ac869bd242cb19119a725bfd452ff3ebe..63eb50645ae1ab0b5efbdbe4ce6900d8f56581b8 100644
+--- a/system/gd/hci/hci_layer.cc
++++ b/system/gd/hci/hci_layer.cc
+@@ -174,14 +174,25 @@ struct HciLayer::impl {
+     }
+     bool is_status = logging_id == "status";
+ 
+-    ASSERT_LOG(!command_queue_.empty(), "Unexpected %s event with OpCode 0x%02hx (%s)", logging_id.c_str(), op_code,
+-               OpCodeText(op_code).c_str());
++    // Chroma: stray responses. The projector's MediaTek controller sometimes answers a command twice or
++    // late (seen with INQUIRY_CANCEL and LE_SET_SCAN_ENABLE after a device search). Android 9's stack
++    // ignored them; Android 13's aborted, restarting Bluetooth in a loop and dropping the VAVA remote.
++    // Drop the stray response and keep going.
++    if (command_queue_.empty()) {
++      LOG_WARN("Chroma: stray %s event with OpCode 0x%02hx (%s), no command waiting: ignored", logging_id.c_str(),
++               op_code, OpCodeText(op_code).c_str());
++      send_next_command();
++      return;
++    }
+     if (waiting_command_ == OpCode::CONTROLLER_DEBUG_INFO && op_code != OpCode::CONTROLLER_DEBUG_INFO) {
+       LOG_ERROR("Discarding event that came after timeout 0x%02hx (%s)", op_code, OpCodeText(op_code).c_str());
+       return;
+     }
+-    ASSERT_LOG(waiting_command_ == op_code, "Waiting for 0x%02hx (%s), got 0x%02hx (%s)", waiting_command_,
+-               OpCodeText(waiting_command_).c_str(), op_code, OpCodeText(op_code).c_str());
++    if (waiting_command_ != op_code) {
++      LOG_WARN("Chroma: stray %s event: waiting for 0x%02hx (%s), got 0x%02hx (%s): ignored", logging_id.c_str(),
++               waiting_command_, OpCodeText(waiting_command_).c_str(), op_code, OpCodeText(op_code).c_str());
++      return;
++    }
+ 
+     bool is_vendor_specific = static_cast<int>(op_code) & (0x3f << 10);
+     CommandStatusView status_view = CommandStatusView::Create(event);
+@@ -339,19 +350,21 @@ struct HciLayer::impl {
+           auto view = CommandCompleteView::Create(event);
+           ASSERT(view.IsValid());
+           auto op_code = view.GetCommandOpCode();
+-          ASSERT_LOG(op_code == OpCode::NONE,
+-            "Received %s event with OpCode 0x%02hx (%s) without a waiting command"
+-            "(is the HAL sending commands, but not handling the events?)",
+-            EventCodeText(event_code).c_str(), op_code, OpCodeText(op_code).c_str());
++          if (op_code != OpCode::NONE) {  // Chroma: stray response from the controller, see above
++            LOG_WARN("Chroma: stray %s event with OpCode 0x%02hx (%s) without a waiting command: ignored",
++                     EventCodeText(event_code).c_str(), op_code, OpCodeText(op_code).c_str());
++            return;
++          }
+       }
+       if (event_code == EventCode::COMMAND_STATUS) {
+           auto view = CommandStatusView::Create(event);
+           ASSERT(view.IsValid());
+           auto op_code = view.GetCommandOpCode();
+-          ASSERT_LOG(op_code == OpCode::NONE,
+-            "Received %s event with OpCode 0x%02hx (%s) without a waiting command"
+-            "(is the HAL sending commands, but not handling the events?)",
+-            EventCodeText(event_code).c_str(), op_code, OpCodeText(op_code).c_str());
++          if (op_code != OpCode::NONE) {  // Chroma: stray response from the controller, see above
++            LOG_WARN("Chroma: stray %s event with OpCode 0x%02hx (%s) without a waiting command: ignored",
++                     EventCodeText(event_code).c_str(), op_code, OpCodeText(op_code).c_str());
++            return;
++          }
+       }
+       std::unique_ptr<CommandView> no_waiting_command{nullptr};
+       log_hci_event(no_waiting_command, event, module_.GetDependency<storage::StorageModule>());
+diff --git a/system/gd/hci/le_address_manager.cc b/system/gd/hci/le_address_manager.cc
+index 3cbc04a86db2cd2a44b9cb55e3333741c3b880b2..cb5934521a0f15a4d3eaace990fca85542a59330 100644
+--- a/system/gd/hci/le_address_manager.cc
++++ b/system/gd/hci/le_address_manager.cc
+@@ -17,6 +17,7 @@
+ #include "hci/le_address_manager.h"
+ 
+ #include "common/init_flags.h"
++#include "hci/controller.h"
+ #include "os/log.h"
+ #include "os/rand.h"
+ 
+@@ -30,12 +31,14 @@ LeAddressManager::LeAddressManager(
+     os::Handler* handler,
+     Address public_address,
+     uint8_t connect_list_size,
+-    uint8_t resolving_list_size)
++    uint8_t resolving_list_size,
++    Controller* controller)
+     : enqueue_command_(enqueue_command),
+       handler_(handler),
+       public_address_(public_address),
+       connect_list_size_(connect_list_size),
+-      resolving_list_size_(resolving_list_size){};
++      resolving_list_size_(resolving_list_size),
++      controller_(controller){};
+ 
+ LeAddressManager::~LeAddressManager() {
+   if (address_rotation_alarm_ != nullptr) {
+@@ -475,7 +478,10 @@ void LeAddressManager::AddDeviceToResolvingList(
+   Command command = {CommandType::ADD_DEVICE_TO_RESOLVING_LIST, HCICommand{std::move(packet_builder)}};
+   cached_commands_.push(std::move(command));
+ 
+-  if (supports_ble_privacy_) {
++  // Chroma: only when the controller lists LE Set Privacy Mode (as Android 14 does). The projector's
++  // MediaTek controller does not; it answered UNKNOWN_HCI_COMMAND and the command queue below stalled,
++  // so the VAVA remote's filter accept list entry was never written and it could not reconnect.
++  if (supports_ble_privacy_ && (controller_ == nullptr || controller_->IsSupported(OpCode::LE_SET_PRIVACY_MODE))) {
+     auto packet_builder =
+         hci::LeSetPrivacyModeBuilder::Create(peer_identity_address_type, peer_identity_address, PrivacyMode::DEVICE);
+     Command command = {CommandType::LE_SET_PRIVACY_MODE, HCICommand{std::move(packet_builder)}};
+@@ -569,7 +575,10 @@ void LeAddressManager::on_command_complete(CommandCompleteView view) {
+ 
+ void LeAddressManager::OnCommandComplete(bluetooth::hci::CommandCompleteView view) {
+   if (!view.IsValid()) {
++    // Chroma: an answer we cannot read (e.g. the HCI layer's empty stand-in for a refused command) still
++    // ends the command: go on with the queue as after any completion, or every later command waits forever.
+     LOG_ERROR("Received command complete with invalid packet");
++    handler_->BindOnceOn(this, &LeAddressManager::check_cached_commands).Invoke();
+     return;
+   }
+   auto op_code = view.GetCommandOpCode();
+diff --git a/system/gd/hci/le_address_manager.h b/system/gd/hci/le_address_manager.h
+index c04a7f5c6c49d2dbc464a0181010bbef735ad781..6fc9d94733443d3c4dbcfb2f20f47c62001b2573 100644
+--- a/system/gd/hci/le_address_manager.h
++++ b/system/gd/hci/le_address_manager.h
+@@ -28,6 +28,8 @@
+ namespace bluetooth {
+ namespace hci {
+ 
++class Controller;
++
+ constexpr std::chrono::milliseconds kUnregisterSyncTimeoutInMs = std::chrono::milliseconds(10);
+ 
+ class LeAddressManagerCallback {
+@@ -45,7 +47,8 @@ class LeAddressManager {
+       os::Handler* handler,
+       Address public_address,
+       uint8_t connect_list_size,
+-      uint8_t resolving_list_size);
++      uint8_t resolving_list_size,
++      Controller* controller = nullptr);  // Chroma: as in Android 14, to check LE_SET_PRIVACY_MODE support
+   virtual ~LeAddressManager();
+ 
+   enum AddressPolicy {
+@@ -175,6 +178,7 @@ class LeAddressManager {
+   uint8_t resolving_list_size_;
+   std::queue<Command> cached_commands_;
+   bool supports_ble_privacy_{false};
++  Controller* controller_ = nullptr;
+ };
+ 
+ }  // namespace hci
+diff --git a/system/gd/hci/le_address_manager_test.cc b/system/gd/hci/le_address_manager_test.cc
+index 7f698f01b0d3ca929ba94e6d5aa848e007cc5573..8f1f9b51ac664e66c38e9abacd80e266ab73aa7e 100644
+--- a/system/gd/hci/le_address_manager_test.cc
++++ b/system/gd/hci/le_address_manager_test.cc
+@@ -112,6 +112,16 @@ class TestHciLayer : public HciLayer {
+     command_complete_callbacks.pop_front();
+   }
+ 
++  // Chroma: what HciLayer hands over when the controller refuses a command (UNKNOWN_HCI_COMMAND status
++  // where a complete was expected): an empty, invalid command complete.
++  void IncomingUnreadableComplete() {
++    CommandCompleteView complete_view = CommandCompleteView::Create(
++        EventView::Create(PacketView<kLittleEndian>(std::make_shared<std::vector<uint8_t>>())));
++    ASSERT_FALSE(complete_view.IsValid());
++    std::move(command_complete_callbacks.front()).Invoke(complete_view);
++    command_complete_callbacks.pop_front();
++  }
++
+   void ListDependencies(ModuleList* list) const {}
+   void Start() override {}
+   void Stop() override {}
+@@ -355,6 +365,23 @@ TEST_F(LeAddressManagerWithSingleClientTest, add_device_to_connect_list) {
+   clients[0].get()->WaitForResume();
+ }
+ 
++// Chroma: a refused command must not stall the queue; the next command still goes out.
++TEST_F(LeAddressManagerWithSingleClientTest, unreadable_complete_does_not_stall_queue) {
++  Address address;
++  Address::FromString("01:02:03:04:05:06", address);
++  ASSERT_NO_FATAL_FAILURE(test_hci_layer_->SetCommandFuture());
++  le_address_manager_->AddDeviceToFilterAcceptList(FilterAcceptListAddressType::RANDOM, address);
++  test_hci_layer_->GetCommand(OpCode::LE_ADD_DEVICE_TO_FILTER_ACCEPT_LIST);
++  test_hci_layer_->IncomingUnreadableComplete();
++  clients[0].get()->WaitForResume();
++
++  ASSERT_NO_FATAL_FAILURE(test_hci_layer_->SetCommandFuture());
++  le_address_manager_->RemoveDeviceFromFilterAcceptList(FilterAcceptListAddressType::RANDOM, address);
++  test_hci_layer_->GetCommand(OpCode::LE_REMOVE_DEVICE_FROM_FILTER_ACCEPT_LIST);
++  test_hci_layer_->IncomingEvent(LeRemoveDeviceFromFilterAcceptListCompleteBuilder::Create(0x01, ErrorCode::SUCCESS));
++  clients[0].get()->WaitForResume();
++}
++
+ TEST_F(LeAddressManagerWithSingleClientTest, remove_device_from_connect_list) {
+   Address address;
+   Address::FromString("01:02:03:04:05:06", address);

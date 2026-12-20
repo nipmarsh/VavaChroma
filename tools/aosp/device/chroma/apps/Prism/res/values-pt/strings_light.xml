@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Task 9: the light screens. Prism's own translation (no VAVA text for this language), in this language's terms of the Image menu -->
+<resources>
+    <string name="light_mode">Modo da fonte de luz</string>
+    <string name="light_brightness">Brilho da fonte de luz</string>
+    <string name="light_mode0">Brilhante</string>
+    <string name="light_mode1">Padrão</string>
+    <string name="light_mode2">Personalizado</string>
+    <string name="light_slider">Brilho</string>
+    <string name="desc_light_brightness">Ajustar o brilho do ecrã</string>
+    <string name="light_info">Ajuste do modo da fonte de luz</string>
+    <string name="light_info_bright">-Brilhante: para ambientes claros, brilho máximo</string>
+    <string name="light_info_standard">-Padrão: para ambientes de luminosidade média, brilho médio</string>
+    <string name="light_info_custom">-Personalizado: defina as suas preferências</string>
+    <string name="light_refused">Bloqueado (calor)</string>
+</resources>

@@ -1,0 +1,1720 @@
+diff -ruN a/tools/aosp/device/chroma/apps/Prism/AndroidManifest.xml b/tools/aosp/device/chroma/apps/Prism/AndroidManifest.xml
+--- a/tools/aosp/device/chroma/apps/Prism/AndroidManifest.xml	2026-12-15 01:57:04
++++ b/tools/aosp/device/chroma/apps/Prism/AndroidManifest.xml	2026-12-15 08:13:42
+@@ -35,6 +35,9 @@
+          signature|appop|pre23|preinstalled|role: granted by the platform certificate, not in the privapp file -->
+     <uses-permission android:name="android.permission.WRITE_SETTINGS" />
+ 
++    <!-- Input bar: is the TV app on top (ActivityTaskManager.getTasks); used only for that, from the switch task on -->
++    <uses-permission android:name="android.permission.REAL_GET_TASKS" />
++
+     <!-- runtime (dangerous): pre-granted by default-permissions-prism.xml -->
+     <!-- Bluetooth menu, Audio (BT audio check), General (mouse switch), About (Bluetooth name) -->
+     <uses-permission android:name="android.permission.BLUETOOTH_CONNECT" />
+@@ -253,5 +256,27 @@
+         <activity-alias android:name=".AboutHelpHook" android:targetActivity=".AboutHelpActivity"
+             android:exported="true" android:permission="android.permission.WRITE_SECURE_SETTINGS" />
+         <activity android:name=".AboutAnswerActivity" android:exported="false" android:screenOrientation="landscape" />
++
++        <!-- VAVA's input bar (LiveTV InputsPanelActivity), drawn by us. Opened by component for now. The action
++             com.android.tv.action.VIEW_INPUTS (extra int showSourceId) is on the alias .InputsBar, priority 1 (LiveTV's
++             is 0), DISABLED until the switch works (Task 5 sets enabled="true"): this build only reads, so it must not
++             capture the real callers (Launcher, ProjectorSettings, SmcService auto-switch, VavaMenu). LiveTV's own
++             source key and TV menu use setPackage and keep VAVA's bar. singleInstance, out of recents; the theme
++             (Overlay) is translucent with no dim and no window animation. -->
++        <activity android:name=".InputsActivity" android:exported="true" android:launchMode="singleInstance"
++            android:excludeFromRecents="true" android:screenOrientation="landscape" />
++        <activity-alias android:name=".InputsBar" android:targetActivity=".InputsActivity"
++            android:exported="true" android:enabled="false">
++            <intent-filter android:priority="1">
++                <action android:name="com.android.tv.action.VIEW_INPUTS" />
++                <category android:name="android.intent.category.DEFAULT" />
++            </intent-filter>
++        </activity-alias>
++
++        <!-- Test hook (tools/projector-check.sh stage3 inputs read): am start -n org.prism.projector/.InputsHook with
++             extra "status" (boolean): logs each bar input's TIF state and general_last_channel and opens nothing.
++             WRITE_SECURE_SETTINGS holders only (adb shell); the screen reads the extra only through this alias. -->
++        <activity-alias android:name=".InputsHook" android:targetActivity=".InputsActivity"
++            android:exported="true" android:permission="android.permission.WRITE_SECURE_SETTINGS" />
+     </application>
+ </manifest>
+diff -ruN a/tools/aosp/device/chroma/apps/Prism/core/org/prism/projector/core/InputBar.java b/tools/aosp/device/chroma/apps/Prism/core/org/prism/projector/core/InputBar.java
+--- a/tools/aosp/device/chroma/apps/Prism/core/org/prism/projector/core/InputBar.java	1970-01-01 01:00:00
++++ b/tools/aosp/device/chroma/apps/Prism/core/org/prism/projector/core/InputBar.java	2026-12-15 08:02:00
+@@ -0,0 +1,109 @@
++package org.prism.projector.core;
++
++import java.util.ArrayList;
++import java.util.Collections;
++import java.util.List;
++
++/**
++ * The input bar's tiles (plain Java): VAVA's order HW7, HW6, HW5, HW2 then USB always last (Task 1 facts), names
++ * (CEC device name, else custom label unless empty or "null", else VAVA's name), the dot (TIF state of the input the
++ * tile holds is 0; a CEC tile uses the CEC child's state; USB never) and the first focus.
++ */
++public final class InputBar {
++    public static final class Tile {
++        public final int number;
++        public String name;
++        public boolean connected;
++        String customLabel;
++        String cecId;
++        String cecName;
++        int portState = -1, cecState = -1;
++
++        Tile(int number) {
++            this.number = number;
++            this.name = InputIds.vavaName(number);
++        }
++
++        void refresh() {
++            if (cecId != null) {
++                name = cecName;
++                connected = cecState == 0;
++            } else {
++                name = customLabel != null ? customLabel : InputIds.vavaName(number);
++                connected = number != InputIds.USB && portState == 0;
++            }
++        }
++    }
++
++    private final List<Tile> tiles = new ArrayList<Tile>();
++
++    public InputBar(boolean showUsb) {
++        for (int n : InputIds.BAR) tiles.add(new Tile(n));
++        if (showUsb) tiles.add(new Tile(InputIds.USB));
++    }
++
++    public List<Tile> tiles() {
++        return Collections.unmodifiableList(tiles);
++    }
++
++    private Tile port(String tifId) {
++        int n = InputIds.number(tifId);
++        if (n == InputIds.NONE) return null;
++        for (Tile t : tiles) if (t.number == n) return t;
++        return null;
++    }
++
++    private Tile cec(String tifId) {
++        if (tifId == null) return null;
++        for (Tile t : tiles) if (tifId.equals(t.cecId)) return t;
++        return null;
++    }
++
++    /** State of an input (TvInputManager.getInputState). False when the id is not a tile's input; only that dot moves. */
++    public boolean setState(String tifId, int state) {
++        Tile c = cec(tifId);
++        if (c != null) {
++            c.cecState = state;
++            c.refresh();
++            return true;
++        }
++        Tile t = port(tifId);
++        if (t == null) return false;
++        t.portState = state;
++        t.refresh();
++        return true;
++    }
++
++    /** TvInputInfo custom label of a port input: used when non-empty and not "null" (trimmed), else VAVA's name. */
++    public void setCustomLabel(String tifId, String label) {
++        Tile t = port(tifId);
++        if (t == null) return;
++        String l = label == null ? "" : label.trim();
++        t.customLabel = (l.isEmpty() || l.equals("null")) ? null : l;
++        t.refresh();
++    }
++
++    /** A CEC device on a port: its name replaces the port name and its child state drives the dot. Null child id removes it. */
++    public boolean setCecDevice(String portTifId, String cecTifId, String name, int state) {
++        Tile t = port(portTifId);
++        if (t == null) return false;
++        if (cecTifId != null && InputIds.number(cecTifId) != InputIds.NONE) return false; // a port id is no CEC child
++        if (cecTifId == null) {
++            t.cecId = null;
++            t.cecName = null;
++            t.cecState = -1;
++        } else {
++            t.cecId = cecTifId;
++            String n = name == null ? "" : name.trim();
++            t.cecName = (n.isEmpty() || n.equals("null")) ? InputIds.vavaName(t.number) : n;
++            t.cecState = state;
++        }
++        t.refresh();
++        return true;
++    }
++
++    /** VAVA focuses the first tile; the playing input is not selected. */
++    public int firstFocus(int lastChannel) {
++        return 0;
++    }
++}
+diff -ruN a/tools/aosp/device/chroma/apps/Prism/core/org/prism/projector/core/InputIds.java b/tools/aosp/device/chroma/apps/Prism/core/org/prism/projector/core/InputIds.java
+--- a/tools/aosp/device/chroma/apps/Prism/core/org/prism/projector/core/InputIds.java	1970-01-01 01:00:00
++++ b/tools/aosp/device/chroma/apps/Prism/core/org/prism/projector/core/InputIds.java	2026-12-15 08:00:14
+@@ -0,0 +1,51 @@
++package org.prism.projector.core;
++
++/**
++ * VAVA's input numbers, the TIF ids behind them and VAVA's names (plain Java). Numbers are VAVA's hardware ids:
++ * HW7 = "HDMI1", HW6 = "HDMI2", HW5 = "HDMI3" (1 and 3 swapped against the port), HW2 = AV. HW8 ("HDMI4") is never
++ * on the bar. Projectivy's input ids come from here too.
++ */
++public final class InputIds {
++    public static final int HDMI1 = 7, HDMI2 = 6, HDMI3 = 5, AV = 2, USB = -2, NONE = -1;
++    /** Bar order, left to right (USB is added after these by InputBar). */
++    public static final int[] BAR = {7, 6, 5, 2};
++    /** The USB tile opens VAVA's file manager; no input switch. */
++    public static final String USB_PACKAGE = "com.xming.xmexplorer";
++    public static final String USB_ACTIVITY = "com.xming.xmexplorer.MainActivity";
++
++    private static final String HDMI_PREFIX = "com.mediatek.tvinput/.hdmi.HDMIInputService/HW";
++    private static final String AV_ID = "com.mediatek.tvinput/.composite.CompositeInputService/HW2";
++
++    private InputIds() {}
++
++    public static boolean valid(int number) {
++        for (int n : BAR) if (n == number) return true;
++        return false;
++    }
++
++    /** The fixed TIF id, or null for anything that is not an input of the bar. */
++    public static String tifId(int number) {
++        if (number == HDMI1 || number == HDMI2 || number == HDMI3) return HDMI_PREFIX + number;
++        if (number == AV) return AV_ID;
++        return null;
++    }
++
++    /** Exact inverse of tifId; NONE for anything else (HW8, HDMIInputService/HW2, CEC child ids, null). */
++    public static int number(String tifId) {
++        if (tifId == null) return NONE;
++        for (int n : BAR) if (tifId.equals(tifId(n))) return n;
++        return NONE;
++    }
++
++    /** VAVA's tile text for the input without a CEC device or custom label. */
++    public static String vavaName(int number) {
++        switch (number) {
++            case HDMI1: return "HDMI1";
++            case HDMI2: return "HDMI2";
++            case HDMI3: return "HDMI3";
++            case AV: return "AV";
++            case USB: return "USB";
++            default: return null;
++        }
++    }
++}
+diff -ruN a/tools/aosp/device/chroma/apps/Prism/core/org/prism/projector/core/InputSwitchSession.java b/tools/aosp/device/chroma/apps/Prism/core/org/prism/projector/core/InputSwitchSession.java
+--- a/tools/aosp/device/chroma/apps/Prism/core/org/prism/projector/core/InputSwitchSession.java	1970-01-01 01:00:00
++++ b/tools/aosp/device/chroma/apps/Prism/core/org/prism/projector/core/InputSwitchSession.java	2026-12-15 08:02:00
+@@ -0,0 +1,86 @@
++package org.prism.projector.core;
++
++/**
++ * The input bar's switch decision (plain Java). VAVA writes general_last_channel first, then starts LiveTV and
++ * finishes; nothing is switched unless the write worked. The activity runs the passthrough VIEW on SWITCH, only closes
++ * on CLOSE_ONLY (the playing input was clicked while TV is on top), opens the file manager on OPEN_FILES (no write).
++ * Only the first deciding call counts; onNewIntent opens a new session (call open() again or make a new one).
++ */
++public final class InputSwitchSession {
++    public static final String LAST = "general_last_channel";
++
++    public enum Decision { SHOW_BAR, SWITCH, CLOSE_ONLY, OPEN_FILES, REFUSED }
++
++    private final GeneralStore store;
++    private String opened;
++    private boolean isOpen;
++    private boolean decided;
++    private boolean wrote;
++    private boolean undone;
++    private int switched = InputIds.NONE;
++
++    public InputSwitchSession(GeneralStore store) {
++        this.store = store;
++    }
++
++    /** Starts a fresh session and keeps the stored value for undo. */
++    public void open() {
++        opened = store.get(GeneralStore.GLOBAL, LAST);
++        isOpen = true;
++        decided = false;
++        wrote = false;
++        undone = false;
++        switched = InputIds.NONE;
++    }
++
++    /** The raw showSourceId extra: missing = -1 (bar); anything that is not an Integer is refused. */
++    public Decision fromExtra(Object extra) {
++        if (extra == null) return fromIntent(-1);
++        if (!(extra instanceof Integer)) return Decision.REFUSED;
++        return fromIntent((Integer) extra);
++    }
++
++    /** showSourceId: -1 shows the bar; a valid input number is written and switched; anything else is refused. */
++    public Decision fromIntent(int showSourceId) {
++        if (!isOpen || decided) return Decision.REFUSED;
++        if (showSourceId == -1) return Decision.SHOW_BAR;
++        if (!InputIds.valid(showSourceId)) return Decision.REFUSED;
++        return write(showSourceId);
++    }
++
++    /** A click on a tile (first press only; repeats are the caller's to drop). */
++    public Decision choose(int number, boolean tvOnTop) {
++        if (!isOpen || decided) return Decision.REFUSED;
++        if (number == InputIds.USB) {
++            decided = true;
++            return Decision.OPEN_FILES;
++        }
++        if (!InputIds.valid(number)) return Decision.REFUSED;
++        if (tvOnTop && number == GeneralStore.intOf(store.get(GeneralStore.GLOBAL, LAST), InputIds.NONE)) {
++            decided = true;
++            return Decision.CLOSE_ONLY;
++        }
++        return write(number);
++    }
++
++    private Decision write(int number) {
++        if (!store.put(GeneralStore.GLOBAL, LAST, Integer.toString(number))) return Decision.REFUSED;
++        decided = true;
++        wrote = true;
++        switched = number;
++        return Decision.SWITCH;
++    }
++
++    /** The TIF id of the switched input, or null. */
++    public String target() {
++        return switched == InputIds.NONE ? null : InputIds.tifId(switched);
++    }
++
++    /** Puts back what open() saw (null = not set). Once, and only after a SWITCH. */
++    public boolean undo() {
++        if (!wrote || undone) return false;
++        if (!store.put(GeneralStore.GLOBAL, LAST, opened)) return false;
++        undone = true;
++        return true;
++    }
++}
+diff -ruN a/tools/aosp/device/chroma/apps/Prism/etc/privapp-permissions-prism.xml b/tools/aosp/device/chroma/apps/Prism/etc/privapp-permissions-prism.xml
+--- a/tools/aosp/device/chroma/apps/Prism/etc/privapp-permissions-prism.xml	2026-12-15 01:11:41
++++ b/tools/aosp/device/chroma/apps/Prism/etc/privapp-permissions-prism.xml	2026-12-15 08:08:36
+@@ -8,6 +8,7 @@
+        PACKAGE_USAGE_STATS     signature|privileged|development|appop|retailDemo
+        SET_TIME_ZONE           signature|privileged|role
+        CHANGE_CONFIGURATION    signature|privileged|development|role
++       REAL_GET_TASKS          signature|privileged (AOSP manifest; not yet read from this device's framework-res.apk)
+      Not listed (signature only, granted by the platform certificate, no privileged flag): NETWORK_SETTINGS,
+      NETWORK_STACK, MANAGE_ETHERNET_NETWORKS, WRITE_SETTINGS (signature|appop|pre23|preinstalled|role).
+      This build runs ro.control_privapp_permissions=log: a missing entry is only logged. -->
+@@ -20,5 +21,6 @@
+         <permission name="android.permission.PACKAGE_USAGE_STATS" />
+         <permission name="android.permission.SET_TIME_ZONE" />
+         <permission name="android.permission.CHANGE_CONFIGURATION" />
++        <permission name="android.permission.REAL_GET_TASKS" />
+     </privapp-permissions>
+ </permissions>
+diff -ruN a/tools/aosp/device/chroma/apps/Prism/src/org/prism/projector/GeneralActivity.java b/tools/aosp/device/chroma/apps/Prism/src/org/prism/projector/GeneralActivity.java
+--- a/tools/aosp/device/chroma/apps/Prism/src/org/prism/projector/GeneralActivity.java	2026-12-14 23:52:31
++++ b/tools/aosp/device/chroma/apps/Prism/src/org/prism/projector/GeneralActivity.java	2026-12-15 08:05:05
+@@ -2,7 +2,6 @@
+ 
+ import android.app.Activity;
+ import android.app.AlarmManager;
+-import android.content.ContentResolver;
+ import android.content.Intent;
+ import android.os.Bundle;
+ import android.os.Handler;
+@@ -94,7 +93,7 @@
+     @Override
+     protected void onCreate(Bundle b) {
+         super.onCreate(b);
+-        store = new Store(getContentResolver());
++        store = new SettingsStore(getContentResolver());
+         guard = HardwareGuard.get(this);
+         int[] saved = b == null ? null : b.getIntArray(STATE_STACK);
+         if (saved != null && saved.length >= 2 && saved.length % 2 == 0) {
+@@ -588,30 +587,5 @@
+ 
+     private static void refuse(String key, int value, String why) {
+         Log.w(HardwareGuard.TAG, "general write " + key + "=" + value + " result=refused: " + why);
+-    }
+-
+-    /** Settings.Global / Settings.System through the ContentResolver (WRITE_SECURE_SETTINGS, WRITE_SETTINGS). */
+-    private static final class Store implements GeneralStore {
+-        private final ContentResolver cr;
+-
+-        Store(ContentResolver cr) {
+-            this.cr = cr;
+-        }
+-
+-        @Override
+-        public String get(String table, String key) {
+-            return SYSTEM.equals(table) ? Settings.System.getString(cr, key) : Settings.Global.getString(cr, key);
+-        }
+-
+-        @Override
+-        public boolean put(String table, String key, String value) {
+-            try {
+-                return SYSTEM.equals(table) ? Settings.System.putString(cr, key, value)
+-                        : Settings.Global.putString(cr, key, value);
+-            } catch (RuntimeException e) {
+-                Log.w(HardwareGuard.TAG, "general " + table + " " + key + "=" + value + ": " + e);
+-                return false;
+-            }
+-        }
+     }
+ }
+diff -ruN a/tools/aosp/device/chroma/apps/Prism/src/org/prism/projector/InputsActivity.java b/tools/aosp/device/chroma/apps/Prism/src/org/prism/projector/InputsActivity.java
+--- a/tools/aosp/device/chroma/apps/Prism/src/org/prism/projector/InputsActivity.java	1970-01-01 01:00:00
++++ b/tools/aosp/device/chroma/apps/Prism/src/org/prism/projector/InputsActivity.java	2026-12-15 08:14:01
+@@ -0,0 +1,202 @@
++package org.prism.projector;
++
++import android.app.Activity;
++import android.content.ComponentName;
++import android.content.Intent;
++import android.media.tv.TvInputInfo;
++import android.media.tv.TvInputManager;
++import android.os.Bundle;
++import android.os.Handler;
++import android.os.Looper;
++import android.util.Log;
++
++import org.prism.projector.core.GeneralStore;
++import org.prism.projector.core.InputBar;
++import org.prism.projector.core.InputIds;
++import org.prism.projector.core.InputSwitchSession;
++
++import java.util.List;
++
++/**
++ * VAVA's input bar (LiveTV InputsPanelActivity), answering the same intent (through the alias .InputsBar, disabled until Task 5; for now opened by component): action
++ * {@code com.android.tv.action.VIEW_INPUTS} with an int extra {@code showSourceId} (our filter has a priority above
++ * LiveTV's). The tiles, names, dots and first focus come from {@link InputBar}; the look is {@link InputsUi}. The window
++ * is translucent, not dimmed and has no animation; the bar closes when it stops (VAVA's {@code onStop -> finish}) and on
++ * Back.
++ *
++ * <p>This build is read only: the session gets a store that refuses every write, so a request with an input number is
++ * refused and logged (nothing is written or switched) and OK on a tile does nothing. States come from
++ * {@link TvInputManager} only ({@code getTvInputList}, {@code getInputState}, a {@code TvInputCallback} while open: a
++ * state change moves only that tile's dot).
++ *
++ * <p>Log lines: {@code inputs bar opened, tiles A|B|..., focus=N}; through the alias {@code .InputsHook} (needs
++ * WRITE_SECURE_SETTINGS, i.e. adb shell) {@code am start -n org.prism.projector/.InputsHook --ez status true} logs
++ * {@code inputs status NAME=TIFID:STATE ... last=VALUE} and opens nothing.
++ */
++public class InputsActivity extends Activity {
++    private static final String TAG = HardwareGuard.TAG;
++    private static final String EXTRA = "showSourceId";
++    private static final String HOOK = "org.prism.projector.InputsHook";
++
++    private GeneralStore store;
++    private InputSwitchSession session;
++    private InputBar bar;
++    private InputsUi.Bar ui;
++    private TvInputManager tim;
++    private TvInputManager.TvInputCallback callback;
++
++    /** Settings through the real tables, but with every write refused: this build only reads. */
++    private static final class ReadOnlyStore implements GeneralStore {
++        private final GeneralStore real;
++
++        ReadOnlyStore(GeneralStore real) {
++            this.real = real;
++        }
++
++        @Override
++        public String get(String table, String key) {
++            return real.get(table, key);
++        }
++
++        @Override
++        public boolean put(String table, String key, String value) {
++            Log.w(TAG, "inputs write " + key + "=" + value + " refused: this build is read only");
++            return false;
++        }
++    }
++
++    @Override
++    protected void onCreate(Bundle b) {
++        super.onCreate(b);
++        overridePendingTransition(0, 0);
++        store = new ReadOnlyStore(new SettingsStore(getContentResolver()));
++        session = new InputSwitchSession(store);
++        tim = (TvInputManager) getSystemService(TV_INPUT_SERVICE);
++        handle(getIntent());
++    }
++
++    @Override
++    protected void onNewIntent(Intent intent) {
++        super.onNewIntent(intent);
++        setIntent(intent);
++        handle(intent);
++    }
++
++    /** A fresh session per intent (undo only ever reverses the latest one). */
++    private void handle(Intent intent) {
++        if (viaHook(intent) && intent.getBooleanExtra("status", false)) {
++            status();
++            finish();
++            return;
++        }
++        session.open();
++        Bundle x = intent == null ? null : intent.getExtras();
++        InputSwitchSession.Decision d = session.fromExtra(x == null ? null : x.get(EXTRA));
++        switch (d) {
++            case SHOW_BAR:
++                show();
++                break;
++            case SWITCH:
++                Log.i(TAG, "inputs switch not enabled yet");
++                finish();
++                break;
++            default:
++                Log.w(TAG, "inputs request refused (" + d + "): nothing written, nothing switched");
++                finish();
++                break;
++        }
++    }
++
++    /** True only for an intent that came through the permission-protected alias (the plain screen ignores extras). */
++    private static boolean viaHook(Intent i) {
++        if (i == null) return false;
++        ComponentName c = i.getComponent();
++        return c != null && HOOK.equals(c.getClassName());
++    }
++
++    private int stateOf(String tifId) {
++        try {
++            return tim.getInputState(tifId);
++        } catch (RuntimeException e) {
++            return -1;      // not registered (yet): no dot
++        }
++    }
++
++    /** Tiles from the TV input list: custom labels, CEC devices (inputs whose parent is a port), states. */
++    private void fill() {
++        bar = new InputBar(true);
++        for (int n : InputIds.BAR) bar.setState(InputIds.tifId(n), stateOf(InputIds.tifId(n)));
++        List<TvInputInfo> list = tim.getTvInputList();
++        for (TvInputInfo info : list) {
++            String id = info.getId();
++            CharSequence custom = info.loadCustomLabel(this);
++            if (InputIds.number(id) != InputIds.NONE) {
++                bar.setCustomLabel(id, custom == null ? null : custom.toString());
++                continue;
++            }
++            String parent = info.getParentId();
++            if (parent != null && InputIds.number(parent) != InputIds.NONE) {
++                CharSequence name = custom != null ? custom : info.loadLabel(this);
++                bar.setCecDevice(parent, id, name == null ? null : name.toString(), stateOf(id));
++            }
++        }
++    }
++
++    private void show() {
++        if (callback != null) tim.unregisterCallback(callback);     // a second bar request: one callback only
++        // Registered before the states are read, so a change in between is not lost (draw() waits for the ui).
++        callback = new TvInputManager.TvInputCallback() {
++            @Override
++            public void onInputStateChanged(String inputId, int state) {
++                if (bar != null && ui != null && bar.setState(inputId, state)) draw();
++            }
++        };
++        tim.registerCallback(callback, new Handler(Looper.getMainLooper()));
++        fill();
++        List<InputBar.Tile> tiles = bar.tiles();
++        int[] numbers = new int[tiles.size()];
++        for (int i = 0; i < numbers.length; i++) numbers[i] = tiles.get(i).number;
++        ui = InputsUi.bar(this, numbers);
++        draw();
++        int focus = bar.firstFocus(GeneralStore.intOf(store.get(GeneralStore.GLOBAL, InputSwitchSession.LAST), InputIds.NONE));
++        ui.tiles[focus].view.requestFocus();
++        StringBuilder names = new StringBuilder();
++        for (InputBar.Tile t : tiles) names.append(names.length() == 0 ? "" : "|").append(t.name);
++        Log.i(TAG, "inputs bar opened, tiles " + names + ", focus=" + focus);
++    }
++
++    private void draw() {
++        List<InputBar.Tile> tiles = bar.tiles();
++        for (int i = 0; i < ui.tiles.length; i++) ui.tiles[i].bind(tiles.get(i).name, tiles.get(i).connected);
++    }
++
++    /** The hook's status line: each bar input's own TIF state (USB has none), then general_last_channel. Writes nothing. */
++    private void status() {
++        StringBuilder s = new StringBuilder("inputs status");
++        for (int n : InputIds.BAR) {
++            String id = InputIds.tifId(n);
++            s.append(' ').append(InputIds.vavaName(n)).append('=').append(id).append(':').append(stateOf(id));
++        }
++        s.append(" last=").append(store.get(GeneralStore.GLOBAL, InputSwitchSession.LAST));
++        Log.i(TAG, s.toString());
++    }
++
++    @Override
++    protected void onStop() {
++        finish();       // VAVA's bar never stays behind another app
++        super.onStop();
++    }
++
++    @Override
++    protected void onDestroy() {
++        if (tim != null && callback != null) tim.unregisterCallback(callback);
++        callback = null;
++        super.onDestroy();
++    }
++
++    @Override
++    public void finish() {
++        super.finish();
++        overridePendingTransition(0, 0);
++    }
++}
+diff -ruN a/tools/aosp/device/chroma/apps/Prism/src/org/prism/projector/InputsUi.java b/tools/aosp/device/chroma/apps/Prism/src/org/prism/projector/InputsUi.java
+--- a/tools/aosp/device/chroma/apps/Prism/src/org/prism/projector/InputsUi.java	1970-01-01 01:00:00
++++ b/tools/aosp/device/chroma/apps/Prism/src/org/prism/projector/InputsUi.java	2026-12-15 08:13:42
+@@ -0,0 +1,234 @@
++package org.prism.projector;
++
++import android.app.Activity;
++import android.content.Context;
++import android.graphics.Canvas;
++import android.graphics.CornerPathEffect;
++import android.graphics.Paint;
++import android.graphics.Path;
++import android.graphics.RectF;
++import android.graphics.drawable.Drawable;
++import android.graphics.drawable.GradientDrawable;
++import android.graphics.drawable.StateListDrawable;
++import android.view.Gravity;
++import android.view.View;
++import android.view.ViewGroup;
++import android.widget.FrameLayout;
++import android.widget.LinearLayout;
++import android.widget.TextView;
++
++import org.prism.projector.core.InputIds;
++
++/**
++ * VAVA's input bar (LiveTV InputsPanelActivity: activity_input_sources / input_source_item), drawn by our own code.
++ * Sizes are VAVA's 1080p pixels (its dp x 2), scaled like {@link Ui}: the bar is pinned to the bottom, 240 high,
++ * #80404143; tiles 420 x 240 side by side from the left edge with no gap (the fifth runs off the screen); in each
++ * tile a 320 x 200 box at the top, centred: icon 120 x 120, then a 42 high row with the dot (14, margin end 12,
++ * #00BFB2, only when the input is connected) and the name (28, #F0F0F0). The focused box gets VAVA's rounded
++ * (10) gradient #00BFB2 (top left) to #00877E (bottom right), elevation 5 and moves up 40 (both in pixels, as VAVA's
++ * adapter sets them), drawing over the bar's top. The icons are Canvas drawings of the shapes measured on VAVA's
++ * bar (outline while normal, filled while focused); no VAVA image is used. No text other than the tile names.
++ */
++final class InputsUi {
++    private InputsUi() {}
++
++    /** input_source_item text and the normal icon strokes: #fff0f0f0 */
++    private static final int INK = 0xFFF0F0F0;
++    /** HDMI icon's inner bar (about 85 % white, measured #d7d7d8) */
++    private static final int BAR_INK = 0xFFD7D7D8;
++    /** activity_input_sources background */
++    private static final int BAR_BG = 0x80404143;
++    /** ic_point */
++    private static final int DOT = 0xFF00BFB2;
++
++    /** One tile: {@code view} is the focusable 420 x 240 cell, {@code box} the 320 x 200 box that gets the focus look. */
++    static final class Tile {
++        final int number;
++        final FrameLayout view;
++        final FrameLayout box;
++        private final View dot;
++        private final TextView label;
++
++        private Tile(Context c, int number) {
++            this.number = number;
++            view = new FrameLayout(c);
++            view.setFocusable(true);
++            view.setDefaultFocusHighlightEnabled(false);      // VAVA draws no theme highlight over the tile
++            Ui.noClip(view);
++            box = new FrameLayout(c);
++            Ui.noClip(box);
++            box.setBackground(boxBg(c));
++            view.addView(box, new FrameLayout.LayoutParams(Ui.px(c, 320), Ui.px(c, 200), Gravity.TOP | Gravity.CENTER_HORIZONTAL));
++            box.addView(new Icon(c, number), new FrameLayout.LayoutParams(Ui.px(c, 120), Ui.px(c, 120), Gravity.TOP | Gravity.CENTER_HORIZONTAL));
++            LinearLayout row = new LinearLayout(c);
++            row.setOrientation(LinearLayout.HORIZONTAL);
++            row.setGravity(Gravity.CENTER);
++            dot = new View(c);
++            dot.setBackground(dotShape());
++            LinearLayout.LayoutParams dp = new LinearLayout.LayoutParams(Ui.px(c, 14), Ui.px(c, 14));
++            dp.setMarginEnd(Ui.px(c, 12));
++            row.addView(dot, dp);
++            label = new TextView(c);
++            label.setTextColor(INK);
++            Ui.text(label, 28);
++            label.setSingleLine(true);
++            label.setGravity(Gravity.CENTER_VERTICAL);
++            row.addView(label, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.MATCH_PARENT));
++            FrameLayout.LayoutParams rp = new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, Ui.px(c, 42), Gravity.TOP);
++            rp.topMargin = Ui.px(c, 120);
++            box.addView(row, rp);
++            view.setLayoutParams(new LinearLayout.LayoutParams(Ui.px(c, 420), Ui.px(c, 240)));
++            view.setOnFocusChangeListener((v, focused) -> {
++                box.setSelected(focused);
++                box.setElevation(focused ? Ui.px(c, 5) : 0);
++                box.setTranslationY(focused ? -Ui.px(c, 40) : 0);
++            });
++        }
++
++        /** The name and the dot (shown only while the input is connected; hidden, the text is centred alone). */
++        void bind(String name, boolean connected) {
++            label.setText(name);
++            dot.setVisibility(connected ? View.VISIBLE : View.GONE);
++        }
++    }
++
++    /** The bar: {@code root} is the window's content, one tile per number. */
++    static final class Bar {
++        FrameLayout root;
++        Tile[] tiles;
++    }
++
++    static Bar bar(Activity a, int[] numbers) {
++        Bar b = new Bar();
++        b.root = Ui.root(a);
++        FrameLayout bar = new FrameLayout(a);
++        bar.setBackgroundColor(BAR_BG);
++        Ui.noClip(bar);
++        LinearLayout list = new LinearLayout(a);
++        list.setOrientation(LinearLayout.HORIZONTAL);
++        Ui.noClip(list);
++        b.tiles = new Tile[numbers.length];
++        for (int i = 0; i < numbers.length; i++) {
++            b.tiles[i] = new Tile(a, numbers[i]);
++            list.addView(b.tiles[i].view);
++        }
++        bar.addView(list, new FrameLayout.LayoutParams(Ui.px(a, 420) * numbers.length, ViewGroup.LayoutParams.MATCH_PARENT,
++                Gravity.START | Gravity.TOP));
++        b.root.addView(bar, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, Ui.px(a, 240), Gravity.BOTTOM));
++        return b;
++    }
++
++    /** source_item_bg_selector: the focused look (selected box) is the rounded gradient, else nothing. */
++    private static Drawable boxBg(Context c) {
++        GradientDrawable on = new GradientDrawable(GradientDrawable.Orientation.BR_TL,
++                new int[] {Ui.FOCUS_START, Ui.FOCUS_END});
++        on.setCornerRadius(Ui.px(c, 10));
++        StateListDrawable s = new StateListDrawable();
++        s.addState(new int[] {android.R.attr.state_selected}, on);
++        return s;
++    }
++
++    private static Drawable dotShape() {
++        GradientDrawable d = new GradientDrawable();
++        d.setShape(GradientDrawable.OVAL);
++        d.setColor(DOT);
++        return d;
++    }
++
++    /** The three icons on a 120 x 120 square (VAVA px), centred on (60, 60): HDMI plug, AV rings, USB plug. */
++    private static final class Icon extends View {
++        private final int number;
++        private final Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
++        private final Path path = new Path();
++        private final Path cut = new Path();
++
++        Icon(Context c, int number) {
++            super(c);
++            this.number = number;
++        }
++
++        @Override
++        protected void onDraw(Canvas cv) {
++            float s = getWidth() / 120f;
++            boolean on = isSelected();
++            paint.setPathEffect(null);
++            paint.setColor(INK);
++            paint.setStyle(on ? Paint.Style.FILL : Paint.Style.STROKE);
++            paint.setStrokeWidth(2 * s);
++            if (number == InputIds.AV) drawAv(cv, s, on);
++            else if (number == InputIds.USB) drawUsb(cv, s, on);
++            else drawHdmi(cv, s, on);
++        }
++
++        /** 112 x 36: a 112 x 26 body whose bottom steps in 9 on each side and goes down 10 more; one bar inside. */
++        private void drawHdmi(Canvas cv, float s, boolean on) {
++            float d = on ? 0 : 1;           // the 2 px stroke is centred on the path: inset 1 px so the outline is 112 x 36
++            path.reset();
++            path.moveTo((4 + d) * s, (42 + d) * s);
++            path.lineTo((116 - d) * s, (42 + d) * s);
++            path.lineTo((116 - d) * s, 68 * s);
++            path.lineTo((107 - d) * s, 68 * s);
++            path.lineTo((107 - d) * s, (78 - d) * s);
++            path.lineTo((13 + d) * s, (78 - d) * s);
++            path.lineTo((13 + d) * s, 68 * s);
++            path.lineTo((4 + d) * s, 68 * s);
++            path.close();
++            paint.setPathEffect(new CornerPathEffect(5 * s));
++            if (on) {
++                cut.reset();
++                cut.addRect(14 * s, 53 * s, 106 * s, 57 * s, Path.Direction.CW);        // 92 x 4, cut out of the fill
++                path.op(cut, Path.Op.DIFFERENCE);
++                cv.drawPath(path, paint);
++            } else {
++                cv.drawPath(path, paint);
++                paint.setPathEffect(null);
++                paint.setStyle(Paint.Style.FILL);
++                paint.setColor(BAR_INK);
++                cv.drawRect(12 * s, 54 * s, 108 * s, 56 * s, paint);                     // 96 x 2, 13 below the top
++            }
++        }
++
++        /** Two concentric circles: outer 64 across, inner about 22; focused, a disc with the inner circle cut out. */
++        private void drawAv(Canvas cv, float s, boolean on) {
++            if (on) {
++                path.reset();
++                path.setFillType(Path.FillType.EVEN_ODD);
++                path.addCircle(60 * s, 60 * s, 32 * s, Path.Direction.CW);
++                path.addCircle(60 * s, 60 * s, 11 * s, Path.Direction.CW);
++                cv.drawPath(path, paint);
++                path.setFillType(Path.FillType.WINDING);
++            } else {
++                cv.drawCircle(60 * s, 60 * s, 31 * s, paint);
++                cv.drawCircle(60 * s, 60 * s, 10 * s, paint);
++            }
++        }
++
++        /** A plug turned 45 degrees (pointing up-right): connector with two slots, a 36 body, two legs; 74 high. */
++        private void drawUsb(Canvas cv, float s, boolean on) {
++            cv.save();
++            cv.rotate(45, 60 * s, 60 * s);
++            RectF body = new RectF(42 * s, 43 * s, 78 * s, 79 * s);
++            RectF conn = new RectF(50 * s, 23 * s, 70 * s, 43 * s);
++            if (on) {
++                path.reset();
++                path.addRoundRect(body, 6 * s, 6 * s, Path.Direction.CW);
++                path.addRect(conn, Path.Direction.CW);
++                cut.reset();
++                cut.addRect(54 * s, 28 * s, 57 * s, 38 * s, Path.Direction.CW);
++                cut.addRect(63 * s, 28 * s, 66 * s, 38 * s, Path.Direction.CW);
++                path.op(cut, Path.Op.DIFFERENCE);
++                cv.drawPath(path, paint);
++            } else {
++                cv.drawRoundRect(body, 6 * s, 6 * s, paint);
++                cv.drawRect(conn, paint);
++                paint.setStyle(Paint.Style.STROKE);
++                cv.drawLine(55.5f * s, 29 * s, 55.5f * s, 37 * s, paint);
++                cv.drawLine(64.5f * s, 29 * s, 64.5f * s, 37 * s, paint);
++            }
++            paint.setStyle(Paint.Style.STROKE);
++            cv.drawLine(52 * s, 79 * s, 52 * s, 97 * s, paint);
++            cv.drawLine(68 * s, 79 * s, 68 * s, 97 * s, paint);
++            cv.restore();
++        }
++    }
++}
+diff -ruN a/tools/aosp/device/chroma/apps/Prism/src/org/prism/projector/SettingsStore.java b/tools/aosp/device/chroma/apps/Prism/src/org/prism/projector/SettingsStore.java
+--- a/tools/aosp/device/chroma/apps/Prism/src/org/prism/projector/SettingsStore.java	1970-01-01 01:00:00
++++ b/tools/aosp/device/chroma/apps/Prism/src/org/prism/projector/SettingsStore.java	2026-12-15 08:05:05
+@@ -0,0 +1,32 @@
++package org.prism.projector;
++
++import android.content.ContentResolver;
++import android.provider.Settings;
++import android.util.Log;
++
++import org.prism.projector.core.GeneralStore;
++
++/** Settings.Global / Settings.System through the ContentResolver (WRITE_SECURE_SETTINGS, WRITE_SETTINGS). */
++final class SettingsStore implements GeneralStore {
++    private final ContentResolver cr;
++
++    SettingsStore(ContentResolver cr) {
++        this.cr = cr;
++    }
++
++    @Override
++    public String get(String table, String key) {
++        return SYSTEM.equals(table) ? Settings.System.getString(cr, key) : Settings.Global.getString(cr, key);
++    }
++
++    @Override
++    public boolean put(String table, String key, String value) {
++        try {
++            return SYSTEM.equals(table) ? Settings.System.putString(cr, key, value)
++                    : Settings.Global.putString(cr, key, value);
++        } catch (RuntimeException e) {
++            Log.w(HardwareGuard.TAG, "general " + table + " " + key + "=" + value + ": " + e);
++            return false;
++        }
++    }
++}
+diff -ruN a/tools/aosp/device/chroma/apps/Prism/src/org/prism/projector/Ui.java b/tools/aosp/device/chroma/apps/Prism/src/org/prism/projector/Ui.java
+--- a/tools/aosp/device/chroma/apps/Prism/src/org/prism/projector/Ui.java	2026-12-15 01:09:33
++++ b/tools/aosp/device/chroma/apps/Prism/src/org/prism/projector/Ui.java	2026-12-15 08:06:38
+@@ -119,7 +119,7 @@
+         return a;
+     }
+ 
+-    private static void noClip(ViewGroup g) {
++    static void noClip(ViewGroup g) {
+         g.setClipChildren(false);
+         g.setClipToPadding(false);
+     }
+@@ -129,7 +129,7 @@
+     // ---------------------------------------------------------------------------------------------------------
+ 
+     /** The transparent full-screen root every overlay screen is built in; sets the window not to dim or paint. */
+-    private static FrameLayout root(Activity a) {
++    static FrameLayout root(Activity a) {
+         a.getWindow().clearFlags(WindowManager.LayoutParams.FLAG_DIM_BEHIND);
+         a.getWindow().setBackgroundDrawable(new android.graphics.drawable.ColorDrawable(Color.TRANSPARENT));
+         FrameLayout r = new FrameLayout(a);
+diff -ruN a/tools/aosp/device/chroma/apps/Prism/tests/org/prism/projector/core/InputBarTest.java b/tools/aosp/device/chroma/apps/Prism/tests/org/prism/projector/core/InputBarTest.java
+--- a/tools/aosp/device/chroma/apps/Prism/tests/org/prism/projector/core/InputBarTest.java	1970-01-01 01:00:00
++++ b/tools/aosp/device/chroma/apps/Prism/tests/org/prism/projector/core/InputBarTest.java	2026-12-15 08:02:00
+@@ -0,0 +1,121 @@
++package org.prism.projector.core;
++
++import static org.junit.Assert.*;
++
++import java.util.List;
++import org.junit.Test;
++
++public class InputBarTest {
++    private static final String CEC = "com.mediatek.tvinput/.hdmi.HDMIInputService/HDMI300004";
++
++    private static int[] numbers(InputBar b) {
++        List<InputBar.Tile> t = b.tiles();
++        int[] r = new int[t.size()];
++        for (int i = 0; i < r.length; i++) r[i] = t.get(i).number;
++        return r;
++    }
++
++    private static boolean[] dots(InputBar b) {
++        List<InputBar.Tile> t = b.tiles();
++        boolean[] r = new boolean[t.size()];
++        for (int i = 0; i < r.length; i++) r[i] = t.get(i).connected;
++        return r;
++    }
++
++    @Test public void orderIsVavas() {
++        assertArrayEquals(new int[] {7, 6, 5, 2}, numbers(new InputBar(false)));
++        assertArrayEquals(new int[] {7, 6, 5, 2, -2}, numbers(new InputBar(true)));
++    }
++
++    @Test public void stateChangeMovesOnlyThatDot() {
++        InputBar b = new InputBar(true);
++        assertTrue(b.setState(InputIds.tifId(6), 0));
++        assertArrayEquals(new boolean[] {false, true, false, false, false}, dots(b));
++        assertTrue(b.setState(InputIds.tifId(6), 1));
++        assertFalse(b.tiles().get(1).connected);
++        b.setState(InputIds.tifId(6), 0);
++        b.setState(InputIds.tifId(6), 2);
++        assertFalse(b.tiles().get(1).connected);
++        b.setState(InputIds.tifId(7), 0);
++        b.setState(InputIds.tifId(2), 0);
++        assertArrayEquals(new boolean[] {true, false, false, true, false}, dots(b));
++        assertArrayEquals(new int[] {7, 6, 5, 2, -2}, numbers(b));
++    }
++
++    @Test public void foreignIdsIgnored() {
++        InputBar b = new InputBar(true);
++        assertFalse(b.setState("com.mediatek.tvinput/.hdmi.HDMIInputService/HW8", 0));
++        assertFalse(b.setState("com.mediatek.tvinput/.hdmi.HDMIInputService/HW2", 0));
++        assertFalse(b.setState(CEC, 0));
++        assertFalse(b.setState(null, 0));
++        assertArrayEquals(new boolean[5], dots(b));
++    }
++
++    @Test public void customLabelNullIgnored() {
++        InputBar b = new InputBar(false);
++        String id = InputIds.tifId(7);
++        b.setCustomLabel(id, "null");
++        assertEquals("HDMI1", b.tiles().get(0).name);
++        b.setCustomLabel(id, "");
++        assertEquals("HDMI1", b.tiles().get(0).name);
++        b.setCustomLabel(id, "  ");
++        assertEquals("HDMI1", b.tiles().get(0).name);
++        b.setCustomLabel(id, null);
++        assertEquals("HDMI1", b.tiles().get(0).name);
++        b.setCustomLabel(id, "Apple TV");
++        assertEquals("Apple TV", b.tiles().get(0).name);
++        b.setCustomLabel(id, "null");
++        assertEquals("HDMI1", b.tiles().get(0).name);
++        assertEquals("HDMI2", b.tiles().get(1).name);
++    }
++
++    @Test public void namesAreVavas() {
++        InputBar b = new InputBar(true);
++        String[] want = {"HDMI1", "HDMI2", "HDMI3", "AV", "USB"};
++        for (int i = 0; i < want.length; i++) assertEquals(want[i], b.tiles().get(i).name);
++    }
++
++    @Test public void firstFocus() {
++        InputBar b = new InputBar(true);
++        assertEquals(0, b.firstFocus(6));
++        assertEquals(0, b.firstFocus(0));
++        assertEquals(0, b.firstFocus(2));
++        assertEquals(0, b.firstFocus(-1));
++    }
++
++    @Test public void usbNeverHasDotOrLabel() {
++        InputBar b = new InputBar(true);
++        assertFalse(b.setState("UsbInput", 0));
++        b.setCustomLabel("UsbInput", "x");
++        assertEquals("USB", b.tiles().get(4).name);
++        assertFalse(b.tiles().get(4).connected);
++    }
++
++    @Test public void cecNameReplacesPortNameAndUsesChildState() {
++        InputBar b = new InputBar(false);
++        String port = InputIds.tifId(7);
++        b.setState(port, 0);
++        b.setCustomLabel(port, "Apple TV");
++        assertTrue(b.tiles().get(0).connected);
++        assertTrue(b.setCecDevice(port, CEC, "Living Room", 1));
++        assertEquals("Living Room", b.tiles().get(0).name);
++        assertFalse(b.tiles().get(0).connected);   // child state 1, port state 0 is ignored
++        assertTrue(b.setState(CEC, 0));
++        assertTrue(b.tiles().get(0).connected);
++        b.setState(port, 1);
++        assertTrue(b.tiles().get(0).connected);
++        b.setCecDevice(port, null, null, -1);
++        assertEquals("Apple TV", b.tiles().get(0).name);
++        assertFalse(b.tiles().get(0).connected);   // port state 1
++        assertFalse(b.setState(CEC, 0));
++    }
++
++    @Test public void cecDeviceWithPortIdRefused() {
++        InputBar b = new InputBar(false);
++        String hw7 = InputIds.tifId(7);
++        assertFalse(b.setCecDevice(hw7, InputIds.tifId(6), "Box", 0));
++        assertEquals("HDMI1", b.tiles().get(0).name);
++        assertFalse(b.setCecDevice(hw7, hw7, "Box", 0));
++        assertTrue(b.setCecDevice(hw7, CEC, "Box", 0));
++    }
++}
+diff -ruN a/tools/aosp/device/chroma/apps/Prism/tests/org/prism/projector/core/InputIdsTest.java b/tools/aosp/device/chroma/apps/Prism/tests/org/prism/projector/core/InputIdsTest.java
+--- a/tools/aosp/device/chroma/apps/Prism/tests/org/prism/projector/core/InputIdsTest.java	1970-01-01 01:00:00
++++ b/tools/aosp/device/chroma/apps/Prism/tests/org/prism/projector/core/InputIdsTest.java	2026-12-15 08:00:14
+@@ -0,0 +1,53 @@
++package org.prism.projector.core;
++
++import static org.junit.Assert.*;
++
++import org.junit.Test;
++
++public class InputIdsTest {
++    @Test public void tifIdsAreFixed() {
++        assertEquals("com.mediatek.tvinput/.hdmi.HDMIInputService/HW7", InputIds.tifId(7));
++        assertEquals("com.mediatek.tvinput/.hdmi.HDMIInputService/HW6", InputIds.tifId(6));
++        assertEquals("com.mediatek.tvinput/.hdmi.HDMIInputService/HW5", InputIds.tifId(5));
++        assertEquals("com.mediatek.tvinput/.composite.CompositeInputService/HW2", InputIds.tifId(2));
++        assertNull(InputIds.tifId(8));
++        assertNull(InputIds.tifId(0));
++        assertNull(InputIds.tifId(3));
++        assertNull(InputIds.tifId(InputIds.USB));
++    }
++
++    @Test public void numberIsInverse() {
++        for (int n : InputIds.BAR) assertEquals(n, InputIds.number(InputIds.tifId(n)));
++        assertEquals(InputIds.NONE, InputIds.number(null));
++    }
++
++    @Test public void wrongAvIdIsNotAv() {
++        assertEquals(InputIds.NONE, InputIds.number("com.mediatek.tvinput/.hdmi.HDMIInputService/HW2"));
++        assertEquals(InputIds.NONE, InputIds.number("com.mediatek.tvinput/.hdmi.HDMIInputService/HW8"));
++        assertEquals(InputIds.NONE, InputIds.number("com.mediatek.tvinput/.hdmi.HDMIInputService/HDMI4"));
++        assertEquals(InputIds.NONE, InputIds.number("com.mediatek.tvinput/.hdmi.HDMIInputService/HDMI300004"));
++    }
++
++    @Test public void namesSwapOneAndThree() {
++        assertEquals("HDMI1", InputIds.vavaName(7));
++        assertEquals("HDMI2", InputIds.vavaName(6));
++        assertEquals("HDMI3", InputIds.vavaName(5));
++        assertEquals("AV", InputIds.vavaName(2));
++        assertEquals("USB", InputIds.vavaName(InputIds.USB));
++        assertNull(InputIds.vavaName(8));
++    }
++
++    @Test public void validIsTheBar() {
++        for (int n : InputIds.BAR) assertTrue(InputIds.valid(n));
++        assertFalse(InputIds.valid(8));
++        assertFalse(InputIds.valid(0));
++        assertFalse(InputIds.valid(3));
++        assertFalse(InputIds.valid(InputIds.USB));
++        assertFalse(InputIds.valid(InputIds.NONE));
++    }
++
++    @Test public void usbTarget() {
++        assertEquals("com.xming.xmexplorer", InputIds.USB_PACKAGE);
++        assertEquals("com.xming.xmexplorer.MainActivity", InputIds.USB_ACTIVITY);
++    }
++}
+diff -ruN a/tools/aosp/device/chroma/apps/Prism/tests/org/prism/projector/core/InputSwitchSessionTest.java b/tools/aosp/device/chroma/apps/Prism/tests/org/prism/projector/core/InputSwitchSessionTest.java
+--- a/tools/aosp/device/chroma/apps/Prism/tests/org/prism/projector/core/InputSwitchSessionTest.java	1970-01-01 01:00:00
++++ b/tools/aosp/device/chroma/apps/Prism/tests/org/prism/projector/core/InputSwitchSessionTest.java	2026-12-15 08:02:00
+@@ -0,0 +1,130 @@
++package org.prism.projector.core;
++
++import static org.junit.Assert.*;
++
++import org.junit.Test;
++import org.prism.projector.core.InputSwitchSession.Decision;
++
++public class InputSwitchSessionTest {
++    private static final String G = GeneralStore.GLOBAL;
++    private static final String LAST = InputSwitchSession.LAST;
++
++    private static InputSwitchSession open(GeneralFakeStore s) {
++        InputSwitchSession x = new InputSwitchSession(s);
++        x.open();
++        return x;
++    }
++
++    @Test public void missingExtraShowsBar() {
++        GeneralFakeStore s = new GeneralFakeStore();
++        InputSwitchSession x = open(s);
++        assertEquals(Decision.SHOW_BAR, x.fromIntent(-1));
++        assertEquals(Decision.SHOW_BAR, open(s).fromExtra(null));
++        assertTrue(s.writes.isEmpty());
++    }
++
++    @Test public void unknownSourceIdWritesNothing() {
++        GeneralFakeStore s = new GeneralFakeStore();
++        for (int id : new int[] {0, 3, 8, 99, -2, -5}) assertEquals(Decision.REFUSED, open(s).fromIntent(id));
++        assertTrue(s.writes.isEmpty());
++    }
++
++    @Test public void nonIntExtraRefused() {
++        GeneralFakeStore s = new GeneralFakeStore();
++        assertEquals(Decision.REFUSED, open(s).fromExtra("6"));
++        assertEquals(Decision.REFUSED, open(s).fromExtra(6L));
++        assertEquals(Decision.REFUSED, open(s).fromExtra(Boolean.TRUE));
++        assertEquals(Decision.REFUSED, open(s).fromExtra(99));
++        assertTrue(s.writes.isEmpty());
++        assertEquals(Decision.SWITCH, open(s).fromExtra(6));
++        assertEquals("6", s.value(G, LAST));
++    }
++
++    @Test public void showSourceIdWritesThenSwitches() {
++        GeneralFakeStore s = new GeneralFakeStore();
++        InputSwitchSession x = open(s);
++        assertEquals(Decision.SWITCH, x.fromIntent(6));
++        assertEquals("6", s.value(G, LAST));
++        assertEquals(InputIds.tifId(6), x.target());
++    }
++
++    @Test public void switchNeedsNoInputList() {
++        InputSwitchSession x = open(new GeneralFakeStore());
++        assertEquals(Decision.SWITCH, x.fromIntent(2));
++        assertEquals("com.mediatek.tvinput/.composite.CompositeInputService/HW2", x.target());
++    }
++
++    @Test public void sameInputOnTopOnlyCloses() {
++        GeneralFakeStore s = new GeneralFakeStore().with(G, LAST, "7");
++        InputSwitchSession x = open(s);
++        assertEquals(Decision.CLOSE_ONLY, x.choose(7, true));
++        assertTrue(s.writes.isEmpty());
++        assertNull(x.target());
++    }
++
++    @Test public void sameInputFromHomeSwitches() {
++        GeneralFakeStore s = new GeneralFakeStore().with(G, LAST, "7");
++        assertEquals(Decision.SWITCH, open(s).choose(7, false));
++        assertEquals(1, s.writes.size());
++    }
++
++    @Test public void secondChooseIgnored() {
++        GeneralFakeStore s = new GeneralFakeStore();
++        InputSwitchSession x = open(s);
++        assertEquals(Decision.SWITCH, x.choose(6, false));
++        assertEquals(Decision.REFUSED, x.choose(5, false));
++        assertEquals(Decision.REFUSED, x.fromIntent(2));
++        assertEquals(1, s.writes.size());
++        assertEquals("6", s.value(G, LAST));
++    }
++
++    @Test public void newIntentOpensNewSession() {
++        GeneralFakeStore s = new GeneralFakeStore();
++        InputSwitchSession x = open(s);
++        assertEquals(Decision.SWITCH, x.fromIntent(6));
++        x.open();
++        assertEquals(Decision.SWITCH, x.fromIntent(5));
++        assertEquals("5", s.value(G, LAST));
++        assertEquals(InputIds.tifId(5), x.target());
++    }
++
++    @Test public void usbOpensFilesWithoutWrite() {
++        GeneralFakeStore s = new GeneralFakeStore();
++        assertEquals(Decision.OPEN_FILES, open(s).choose(InputIds.USB, true));
++        assertTrue(s.writes.isEmpty());
++    }
++
++    @Test public void unknownChooseRefused() {
++        GeneralFakeStore s = new GeneralFakeStore();
++        assertEquals(Decision.REFUSED, open(s).choose(8, false));
++        assertEquals(Decision.REFUSED, open(s).choose(InputIds.NONE, true));
++        assertTrue(s.writes.isEmpty());
++    }
++
++    @Test public void failedWriteDoesNotSwitch() {
++        GeneralFakeStore s = new GeneralFakeStore();
++        s.fail = true;
++        InputSwitchSession x = open(s);
++        assertEquals(Decision.REFUSED, x.choose(6, false));
++        assertNull(x.target());
++        assertFalse(x.undo());
++    }
++
++    @Test public void undoRestoresOnce() {
++        GeneralFakeStore s = new GeneralFakeStore();
++        InputSwitchSession x = open(s);
++        assertEquals(Decision.SWITCH, x.choose(6, false));
++        assertEquals("6", s.value(G, LAST));
++        assertTrue(x.undo());
++        assertFalse(s.has(G, LAST));
++        assertFalse(x.undo());
++    }
++
++    @Test public void undoPutsBackOldValue() {
++        GeneralFakeStore s = new GeneralFakeStore().with(G, LAST, "7");
++        InputSwitchSession x = open(s);
++        x.choose(2, false);
++        assertTrue(x.undo());
++        assertEquals("7", s.value(G, LAST));
++    }
++}
+diff -ruN a/tools/projector-check.sh b/tools/projector-check.sh
+--- a/tools/projector-check.sh	2026-12-15 02:10:03
++++ b/tools/projector-check.sh	2026-12-15 08:13:52
+@@ -4,7 +4,7 @@
+ # things started on the projector are our own activities (am start). No root needed:
+ # crashes come from `dumpsys dropbox`, SELinux denials from logcat `avc:` lines.
+ #
+-# usage: tools/projector-check.sh stage2 | stage3 projection | stage3 focus | stage3 keystone | stage3 light | stage3 top | stage3 image | stage3 audio | stage3 network | stage3 bluetooth | stage3 personalization | stage3 general | stage3 about
++# usage: tools/projector-check.sh stage2 | stage3 projection | stage3 focus | stage3 keystone | stage3 light | stage3 top | stage3 image | stage3 audio | stage3 network | stage3 bluetooth | stage3 personalization | stage3 general | stage3 about | stage3 inputs vava | stage3 inputs read
+ #        | soak [--min-hours H] 'YYYY-MM-DD HH:MM' [logcat-file]
+ #        (stage2 and stage3 are the stage names of the plan)
+ #   stage2  read-only status page: clears logcat, starts StatusActivity, collects 60 s of logcat (our
+@@ -91,6 +91,22 @@
+ #           StatusActivity stays under the screens for the temperature check (>= 3 readings, no gap over 12 s from the first
+ #           write, rise <= 3 C). An EXIT trap puts the saved name back with `settings put/delete global device_name` and
+ #           checks it; if that fails it prints a loud NOT RESTORED with the command to run.
++#   stage3 inputs vava  (HDMI inputs rewrite, Task 1) READ ONLY: saves the top activity and Settings general_last_channel, sends the
++#           source key (KEYCODE_TV_DATA_SERVICE), waits for VAVA's InputsPanelActivity, screencaps it (vava-bar.png, header text stripped),
++#           saves `dumpsys tv_input` and `resolve-activity -a com.android.tv.action.VIEW_INPUTS`, presses Back once, and checks the top
++#           activity and general_last_channel are as before. Presses no OK, switches nothing. Files (never in git): ~/chroma-work/inputs/stage3-inputs-vava-DATE/
++#           (CHROMA_INPUTS_DIR to change). Later tasks add: inputs switch | callers.
++#   stage3 inputs read  (Task 4) READ ONLY, never presses OK, switches nothing, writes nothing. Saves the top activity, general_last_channel,
++#           SmcService pids and the dropbox list; clears logcat. Checks `resolve-activity -a com.android.tv.action.VIEW_INPUTS` still names LiveTV's
++#           InputsPanelActivity (our alias .InputsBar is disabled until Task 5); `am start .InputsHook --ez status true` logs each bar input's TIF state, equal to `dumpsys
++#           tv_input` for the same id (AV on CompositeInputService/HW2). Opens our bar by component
++#           (am start -n org.prism.projector/.InputsActivity, no extra; the action and the source KEY still open VAVA's bar), waits for `inputs bar opened`, tiles must be CHROMA_INPUTS_TILES (default Salon|HDMI2|HDMI3|AV|USB, Task 1's
++#           texts; set it when the CEC device on HDMI 1 is off or other), focus=0; screencap ours-bar.png (also copied next to vava-bar.png);
++#           DPAD_RIGHT twice, screencap ours-bar-focus.png (teal box on tile 1 first, tile 3 after, read from the pixels); Back. Then
++#           opens VAVA's panel (am start -n com.mediatek.wwtv.tvcenter/.nav.inputpanel.InputsPanelActivity), screencap vava-bar-now.png, Back.
++#           End: top activity and general_last_channel unchanged, no new dropbox crash, no avc: naming org.prism.projector, SmcService pids
++#           unchanged, MonitorService temperature lines keep arriving (gap <= 12 s). An EXIT trap sends Back while either bar is on top;
++#           loud NOT RESTORED if it stays open.
+ # Known items shown as INFO, not FAIL: the TV app's blue-mute wtf (com.mediatek.wwtv.tvcenter, "mtk.intent.blue.mute"),
+ # the "Sending non-protected broadcast" wtfs for exactly com.ecloud.intent.EAIRPLAY_SERVER / START_DLNA from
+ # com.ecloud.eshare.server and com.zeasn.avscore.action.KEY_BACK from android (KNOWN_BROADCASTS), and the avc denial of find SmcService for our platform_app domain (sepolicy fix lands with the image, Task 10).
+@@ -3724,6 +3740,409 @@
+     return "${PIPESTATUS[1]}"
+ }
+ 
++# ---------------------------------------------------------------------------------------------------------------
++# stage3 inputs vava: READ ONLY. VAVA's own input bar (LiveTV InputsPanelActivity) opened with the source key, screencapped, closed
++# ---------------------------------------------------------------------------------------------------------------
++# top_component: the component of the top resumed activity ("pkg/.Cls"), empty when unreadable
++top_component() { sh_ "dumpsys activity activities | grep -m1 topResumedActivity" | grep -o 'u0 [^ }]*' | head -1 | cut -c4-; }
++
++# inputs_vava_close: EXIT trap and the normal close. One Back when VAVA's bar is on top, then checks it; loud NOT RESTORED if still open.
++inputs_vava_close() {
++    [ "$bar" = 1 ] || return 0
++    [ "$(top_component)" = "$BAR" ] || { bar=0; return 0; }
++    sh_ input keyevent KEYCODE_BACK >/dev/null
++    perl -e 'select(undef, undef, undef, 1.5)'
++    if [ "$(top_component)" = "$BAR" ]; then
++        echo
++        echo "!!! NOT RESTORED: input bar $BAR still open — run: $ADB -s $CHROMA_SERIAL shell input keyevent KEYCODE_BACK"
++        return 1
++    fi
++    bar=0
++}
++
++stage3_inputs_vava() {
++    [ -n "$CHROMA_SERIAL" ] || { echo "No projector address: set CHROMA_IP in chroma.conf"; exit 2; }
++    # bar, BAR, A, O are not `local`: the EXIT trap runs after this function has returned on some paths and must still see them.
++    local top0 last0 top1 last1 i rc=0 LP=
++    A="$ADB -s $CHROMA_SERIAL"; bar=0
++    # BAR is the SHORT component form `dumpsys activity` prints (pkg/.sub.Class), not the full class name; a mismatch below prints the observed top.
++    BAR=com.mediatek.wwtv.tvcenter/.nav.inputpanel.InputsPanelActivity
++    O=${CHROMA_INPUTS_DIR:-$HOME/chroma-work/inputs}/stage3-inputs-vava-$(date +%Y%m%d-%H%M%S)   # pictures stay out of the repository
++    mkdir -p "$O"
++    sh_() { timeout 30 $A shell "$@" 2>/dev/null | tr -d '\r'; }
++    line 0 "Connecting to $CHROMA_SERIAL"
++    timeout 15 $ADB connect "$CHROMA_SERIAL" >/dev/null 2>&1
++    [ "$(sh_ getprop sys.boot_completed)" = 1 ] || { line 100 "projector not reachable or not started"; echo; exit 2; }
++    top0=$(top_component); last0=$(sh_ settings get global general_last_channel)
++    printf 'top=%s\ngeneral_last_channel=%s\n' "$top0" "$last0" > "$O/before.txt"
++    # Whatever stops the run while VAVA's bar is open: close it with one Back (the bar is its own task, so one Back is all it needs).
++    trap inputs_vava_close EXIT
++    timeout 15 $A logcat -c 2>/dev/null
++    $A logcat -v threadtime 2>/dev/null > >(perl -pe 'BEGIN{$|=1} s/ Prism +: / Prism: /' > "$O/logcat.txt") &
++    LP=$!
++    line 15 "Opening VAVA's bar with the source key"
++    bar=1
++    sh_ input keyevent KEYCODE_TV_DATA_SERVICE
++    for ((i = 0; i < 12; i++)); do
++        [ "$(top_component)" = "$BAR" ] && break
++        perl -e 'select(undef, undef, undef, 0.5)'
++    done
++    if [ "$(top_component)" != "$BAR" ]; then
++        line 100 "FAIL: InputsPanelActivity did not come to the top within 6 s (top is '$(top_component)', expected $BAR)"; echo
++        bar=1; exit 1     # the trap closes it if it came up late
++    fi
++    perl -e 'select(undef, undef, undef, 2)'
++    line 40 "Screencap, dumpsys tv_input, resolve-activity"
++    timeout 30 $A exec-out screencap -p > "$O/raw.bin" 2>/dev/null
++    python3 -I - "$O/raw.bin" "$O/vava-bar.png" <<'PY'
++import sys
++b = open(sys.argv[1], "rb").read()
++i = b.find(b"\x89PNG\r\n\x1a\n")      # text such as a warning can come before the PNG header
++if i < 0:
++    sys.exit("no PNG header in the screencap")
++open(sys.argv[2], "wb").write(b[i:])
++PY
++    rm -f "$O/raw.bin"
++    [ -s "$O/vava-bar.png" ] || echo "no screencap picture" > "$O/nopng.txt"
++    sh_ dumpsys tv_input > "$O/tv_input.txt"
++    sh_ cmd package resolve-activity -a com.android.tv.action.VIEW_INPUTS > "$O/resolve.txt"
++    line 70 "Closing the bar with Back"
++    sh_ input keyevent KEYCODE_BACK
++    for ((i = 0; i < 10; i++)); do
++        [ "$(top_component)" != "$BAR" ] && break
++        perl -e 'select(undef, undef, undef, 0.5)'
++    done
++    if [ "$(top_component)" != "$BAR" ]; then bar=0
++    else inputs_vava_close; rc=1; fi      # still open: the trap function retries once and prints NOT RESTORED if it stays
++    perl -e 'select(undef, undef, undef, 1)'
++    [ -n "$LP" ] && { kill "$LP" 2>/dev/null; wait "$LP" 2>/dev/null; }
++    top1=$(top_component); last1=$(sh_ settings get global general_last_channel)
++    printf 'top=%s\ngeneral_last_channel=%s\n' "$top1" "$last1" > "$O/after.txt"
++    python3 -I - "$O/vava-bar.png" > "$O/table.txt" <<'PY'
++import os, struct, sys
++if not os.path.isfile(sys.argv[1]) or os.path.getsize(sys.argv[1]) == 0:
++    print("FAIL  vava-bar.png is missing or empty")
++    sys.exit(1)
++b = open(sys.argv[1], "rb").read()
++ok = b[:8] == b"\x89PNG\r\n\x1a\n" and len(b) > 10000
++w, h = struct.unpack(">II", b[16:24]) if ok else (0, 0)
++print("%s  vava-bar.png is a PNG, %dx%d, %d bytes" % ("PASS" if ok and (w, h) == (1920, 1080) else "FAIL", w, h, len(b)))
++sys.exit(0 if ok and (w, h) == (1920, 1080) else 1)
++PY
++    [ $? = 0 ] || rc=1
++    if [ -n "$top0" ] && [ "$top1" = "$top0" ]; then echo "PASS  top activity is the same as before ($top0)" >> "$O/table.txt"
++    else echo "FAIL  top activity was $top0, is now $top1 (the bar closed with Back; someone may also have moved on the projector)" >> "$O/table.txt"; rc=1; fi
++    if [ -n "$last0" ] && [ "$last1" = "$last0" ]; then echo "PASS  general_last_channel is the same as before ($last0)" >> "$O/table.txt"
++    else echo "FAIL  general_last_channel was '$last0', is now '$last1'" >> "$O/table.txt"; rc=1; fi
++    grep -q "InputsPanelActivity" "$O/resolve.txt" && echo "PASS  VIEW_INPUTS resolves to LiveTV's InputsPanelActivity ($(grep -m1 -o 'priority=[0-9-]*' "$O/resolve.txt"), $(grep -m1 -o 'launchMode=[A-Z_]*' "$O/resolve.txt"))" >> "$O/table.txt" \
++        || { echo "FAIL  VIEW_INPUTS does not resolve to InputsPanelActivity" >> "$O/table.txt"; rc=1; }
++    echo "RESULT $([ $rc = 0 ] && echo PASS || echo FAIL)" >> "$O/table.txt"
++    line 100 "stage3 inputs vava: $([ $rc = 0 ] && echo PASS || echo FAIL), files in $O"; echo
++    cat "$O/table.txt"
++    echo "Read only: the source key and Back were the only keys sent, no input was switched and no setting written."
++    return $rc
++}
++
++# ---------------------------------------------------------------------------------------------------------------
++# stage3 inputs read: READ ONLY. OUR input bar (org.prism.projector/.InputsActivity) opened by component, read, screencapped, closed
++# ---------------------------------------------------------------------------------------------------------------
++# inputs_cap FILE: a screencap as a clean PNG (text such as a warning can come before the header)
++inputs_cap() {
++    timeout 30 $A exec-out screencap -p > "$O/raw.bin" 2>/dev/null
++    python3 -I - "$O/raw.bin" "$1" <<'PY'
++import sys
++b = open(sys.argv[1], "rb").read()
++i = b.find(b"\x89PNG\r\n\x1a\n")
++if i < 0:
++    sys.exit("no PNG header in the screencap")
++open(sys.argv[2], "wb").write(b[i:])
++PY
++    rm -f "$O/raw.bin"
++}
++
++# inputs_wait_top COMPONENT [SECONDS]: waits until it is the top activity; 0 when it came
++inputs_wait_top() {
++    local i n=$(( ${2:-6} * 2 ))
++    for ((i = 0; i < n; i++)); do
++        [ "$(top_component)" = "$1" ] && return 0
++        perl -e 'select(undef, undef, undef, 0.5)'
++    done
++    return 1
++}
++
++# inputs_wait_log REGEX [SECONDS]: waits for a line of the live logcat capture; 0 when it came
++inputs_wait_log() {
++    local i n=$(( ${2:-6} * 2 ))
++    for ((i = 0; i < n; i++)); do
++        grep -q -E "$1" "$O/logcat.txt" 2>/dev/null && return 0
++        perl -e 'select(undef, undef, undef, 0.5)'
++    done
++    return 1
++}
++
++stage3_inputs_read() {
++    [ -n "$CHROMA_SERIAL" ] || { echo "No projector address: set CHROMA_IP in chroma.conf"; exit 2; }
++    # bar, BAR, A, O are not `local`: the EXIT trap runs after this function has returned on some paths and must still see them.
++    local top0 last0 top1 last1 i rc=0 LP= OURS VAVA
++    A="$ADB -s $CHROMA_SERIAL"; bar=0
++    OURS=org.prism.projector/.InputsActivity
++    VAVA=com.mediatek.wwtv.tvcenter/.nav.inputpanel.InputsPanelActivity
++    BAR=$OURS
++    local D=${CHROMA_INPUTS_DIR:-$HOME/chroma-work/inputs}
++    O=$D/stage3-inputs-read-$(date +%Y%m%d-%H%M%S)      # pictures stay out of the repository
++    mkdir -p "$O"
++    sh_() { timeout 30 $A shell "$@" 2>/dev/null | tr -d '\r'; }
++    line 0 "Connecting to $CHROMA_SERIAL"
++    timeout 15 $ADB connect "$CHROMA_SERIAL" >/dev/null 2>&1
++    [ "$(sh_ getprop sys.boot_completed)" = 1 ] || { line 100 "projector not reachable or not started"; echo; exit 2; }
++
++    line 4 "Reading the state before"
++    top0=$(top_component); last0=$(sh_ settings get global general_last_channel)
++    printf 'top=%s\ngeneral_last_channel=%s\n' "$top0" "$last0" > "$O/before.txt"
++    sh_ pm path $PKG > "$O/pm-path.txt"
++    sh_ 'pidof com.smc.common; pidof com.smc.common:remote' > "$O/smc-pid-before.txt"
++    sh_ dumpsys dropbox > "$O/dropbox-before.txt"
++    trap inputs_vava_close EXIT       # whichever bar is on top (BAR) gets one Back; loud NOT RESTORED if it stays
++    timeout 15 $A logcat -c 2>/dev/null; timeout 15 $A logcat -b crash -c 2>/dev/null
++    $A logcat -v threadtime 2>/dev/null > >(perl -pe 'BEGIN{$|=1} s/ Prism +: / Prism: /' > "$O/logcat.txt") &
++    LP=$!
++
++    line 10 "resolve-activity for VIEW_INPUTS"
++    sh_ cmd package resolve-activity -a com.android.tv.action.VIEW_INPUTS > "$O/resolve.txt"
++
++    line 18 "Input states: our hook against dumpsys tv_input"
++    sh_ am start -n $PKG/.InputsHook --ez status true > "$O/am-status.txt"
++    inputs_wait_log "Prism: inputs status" 8
++    sh_ dumpsys tv_input > "$O/tv_input.txt"
++    perl -e 'select(undef, undef, undef, 1)'
++
++    line 30 "Opening our bar by component (no showSourceId extra)"
++    bar=1; BAR=$OURS
++    sh_ am start -n $PKG/.InputsActivity > "$O/am-bar.txt"
++    if ! inputs_wait_top "$OURS" 8; then
++        line 100 "FAIL: our bar did not come to the top within 8 s (top is '$(top_component)', expected $OURS; see $O/am-bar.txt)"; echo
++        exit 1      # the trap closes whatever is open
++    fi
++    inputs_wait_log "Prism: inputs bar opened" 6
++    perl -e 'select(undef, undef, undef, 1.5)'
++    line 42 "Screencap of the bar"
++    inputs_cap "$O/ours-bar.png"
++    cp "$O/ours-bar.png" "$D/ours-bar.png" 2>/dev/null          # next to Task 1's vava-bar.png for the side-by-side
++
++    line 52 "DPAD_RIGHT twice"
++    sh_ input keyevent KEYCODE_DPAD_RIGHT
++    perl -e 'select(undef, undef, undef, 0.7)'
++    sh_ input keyevent KEYCODE_DPAD_RIGHT
++    perl -e 'select(undef, undef, undef, 1)'
++    inputs_cap "$O/ours-bar-focus.png"
++    line 62 "Closing our bar with Back"
++    sh_ input keyevent KEYCODE_BACK
++    for ((i = 0; i < 10; i++)); do
++        [ "$(top_component)" != "$OURS" ] && break
++        perl -e 'select(undef, undef, undef, 0.5)'
++    done
++    if [ "$(top_component)" != "$OURS" ]; then bar=0
++    else inputs_vava_close; rc=1; fi
++
++    line 72 "VAVA's bar, for the side-by-side"
++    bar=1; BAR=$VAVA
++    sh_ am start -n com.mediatek.wwtv.tvcenter/.nav.inputpanel.InputsPanelActivity > "$O/am-vava.txt"
++    if inputs_wait_top "$VAVA" 8; then
++        perl -e 'select(undef, undef, undef, 2)'
++        inputs_cap "$O/vava-bar-now.png"
++    else
++        echo "VAVA's panel did not come to the top (top is '$(top_component)')" > "$O/vava-nopanel.txt"; rc=1
++    fi
++    line 84 "Closing VAVA's bar with Back"
++    sh_ input keyevent KEYCODE_BACK
++    for ((i = 0; i < 10; i++)); do
++        [ "$(top_component)" != "$VAVA" ] && break
++        perl -e 'select(undef, undef, undef, 0.5)'
++    done
++    if [ "$(top_component)" != "$VAVA" ]; then bar=0
++    else inputs_vava_close; rc=1; fi
++
++    line 92 "Reading the state after"
++    perl -e 'select(undef, undef, undef, 6)'      # the temperature poll runs every 5 s: the log must reach past the last bar
++    [ -n "$LP" ] && { kill "$LP" 2>/dev/null; wait "$LP" 2>/dev/null; }
++    top1=$(top_component); last1=$(sh_ settings get global general_last_channel)
++    printf 'top=%s\ngeneral_last_channel=%s\n' "$top1" "$last1" > "$O/after.txt"
++    sh_ 'pidof com.smc.common; pidof com.smc.common:remote' > "$O/smc-pid-after.txt"
++    sh_ dumpsys dropbox > "$O/dropbox-after.txt"
++    sh_ dumpsys dropbox --print system_server_wtf > "$O/dropbox-wtf-after.txt"
++    sh_ pidof $PKG > "$O/our-pid-after.txt"
++    timeout 15 $A logcat -b crash -d 2>/dev/null | tr -d '\r' > "$O/crash-buffer.txt"
++
++    { printf '%s\n' "$COMMON_PY"; cat <<'PY'
++import os, re, struct, sys, zlib
++O, EXPECT = sys.argv[1], sys.argv[2]
++def rd(n):
++    p = os.path.join(O, n)
++    return open(p, errors="replace").read() if os.path.exists(p) else ""
++log = rd("logcat.txt").replace("\r", "")
++rows = []
++def row(result, name, detail):
++    rows.append((result, name, detail))
++
++def png(name):
++    """(w, h, pixel(x, y) -> (r, g, b)) of an 8-bit RGB/RGBA PNG, or None."""
++    p = os.path.join(O, name)
++    if not os.path.isfile(p) or os.path.getsize(p) == 0:
++        return None
++    b = open(p, "rb").read()
++    if b[:8] != b"\x89PNG\r\n\x1a\n":
++        return None
++    pos, idat, w = 8, b"", None
++    while pos < len(b):
++        n, typ = struct.unpack(">I4s", b[pos:pos + 8])
++        data = b[pos + 8:pos + 8 + n]
++        if typ == b"IHDR":
++            w, h, depth, ctype = struct.unpack(">IIBB", data[:10])
++        elif typ == b"IDAT":
++            idat += data
++        pos += 12 + n
++    if w is None or depth != 8 or ctype not in (2, 6):
++        return (w or 0, h if w else 0, None)
++    bpp = 3 if ctype == 2 else 4
++    raw = zlib.decompress(idat)
++    stride = w * bpp
++    rowsb, prev = [], bytearray(stride)
++    for y in range(h):
++        f = raw[y * (stride + 1)]
++        cur = bytearray(raw[y * (stride + 1) + 1:(y + 1) * (stride + 1)])
++        for i in range(stride):
++            a = cur[i - bpp] if i >= bpp else 0
++            up = prev[i]
++            c = prev[i - bpp] if i >= bpp else 0
++            if f == 1: cur[i] = (cur[i] + a) & 255
++            elif f == 2: cur[i] = (cur[i] + up) & 255
++            elif f == 3: cur[i] = (cur[i] + (a + up) // 2) & 255
++            elif f == 4:
++                pa, pb, pc = abs(up - c), abs(a - c), abs(a + up - 2 * c)
++                pr = a if pa <= pb and pa <= pc else (up if pb <= pc else c)
++                cur[i] = (cur[i] + pr) & 255
++        rowsb.append(cur)
++        prev = cur
++    return (w, h, lambda x, y: tuple(rowsb[y][x * bpp:x * bpp + 3]))
++def teal(px):
++    r, g, b = px
++    return r < 60 and g > 100 and b > 90 and g - r > 70
++def focused_tile(name):
++    """Index (0-4) of the tile whose box shows VAVA's teal gradient at its lower left, else None / list when several."""
++    im = png(name)
++    if not im or im[2] is None or (im[0], im[1]) != (1920, 1080):
++        return None
++    hit = [k for k in range(5) if teal(im[2](420 * k + 80, 960))]
++    return hit
++
++# 1. the app and the intent
++row("PASS" if rd("pm-path.txt").strip() else "FAIL", "app installed", rd("pm-path.txt").strip() or "org.prism.projector missing")
++res = rd("resolve.txt")
++ok = "name=com.mediatek.wwtv.tvcenter.nav.inputpanel.InputsPanelActivity" in res and "org.prism.projector" not in res.split("ApplicationInfo:")[0]
++row("PASS" if ok else "FAIL", "VIEW_INPUTS still resolves to LiveTV's InputsPanelActivity (our .InputsBar alias is disabled until Task 5)",
++    "%s, %s, %s" % (re.search(r"priority=-?\d+", res).group(0) if re.search(r"priority=-?\d+", res) else "no priority",
++                    re.search(r"launchMode=\w+", res).group(0) if re.search(r"launchMode=\w+", res) else "no launchMode",
++                    "resolve.txt names " + (re.search(r"^\s*name=(\S+)", res, re.M).group(1) if re.search(r"^\s*name=(\S+)", res, re.M) else "nothing")))
++
++# 2. states: our hook against dumpsys tv_input, same TIF id
++st = re.findall(r"Prism: inputs status (.*)", log)
++tv = dict(re.findall(r"^\s+(\S+): info: .*?; state: (\d+)\s*$", rd("tv_input.txt"), re.M))
++want = ["HDMI1=com.mediatek.tvinput/.hdmi.HDMIInputService/HW7", "HDMI2=com.mediatek.tvinput/.hdmi.HDMIInputService/HW6",
++        "HDMI3=com.mediatek.tvinput/.hdmi.HDMIInputService/HW5", "AV=com.mediatek.tvinput/.composite.CompositeInputService/HW2"]
++if not st:
++    row("FAIL", "hook status line", "no 'Prism: inputs status' line")
++else:
++    ents = re.findall(r"(\w+)=(\S+):(-?\d+)", st[-1])
++    last = re.search(r"last=(\S*)", st[-1])
++    order = ["%s=%s" % (n, i) for n, i, s in ents]
++    row("PASS" if order == want else "FAIL", "status lists the four inputs in bar order, on the right TIF ids", "; ".join(order))
++    bad = [(n, i, s, tv.get(i)) for n, i, s in ents if tv.get(i) != s]
++    row("PASS" if ents and not bad else "FAIL", "each tile's state = dumpsys tv_input",
++        ", ".join("%s=%s" % (n, s) for n, i, s in ents) + ("; differ: %s" % bad if bad else ""))
++    before = dict(l.split("=", 1) for l in rd("before.txt").split("\n") if "=" in l)
++    row("PASS" if last and last.group(1) == before.get("general_last_channel") else "FAIL", "status last= is general_last_channel",
++        "last=%s, settings %s" % (last.group(1) if last else None, before.get("general_last_channel")))
++
++# 3. our bar
++op = re.findall(r"Prism: inputs bar opened, tiles (\S+), focus=(\d+)", log)
++if not op:
++    row("FAIL", "bar opened", "no 'inputs bar opened' line")
++else:
++    tiles, focus = op[-1]
++    row("PASS" if tiles == EXPECT else "FAIL", "tiles = Task 1's texts, in order", "%s (expected %s)" % (tiles, EXPECT))
++    row("PASS" if focus == "0" else "FAIL", "first focus is tile 0", "focus=%s" % focus)
++    row("PASS" if len(op) == 1 else "FAIL", "the bar opened once", "%d 'inputs bar opened' lines" % len(op))
++for name, what in (("ours-bar.png", "ours-bar.png"), ("ours-bar-focus.png", "ours-bar-focus.png"), ("vava-bar-now.png", "vava-bar-now.png")):
++    im = png(name)
++    good = bool(im) and (im[0], im[1]) == (1920, 1080)
++    row("PASS" if good else "FAIL", what + " is a 1920x1080 PNG", "%s" % (("%dx%d" % im[:2]) if im else "missing or not a PNG"))
++f1, f2 = focused_tile("ours-bar.png"), focused_tile("ours-bar-focus.png")
++row("PASS" if f1 == [0] else "FAIL", "teal focus box on tile 1 when opened (pixels)", "tiles with the box: %s" % f1)
++row("PASS" if f2 == [2] else "FAIL", "teal focus box on tile 3 after DPAD_RIGHT x2 (pixels)", "tiles with the box: %s" % f2)
++row("INFO", "side-by-side", "compare ours-bar.png with vava-bar.png and vava-bar-now.png by eye (geometry, colour, font, icons, text)")
++
++# 4. nothing written, nothing disturbed
++wr = [l for l in log.splitlines() if "Prism: inputs write" in l or "inputs switch" in l]
++row("PASS" if not wr else "FAIL", "no write or switch attempted", wr[0][:160] if wr else "none")
++b, a = dict(l.split("=", 1) for l in rd("before.txt").split("\n") if "=" in l), dict(l.split("=", 1) for l in rd("after.txt").split("\n") if "=" in l)
++row("PASS" if b.get("top") and a.get("top") == b.get("top") else "FAIL", "top activity as before", "%s -> %s" % (b.get("top"), a.get("top")))
++row("PASS" if b.get("general_last_channel") and a.get("general_last_channel") == b.get("general_last_channel") else "FAIL",
++    "general_last_channel as before", "%s -> %s" % (b.get("general_last_channel"), a.get("general_last_channel")))
++sb, sa = rd("smc-pid-before.txt").split(), rd("smc-pid-after.txt").split()
++row("PASS" if sb and sb == sa else "FAIL", "SmcService (com.smc.common) pids unchanged", "before %s, after %s" % (sb, sa))
++CRASH = re.compile(r"crash|anr|tombstone|native|wtf|lowmem", re.I)
++entry = re.compile(r"^\d{4}-\d\d-\d\d \d\d:\d\d:\d\d\s+(\S+)", re.M)
++before = set(l for l in rd("dropbox-before.txt").splitlines() if entry.match(l))
++new = [l for l in rd("dropbox-after.txt").splitlines() if entry.match(l) and l not in before and CRASH.search(entry.match(l).group(1))]
++known = [l for l in new if wtf_known(l, rd("dropbox-wtf-after.txt"))]
++new = [l for l in new if l not in known]
++row("PASS" if not new else "FAIL", "no new dropbox crash entries", "; ".join(new[:5]) or "none")
++if known:
++    row("INFO", "known wtf", known_wtf_detail(known, rd("dropbox-wtf-after.txt")))
++avc = [l for l in log.splitlines() if "avc:" in l and ("org.prism.projector" in l or "prism.projector" in l)]
++avc_k = [l for l in avc if avc_known(l)]
++avc = [l for l in avc if not avc_known(l)]
++if avc_k:
++    row("INFO", "known avc: find SmcService denied", "%d; known; sepolicy fix lands with the image (Task 10)" % len(avc_k))
++row("PASS" if not avc else "FAIL", "no avc: lines naming org.prism.projector", ("%d, first: %s" % (len(avc), avc[0][:160])) if avc else "none")
++fatal = [l for l in (rd("crash-buffer.txt") + "\n" + log).splitlines() if "org.prism.projector" in l and ("FATAL" in l or "Process:" in l or "ANR in" in l)]
++row("PASS" if not fatal else "FAIL", "no crash/ANR of our app", fatal[0][:160] if fatal else "none")
++# MonitorService alive: its 'temperature info' lines (every 5 s) keep arriving from the first hook line to the end of the log
++timed = [(logtime(l), l) for l in log.splitlines()]
++timed = [(t, l) for t, l in timed if t is not None]
++start = next((t for t, l in timed if "Prism: inputs status" in l), None)
++if start is None or not timed:
++    row("FAIL", "MonitorService temperature lines keep arriving", "no hook line to start from")
++else:
++    end = max(t for t, l in timed)
++    reads = sorted(t for t, l in timed if re.search(r"temperature info: AT\+Temperature#", l) and t >= start)
++    edges = [start] + reads + [end]
++    gap = max(y - x for x, y in zip(edges, edges[1:]))
++    row("PASS" if len(reads) >= 3 and gap <= 12 else "FAIL", "MonitorService temperature lines keep arriving",
++        "%d lines in %.0f s, largest gap %.1f s (max 12, >= 3 lines)" % (len(reads), end - start, gap))
++
++fails = sum(1 for r in rows if r[0] == "FAIL")
++for r in rows:
++    print("%-5s %s: %s" % r)
++print("\nSTAGE3 INPUTS READ %s (%d FAIL, files in %s)" % ("PASS" if not fails else "FAIL", fails, O))
++sys.exit(1 if fails else 0)
++PY
++    } | python3 -I - "$O" "${CHROMA_INPUTS_TILES:-Salon|HDMI2|HDMI3|AV|USB}" > "$O/table.txt"
++    [ $? = 0 ] || rc=1
++    line 100 "stage3 inputs read: $([ $rc = 0 ] && echo PASS || echo FAIL), files in $O"; echo
++    cat "$O/table.txt"
++    echo "Read only: the explicit start of our bar, resolve-activity, the hook's status request, DPAD_RIGHT and Back were the only things sent; no OK, no input switched, no setting written."
++    return $rc
++}
++
++stage3_inputs() {
++    case "$1" in
++        vava) stage3_inputs_vava ;;
++        read) stage3_inputs_read ;;
++        *) echo "usage: $0 stage3 inputs vava | read"; return 2 ;;
++    esac
++}
++
+ case "$1" in
+     stage2) stage2 ;;
+     soak) shift; soak "$@" ;;
+@@ -3740,7 +4159,8 @@
+                 personalization) stage3_personalization ;;
+                 general) stage3_general ;;
+                 about) stage3_about ;;
+-                *) echo "usage: $0 stage3 projection | focus | keystone | light | top | image | audio | network | bluetooth | personalization | general | about"; exit 2 ;;
++                inputs) stage3_inputs "$3"; exit $? ;;
++                *) echo "usage: $0 stage3 projection | focus | keystone | light | top | image | audio | network | bluetooth | personalization | general | about | inputs vava | inputs read"; exit 2 ;;
+             esac ;;
+-    *) echo "usage: $0 stage2 | soak [--min-hours H] 'YYYY-MM-DD HH:MM' [logcat-file] | stage3 projection | stage3 focus | stage3 keystone | stage3 light | stage3 top | stage3 image | stage3 audio | stage3 network | stage3 bluetooth | stage3 personalization | stage3 general | stage3 about"; exit 2 ;;
++    *) echo "usage: $0 stage2 | soak [--min-hours H] 'YYYY-MM-DD HH:MM' [logcat-file] | stage3 projection | stage3 focus | stage3 keystone | stage3 light | stage3 top | stage3 image | stage3 audio | stage3 network | stage3 bluetooth | stage3 personalization | stage3 general | stage3 about | stage3 inputs vava | stage3 inputs read"; exit 2 ;;
+ esac
+diff -ruN a/tools/tests/test_smc_interface.py b/tools/tests/test_smc_interface.py
+--- a/tools/tests/test_smc_interface.py	2026-12-15 02:10:58
++++ b/tools/tests/test_smc_interface.py	2026-12-15 08:13:42
+@@ -1089,5 +1089,75 @@
+         self.assertEqual(bad, [], "only HardwareGuard may use HIDL")
+ 
+ 
++class InputsRules(unittest.TestCase):
++    """The input bar (HDMI inputs rewrite, Task 4): read only, VAVA's filter beaten by priority, no hint text, no HPD."""
++    LIVETV_PRIORITY = 0         # Task 1: LiveTV's VIEW_INPUTS filter has no priority set (resolve.txt priority=0)
++    FORBIDDEN = ("setHdmiHpdOnOff", "readReg", "writeReg", "setConfigValue", "setChgSource", "HdmiTvClient",
++                 "InputChangeListener", "twoworlds", "MtkTv", "com.smc", "setComponentEnabledSetting", "hdmi_control_")
++
++    @staticmethod
++    def inputs_files():
++        files = [os.path.join(SRC, "org", "prism", "projector", n) for n in ("InputsActivity.java", "InputsUi.java")]
++        files += [os.path.join(CORE, n) for n in sorted(os.listdir(CORE)) if n.startswith("Input")]
++        return files
++
++    @staticmethod
++    def raw_code(path):
++        """Comments stripped, string literals kept (the forbidden settings names appear as strings)."""
++        return re.sub(r"//[^\n]*|/\*.*?\*/", "", read(path), flags=re.S)
++
++    def test_files_exist(self):
++        for f in self.inputs_files():
++            self.assertTrue(os.path.isfile(f), f)
++
++    def test_no_forbidden_calls(self):
++        for f in self.inputs_files():
++            code, raw = code_of(f), self.raw_code(f)
++            for name in self.FORBIDDEN:
++                self.assertNotIn(name, code, "%s uses %s" % (os.path.basename(f), name))
++                self.assertNotIn(name, raw, "%s names %s in a string" % (os.path.basename(f), name))
++
++    def test_manifest_filter(self):
++        m = read(os.path.join(APP, "AndroidManifest.xml"))
++        act = re.search(r'<activity android:name="\.InputsActivity"([^>]*)/>', m, re.S)
++        self.assertTrue(act, "manifest has no .InputsActivity")
++        for attr in ('android:exported="true"', 'android:launchMode="singleInstance"',
++                     'android:excludeFromRecents="true"', 'android:screenOrientation="landscape"'):
++            self.assertIn(attr, act.group(1), attr)
++        al = re.search(r'<activity-alias android:name="\.InputsBar"([^>]*)>(.*?)</activity-alias>', m, re.S)
++        self.assertTrue(al, "no .InputsBar alias")
++        self.assertIn('android:targetActivity=".InputsActivity"', al.group(1))
++        # disabled until Task 5 makes the switch work: it must not capture real callers while the bar is read only
++        self.assertIn('android:enabled="false"', al.group(1))
++        flt = re.search(r'<intent-filter android:priority="(-?\d+)">(.*?)</intent-filter>', al.group(2), re.S)
++        self.assertTrue(flt, "no prioritised intent-filter")
++        self.assertGreater(int(flt.group(1)), self.LIVETV_PRIORITY)
++        self.assertIn('android:name="com.android.tv.action.VIEW_INPUTS"', flt.group(2))
++        self.assertIn('android:name="android.intent.category.DEFAULT"', flt.group(2))
++        self.assertNotIn("VIEW_INPUTS", act.group(0))
++        hook = re.search(r'<activity-alias android:name="\.InputsHook"([^>]*)/>', m, re.S)
++        self.assertTrue(hook, "no .InputsHook alias")
++        self.assertIn('android:permission="android.permission.WRITE_SECURE_SETTINGS"', hook.group(1))
++        self.assertIn('android:exported="true"', hook.group(1))
++        self.assertIn('android.permission.REAL_GET_TASKS', m)
++        self.assertIn('android.permission.REAL_GET_TASKS', read(os.path.join(APP, "etc", "privapp-permissions-prism.xml")))
++
++    def test_no_hint_text(self):
++        """The bar shows tile names and nothing else: setText only with a variable, never a literal or a resource."""
++        for n in ("InputsActivity.java", "InputsUi.java"):
++            code = code_of(os.path.join(SRC, "org", "prism", "projector", n))
++            for arg in re.findall(r"\bsetText\s*\(\s*([^)]*)\)", code):
++                self.assertRegex(arg.strip(), r"^[a-z]\w*$", "%s: setText(%s) is not a tile name" % (n, arg))
++            self.assertNotRegex(code, r"\bR\.string\b|\bgetString\s*\(|\bgetText\s*\(|\bToast\b|\bsetContentDescription\b", n)
++
++    def test_prism_never_hpd(self):
++        files = src_files() + [os.path.join(d, f) for d, _, fs in os.walk(os.path.join(APP, "core")) for f in fs
++                               if f.endswith(".java")]
++        for f in files:
++            code = self.raw_code(f)
++            for name in ("setHdmiHpdOnOff", "readReg", "writeReg"):
++                self.assertNotRegex(code, r"\b%s\b" % name, "%s uses %s" % (os.path.relpath(f, APP), name))
++
++
+ if __name__ == "__main__":
+     unittest.main()

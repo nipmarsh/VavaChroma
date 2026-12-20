@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The top menu's row labels: VAVA's exact strings in VAVA's languages (name in VAVA's resources after each). -->
+<resources>
+    <string name="top_image">Immagine</string>   <!-- str_menu_image -->
+    <string name="top_audio">Audio</string>   <!-- str_menu_audio -->
+    <string name="top_network">Rete</string>   <!-- str_menu_network -->
+    <string name="top_bluetooth">Bluetooth</string>   <!-- str_menu_bluetooth -->
+    <string name="top_personalization">Personalizzazione</string>   <!-- str_menu_personalization -->
+    <string name="top_general">Generale</string>   <!-- str_menu_general -->
+    <string name="top_about">Info</string>   <!-- str_menu_about -->
+</resources>

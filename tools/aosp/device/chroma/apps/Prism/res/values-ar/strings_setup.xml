@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="setup_language_title">اللغة</string>
+    <string name="setup_remote_title">توصيل جهاز التحكم عن بعد</string>
+    <string name="setup_remote_hint">اضغط مع الاستمرار على زري الرجوع والقائمة معًا لمدة 3 ثوانٍ.</string>
+    <string name="setup_remote_connected">تم توصيل جهاز التحكم عن بعد بنجاح!</string>
+    <string name="setup_ok">حسنًا</string>
+    <string name="setup_skip">تخطي</string>
+    <string name="setup_retry">إعادة المحاولة</string>
+    <string name="setup_next">التالي</string>
+    <string name="setup_network_title">توافق الشبكة</string>
+    <string name="setup_ethernet">إيثرنت</string>
+    <string name="setup_not_connected">غير موصَّل</string>
+    <string name="setup_ip_settings">إعدادات IP</string>
+    <string name="setup_dhcp">DHCP</string>
+    <string name="setup_static">ثابت</string>
+    <string name="setup_picture_title">ضبط الشاشة</string>
+    <string name="setup_picture_hint">تحقق من وضوح مركز الصورة وزواياها</string>
+    <string name="setup_complete">إنهاء</string>
+    <string name="setup_alexa_title">تسجيل الدخول إلى Alexa</string>
+    <string name="setup_sign_in">تسجيل الدخول</string>
+    <string name="setup_not_now">ليس الآن</string>
+    <string name="setup_done_title">كل شيء جاهز</string>
+    <string name="setup_continue">متابعة</string>
+    <string name="setup_wifi_turn_on">تشغيل Wi-Fi</string>
+    <string name="setup_apps_title">الشاشة الرئيسية والتطبيقات</string>
+    <string name="setup_apps_hint">اختر الشاشة الرئيسية. يتم تنزيل Projectivy ومتجر Aptoide TV من مطوريهما أثناء إنهاء الإعداد.</string>
+</resources>

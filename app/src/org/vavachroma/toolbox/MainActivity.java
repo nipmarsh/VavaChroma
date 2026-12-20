@@ -80,14 +80,18 @@ public class MainActivity extends Activity {
                         "com.android.settings/.Settings$DevelopmentSettingsActivity",
                         "com.android.settings/.DevelopmentSettings",
                         "com.android.tv.settings/.system.development.DevelopmentActivity")));
+        rows.add(new Row("Back up to USB (do this before installing another system)",
+                () -> startActivity(new Intent(this, BackupActivity.class))));
         rows.add(new Row("3. Full Android settings (the ones VAVA hides)",
                 () -> open(new Intent(Settings.ACTION_SETTINGS),
                         "com.android.settings/.Settings", "com.android.tv.settings/.MainSettings")));
         rows.add(new Row("4. Device report (and save it to the USB stick)", () -> mode("report")));
         rows.add(new Row("5. Interesting activities (power, CEC, HDMI, debug, factory, VAVA…)", () -> mode("interesting")));
         rows.add(new Row("6. All launchable activities", () -> mode("activities")));
-        rows.add(new Row("7. Turn off with the HDMI source (CEC standby) + keep Custom brightness: start / check"
-                + " (also starts by itself when the projector boots)", this::startCecStandby));
+        if (CecStandby.needed()) {
+            rows.add(new Row("7. Turn off with the HDMI source (CEC standby) + keep Custom brightness: start / check"
+                    + " (also starts by itself when the projector boots)", this::startCecStandby));
+        }
         rows.add(new Row("", null));
         rows.add(new Row("State: " + adbState(), null));
         rows.add(new Row("Android " + Build.VERSION.RELEASE + " (API " + Build.VERSION.SDK_INT + ") · " + Build.MANUFACTURER

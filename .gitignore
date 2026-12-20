@@ -3,3 +3,30 @@ build/
 reports/
 backup/
 dist/
+# VAVA proprietary files (copied from each user's own projector by tools/aosp/extract-vava.sh): never publish
+tools/aosp/device/chroma/prebuilt/vava9/
+tools/aosp/device/chroma/prebuilt/app/
+tools/aosp/device/chroma/prebuilt/lib/*.so
+!tools/aosp/device/chroma/prebuilt/lib/libchroma_hidlp9.so
+tools/aosp/device/chroma/prebuilt/framework/*.jar
+# This computer's settings (paths, projector address)
+chroma.conf
+# Build data, images and logs (default CHROMA_DATA)
+work/
+tools/aosp/device/chroma/apps/ChromaToolbox/chroma-toolbox.apk
+# Signing keys and secrets, wherever they end up: never publish
+*.pk8
+*.keystore
+*.jks
+apex_payload.pem
+*.ovpn
+client.key
+
+# Agent work notes (scratch)
+.superpowers/
+
+# release files (zip, OTA images): uploaded to the GitHub release, never committed
+/dist-a13/
+
+# this computer's Claude Code settings
+.claude/

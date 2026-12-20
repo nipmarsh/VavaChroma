@@ -1,0 +1,68 @@
+setenv chroma_trail ${chroma_trail}P
+saveenv
+run chroma_s00
+run chroma_s01
+run chroma_s02
+run chroma_s03
+run chroma_s04
+run chroma_s05
+run chroma_s06
+run chroma_s07
+run chroma_s08
+run chroma_s09
+run chroma_s10
+run chroma_s11
+run chroma_s12
+run chroma_s13
+run chroma_s14
+run chroma_s15
+run chroma_s16
+run chroma_s17
+run chroma_s18
+run chroma_s19
+run chroma_s20
+run chroma_s21
+run chroma_s22
+run chroma_s23
+run chroma_s24
+run chroma_s25
+run chroma_s26
+run chroma_s27
+run chroma_s28
+run chroma_s29
+run chroma_s30
+run chroma_s31
+run chroma_s32
+run chroma_s33
+run chroma_s34
+run chroma_s35
+run chroma_s36
+run chroma_s37
+run chroma_s38
+run chroma_s39
+run chroma_s40
+run chroma_s41
+run chroma_s42
+run chroma_s43
+run chroma_s44
+run chroma_s45
+run chroma_s46
+run chroma_s47
+run chroma_s48
+run chroma_s49
+run chroma_s50
+run chroma_s51
+run chroma_s52
+run chroma_s53
+run chroma_s54
+run chroma_s55
+run chroma_s56
+setenv chroma_trail ${chroma_trail}S${chroma_rs}
+setenv chroma_probe ${chroma_probe}r
+setenv chroma_probe_env u${upgrade_mode}-m${MstarUpgrade_complete}-o${OadUpgradeStatus}-s${upgrade_status}-i${UpgradeImage}
+setenv chroma_armed 0
+setenv upgrade_mode null
+setenv MstarUpgrade_complete 1
+setenv OadUpgradeStatus finish
+saveenv
+reset

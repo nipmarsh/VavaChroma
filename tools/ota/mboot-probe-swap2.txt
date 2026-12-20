@@ -1,0 +1,8 @@
+setenv chroma_trail ${chroma_trail}Q${chroma_cid}
+setenv chroma_probe ${chroma_probe}q
+setenv chroma_armed 0
+setenv upgrade_mode null
+setenv MstarUpgrade_complete 1
+setenv OadUpgradeStatus finish
+saveenv
+reset

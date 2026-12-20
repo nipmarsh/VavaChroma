@@ -1,0 +1,14 @@
+# VAVA's fan/thermal service: binder name "SmcService", registered by com.smc.common (domain system_app).
+# Without a label of its own the name falls under default_android_service, which apps may not look up:
+# our settings app (platform key, domain platform_app) got
+#   avc: denied { find } for name=SmcService scontext=platform_app tcontext=default_android_service
+type smc_service, service_manager_type;
+
+# The relabel moves the registration off default_android_service too, so the registrant needs `add`.
+allow system_app smc_service:service_manager add;
+# The lookup: only platform_app, only this service.
+allow platform_app smc_service:service_manager find;
+# Not added on purpose: system_server_service / app_api_service (would make it visible to every app and to the
+# framework's service checks), any other domain, default_android_service rules. Binder calls platform_app ->
+# system_app need no rule (AOSP 13 general knowledge, not checked in a tree: app.te gives appdomain
+# binder_call to binderservicedomain, and system_app is one); the first soak/device run shows any denial.

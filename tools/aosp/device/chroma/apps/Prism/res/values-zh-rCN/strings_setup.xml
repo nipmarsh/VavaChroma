@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="setup_language_title">语言</string>
+    <string name="setup_remote_title">连接遥控器</string>
+    <string name="setup_remote_hint">同时按住返回键和菜单键 3 秒钟。</string>
+    <string name="setup_remote_connected">成功连接遥控器！</string>
+    <string name="setup_ok">确定</string>
+    <string name="setup_skip">跳过</string>
+    <string name="setup_retry">重试</string>
+    <string name="setup_next">下一步</string>
+    <string name="setup_network_title">网络匹配</string>
+    <string name="setup_ethernet">以太网</string>
+    <string name="setup_not_connected">未连接</string>
+    <string name="setup_ip_settings">IP设置</string>
+    <string name="setup_dhcp">DHCP</string>
+    <string name="setup_static">静态</string>
+    <string name="setup_picture_title">画面调整</string>
+    <string name="setup_picture_hint">请确认画面的中心和边角是否清晰。</string>
+    <string name="setup_complete">完成</string>
+    <string name="setup_alexa_title">登录 Alexa</string>
+    <string name="setup_sign_in">登录</string>
+    <string name="setup_not_now">暂不</string>
+    <string name="setup_done_title">一切就绪</string>
+    <string name="setup_continue">继续</string>
+    <string name="setup_wifi_turn_on">开启无线网络</string>
+    <string name="setup_apps_title">主屏幕和应用</string>
+    <string name="setup_apps_hint">选择主屏幕。在您完成设置的同时，Projectivy 和 Aptoide TV 商店会从其开发者处下载。</string>
+</resources>

@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Settings > Toolbox (spec docs/superpowers/specs/2026-12-17-prism-toolbox-design.md, section 4). Cancel reuses about_cancel. -->
+<resources>
+    <string name="top_toolbox">Toolbox</string>
+    <string name="tb_title">Toolbox</string>
+    <string name="tb_row_developer">Developer options</string>
+    <string name="tb_row_netadb">Network debugging</string>
+    <string name="tb_desc_developer">Android\'s options for app developers.</string>
+    <string name="tb_desc_netadb">Lets a computer on your network connect to this projector with ADB. Turns off at every restart.</string>
+    <string name="tb_desc_netadb_test">Test build: always on.</string>
+    <string name="tb_on">On</string>
+    <string name="tb_off">Off</string>
+    <string name="tb_on_address" formatted="true">On · %1$s</string>
+    <string name="tb_turn_on">Turn on</string>
+    <string name="tb_developer_confirm">Turn on Android\'s developer options?</string>
+    <string name="tb_netadb_confirm">While it is on, any computer on your network can ask to control this projector. Turn on network debugging?</string>
+    <string name="tb_netadb_failed">Network debugging could not be turned on.</string>
+    <string name="tb_open_failed">This screen is not available.</string>
+    <string name="tb_row_address">IP address</string>
+    <string name="tb_desc_address">The projector\'s address on your network.</string>
+    <string name="tb_no_address">Not connected</string>
+</resources>

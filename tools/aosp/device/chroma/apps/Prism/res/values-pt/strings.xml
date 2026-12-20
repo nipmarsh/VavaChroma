@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- VAVA's exact strings for this language (GFSettings values-pt-rPT). The status page texts are ours and stay English here. -->
+<resources>
+    <string name="app_name">Prism</string>
+    <string name="light">Definições de fonte de luz</string>
+    <string name="projection_mode0">Projeção frontal do ambiente de trabalho</string>
+    <string name="projection_mode1">Projeção posterior do ambiente de trabalho</string>
+    <string name="projection_mode2">Projeção frontal de elevação</string>
+    <string name="projection_mode3">Projeção posterior de elevação</string>
+    <string name="focus_line">Pressione o botão para a esquerda/direita para ajustar e tornar a imagem mais nítida</string>
+    <!-- Prism's own translation (no VAVA text for this language): status screen, projection -->
+    <string name="status">Estado</string>
+    <string name="not_available">Serviço do projetor indisponível</string>
+    <string name="row_service">Serviço</string>
+    <string name="row_service_ok">ligado</string>
+    <string name="row_fans">Velocidade das ventoinhas</string>
+    <string name="row_projection">Modo de projeção</string>
+    <string name="row_keystone">Distorção</string>
+    <string name="row_keystone_middle">Distorção, centro (X, Y)</string>
+    <string name="row_temps">Temperaturas (°C)</string>
+    <string name="row_temps_age">Última leitura de temperatura</string>
+    <string name="row_heat">Alterações da luz</string>
+    <string name="unreadable">ilegível</string>
+    <string name="seconds_ago">há %1$d s</string>
+    <string name="heat_open">permitido</string>
+    <string name="heat_temperature">bloqueado: temperatura no nível de alerta de calor, ou ainda sem 3 leituras frias</string>
+    <string name="heat_stale">bloqueado: sem leitura de temperatura recente</string>
+    <string name="heat_signal">bloqueado: alerta de calor apresentado</string>
+    <string name="projection_failed">Não foi possível definir</string>
+    <string name="files_no_app">Nenhuma aplicação pode abrir este ficheiro</string>
+</resources>

@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Task 9: the light screens. Prism's own translation (no VAVA text for this language), in this language's terms of the Image menu -->
+<resources>
+    <string name="light_mode">光源模式</string>
+    <string name="light_brightness">光源亮度</string>
+    <string name="light_mode0">高亮</string>
+    <string name="light_mode1">標準</string>
+    <string name="light_mode2">自訂</string>
+    <string name="light_slider">亮度</string>
+    <string name="desc_light_brightness">調整螢幕亮度</string>
+    <string name="light_info">光源模式調整</string>
+    <string name="light_info_bright">-高亮：適用於明亮環境，最高亮度</string>
+    <string name="light_info_standard">-標準：適用於中等亮度環境，中等亮度</string>
+    <string name="light_info_custom">-自訂：設定您的偏好</string>
+    <string name="light_refused">已鎖定（過熱）</string>
+</resources>

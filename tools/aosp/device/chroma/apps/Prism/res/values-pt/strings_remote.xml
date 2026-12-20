@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="remote_overlay_title">Ligar o controlo remoto</string>
+    <string name="remote_overlay_tip_1">Pressione o「 」</string>
+    <string name="remote_overlay_tip_2">botão e o!</string>
+    <string name="remote_overlay_tip_3">durante 3 segundos para realizar o emparelhamento Bluetooth. Após o emparelhamento, a TV a laser pode ser controlada em qualquer direção, e a experiência será melhor.</string>
+    <string name="remote_overlay_success">Controlo remoto ligado com êxito!</string>
+    <string name="remote_overlay_ok">Certo</string>
+    <string name="remote_overlay_retry">Tentar novamente</string>
+    <string name="remote_overlay_cancel">Cancelar</string>
+    <string name="remote_overlay_failed">Falha no emparelhamento de controlo remoto</string>
+    <string name="remote_paired_start">Dispositivo</string>
+    <string name="remote_paired_pairing">a emparelhar automaticamente.</string>
+    <string name="remote_paired_bonded">associado.</string>
+    <string name="remote_paired_end">emparelhado.</string>
+    <string name="remote_paired_failed">o emparelhamento automático falhou.</string>
+</resources>

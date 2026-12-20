@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="bt_title">Bluetooth</string>  <!-- str_menu_bluetooth -->
+    <string name="bt_switch">Bluetooth OFF/ON</string>  <!-- str_menu_bluetooth_switch -->
+    <string name="bt_mode">Bluetooth接続モード</string>  <!-- str_menu_bluetooth_connection_mode -->
+    <string name="bt_devices">デバイス管理</string>  <!-- str_menu_device_manager -->
+    <string name="bt_desc_mode">Bluetooth動作モードを設定する</string>  <!-- str_des_bluetooth_connection_mode -->
+    <string name="bt_desc_devices">付近のBluetoothデバイスを管理する</string>  <!-- str_des_device_manager -->
+    <string name="bt_mode_phone">スマートフォンから本機へ</string>  <!-- str_bt_mode_phone -->
+    <string name="bt_mode_stereo">本機から他のBTスピーカーへ</string>  <!-- str_bt_mode_stereo -->
+    <string name="bt_my_devices">マイデバイス</string>  <!-- str_device_my -->
+    <string name="bt_other_devices">その他のデバイス</string>  <!-- str_device_other -->
+    <string name="bt_state_connected">接続済</string>  <!-- connected -->
+    <string name="bt_state_disconnected">接続を切断済</string>  <!-- disconnect -->
+    <string name="bt_state_connecting">接続中</string>  <!-- connecting -->
+    <string name="bt_is_connected">接続されています</string>  <!-- str_bt_is_connected -->
+    <string name="bt_connect_device">デバイスを接続する</string>  <!-- str_connect_device -->
+    <string name="bt_cancel_pair">ペアリングをキャンセルする</string>  <!-- str_cancel_pair -->
+    <string name="bt_disconnect">断开连接</string>  <!-- str_disconnected -->
+    <string name="bt_pairing_title" formatted="false">%s ペアリングコード</string>  <!-- str_bt_pairing_title -->
+    <string name="bt_pairing_tip">確定するか、デバイスのペアリングコードを入力してください</string>  <!-- str_bt_pairing_tip -->
+    <string name="bt_pairing_input_tip">ペアリングコードを入力してください</string>  <!-- str_bt_pairing_need_input_tip -->
+    <string name="bt_confirm">確定</string>  <!-- str_confirm -->
+    <string name="bt_cancel">キャンセル</string>  <!-- str_cancel -->
+    <string name="bt_toast_pairing">ペアリング中…</string>  <!-- accessory_state_pairing -->
+    <string name="bt_toast_connecting">接続中…</string>  <!-- accessory_state_connecting -->
+    <string name="bt_toast_error">ペアリングできませんでした</string>  <!-- accessory_state_error -->
+    <!-- Prism's own translation (no VAVA text for this language) -->
+    <string name="bt_no_device">Bluetoothデバイスがありません</string>
+</resources>

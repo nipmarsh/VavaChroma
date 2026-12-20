@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Keystone screen: the centre mark (194x194 of 1920x1080 at 863,361), our own drawing of VAVA's look: a faint dark
+     ring and a thin dark cross (the keystone screen is white). -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="194dp" android:height="194dp"
+    android:viewportWidth="194" android:viewportHeight="194">
+    <path android:strokeColor="#330A0A0D" android:strokeWidth="7"
+        android:pathData="M3.5,97 a93.5,93.5 0 1,0 187,0 a93.5,93.5 0 1,0 -187,0 Z" />
+    <path android:fillColor="#FF2C2C2E" android:pathData="M66.5,94.25 H125.5 V97.75 H66.5 Z" />
+    <path android:fillColor="#FF2C2C2E" android:pathData="M93.5,66.5 H96.5 V125.5 H93.5 Z" />
+</vector>

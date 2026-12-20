@@ -1,0 +1,917 @@
+diff --git a/cmds/bootanimation/BootAnimation.cpp b/cmds/bootanimation/BootAnimation.cpp
+index 53a84bd1b21e28975fd5b0e0a8aeb1891c2bd5fe..acce409da278983201f304758514f787dbc860a4 100644
+--- a/cmds/bootanimation/BootAnimation.cpp
++++ b/cmds/bootanimation/BootAnimation.cpp
+@@ -1593,6 +1593,13 @@ bool BootAnimation::playAnimation(const Animation& animation) {
+                 if (r > 0) {
+                     glBindTexture(GL_TEXTURE_2D, frame.tid);
+                 } else {
++                    // A part played once never shows a frame again, but its textures were only
++                    // freed at exit: a long full-HD part (VAVA's: 232 frames, ~8 MB each) used up
++                    // all memory and froze the device. Free the previous frame's texture now.
++                    if (part.count == 1 && j > 0 && part.frames[j - 1].tid) {
++                        glDeleteTextures(1, &part.frames[j - 1].tid);
++                        part.frames[j - 1].tid = 0;
++                    }
+                     glGenTextures(1, &frame.tid);
+                     glBindTexture(GL_TEXTURE_2D, frame.tid);
+                     int w, h;
+diff --git a/core/java/com/android/internal/os/RuntimeInit.java b/core/java/com/android/internal/os/RuntimeInit.java
+index 44c7f5406713ebe9ff7240680b731e77675bbf70..20b9bf7dd6abd91120648748d95fd3ff64090e50 100644
+--- a/core/java/com/android/internal/os/RuntimeInit.java
++++ b/core/java/com/android/internal/os/RuntimeInit.java
+@@ -108,6 +108,17 @@ public class RuntimeInit {
+             } else {
+                 logUncaught(t.getName(), ActivityThread.currentProcessName(), Process.myPid(), e);
+             }
++            // Chroma: VAVA's store swallows its own crashes: the main thread is gone but the process stays, and the
++            // next opening freezes the screen for about a minute (ANR). End it, after its handler had its time.
++            if ("cn.zeasn.sunvalley.mtk9669.vstoresubclient".equals(ActivityThread.currentProcessName())
++                    && t == android.os.Looper.getMainLooper().getThread()) {
++                Thread end = new Thread(() -> {
++                    android.os.SystemClock.sleep(1000);
++                    Process.killProcess(Process.myPid());
++                }, "chroma-end-crashed");
++                end.setDaemon(true);
++                end.start();
++            }
+         }
+     }
+ 
+diff --git a/core/res/res/xml/audio_assets.xml b/core/res/res/xml/audio_assets.xml
+index 57789e14619a1de9c59c272a4630244c007ed671..24fbfb99c9b3b03827101bdf43acdee6183c5e81 100644
+--- a/core/res/res/xml/audio_assets.xml
++++ b/core/res/res/xml/audio_assets.xml
+@@ -21,16 +21,18 @@
+      Modify this file to override default sound assets.
+ -->
+ 
++<!-- chroma: VAVA's Android 9 TV sounds. Android 13's short tick is lost while the projector's
++     speaker output fades in, so key tones were silent. -->
+ <audio_assets version="1.0">
+-    <asset id="FX_KEY_CLICK" file="Effect_Tick.ogg"/>
+-    <asset id="FX_FOCUS_NAVIGATION_UP" file="Effect_Tick.ogg"/>
+-    <asset id="FX_FOCUS_NAVIGATION_DOWN" file="Effect_Tick.ogg"/>
+-    <asset id="FX_FOCUS_NAVIGATION_LEFT" file="Effect_Tick.ogg"/>
+-    <asset id="FX_FOCUS_NAVIGATION_RIGHT" file="Effect_Tick.ogg"/>
++    <asset id="FX_KEY_CLICK" file="android_TV_select.ogg"/>
++    <asset id="FX_FOCUS_NAVIGATION_UP" file="android_TV_scroll_up.ogg"/>
++    <asset id="FX_FOCUS_NAVIGATION_DOWN" file="android_TV_scroll_down.ogg"/>
++    <asset id="FX_FOCUS_NAVIGATION_LEFT" file="android_TV_scroll_left.ogg"/>
++    <asset id="FX_FOCUS_NAVIGATION_RIGHT" file="android_TV_scroll_right.ogg"/>
+     <asset id="FX_KEYPRESS_STANDARD" file="KeypressStandard.ogg"/>
+     <asset id="FX_KEYPRESS_SPACEBAR" file="KeypressSpacebar.ogg"/>
+     <asset id="FX_KEYPRESS_DELETE" file="KeypressDelete.ogg"/>
+     <asset id="FX_KEYPRESS_RETURN" file="KeypressReturn.ogg"/>
+-    <asset id="FX_KEYPRESS_INVALID" file="KeypressInvalid.ogg"/>
++    <asset id="FX_KEYPRESS_INVALID" file="android_TV_error.ogg"/>
+     <asset id="FX_BACK" file="Effect_Tick.ogg"/>
+ </audio_assets>
+diff --git a/services/core/java/com/android/server/BatteryService.java b/services/core/java/com/android/server/BatteryService.java
+index e282679d86953ae3f6aff9ad0510ff7ab516013e..bdc81341b180667fc636df3b36d918e2a912b4f7 100644
+--- a/services/core/java/com/android/server/BatteryService.java
++++ b/services/core/java/com/android/server/BatteryService.java
+@@ -432,6 +432,9 @@ public final class BatteryService extends SystemService {
+         synchronized (mLock) {
+             if (!mUpdatesStopped) {
+                 mHealthInfo = info;
++                // chroma: the projector has no battery, but VAVA's battery service always reports a
++                // full one (charging, 100 %), so launchers showed a battery gauge. Report none.
++                mHealthInfo.batteryPresent = false;
+                 // Process the new values.
+                 processValuesLocked(false);
+                 mLock.notifyAll(); // for any waiters on new info
+diff --git a/services/core/java/com/android/server/am/ActivityManagerService.java b/services/core/java/com/android/server/am/ActivityManagerService.java
+index ba0aaa1b7d8ca288738975f698fb1c25e3767396..734affdc109a33b9568306b9e7a74c735012d042 100644
+--- a/services/core/java/com/android/server/am/ActivityManagerService.java
++++ b/services/core/java/com/android/server/am/ActivityManagerService.java
+@@ -4843,6 +4843,15 @@ public class ActivityManagerService extends IActivityManager.Stub
+                 notifyPackageUse(instr.mClass.getPackageName(),
+                                  PackageManager.NOTIFY_PACKAGE_USE_INSTRUMENTATION);
+             }
++            // Chroma: a process record made before the global config was ready keeps an
++            // empty config; the app then dies in LocaleList.setDefault (com.smc.common).
++            final WindowProcessController chromaWpc = app.getWindowProcessController();
++            if (chromaWpc.getConfiguration().getLocales().isEmpty()) {
++                synchronized (mActivityTaskManager.getGlobalLock()) {
++                    chromaWpc.onConfigurationChanged(
++                            mContext.getResources().getConfiguration());
++                }
++            }
+             ProtoLog.v(WM_DEBUG_CONFIGURATION, "Binding proc %s with config %s",
+                     processName, app.getWindowProcessController().getConfiguration());
+             ApplicationInfo appInfo = instr != null ? instr.mTargetInfo : app.info;
+diff --git a/services/core/java/com/android/server/hdmi/HdmiCecController.java b/services/core/java/com/android/server/hdmi/HdmiCecController.java
+index 1a568c30c899795532296236a3d251096d8645a0..6ea1bd76416dcc5631bc5d0456011820988eb7fb 100644
+--- a/services/core/java/com/android/server/hdmi/HdmiCecController.java
++++ b/services/core/java/com/android/server/hdmi/HdmiCecController.java
+@@ -333,7 +333,7 @@ final class HdmiCecController {
+      */
+     @ServiceThreadOnly
+     int getPhysicalAddress() {
+-        assertRunOnServiceThread();
++        // chroma: also called from binder threads (TvInputInfo.Builder via HdmiControlManager); the native read is safe
+         return mNativeWrapperImpl.nativeGetPhysicalAddress();
+     }
+ 
+diff --git a/services/core/java/com/android/server/hdmi/HdmiCecLocalDeviceTv.java b/services/core/java/com/android/server/hdmi/HdmiCecLocalDeviceTv.java
+index 9bce471fd0cb6c9549b6e9f943c8db72fea836b0..d1d40ee4af396aed3336bcf4d586cd520e24cfc1 100644
+--- a/services/core/java/com/android/server/hdmi/HdmiCecLocalDeviceTv.java
++++ b/services/core/java/com/android/server/hdmi/HdmiCecLocalDeviceTv.java
+@@ -430,6 +430,7 @@ final class HdmiCecLocalDeviceTv extends HdmiCecLocalDevice {
+     @Constants.HandleMessageResult
+     protected int handleActiveSource(HdmiCecMessage message) {
+         assertRunOnServiceThread();
++        chromaSourceAwake();
+         int logicalAddress = message.getSource();
+         int physicalAddress = HdmiUtils.twoBytesToInt(message.getParams());
+         HdmiDeviceInfo info = mService.getHdmiCecNetwork().getCecDeviceInfo(logicalAddress);
+@@ -451,6 +452,76 @@ final class HdmiCecLocalDeviceTv extends HdmiCecLocalDevice {
+         return Constants.HANDLED;
+     }
+ 
++    /**
++     * Chroma: a source going to standby never turns the projector off by itself (a full power-off here, after which
++     * only the remote or a voice command starts it). If that source is the picture on screen, Prism shows a 60 s
++     * warning first and turns off after it; a source nobody watches is ignored. If the warning cannot start, the
++     * projector stays on.
++     */
++    @Override
++    @ServiceThreadOnly
++    @Constants.HandleMessageResult
++    protected int handleStandby(HdmiCecMessage message) {
++        assertRunOnServiceThread();
++        final int source = message.getSource();
++        if (!chromaOnScreen(source)) {
++            Slog.i(TAG, "chroma: standby from source " + source + " ignored, its input is not on screen");
++            return Constants.HANDLED;
++        }
++        Slog.i(TAG, "chroma: standby from source " + source + ", the input on screen: warning first");
++        try {
++            mService.getContext().startForegroundServiceAsUser(new android.content.Intent().setClassName(
++                    "org.prism.projector", "org.prism.projector.SourceStandbyService"),
++                    android.os.UserHandle.SYSTEM);
++            // Any key now only keeps the projector on (volume and the VAVA keys never reach a window).
++            com.android.server.policy.PhoneWindowManager.sChromaSourceWarningUntil =
++                    android.os.SystemClock.uptimeMillis() + 62000;
++        } catch (RuntimeException e) {
++            Slog.w(TAG, "chroma: the warning did not start, staying on", e);
++        }
++        return Constants.HANDLED;
++    }
++
++    /** Chroma: a source woke up: Prism's warning, if there is one, goes away. */
++    private void chromaSourceAwake() {
++        com.android.server.policy.PhoneWindowManager.sChromaSourceWarningUntil = 0;
++        try {
++            mService.getContext().sendBroadcastAsUser(
++                    new android.content.Intent("org.prism.projector.action.SOURCE_AWAKE")
++                            .setPackage("org.prism.projector"), android.os.UserHandle.SYSTEM);
++        } catch (RuntimeException e) {
++            Slog.w(TAG, "chroma: source awake not sent", e);
++        }
++    }
++
++    /**
++     * True if the TV app is visible (also under a Prism panel) on the HDMI port of this source. general_last_channel
++     * is the input VAVA's TV app shows, 0 on Home: 5, 6, 7 are the HDMI ports 1, 2, 3.
++     */
++    private boolean chromaOnScreen(int source) {
++        final HdmiDeviceInfo info = mService.getHdmiCecNetwork().getCecDeviceInfo(source);
++        if (info == null) {
++            return false;
++        }
++        try {
++            final int input = android.provider.Settings.Global.getInt(
++                    mService.getContext().getContentResolver(), "general_last_channel", 0);
++            if (input < 5 || input - 4 != mService.pathToPortId(info.getPhysicalAddress())) {
++                return false;
++            }
++            for (android.app.ActivityManager.RunningTaskInfo t
++                    : android.app.ActivityTaskManager.getInstance().getTasks(5)) {
++                if (t.isVisible && t.baseActivity != null
++                        && "com.mediatek.wwtv.tvcenter".equals(t.baseActivity.getPackageName())) {
++                    return true;
++                }
++            }
++        } catch (RuntimeException e) {
++            Slog.w(TAG, "chroma: cannot tell which input is on screen", e);
++        }
++        return false;
++    }
++
+     @Override
+     @ServiceThreadOnly
+     @Constants.HandleMessageResult
+@@ -653,6 +724,7 @@ final class HdmiCecLocalDeviceTv extends HdmiCecLocalDevice {
+     @Constants.HandleMessageResult
+     protected int handleTextViewOn(HdmiCecMessage message) {
+         assertRunOnServiceThread();
++        chromaSourceAwake();
+ 
+         // Note that if the device is in sleep mode, the <Text View On> (and <Image View On>)
+         // command won't be handled here in most cases. A dedicated microcontroller should be in
+diff --git a/services/core/java/com/android/server/pm/ComputerEngine.java b/services/core/java/com/android/server/pm/ComputerEngine.java
+index 46b7460dff1b42f60f04e803c877e12715e729b6..25342832cadfc2c2463a007b78fff94ed33dc1a7 100644
+--- a/services/core/java/com/android/server/pm/ComputerEngine.java
++++ b/services/core/java/com/android/server/pm/ComputerEngine.java
+@@ -594,11 +594,73 @@ public class ComputerEngine implements Computer {
+                     list, false, originalIntent, resolvedType, filterCallingUid);
+         }
+ 
++        if (chromaIsLauncherQuery(intent, filterCallingUid)) {
++            list = chromaHideVavaInternalApps(list);
++        }
+         return skipPostResolution ? list : applyPostResolutionFilter(
+                 list, instantAppPkgName, allowDynamicSplits, filterCallingUid,
+                 resolveForStart, userId, intent);
+     }
+ 
++    // chroma: VAVA's Android 9 launcher never showed these packages in its app list: system parts,
++    // VAVA and MediaTek tools, and apps it reached through its own tiles. Keep them out of every
++    // launcher's app list (Projectivy, ...), the same way. Only a launcher's "list all launchable
++    // apps" query is filtered: opening these apps, and the system's own queries, are untouched.
++    private static final java.util.Set<String> CHROMA_HIDDEN_FROM_LAUNCHERS = new android.util.ArraySet<>(
++            new String[] {
++        "com.android.settings", "com.ecloud.eairplay", "com.ecloud.emedia", "com.xming.xmsettings",
++        "com.ecloud.eshare.server", "com.droidlogic.tvsource", "com.droidlogic.otaupgrade",
++        "com.droidlogic.appinstall", "com.droidlogic.mediacenter", "com.amlogic.mediacenter",
++        "cn.wps.moffice_i18n_TV", "com.appo.launcher6", "com.appo.whiteboard", "com.android.dialer",
++        "com.android.messaging", "com.android.cts.priv.ctsshim", "com.appo.loghelper",
++        "com.android.providers.calendar", "com.android.tv.settings", "com.android.providers.media",
++        "com.mediatek.AIPQDisplay", "com.android.documentsui", "com.android.externalstorage",
++        "com.android.htmlviewer", "com.android.companiondevicemanager", "com.android.quicksearchbox",
++        "com.airoha.ble.hid", "com.android.providers.downloads", "com.android.providers.tv",
++        "com.mediatek.tvinput", "com.mediatek.wwtv.setupwizard", "com.android.browser",
++        "com.android.soundrecorder", "com.appo.engineering",
++        "com.android.inputmethod.pinyin", "com.android.defcontainer", "com.android.pacprocessor",
++        "com.smc.android.projectorsettings", "com.android.certinstaller",
++        "com.mediatek.androidbox", "com.android.camera2", "com.smc.factorytest", "com.android.launcher3",
++        "com.android.backupconfirm", "com.android.provision", "com.android.statementservice",
++        "com.airoha.android.bluetoothlegatt", "com.android.settings.intelligence",
++        "com.mediatek.bootvideo", "mediatek.factorymenu.ui",
++        "com.android.providers.settings", "com.android.sharedstoragebackup",
++        "com.android.printspooler", "com.android.dreams.basic", "com.mediatek.autopair",
++        "com.android.webview", "com.android.se", "com.mstar.android.tv.disclaimercustomization",
++        "com.android.inputdevices", "fusion.android.tv.demo", "com.smc.common", "android.ext.shared",
++        "com.android.keychain", "com.google.android.boot.appsplashscreen",
++        "com.mediatek.hotkey.dispatcher", "android.ext.services", "com.android.packageinstaller",
++        "com.android.proxyhandler", "com.mtk.bluetooth.dualmode", "com.mediatek.wwtv.tvcenter",
++        "com.smc.gf.bootwizard", "com.smc.gf.powermenu",
++        "com.mediatek.TimeMeasurementAgent", "com.mediatek.tvinputservice.arbitratorservice",
++        "com.google.android.leanbacklauncher.partnercustomizer", "com.android.cts.ctsshim",
++        "com.mediatek.network", "com.android.vpndialogs", "com.android.shell",
++        "com.android.wallpaperbackup", "com.android.providers.userdictionary",
++        "com.android.location.fused", "com.android.systemui", "com.smc.gf.setting",
++        "com.android.traceur", "com.android.bluetooth", "com.android.wallpaperpicker",
++        "com.android.providers.contacts", "com.android.captiveportallogin", "com.mtk.bluetooth",
++    });
++
++    private static boolean chromaIsLauncherQuery(Intent intent, int callingUid) {
++        if (UserHandle.getAppId(callingUid) == android.os.Process.SYSTEM_UID) return false;
++        if (intent.getComponent() != null || intent.getPackage() != null) return false;
++        if (!Intent.ACTION_MAIN.equals(intent.getAction())) return false;
++        return intent.hasCategory(Intent.CATEGORY_LAUNCHER)
++                || intent.hasCategory(Intent.CATEGORY_LEANBACK_LAUNCHER);
++    }
++
++    private static List<ResolveInfo> chromaHideVavaInternalApps(List<ResolveInfo> list) {
++        List<ResolveInfo> kept = new ArrayList<>(list.size());
++        for (ResolveInfo ri : list) {
++            if (ri.activityInfo == null
++                    || !CHROMA_HIDDEN_FROM_LAUNCHERS.contains(ri.activityInfo.packageName)) {
++                kept.add(ri);
++            }
++        }
++        return kept;
++    }
++
+     @NonNull
+     @Override
+     public final List<ResolveInfo> queryIntentActivitiesInternal(Intent intent, String resolvedType,
+diff --git a/services/core/java/com/android/server/policy/PhoneWindowManager.java b/services/core/java/com/android/server/policy/PhoneWindowManager.java
+index 6e54217822617576f81c5cdcb71de014c21b2a51..7263f8acb6e4c0d0748880cd4cfd7c14e4d4024f 100644
+--- a/services/core/java/com/android/server/policy/PhoneWindowManager.java
++++ b/services/core/java/com/android/server/policy/PhoneWindowManager.java
+@@ -1859,7 +1859,14 @@ public class PhoneWindowManager implements WindowManagerPolicy {
+             switch (mDoubleTapOnHomeBehavior) {
+                 case DOUBLE_TAP_HOME_RECENT_SYSTEM_UI:
+                     mHomeConsumed = true;
+-                    toggleRecentApps();
++                    // chroma: Android 13's TV system UI has no recent apps screen; Prism's does.
++                    try {
++                        startActivityAsUser(new Intent("org.prism.projector.RECENTS")
++                                .setPackage("org.prism.projector")
++                                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK), UserHandle.CURRENT);
++                    } catch (RuntimeException e) {
++                        Slog.w(TAG, "chroma: no recent apps screen", e);
++                    }
+                     break;
+                 case DOUBLE_TAP_HOME_PIP_MENU:
+                     mHomeConsumed = true;
+@@ -2478,6 +2485,8 @@ public class PhoneWindowManager implements WindowManagerPolicy {
+                 mDoubleTapOnHomeBehavior > DOUBLE_TAP_HOME_PIP_MENU) {
+             mDoubleTapOnHomeBehavior = DOUBLE_TAP_HOME_NOTHING;
+         }
++        // chroma: Android 9 (VAVA) opened the recent apps screen on a Home double press.
++        mDoubleTapOnHomeBehavior = DOUBLE_TAP_HOME_RECENT_SYSTEM_UI;
+ 
+         mShortPressOnWindowBehavior = SHORT_PRESS_WINDOW_NOTHING;
+         if (mPackageManager.hasSystemFeature(FEATURE_PICTURE_IN_PICTURE)) {
+@@ -3461,6 +3470,262 @@ public class PhoneWindowManager implements WindowManagerPolicy {
+                 Settings.Global.DEVICE_DEMO_MODE, 0) == 1;
+     }
+ 
++    private final java.util.concurrent.atomic.AtomicBoolean mChromaPowerOffStarted =
++            new java.util.concurrent.atomic.AtomicBoolean();
++    // The key that turned the picture back on after Turn Off Screen: its repeats and its key-up are
++    // consumed too (input reader thread only), so a POWER never confirms the menu and an OK never
++    // clicks the still-focused tile again.
++    private int mChromaWakeKey = KeyEvent.KEYCODE_UNKNOWN;
++    /** Chroma: until then (uptime) Prism warns that the HDMI source on screen went to sleep. */
++    public static volatile long sChromaSourceWarningUntil;
++    private long mChromaMenuOpenedAt;
++
++    /**
++     * Chroma: power key opens Prism's power menu (org.prism.projector/.PowerMenuActivity), VAVA's power
++     * menu drawn by us; when Prism's cannot start, VAVA's own (com.smc.gf.powermenu), as Android 9's
++     * powerPress did; when neither starts, the VAVA power-off at once. The menus' Turn Off starts
++     * ProjectorSettings' ShutDownService (Prism through the power op below).
++     */
++    private void chromaPowerKey() {
++        // As on VAVA's Android 9: a second press while the menu is shown (it sets power_state to
++        // 1 while open) confirms the power-off. Only when the menu really is the top activity: a
++        // menu killed or crashed while open leaves power_state at 1, and that press must open the
++        // menu again, not power off. Not within 0.8 s of opening it, so one press that the remote
++        // happens to send twice cannot open and confirm at once (that second press is ignored).
++        final boolean chromaMenuOnTop = chromaPowerMenuOnTop();
++        final int chromaPowerState =
++                Settings.Global.getInt(mContext.getContentResolver(), "power_state", 0);
++        if (chromaPowerState != 0 && chromaMenuOnTop) {
++            if (SystemClock.uptimeMillis() - mChromaMenuOpenedAt > 800) {
++                Settings.Global.putInt(mContext.getContentResolver(), "power_state", 0);
++                chromaPowerOff("power key confirmed in the menu");
++            }
++            return;
++        }
++        if (chromaPowerState != 0) {
++            Slog.w(TAG, "chroma: power_state=" + chromaPowerState
++                    + " but no power menu on top, resetting it");
++            Settings.Global.putInt(mContext.getContentResolver(), "power_state", 0);
++        }
++        mChromaMenuOpenedAt = SystemClock.uptimeMillis();
++        try {
++            Slog.i(TAG, "chroma: power key, opening Prism power menu");
++            mContext.startActivityAsUser(new Intent(Intent.ACTION_MAIN)
++                    .setClassName("org.prism.projector", "org.prism.projector.PowerMenuActivity")
++                    .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK), UserHandle.CURRENT);
++            return;
++        } catch (RuntimeException e) {
++            Slog.w(TAG, "chroma: no Prism power menu, trying VAVA's", e);
++        }
++        try {
++            mContext.startActivityAsUser(new Intent(Intent.ACTION_MAIN)
++                    .setClassName("com.smc.gf.powermenu", "com.smc.gf.powermenu.MainActivity")
++                    .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK), UserHandle.CURRENT);
++        } catch (RuntimeException e) {
++            Slog.w(TAG, "chroma: no power menu, powering off", e);
++            chromaPowerOff("power key, no power menu");
++        }
++    }
++
++    /** Chroma: true if the top activity is a power menu (Prism's, or VAVA's fallback). */
++    private boolean chromaPowerMenuOnTop() {
++        try {
++            final java.util.List<ActivityManager.RunningTaskInfo> tasks =
++                    ActivityTaskManager.getInstance().getTasks(1);
++            final ComponentName top = tasks.isEmpty() ? null : tasks.get(0).topActivity;
++            return top != null && (CHROMA_PRISM_POWER_MENU.equals(top)
++                    || CHROMA_VAVA_POWER_MENU.equals(top));
++        } catch (RuntimeException e) {
++            Slog.w(TAG, "chroma: cannot read the top task", e);
++            return false;
++        }
++    }
++
++    private static final ComponentName CHROMA_PRISM_POWER_MENU = new ComponentName(
++            "org.prism.projector", "org.prism.projector.PowerMenuActivity");
++    private static final ComponentName CHROMA_VAVA_POWER_MENU = new ComponentName(
++            "com.smc.gf.powermenu", "com.smc.gf.powermenu.MainActivity");
++    /** Chroma: Prism's settings menu (remote settings key) and the action that closes it. */
++    private static final ComponentName CHROMA_PRISM_SETTINGS = new ComponentName(
++            "org.prism.projector", "org.prism.projector.MainActivity");
++    private static final String CHROMA_PRISM_CLOSE_SETTINGS =
++            "org.prism.projector.action.CLOSE_SETTINGS";
++
++    /**
++     * Chroma: the power op Prism sends (PowerCalls: org.prism.projector.action.POWER, extra op).
++     * Only holders of org.prism.projector.permission.POWER_OP (signature: platform-signed apps)
++     * reach it. "off" is the VAVA power-off; "screen_off" is VAVA's display-off mode (any key turns
++     * the image back on, see interceptKeyBeforeQueueing). Android 13 gives a registered receiver no
++     * sender uid: the "claimed uid" logged is the one the sender puts in its extra, not a proof.
++     */
++    private final BroadcastReceiver mChromaPowerOpReceiver = new BroadcastReceiver() {
++        @Override
++        public void onReceive(Context context, Intent intent) {
++            final String op = intent.getStringExtra("op");
++            Slog.i(TAG, "chroma: power op=" + op + " from claimed uid "
++                    + intent.getIntExtra("uid", -1));
++            if ("off".equals(op)) {
++                chromaPowerOff("power op=off");
++            } else if ("screen_off".equals(op)) {
++                mContext.sendBroadcast(new Intent("com.smc.common.service.DISPLAY_ON_OFF")
++                        .putExtra("state", 1));
++                SystemProperties.set("com.smc.common.service.DISPLAY_ON_OFF", "1");
++            } else {
++                Slog.w(TAG, "chroma: power op " + op + " ignored");
++            }
++        }
++    };
++
++    /**
++     * Chroma: VAVA's power-off, with a plain shutdown if its service fails. Called from the input
++     * reader thread (power key) and mHandler (power op): only the first call does anything.
++     */
++    private void chromaPowerOff(String why) {
++        if (!mChromaPowerOffStarted.compareAndSet(false, true)) {
++            Slog.i(TAG, "chroma: power-off already started, ignoring " + why);
++            return;
++        }
++        Slog.i(TAG, "chroma: " + why + ", starting VAVA ShutDownService");
++        try {
++            mContext.startServiceAsUser(new Intent().setClassName(
++                    "com.smc.android.projectorsettings",
++                    "com.smc.android.projectorsettings.ShutDownService"), UserHandle.SYSTEM);
++        } catch (RuntimeException e) {
++            Slog.w(TAG, "chroma: cannot start ShutDownService", e);
++        }
++        mHandler.postDelayed(() -> {
++            Slog.w(TAG, "chroma: still on 20 s after " + why + ", shutting down");
++            mWindowManagerFuncs.shutdown(false);
++        }, 20000);
++    }
++
++    /** Chroma: VAVA remote settings/source keys; false for a real keyboard, so typing still works. */
++    private boolean chromaVavaKey(KeyEvent event, boolean down) {
++        if (!down || event.getRepeatCount() != 0) {
++            return true;
++        }
++        final int code = event.getKeyCode();
++        if (code == KeyEvent.KEYCODE_TV_DATA_SERVICE || code == KeyEvent.KEYCODE_F2) {
++            startActivityAsUser(new Intent("com.android.tv.action.VIEW_INPUTS")
++                    .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK), UserHandle.CURRENT);
++            chromaVavaBroadcast("com.zeasn.avscore.action.KEY_SOURCE");
++            return true;
++        }
++        // Settings key: Prism's settings menu (VAVA's opened GFSettings). A second press while the menu, or a
++        // screen opened from it, is on top closes it, as VAVA's finish broadcast did.
++        boolean settingsOnTop = false;
++        try {
++            final java.util.List<ActivityManager.RunningTaskInfo> tasks =
++                    ActivityTaskManager.getInstance().getTasks(1);
++            final ActivityManager.RunningTaskInfo top = tasks.isEmpty() ? null : tasks.get(0);
++            settingsOnTop = top != null && top.topActivity != null
++                    && "org.prism.projector".equals(top.topActivity.getPackageName())
++                    && !CHROMA_PRISM_POWER_MENU.equals(top.topActivity)
++                    && (CHROMA_PRISM_SETTINGS.equals(top.topActivity)
++                            || CHROMA_PRISM_SETTINGS.equals(top.baseActivity));
++        } catch (RuntimeException e) {
++            Slog.w(TAG, "chroma: cannot read the top task", e);
++        }
++        if (settingsOnTop) {
++            // Prism's MainActivity registers this not exported: only Prism itself and the system reach it.
++            mContext.sendBroadcastAsUser(new Intent(CHROMA_PRISM_CLOSE_SETTINGS)
++                    .setPackage("org.prism.projector"), UserHandle.CURRENT);
++        } else {
++            try {
++                startActivityAsUser(new Intent(Intent.ACTION_MAIN)
++                        .setComponent(CHROMA_PRISM_SETTINGS)
++                        .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK
++                                | Intent.FLAG_ACTIVITY_RESET_TASK_IF_NEEDED | Intent.FLAG_ACTIVITY_CLEAR_TASK),
++                        UserHandle.CURRENT);
++            } catch (RuntimeException e) {
++                Slog.w(TAG, "chroma: no Prism settings menu", e);
++            }
++        }
++        chromaVavaBroadcast("com.zeasn.avscore.action.KEY_SETTING");
++        return true;
++    }
++
++    private void chromaVavaBroadcast(String action) {
++        mContext.sendBroadcastAsUser(new Intent(action), UserHandle.ALL);
++    }
++
++    // chroma: VAVA eye protection, ported from the Android 9 PhoneWindowManager. Two IR sensors
++    // (GPIO 63 left, 64 right) read 1 when someone is in front of the lens; ProjectorSettings
++    // handles IR_DETECTED (mode 1 = warn, mode 3 after three warnings). Android 9 also required
++    // /keybin/usermode.bin (not factory mode); the key partition is not mounted here.
++    private static final int CHROMA_IR_POLL_MS = 500;
++    private static final int CHROMA_IR_RESET_MS = 30000;
++    private boolean mChromaOldLeftIr;
++    private boolean mChromaOldRightIr;
++    private int mChromaIrTimes;
++    private final Runnable mChromaIrResetTimes = () -> mChromaIrTimes = 0;
++    private final Runnable mChromaIrRun = new Runnable() {
++        @Override
++        public void run() {
++            try {
++                chromaCheckIr();
++            } catch (RuntimeException e) {
++                Slog.w(TAG, "chroma: eye protection", e);
++            }
++            mHandler.postDelayed(this, CHROMA_IR_POLL_MS);
++        }
++    };
++
++    private static boolean chromaIrDetected(String path) {
++        try {
++            return "1".equals(android.os.FileUtils.readTextFile(new java.io.File(path), 15, null).trim());
++        } catch (java.io.IOException e) {
++            return false;
++        }
++    }
++
++    private void chromaCheckIr() {
++        if (Settings.Global.getInt(mContext.getContentResolver(), "general_eye_protection", 1) != 1) {
++            return;
++        }
++        final boolean left = chromaIrDetected("/sys/class/gpio/gpio63/value");
++        final boolean right = chromaIrDetected("/sys/class/gpio/gpio64/value");
++        if ((left || right) && !mChromaOldLeftIr && !mChromaOldRightIr) {
++            final Intent intent = new Intent("android.intent.action.IR_DETECTED")
++                    .setFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
++            if (mChromaIrTimes < 3) {
++                intent.putExtra("mode", 1);
++                mChromaIrTimes++;
++                mHandler.removeCallbacks(mChromaIrResetTimes);
++                mHandler.postDelayed(mChromaIrResetTimes, CHROMA_IR_RESET_MS);
++            } else {
++                mHandler.removeCallbacks(mChromaIrResetTimes);
++                intent.putExtra("mode", 3);
++                mChromaIrTimes = 0;
++            }
++            Slog.i(TAG, "chroma: IR detected left=" + left + " right=" + right
++                    + " mode=" + intent.getIntExtra("mode", 0));
++            try {
++                mContext.startActivityAsUser(intent, UserHandle.CURRENT);
++            } catch (android.content.ActivityNotFoundException e) {
++                Slog.w(TAG, "chroma: no IR_DETECTED activity");
++            }
++            intent.addFlags(Intent.FLAG_RECEIVER_REGISTERED_ONLY);
++            mContext.sendBroadcastAsUser(intent, UserHandle.ALL);
++        } else if ((mChromaOldLeftIr || mChromaOldRightIr) && !left && !right) {
++            mHandler.removeCallbacks(mChromaIrResetTimes);
++        }
++        mChromaOldLeftIr = left;
++        mChromaOldRightIr = right;
++    }
++
++    /** Chroma: true if the top task belongs to the package. */
++    private boolean chromaTopPackage(String pkg) {
++        try {
++            final java.util.List<android.app.ActivityManager.RunningTaskInfo> tasks =
++                    android.app.ActivityTaskManager.getInstance().getTasks(1);
++            return !tasks.isEmpty() && tasks.get(0).topActivity != null
++                    && pkg.equals(tasks.get(0).topActivity.getPackageName());
++        } catch (RuntimeException e) {
++            return false;
++        }
++    }
++
+     private void startActivityAsUser(Intent intent, UserHandle handle) {
+         startActivityAsUser(intent, null, handle);
+     }
+@@ -3783,6 +4048,22 @@ public class PhoneWindowManager implements WindowManagerPolicy {
+         }
+ 
+         final boolean interactive = (policyFlags & FLAG_INTERACTIVE) != 0;
++        // chroma: Android 9 VAVA rules. Keys are ignored while the image switches to or from 3D,
++        // and the first key only closes the screensaver.
++        if ("1".equals(SystemProperties.get("vendor.smc.3d.switch", "0"))) {
++            return 0;
++        }
++        try {
++            final android.service.dreams.IDreamManager dm =
++                    android.service.dreams.IDreamManager.Stub.asInterface(
++                            ServiceManager.getService("dreams"));
++            if (dm != null && dm.isDreaming()) {
++                dm.awaken();
++                return 0;
++            }
++        } catch (RemoteException e) {
++            Slog.w(TAG, "chroma: cannot reach the screensaver", e);
++        }
+         final boolean canceled = event.isCanceled();
+         final int displayId = event.getDisplayId();
+         final boolean isInjected = (policyFlags & WindowManagerPolicy.FLAG_INJECTED) != 0;
+@@ -3887,9 +4168,60 @@ public class PhoneWindowManager implements WindowManagerPolicy {
+                 && event.getRepeatCount() == 0;
+ 
+         // Handle special keys.
++        // chroma: Android 9 VAVA rules, checked for every key before anything else.
++        // Display-off mode (com.smc.common, Turn Off Screen): any key turns the image back on, and
++        // that key does nothing else: its down, repeats and up are consumed (POWER and OK included),
++        // so waking never powers off through the still-open menu and never re-clicks its tile.
++        if ("1".equals(SystemProperties.get("com.smc.common.service.DISPLAY_ON_OFF"))) {
++            mContext.sendBroadcast(new Intent("com.smc.common.service.DISPLAY_ON_OFF")
++                    .putExtra("state", 0));
++            SystemProperties.set("com.smc.common.service.DISPLAY_ON_OFF", "0");
++            mChromaWakeKey = down ? keyCode : KeyEvent.KEYCODE_UNKNOWN;
++            Slog.i(TAG, "chroma: picture back on by key " + keyCode + ", key consumed");
++            return 0;
++        }
++        // The source on screen went to sleep and Prism counts down (HdmiCecLocalDeviceTv): any key
++        // keeps the projector on and does nothing else, volume, mute, settings, source and power too.
++        if (down && sChromaSourceWarningUntil != 0) {
++            final boolean warning = SystemClock.uptimeMillis() < sChromaSourceWarningUntil;
++            sChromaSourceWarningUntil = 0;
++            if (warning) {
++                mContext.sendBroadcastAsUser(new Intent("org.prism.projector.action.SOURCE_AWAKE")
++                        .setPackage("org.prism.projector").putExtra("key", keyCode)
++                        .addFlags(Intent.FLAG_RECEIVER_FOREGROUND), UserHandle.SYSTEM);
++                mChromaWakeKey = keyCode;
++                Slog.i(TAG, "chroma: source standby warning closed by key " + keyCode
++                        + ", key consumed");
++                return 0;
++            }
++        }
++        if (mChromaWakeKey != KeyEvent.KEYCODE_UNKNOWN && keyCode == mChromaWakeKey) {
++            if (!down) {
++                mChromaWakeKey = KeyEvent.KEYCODE_UNKNOWN;
++            }
++            return 0;
++        }
++        // Eye protection warning (ProjectorSettings sets this): any key closes it.
++        if ("1".equals(SystemProperties.get("android.intent.action.IR_DETECTED"))) {
++            SystemProperties.set("android.intent.action.IR_DETECTED", "0");
++            if (chromaTopPackage("com.smc.android.projectorsettings")) {
++                mContext.sendBroadcastAsUser(new Intent("android.intent.action.IR_DETECTED_CLOSE")
++                        .putExtra("keycode", keyCode)
++                        .addFlags(Intent.FLAG_RECEIVER_REGISTERED_ONLY), UserHandle.ALL);
++                return 0;
++            }
++        }
++
+         switch (keyCode) {
++            case KeyEvent.KEYCODE_HOME: {
++                if (down) {
++                    chromaVavaBroadcast("com.zeasn.avscore.action.KEY_HOME");
++                }
++                break;
++            }
+             case KeyEvent.KEYCODE_BACK: {
+                 if (down) {
++                    chromaVavaBroadcast("com.zeasn.avscore.action.KEY_BACK");
+                     mBackKeyHandled = false;
+                 } else {
+                     if (!hasLongPressOnBackBehavior()) {
+@@ -4022,6 +4354,16 @@ public class PhoneWindowManager implements WindowManagerPolicy {
+                 // Any activity on the power button stops the accessibility shortcut
+                 result &= ~ACTION_PASS_TO_USER;
+                 isWakeKey = false; // wake-up will be handled separately
++                // Chroma: as on VAVA's Android 9, the power key opens the power menu (chromaPowerKey;
++                // a confirmed press powers off through VAVA's ShutDownService) instead of sleeping.
++                // All power key events are taken here, repeats too: the IR remote repeats the code
++                // while held, and Android TV's long-press setting (3) would shut down at once.
++                if (interactiveAndOn) {
++                    if (!down && !canceled) {
++                        chromaPowerKey();
++                    }
++                    break;
++                }
+                 if (down) {
+                     interceptPowerKeyDown(event, interactiveAndOn);
+                 } else {
+@@ -4141,6 +4483,27 @@ public class PhoneWindowManager implements WindowManagerPolicy {
+                 result &= ~ACTION_PASS_TO_USER;
+                 break;
+             }
++            // Chroma: the VAVA remote's mic key (F12 in VAVA's key map) starts the built-in Alexa
++            // while held, with the same message VAVA's Android 9 system sent.
++            case KeyEvent.KEYCODE_F12: {
++                if (event.getRepeatCount() == 0) {
++                    Intent voice = new Intent("com.zeasn.avscore.action.KEY_VOICE");
++                    voice.putExtra("operation", down ? "VOICE_START" : "VOICE_STOP");
++                    mContext.sendBroadcastAsUser(voice, UserHandle.ALL);
++                }
++                break;
++            }
++            // Chroma: the VAVA remote's settings key (SLASH/F1) and source key (TV_DATA_SERVICE/F2),
++            // handled here as VAVA's Android 9 system did, so they also work over HDMI.
++            case KeyEvent.KEYCODE_SLASH:
++            case KeyEvent.KEYCODE_F1:
++            case KeyEvent.KEYCODE_TV_DATA_SERVICE:
++            case KeyEvent.KEYCODE_F2: {
++                if (chromaVavaKey(event, down)) {
++                    result &= ~ACTION_PASS_TO_USER;
++                }
++                break;
++            }
+             case KeyEvent.KEYCODE_WINDOW: {
+                 if (mShortPressOnWindowBehavior == SHORT_PRESS_WINDOW_PICTURE_IN_PICTURE) {
+                     if (mPictureInPictureVisible) {
+@@ -4207,6 +4570,13 @@ public class PhoneWindowManager implements WindowManagerPolicy {
+     }
+ 
+     private void handleKeyGesture(KeyEvent event, boolean interactive) {
++        // Chroma: while the projector is on, the power key only opens the power menu, Prism's
++        // first (chromaPowerKey). Android's own short press would also run and ask for sleep, which
++        // powers the projector off (see PowerManagerService): the menu flashed, then it was off.
++        if (event.getKeyCode() == KEYCODE_POWER && interactive) {
++            mSingleKeyGestureDetector.reset();
++            return;
++        }
+         if (mKeyCombinationManager.interceptKey(event, interactive)) {
+             // handled by combo keys manager.
+             mSingleKeyGestureDetector.reset();
+@@ -5119,6 +5489,11 @@ public class PhoneWindowManager implements WindowManagerPolicy {
+     /** {@inheritDoc} */
+     @Override
+     public void systemReady() {
++        mHandler.postDelayed(mChromaIrRun, 10000); // chroma: eye protection
++        // chroma: Prism's power op (Turn Off, Turn Off Screen), platform-signed senders only.
++        mContext.registerReceiver(mChromaPowerOpReceiver,
++                new IntentFilter("org.prism.projector.action.POWER"),
++                "org.prism.projector.permission.POWER_OP", mHandler, Context.RECEIVER_EXPORTED);
+         // In normal flow, systemReady is called before other system services are ready.
+         // So it is better not to bind keyguard here.
+         mKeyguardDelegate.onSystemReady();
+diff --git a/services/core/java/com/android/server/power/PowerManagerService.java b/services/core/java/com/android/server/power/PowerManagerService.java
+index 5d1a5810a01e2d00defe9d69a54ab40a713fff4e..11e6d820476b2afcf10185d3fa7e34d1c1da18f7 100644
+--- a/services/core/java/com/android/server/power/PowerManagerService.java
++++ b/services/core/java/com/android/server/power/PowerManagerService.java
+@@ -3130,6 +3130,12 @@ public final class PowerManagerService extends SystemService
+                 Slog.d(TAG, "updateWakefulnessLocked: Bed time for group "
+                         + powerGroup.getGroupId());
+             }
++            // Chroma: the projector must never doze or sleep on a timeout (a plain sleep leaves
++            // the hardware half on, fans at full speed). Bed time only starts the screensaver.
++            if (true) {
++                changed |= chromaBedTimeLocked(powerGroup, time);
++                continue;
++            }
+             if (isAttentiveTimeoutExpired(powerGroup, time)) {
+                 if (DEBUG) {
+                     Slog.i(TAG, "Going to sleep now due to long user inactivity");
+@@ -3147,6 +3153,24 @@ public final class PowerManagerService extends SystemService
+         return changed;
+     }
+ 
++    /**
++     * Chroma: what a user activity timeout does on the projector. With screensavers enabled it
++     * starts one (whatever screensaver_activate_on_sleep says); otherwise, or when the dream
++     * cannot start, it counts as user activity, so the screen stays on. Never doze or sleep.
++     */
++    @GuardedBy("mLock")
++    private boolean chromaBedTimeLocked(PowerGroup powerGroup, long time) {
++        if (mDreamsSupportedConfig && mDreamsEnabledSetting
++                && dreamPowerGroupLocked(powerGroup, time, Process.SYSTEM_UID,
++                        /* allowWake= */ false)) {
++            Slog.i(TAG, "chroma: user activity timeout, starting the screensaver");
++            return true;
++        }
++        Slog.i(TAG, "chroma: user activity timeout without a screensaver, screen stays on");
++        return userActivityNoUpdateLocked(powerGroup, time,
++                PowerManager.USER_ACTIVITY_EVENT_OTHER, 0, Process.SYSTEM_UID);
++    }
++
+     /**
+      * Returns true if the device should automatically nap and start dreaming when the user
+      * activity timeout has expired and it's bedtime.
+@@ -3337,7 +3361,19 @@ public final class PowerManagerService extends SystemService
+                 }
+ 
+                 // Dream has ended or will be stopped.  Update the power state.
+-                if (isItBedTimeYetLocked(powerGroup)) {
++                if (true) {
++                    // Chroma: a screensaver that ends or cannot start never leads to doze or
++                    // sleep; the screen comes back on and the timeout starts again.
++                    if (isItBedTimeYetLocked(powerGroup)) {
++                        Slog.i(TAG, "chroma: screensaver ended or did not start, screen stays on");
++                        userActivityNoUpdateLocked(powerGroup, now,
++                                PowerManager.USER_ACTIVITY_EVENT_OTHER, 0, Process.SYSTEM_UID);
++                    }
++                    wakePowerGroupLocked(powerGroup, now,
++                            PowerManager.WAKE_REASON_DREAM_FINISHED,
++                            "android.server.power:DREAM_FINISHED", Process.SYSTEM_UID,
++                            mContext.getOpPackageName(), Process.SYSTEM_UID);
++                } else if (isItBedTimeYetLocked(powerGroup)) {
+                     if (isAttentiveTimeoutExpired(powerGroup, now)) {
+                         sleepPowerGroupLocked(powerGroup, now,
+                                 PowerManager.GO_TO_SLEEP_REASON_TIMEOUT, Process.SYSTEM_UID);
+@@ -5754,6 +5790,26 @@ public final class PowerManagerService extends SystemService
+             mContext.enforceCallingOrSelfPermission(
+                     android.Manifest.permission.DEVICE_POWER, null);
+ 
++            // Chroma: as on VAVA's Android 9, "sleep" powers the projector off: VAVA's
++            // RebootService turns the laser and GPIOs off, then the system shuts down. A plain
++            // sleep leaves the hardware half on (fans at full speed, no way to wake).
++            final long chromaIdent = Binder.clearCallingIdentity();
++            try {
++                Slog.i(TAG, "chroma: goToSleep from uid " + Binder.getCallingUid() + " reason " + reason
++                        + ", powering off through VAVA RebootService");
++                mContext.startServiceAsUser(new Intent().setClassName(
++                        "com.smc.android.projectorsettings",
++                        "com.smc.android.projectorsettings.RebootService"), UserHandle.SYSTEM);
++            } catch (RuntimeException e) {
++                Slog.w(TAG, "chroma: cannot start RebootService", e);
++            } finally {
++                Binder.restoreCallingIdentity(chromaIdent);
++            }
++            SystemProperties.set("sys.powerctl", "shutdown,");
++            if (true) {
++                return;
++            }
++
+             final int uid = Binder.getCallingUid();
+             final long ident = Binder.clearCallingIdentity();
+             try {
+diff --git a/services/core/java/com/android/server/recoverysystem/RecoverySystemService.java b/services/core/java/com/android/server/recoverysystem/RecoverySystemService.java
+index 13218731af7053e79f48d09b417105a0e40ea9a5..7405adf5d07448a3989029c2268430295c2adefd 100644
+--- a/services/core/java/com/android/server/recoverysystem/RecoverySystemService.java
++++ b/services/core/java/com/android/server/recoverysystem/RecoverySystemService.java
+@@ -1042,6 +1042,14 @@ public class RecoverySystemService extends IRecoverySystem.Stub implements Reboo
+     private boolean setupOrClearBcb(boolean isSetup, String command) {
+         mContext.enforceCallingOrSelfPermission(android.Manifest.permission.RECOVERY, null);
+ 
++        // VAVA Chroma: the recovery partition is still VAVA's Android 9 one; it would install VAVA's
++        // firmware (GFSettings' "System update") over this system. Installing through recovery is
++        // and its wipe (--wipe_data, --prompt_and_wipe_data) are refused: Prism erases by itself.
++        if (isSetup && command != null && (command.contains("--update_package") || command.contains("wipe_data"))) {
++            Slog.w(TAG, "chroma: update or wipe through recovery refused: [" + command + "]");
++            return false;
++        }
++
+         final boolean available = checkAndWaitForUncryptService();
+         if (!available) {
+             Slog.e(TAG, "uncrypt service is unavailable.");
+diff --git a/services/core/java/com/android/server/tv/TvInputHardwareManager.java b/services/core/java/com/android/server/tv/TvInputHardwareManager.java
+index f57a852fe8c5ca0b3f5498a7d2cbe5789e3d3e68..a7f969ee88c516d224cf64361ca87e54019ee805 100755
+--- a/services/core/java/com/android/server/tv/TvInputHardwareManager.java
++++ b/services/core/java/com/android/server/tv/TvInputHardwareManager.java
+@@ -150,6 +150,7 @@ class TvInputHardwareManager implements TvInputHal.Callback {
+             filter.addAction(AudioManager.STREAM_MUTE_CHANGED_ACTION);
+             mContext.registerReceiver(mVolumeReceiver, filter);
+             updateVolume();
++            applyHardwareVolume();
+         }
+     }
+ 
+@@ -562,8 +563,23 @@ class TvInputHardwareManager implements TvInputHal.Callback {
+         mCurrentIndex = mAudioManager.getStreamVolume(AudioManager.STREAM_MUSIC);
+     }
+ 
++    // chroma: the MStar audio hardware (VAVA Chroma) sets the speaker level itself from "spk_volume=<0..100>",
++    // which Android 9's MStar audio policy sent on every media volume or mute change. Without it the HDMI/tuner
++    // sound, which goes straight to the speaker, never follows the volume keys.
++    private void applyHardwareVolume() {
++        int max = mAudioManager.getStreamMaxVolume(AudioManager.STREAM_MUSIC);
++        int index = mAudioManager.isStreamMute(AudioManager.STREAM_MUSIC)
++                ? 0 : mAudioManager.getStreamVolume(AudioManager.STREAM_MUSIC);
++        int level = max > 0 ? Math.round(index * 100f / max) : 0;
++        AudioSystem.setParameters("spk_volume=" + level);
++    }
++
+     private void handleVolumeChange(Context context, Intent intent) {
+         String action = intent.getAction();
++        int changedStream = intent.getIntExtra(AudioManager.EXTRA_VOLUME_STREAM_TYPE, -1);
++        if (changedStream == AudioManager.STREAM_MUSIC) {
++            applyHardwareVolume();
++        }
+         switch (action) {
+             case AudioManager.VOLUME_CHANGED_ACTION: {
+                 int streamType = intent.getIntExtra(AudioManager.EXTRA_VOLUME_STREAM_TYPE, -1);
+diff --git a/services/core/java/com/android/server/wm/ActivityClientController.java b/services/core/java/com/android/server/wm/ActivityClientController.java
+index 7c9244e39e671bdb3c55c3e13bee4d6c9c72ede0..298af7abb837c2377071a0923901c624ea7a68a0 100644
+--- a/services/core/java/com/android/server/wm/ActivityClientController.java
++++ b/services/core/java/com/android/server/wm/ActivityClientController.java
+@@ -1397,6 +1397,7 @@ class ActivityClientController extends IActivityClientController.Stub {
+             final Intent baseActivityIntent;
+             final boolean launchedFromHome;
+             final boolean isLastRunningActivity;
++            boolean legacyBackFinishes = false;
+             synchronized (mGlobalLock) {
+                 final ActivityRecord r = ActivityRecord.isInRootTaskLocked(token);
+                 if (r == null) return;
+@@ -1424,6 +1425,12 @@ class ActivityClientController extends IActivityClientController.Stub {
+                 baseActivityIntent = isBaseActivity ? root.intent : null;
+ 
+                 launchedFromHome = root.isLaunchSourceType(ActivityRecord.LAUNCH_SOURCE_TYPE_HOME);
++                // chroma: apps written for Android 11 or older (all of VAVA's) expect Back to finish
++                // the activity, as Android 9 did, and play their own closing animation. Moving
++                // their task to the back instead hides the window at once, then the app's
++                // animation plays on top: VAVA Settings flashed, came back, then closed.
++                legacyBackFinishes = r.info.applicationInfo.targetSdkVersion
++                        < android.os.Build.VERSION_CODES.S;
+             }
+ 
+             // If the activity is one of the main entry points for the application, then we should
+@@ -1435,7 +1442,7 @@ class ActivityClientController extends IActivityClientController.Stub {
+             //         was resolved, so we check if the it is a main intent for the application.
+             //      b. Otherwise, we query Package Manager to verify whether the activity is a
+             //         launcher activity for the application.
+-            if (baseActivityIntent != null && isLastRunningActivity
++            if (baseActivityIntent != null && isLastRunningActivity && !legacyBackFinishes
+                     && ((launchedFromHome && ActivityRecord.isMainIntent(baseActivityIntent))
+                         || isLauncherActivity(baseActivityIntent.getComponent()))) {
+                 moveActivityTaskToBack(token, true /* nonRoot */);

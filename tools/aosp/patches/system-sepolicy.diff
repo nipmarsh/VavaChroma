@@ -1,0 +1,56 @@
+diff --git a/prebuilts/api/33.0/private/genfs_contexts b/prebuilts/api/33.0/private/genfs_contexts
+index 65784709ce808f0d4e0af2a11895e1b77fab64db..f6bdcf7b9fe839fc49a859cf2c2cd8e3fa50b5cc 100644
+--- a/prebuilts/api/33.0/private/genfs_contexts
++++ b/prebuilts/api/33.0/private/genfs_contexts
+@@ -7,7 +7,7 @@ genfscon proc /bootconfig u:object_r:proc_bootconfig:s0
+ genfscon proc /buddyinfo u:object_r:proc_buddyinfo:s0
+ genfscon proc /cmdline u:object_r:proc_cmdline:s0
+ genfscon proc /config.gz u:object_r:config_gz:s0
+-genfscon proc /cpu/alignment u:object_r:proc_cpu_alignment:s0
++# chroma: clashes with the Android 9 vendor: genfscon proc /cpu/alignment u:object_r:proc_cpu_alignment:s0
+ genfscon proc /diskstats u:object_r:proc_diskstats:s0
+ genfscon proc /filesystems u:object_r:proc_filesystems:s0
+ genfscon proc /interrupts u:object_r:proc_interrupts:s0
+@@ -32,7 +32,7 @@ genfscon proc /pagetypeinfo u:object_r:proc_pagetypeinfo:s0
+ genfscon proc /pressure/cpu u:object_r:proc_pressure_cpu:s0
+ genfscon proc /pressure/io u:object_r:proc_pressure_io:s0
+ genfscon proc /pressure/memory u:object_r:proc_pressure_mem:s0
+-genfscon proc /slabinfo u:object_r:proc_slabinfo:s0
++# chroma: clashes with the Android 9 vendor: genfscon proc /slabinfo u:object_r:proc_slabinfo:s0
+ genfscon proc /softirqs u:object_r:proc_timer:s0
+ genfscon proc /stat u:object_r:proc_stat:s0
+ genfscon proc /swaps u:object_r:proc_swaps:s0
+diff --git a/private/file_contexts b/private/file_contexts
+index 65baa5ddda0d0c86d4565d915ade894bf4f9404f..59dd37037c1e3cb41c1fa64cf051495c56afabca 100644
+--- a/private/file_contexts
++++ b/private/file_contexts
+@@ -35,6 +35,7 @@
+ 
+ # Postinstall directories
+ /postinstall         u:object_r:postinstall_mnt_dir:s0
++/factory            u:object_r:rootfs:s0
+ /postinstall/apex    u:object_r:postinstall_apex_mnt_dir:s0
+ 
+ /apex/(\.(bootstrap|default)-)?apex-info-list.xml u:object_r:apex_info_file:s0
+diff --git a/private/genfs_contexts b/private/genfs_contexts
+index 65784709ce808f0d4e0af2a11895e1b77fab64db..f6bdcf7b9fe839fc49a859cf2c2cd8e3fa50b5cc 100644
+--- a/private/genfs_contexts
++++ b/private/genfs_contexts
+@@ -7,7 +7,7 @@ genfscon proc /bootconfig u:object_r:proc_bootconfig:s0
+ genfscon proc /buddyinfo u:object_r:proc_buddyinfo:s0
+ genfscon proc /cmdline u:object_r:proc_cmdline:s0
+ genfscon proc /config.gz u:object_r:config_gz:s0
+-genfscon proc /cpu/alignment u:object_r:proc_cpu_alignment:s0
++# chroma: clashes with the Android 9 vendor: genfscon proc /cpu/alignment u:object_r:proc_cpu_alignment:s0
+ genfscon proc /diskstats u:object_r:proc_diskstats:s0
+ genfscon proc /filesystems u:object_r:proc_filesystems:s0
+ genfscon proc /interrupts u:object_r:proc_interrupts:s0
+@@ -32,7 +32,7 @@ genfscon proc /pagetypeinfo u:object_r:proc_pagetypeinfo:s0
+ genfscon proc /pressure/cpu u:object_r:proc_pressure_cpu:s0
+ genfscon proc /pressure/io u:object_r:proc_pressure_io:s0
+ genfscon proc /pressure/memory u:object_r:proc_pressure_mem:s0
+-genfscon proc /slabinfo u:object_r:proc_slabinfo:s0
++# chroma: clashes with the Android 9 vendor: genfscon proc /slabinfo u:object_r:proc_slabinfo:s0
+ genfscon proc /softirqs u:object_r:proc_timer:s0
+ genfscon proc /stat u:object_r:proc_stat:s0
+ genfscon proc /swaps u:object_r:proc_swaps:s0

@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Power menu dial, down arrow 14 x 8 dp (VAVA's ic_arrow_down path, white) -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="14dp" android:height="8dp" android:viewportWidth="12" android:viewportHeight="7.41">
+    <group android:translateX="-6" android:translateY="-7.84">
+        <path android:pathData="M7.41,7.84L12,12.42l4.59,-4.58L18,9.25l-6,6 -6,-6z" android:fillColor="#FFFFFFFF"/>
+    </group>
+</vector>

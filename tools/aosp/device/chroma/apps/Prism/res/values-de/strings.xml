@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- VAVA's exact strings for this language (GFSettings values-de-rDE). The status page texts are ours and stay English here. -->
+<resources>
+    <string name="app_name">Prism</string>
+    <string name="light">Lichtquelleneinstellungen</string>
+    <string name="projection_mode0">Frontprojektion Tisch</string>
+    <string name="projection_mode1">Rückprojektion Tisch</string>
+    <string name="projection_mode2">Frontprojektion hängend</string>
+    <string name="projection_mode3">Rückprojektion hängend</string>
+    <string name="focus_line">Links/Rechts zur Anpassung drücken, damit das Bild klarer wird</string>
+    <!-- Prism's own translation (no VAVA text for this language): status screen, projection -->
+    <string name="status">Status</string>
+    <string name="not_available">Projektordienst nicht verfügbar</string>
+    <string name="row_service">Dienst</string>
+    <string name="row_service_ok">verbunden</string>
+    <string name="row_fans">Lüfterdrehzahlen</string>
+    <string name="row_projection">Projektionsmodus</string>
+    <string name="row_keystone">Trapez</string>
+    <string name="row_keystone_middle">Trapez Mitte (X, Y)</string>
+    <string name="row_temps">Temperaturen (°C)</string>
+    <string name="row_temps_age">Letzte Temperaturmessung</string>
+    <string name="row_heat">Lichtänderungen</string>
+    <string name="unreadable">nicht lesbar</string>
+    <string name="seconds_ago">vor %1$d s</string>
+    <string name="heat_open">erlaubt</string>
+    <string name="heat_temperature">gesperrt: Temperatur auf Hitzewarnstufe oder noch keine 3 kühlen Messungen</string>
+    <string name="heat_stale">gesperrt: keine aktuelle Temperaturmessung</string>
+    <string name="heat_signal">gesperrt: Hitzewarnung angezeigt</string>
+    <string name="projection_failed">Nicht eingestellt</string>
+    <string name="files_no_app">Keine App kann diese Datei öffnen</string>
+</resources>

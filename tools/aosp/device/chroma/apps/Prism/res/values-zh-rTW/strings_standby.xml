@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The HDMI source on screen went to sleep (SourceStandbyService). Prism's own texts. -->
+<resources>
+    <string name="source_standby_tip">此 HDMI 輸入的裝置已進入睡眠狀態，投影機即將關機。</string>
+    <string name="source_standby_stay_on">保持開機</string>
+</resources>

@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The eye protection warning, drawn by org.chroma.compat.EyeLook inside VAVA's ProjectorSettings (user 2026-12-20) -->
+<resources>
+    <string name="eye_title">目の保護</string>
+    <string name="eye_body">レンズの近くに人がいます。光を最小まで下げました。離れるか、前にある物を取り除いてください。</string>
+    <string name="eye_hint">いずれかのキーを押すと戻ります</string>
+    <string name="eye_turn_off">目の保護をオフにする</string>
+</resources>

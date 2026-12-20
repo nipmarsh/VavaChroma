@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="setup_language_title">Lingua</string>
+    <string name="setup_remote_title">Collega telecomando</string>
+    <string name="setup_remote_hint">Tieni premuti insieme Indietro e Menu per 3 secondi.</string>
+    <string name="setup_remote_connected">Telecomando collegato con successo!</string>
+    <string name="setup_ok">OK</string>
+    <string name="setup_skip">Salta</string>
+    <string name="setup_retry">Riprova</string>
+    <string name="setup_next">Avanti</string>
+    <string name="setup_network_title">Corrispondenza rete</string>
+    <string name="setup_ethernet">Ethernet</string>
+    <string name="setup_not_connected">Non connesso</string>
+    <string name="setup_ip_settings">Impostazioni IP</string>
+    <string name="setup_dhcp">DHCP</string>
+    <string name="setup_static">Statico</string>
+    <string name="setup_picture_title">Regolazione schermo</string>
+    <string name="setup_picture_hint">Controlla che il centro e gli angoli dell\'immagine siano nitidi.</string>
+    <string name="setup_complete">Completa</string>
+    <string name="setup_alexa_title">Accedi ad Alexa</string>
+    <string name="setup_sign_in">Accedi</string>
+    <string name="setup_not_now">Non ora</string>
+    <string name="setup_done_title">Tutto pronto</string>
+    <string name="setup_continue">Continua</string>
+    <string name="setup_wifi_turn_on">Attiva il Wi-Fi</string>
+    <string name="setup_apps_title">Schermata Home e app</string>
+    <string name="setup_apps_hint">Scegli la schermata Home. Projectivy e lo store Aptoide TV si scaricano dai loro sviluppatori mentre completi la configurazione.</string>
+</resources>

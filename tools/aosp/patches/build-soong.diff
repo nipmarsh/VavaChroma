@@ -1,0 +1,94 @@
+diff --git a/apex/androidmk.go b/apex/androidmk.go
+index e094a1276deabb8a4dd21d2ddd1360ae981ecbe8..391b874593c8ebddb8c695c4ea577a320e020d73 100644
+--- a/apex/androidmk.go
++++ b/apex/androidmk.go
+@@ -372,8 +372,9 @@ func (a *apexBundle) androidMkForType() android.AndroidMkData {
+ 					stemSuffix = imageCapexSuffix
+ 				}
+ 				fmt.Fprintln(w, "LOCAL_MODULE_STEM :=", name+stemSuffix)
+-				fmt.Fprintln(w, "LOCAL_UNINSTALLABLE_MODULE :=", !a.installable())
+-				if a.installable() {
++				// chroma: the packed copy of an extra-flattened APEX is not installed (see packedCopyNotInstalled)
++				fmt.Fprintln(w, "LOCAL_UNINSTALLABLE_MODULE :=", !a.installable() || a.packedCopyNotInstalled)
++				if a.installable() && !a.packedCopyNotInstalled {
+ 					fmt.Fprintln(w, "LOCAL_SOONG_INSTALLED_MODULE :=", a.installedFile.String())
+ 					fmt.Fprintln(w, "LOCAL_SOONG_INSTALL_PAIRS :=", a.outputFile.String()+":"+a.installedFile.String())
+ 				}
+diff --git a/apex/apex.go b/apex/apex.go
+index f12c517e90a19aac73929453685b88dfd6beef62..f462cf041380edee190dda8353bc878b3b5f9f72 100644
+--- a/apex/apex.go
++++ b/apex/apex.go
+@@ -435,6 +435,11 @@ type apexBundle struct {
+ 	// Installed locations of symlinks for backward compatibility.
+ 	compatSymlinks android.InstallPaths
+ 
++	// chroma: true for the packed .apex/.capex of a build that also installs the flattened copy
++	// (PRODUCT_INSTALL_EXTRA_FLATTENED_APEXES). The device mounts only the flattened folders, so the
++	// packed file is built (its make module and the modules it requires stay) but not installed.
++	packedCopyNotInstalled bool
++
+ 	// Text file having the list of individual files that are included in this APEX. Used for
+ 	// debugging purpose.
+ 	installedFilesFile android.WritablePath
+@@ -2184,6 +2189,7 @@ func (a *apexBundle) GenerateAndroidBuildActions(ctx android.ModuleContext) {
+ 
+ 			if ctx.Config().InstallExtraFlattenedApexes() {
+ 				a.requiredDeps = append(a.requiredDeps, a.Name()+flattenedSuffix)
++				a.packedCopyNotInstalled = true
+ 			}
+ 		}
+ 	case zipApex:
+@@ -2241,7 +2247,13 @@ func (a *apexBundle) GenerateAndroidBuildActions(ctx android.ModuleContext) {
+ 	}
+ 
+ 	if a.properties.ApexType != zipApex {
+-		a.compatSymlinks = makeCompatSymlinks(a.BaseModuleName(), ctx, a.primaryApexType)
++		// chroma: when the packed copy is not installed, the extra flattened copy installs the
++		// compatibility symlinks (e.g. /system/lib/vndk-28 -> /apex/com.android.vndk.v28/lib).
++		installsSymlinks := a.primaryApexType && !a.packedCopyNotInstalled
++		if a.properties.ApexType == flattenedApex && !ctx.Config().FlattenApex() && ctx.Config().InstallExtraFlattenedApexes() {
++			installsSymlinks = true
++		}
++		a.compatSymlinks = makeCompatSymlinks(a.BaseModuleName(), ctx, installsSymlinks)
+ 	}
+ 
+ 	////////////////////////////////////////////////////////////////////////////////////////////
+@@ -2299,7 +2311,8 @@ func apexBootclasspathFragmentFiles(ctx android.ModuleContext, module blueprint.
+ 		filesToAdd = append(filesToAdd, *af)
+ 	}
+ 
+-	if pathInApex := bootclasspathFragmentInfo.ProfileInstallPathInApex(); pathInApex != "" {
++	// chroma: with dexpreopt off there is no boot image profile; leave it out of the APEX (it is optional)
++	if pathInApex := bootclasspathFragmentInfo.ProfileInstallPathInApex(); pathInApex != "" && bootclasspathFragmentInfo.ProfilePathOnHost() != nil {
+ 		pathOnHost := bootclasspathFragmentInfo.ProfilePathOnHost()
+ 		tempPath := android.PathForModuleOut(ctx, "boot_image_profile", pathInApex)
+ 
+diff --git a/apex/builder.go b/apex/builder.go
+index a21fcb8992972ec02a2ce283ac3ce21f35e11f0f..3a269d8026a7619896205d7f6a14d257c4bd798e 100644
+--- a/apex/builder.go
++++ b/apex/builder.go
+@@ -840,7 +840,7 @@ func (a *apexBundle) buildUnflattenedApex(ctx android.ModuleContext) {
+ 		installSuffix = imageCapexSuffix
+ 	}
+ 
+-	if !a.installable() {
++	if !a.installable() || a.packedCopyNotInstalled {
+ 		a.SkipInstall()
+ 	}
+ 
+diff --git a/cc/tidy.go b/cc/tidy.go
+index 750e9de1e9b41e47e202dc79fa455856476b4c25..6010c7ce0af4ccbaa228c205bc3d5a22403dfda6 100644
+--- a/cc/tidy.go
++++ b/cc/tidy.go
+@@ -66,6 +66,11 @@ func (tidy *tidyFeature) flags(ctx ModuleContext, flags Flags) Flags {
+ 	CheckBadTidyFlags(ctx, "tidy_flags", tidy.Properties.Tidy_flags)
+ 	CheckBadTidyChecks(ctx, "tidy_checks", tidy.Properties.Tidy_checks)
+ 
++	// chroma: WITH_TIDY=0 turns clang-tidy off everywhere (it crashes under Rosetta)
++	if ctx.Config().IsEnvFalse("WITH_TIDY") {
++		return flags
++	}
++
+ 	// Check if tidy is explicitly disabled for this module
+ 	if tidy.Properties.Tidy != nil && !*tidy.Properties.Tidy {
+ 		return flags

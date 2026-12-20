@@ -1,0 +1,13 @@
+setenv chroma_swaptok Q7Z3K9W4
+setenv chroma_trail ${chroma_trail}P${chroma_cid}
+saveenv
+run chroma_tx
+setenv chroma_trail ${chroma_trail}Z${chroma_rx}
+setenv chroma_probe ${chroma_probe}r
+setenv chroma_probe_env u${upgrade_mode}-m${MstarUpgrade_complete}-o${OadUpgradeStatus}-s${upgrade_status}-i${UpgradeImage}
+setenv chroma_armed 0
+setenv upgrade_mode null
+setenv MstarUpgrade_complete 1
+setenv OadUpgradeStatus finish
+saveenv
+reset

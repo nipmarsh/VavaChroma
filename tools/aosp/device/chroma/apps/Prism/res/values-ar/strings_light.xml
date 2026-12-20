@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Task 9: the light screens. Prism's own translation (no VAVA text for this language), in this language's terms of the Image menu -->
+<resources>
+    <string name="light_mode">وضع مصدر الضوء</string>
+    <string name="light_brightness">سطوع مصدر الضوء</string>
+    <string name="light_mode0">ساطع</string>
+    <string name="light_mode1">قياسي</string>
+    <string name="light_mode2">مخصص</string>
+    <string name="light_slider">السطوع</string>
+    <string name="desc_light_brightness">ضبط سطوع الشاشة</string>
+    <string name="light_info">ضبط وضع مصدر الضوء</string>
+    <string name="light_info_bright">-ساطع: للبيئات الساطعة، أقصى سطوع</string>
+    <string name="light_info_standard">-قياسي: للبيئات متوسطة الإضاءة، سطوع متوسط</string>
+    <string name="light_info_custom">-مخصص: اضبط تفضيلاتك</string>
+    <string name="light_refused">مقفل (حرارة)</string>
+</resources>

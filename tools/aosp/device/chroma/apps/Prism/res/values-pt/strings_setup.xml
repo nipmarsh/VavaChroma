@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="setup_language_title">Idioma</string>
+    <string name="setup_remote_title">Ligar o telecomando</string>
+    <string name="setup_remote_hint">Mantenha premidos ao mesmo tempo Voltar e Menu durante 3 segundos.</string>
+    <string name="setup_remote_connected">Telecomando ligado com êxito!</string>
+    <string name="setup_ok">OK</string>
+    <string name="setup_skip">Ignorar</string>
+    <string name="setup_retry">Tentar novamente</string>
+    <string name="setup_next">Seguinte</string>
+    <string name="setup_network_title">Correspondência de rede</string>
+    <string name="setup_ethernet">Ethernet</string>
+    <string name="setup_not_connected">Não ligado</string>
+    <string name="setup_ip_settings">Definições de IP</string>
+    <string name="setup_dhcp">DHCP</string>
+    <string name="setup_static">Estático</string>
+    <string name="setup_picture_title">Ajuste do ecrã</string>
+    <string name="setup_picture_hint">Verifique se o centro e os cantos da imagem estão nítidos.</string>
+    <string name="setup_complete">Concluir</string>
+    <string name="setup_alexa_title">Iniciar sessão na Alexa</string>
+    <string name="setup_sign_in">Iniciar sessão</string>
+    <string name="setup_not_now">Agora não</string>
+    <string name="setup_done_title">Está tudo pronto</string>
+    <string name="setup_continue">Continuar</string>
+    <string name="setup_wifi_turn_on">Ativar o Wi-Fi</string>
+    <string name="setup_apps_title">Ecrã inicial e aplicações</string>
+    <string name="setup_apps_hint">Escolha o ecrã inicial. O Projectivy e a loja Aptoide TV são transferidos dos seus programadores enquanto termina a configuração.</string>
+</resources>

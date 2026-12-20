@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="setup_language_title">Idioma</string>
+    <string name="setup_remote_title">Conectar el mando</string>
+    <string name="setup_remote_hint">Mantenga pulsados a la vez Atrás y Menú durante 3 segundos.</string>
+    <string name="setup_remote_connected">¡Mando conectado correctamente!</string>
+    <string name="setup_ok">Aceptar</string>
+    <string name="setup_skip">Saltar</string>
+    <string name="setup_retry">Reintentar</string>
+    <string name="setup_next">Siguiente</string>
+    <string name="setup_network_title">Coincidencia de red</string>
+    <string name="setup_ethernet">Ethernet</string>
+    <string name="setup_not_connected">No conectado</string>
+    <string name="setup_ip_settings">Ajustes de IP</string>
+    <string name="setup_dhcp">DHCP</string>
+    <string name="setup_static">Estática</string>
+    <string name="setup_picture_title">Ajuste de pantalla</string>
+    <string name="setup_picture_hint">Compruebe que el centro y las esquinas de la imagen se ven nítidos.</string>
+    <string name="setup_complete">Completar</string>
+    <string name="setup_alexa_title">Iniciar sesión en Alexa</string>
+    <string name="setup_sign_in">Iniciar sesión</string>
+    <string name="setup_not_now">Ahora no</string>
+    <string name="setup_done_title">Todo listo</string>
+    <string name="setup_continue">Continuar</string>
+    <string name="setup_wifi_turn_on">Activar Wi-Fi</string>
+    <string name="setup_apps_title">Pantalla de inicio y aplicaciones</string>
+    <string name="setup_apps_hint">Elija la pantalla de inicio. Projectivy y la tienda Aptoide TV se descargan de sus desarrolladores mientras termina la configuración.</string>
+</resources>

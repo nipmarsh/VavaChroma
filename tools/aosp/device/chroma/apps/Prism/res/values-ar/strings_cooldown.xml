@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The cooling screen before the update's and the factory reset's restart (CoolDownGate; user texts 2026-12-18, body 2026-12-19) -->
+<resources>
+    <string name="cooldown_title_update">جارٍ التبريد قبل التحديث</string>
+    <string name="cooldown_title_reset">جارٍ التبريد قبل إعادة الضبط</string>
+    <string name="cooldown_body">تعمل المراوح بأقصى سرعة لتبريد جهاز العرض: هذا الصوت طبيعي. تُخفَّض إضاءة الصورة لبعض الوقت. سيُعاد تشغيله تلقائيًا عندما يكون جاهزًا.</string>
+</resources>

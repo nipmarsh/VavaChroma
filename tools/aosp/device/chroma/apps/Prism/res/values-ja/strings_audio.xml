@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Audio menu: VAVA's exact strings (GFSettings name after each). -->
+<resources>
+    <string name="audio_title">音声</string>  <!-- str_menu_audio -->
+    <string name="audio_mode">音声モード</string>  <!-- str_menu_audio_mode -->
+    <string name="audio_device">出力先</string>  <!-- str_menu_output_device -->
+    <string name="audio_output_mode">出力モード</string>  <!-- str_menu_audio_output_mode -->
+    <string name="audio_sync">リップシンク</string>  <!-- str_menu_audio_video_sync -->
+    <string name="audio_reset">リセット</string>  <!-- str_menu_reset -->
+    <string name="audio_cancel">キャンセル</string>  <!-- str_cancel -->
+    <string name="audio_reset_tip">設定パラメータをデフォルト値へリセットしますか</string>  <!-- confirm_tip -->
+    <string name="audio_desc_mode">好みのサウンド効果を選択する</string>  <!-- str_des_audio_mode -->
+    <string name="audio_desc_device">スピーカー、ワイヤレスイヤフォンなどをサウンド出力デバイスとして選択する</string>  <!-- str_des_output_device -->
+    <string name="audio_desc_sync">再生音を遅らせ動画と同期するよう調整する</string>  <!-- str_des_audio_video_sync -->
+    <string name="audio_mode_standard">標準</string>  <!-- str_option_standard -->
+    <string name="audio_mode_movie">映画</string>  <!-- str_option_movie -->
+    <string name="audio_mode_news">ニュース</string>  <!-- str_option_news -->
+    <string name="audio_mode_sports">スポーツ</string>  <!-- str_option_sports -->
+    <string name="audio_mode_music">音楽</string>  <!-- str_option_music -->
+    <string name="audio_device_built_in">内蔵スピーカー</string>  <!-- sound_device_built_in -->
+    <string name="audio_device_spdif">SPDIF（OPTICAL）</string>  <!-- sound_device_spdif -->
+    <string name="audio_device_arc">HDMI ARC</string>  <!-- sound_device_arc -->
+    <string name="audio_device_headphone">ヘッドフォン（Audio Output）</string>  <!-- sound_device_bluetooth -->
+    <string name="audio_output_raw">RAW</string>  <!-- str_output_mode_raw -->
+    <string name="audio_output_pcm">PCM</string>  <!-- str_output_mode_pcm -->
+</resources>

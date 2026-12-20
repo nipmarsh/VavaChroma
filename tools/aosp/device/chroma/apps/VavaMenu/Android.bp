@@ -1,0 +1,11 @@
+// VAVA Menu: the VAVA home screen's features (inputs, help, store, files,
+// settings, app manager) as apps any launcher can show, so the VAVA launcher can be replaced.
+android_app {
+    name: "VavaMenu",
+    srcs: ["src/**/*.java"],
+    resource_dirs: ["res"],
+    platform_apis: true,
+    certificate: "platform",
+    privileged: true,
+    dex_preopt: { enabled: false },
+}

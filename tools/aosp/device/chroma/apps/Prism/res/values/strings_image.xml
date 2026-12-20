@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Image menu (Task 11): VAVA's exact strings, GFSettings values; the VAVA name follows each line. -->
+<resources>
+    <string name="image_title">Image</string>  <!-- str_menu_image -->
+    <string name="image_light">Light Source Settings</string>  <!-- str_menu_light_source_setting -->
+    <string name="image_keystone">Keystone Correction</string>  <!-- str_menu_keystone_correction -->
+    <string name="image_focus">Electronic Focus</string>  <!-- str_menu_electronic_focus -->
+    <string name="image_projection">Projection Mode</string>  <!-- str_menu_projection_mode -->
+    <string name="image_desc_focus">Adjust image clarity</string>  <!-- str_des_electronic_focus -->
+    <string name="image_desc_projection">Adjust the placement of the laser projector opposite to the screen</string>  <!-- str_des_projection_mode -->
+    <string name="image_settings">Image Settings</string>  <!-- str_menu_image_setting -->
+    <string name="image_advanced">Advanced Settings</string>  <!-- str_menu_advance_setting -->
+    <string name="image_reset">Reset</string>  <!-- str_menu_reset -->
+    <string name="image_desc_settings">Choose your favorite image effect</string>  <!-- str_des_image_setting -->
+    <string name="image_desc_advanced">Adjust image details</string>  <!-- str_des_advance_setting -->
+    <string name="image_desc_light">Laser light source control</string>  <!-- str_des_light_source_setting -->
+    <string name="image_desc_keystone">Adjust image details by 8 points</string>  <!-- str_des_keystone_correction -->
+    <string name="image_mode">Image Mode</string>  <!-- str_menu_image_mode -->
+    <string name="image_brightness">Brightness</string>  <!-- str_menu_brightness -->
+    <string name="image_contrast">Contrast</string>  <!-- str_menu_contrast -->
+    <string name="image_chroma">Chroma</string>  <!-- str_menu_chroma -->
+    <string name="image_hue">Hue</string>  <!-- str_menu_hue -->
+    <string name="image_definition">Definition</string>  <!-- str_menu_definition -->
+    <string name="image_desc_brightness">Adjust image brightness</string>  <!-- str_des_brightness -->
+    <string name="image_desc_contrast">Adjust contrast between light and dark areas of image</string>  <!-- str_des_contrast -->
+    <string name="image_desc_chroma">Adjust color brilliance</string>  <!-- str_des_chroma -->
+    <string name="image_desc_hue">Adjust relative brightness of image</string>  <!-- str_des_hue -->
+    <string name="image_desc_definition">Adjust sharpness of image texture and edge</string>  <!-- str_des_definition -->
+    <string name="image_opt_standard">Standard</string>  <!-- str_option_standard -->
+    <string name="image_opt_film">Film</string>  <!-- str_option_film -->
+    <string name="image_opt_tv">TV</string>  <!-- str_option_tv -->
+    <string name="image_opt_pe">PE</string>  <!-- str_option_pe -->
+    <string name="image_opt_game">Game</string>  <!-- str_option_game -->
+    <string name="image_opt_pc">PC</string>  <!-- str_option_pc -->
+    <string name="image_opt_customized">Customized</string>  <!-- str_option_customized -->
+    <string name="image_advanced_title">Advanced Settings</string>  <!-- str_advance -->
+    <string name="image_memc">MEMC</string>  <!-- str_menu_memc -->
+    <string name="image_dynamic_contrast">Dynamic contrast</string>  <!-- str_menu_dynamic_contrast -->
+    <string name="image_color_temperature">Color temperature</string>  <!-- str_menu_color_temperature -->
+    <string name="image_desc_dynamic_contrast">Enable to automatically adjust the image contrast.</string>  <!-- str_des_dynamic_contrast -->
+    <string name="image_desc_color_temperature">Screen light source color\nStandard: Regular\nCool color: Bluish\nWarm color: Reddish</string>  <!-- str_des_color_temperature -->
+    <string name="image_opt_close">Off</string>  <!-- str_option_close; VAVA's literal "close" / fr "Francés" replaced by Off (2026-12-18) -->
+    <string name="image_opt_resolution">Resolution</string>  <!-- str_option_resolution -->
+    <string name="image_opt_smooth">Smooth</string>  <!-- str_option_smooth -->
+    <string name="image_color_temp_title">Color temperature</string>  <!-- str_color_temp -->
+    <string name="image_color_temp_mode">Color temperature mode</string>  <!-- str_menu_color_temp_mode -->
+    <string name="image_red">Red</string>  <!-- str_color_red -->
+    <string name="image_green">Green</string>  <!-- str_color_green -->
+    <string name="image_blue">Blue</string>  <!-- str_color_blue -->
+    <string name="image_opt_cool">Cool color</string>  <!-- str_option_cool -->
+    <string name="image_opt_warm">Warm color</string>  <!-- str_option_warm -->
+    <string name="image_confirm_tip">Whether to reset the Settings parameter to the default value</string>  <!-- confirm_tip -->
+    <string name="image_cancel">Cancel</string>  <!-- str_cancel -->
+</resources>

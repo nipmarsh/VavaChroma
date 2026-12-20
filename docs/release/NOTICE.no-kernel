@@ -1,0 +1,22 @@
+VAVA Chroma, Android TV 13 for the VAVA Chroma projector: notice about free software
+
+This install file contains software under the GNU General Public License (GPL) and
+other free licences.
+
+Android and our own changes
+  The system is built from the Android Open Source Project (AOSP, Android 13), mostly under
+  the Apache License 2.0, with some parts under the GPL and LGPL. Our changes to AOSP and
+  our own programs are published in the project repository.
+
+Written offer for the source code we have
+  You can get the complete corresponding source code of the GPL and LGPL parts that we
+  have by asking for it in the issues of the project:
+
+      https://github.com/nipmarsh/VavaChroma/issues
+
+  Open an issue titled "Source code request". We will send or point you to the source.
+  This offer is valid for at least three years from the date of this release, and for
+  anyone who has received this file.
+
+The project's own source code and build scripts are at https://github.com/nipmarsh/VavaChroma.
+This software comes without warranty, to the extent the licences allow.

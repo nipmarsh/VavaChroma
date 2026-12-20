@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Prism Home texts. Brand names (Prism, Projectivy, VAVA, Aptoide TV) stay as they are. -->
+<resources>
+    <string name="home_inputs">Eingänge</string>
+    <string name="home_apps">Apps</string>
+    <string name="home_tools">Werkzeuge</string>
+    <string name="home_all_apps">Alle Apps</string>
+    <string name="home_files">Dateien</string>
+    <string name="home_store">Store</string>
+    <string name="home_settings">Einstellungen</string>
+    <string name="home_help">Hilfe</string>
+    <string name="home_no_signal">Kein Signal</string>
+    <string name="home_store_aptoide">Aptoide-TV-Store</string>
+    <string name="home_download_short">12 MB</string>
+    <string name="home_installed">Installiert</string>
+    <string name="home_projectivy_failed">Projectivy konnte nicht installiert werden (%1$s). Prism bleibt in Verwendung.</string>
+    <string name="home_aptoide_done">Aptoide TV ist installiert. Sie finden es bei Ihren Apps.</string>
+    <string name="home_aptoide_failed">Aptoide TV konnte nicht installiert werden (%1$s).</string>
+    <string name="recents_title">Letzte Apps</string>
+    <string name="recents_hint">OK: öffnen    Unten: App schließen    Menu: alle schließen</string>
+    <string name="recents_none">Keine letzten Apps</string>
+</resources>

@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tile_hdmi1_on">HDMI1 · 接続済</string>
+    <string name="tile_hdmi2_on">HDMI2 · 接続済</string>
+    <string name="tile_hdmi3_on">HDMI3 · 接続済</string>
+    <string name="tile_av_on">AV · 接続済</string>
+</resources>

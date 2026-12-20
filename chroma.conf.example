@@ -1,0 +1,12 @@
+# Copy to chroma.conf (not in git) and change what you need. Every setting and its default: tools/config.sh
+
+# Big disk for the Android build (~250 GB), the images and the logs
+#CHROMA_DATA=/Volumes/Big/chroma          # macOS
+#CHROMA_DATA=/mnt/big/chroma              # Linux / WSL2
+
+# Build machine (macOS colima VM): memory in GB, CPU cores
+#CHROMA_VM_MEMORY=32
+#CHROMA_VM_CPUS=8
+
+# The projector's network address (Chroma Toolbox shows it)
+#CHROMA_IP=192.168.1.20

@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- VAVA Chroma toolbox: opens the Android screens VAVA hides (developer options, ADB), writes a device report to the
      USB stick, lists every activity that can be launched (to find hidden VAVA menus), turns the projector off when
-     the HDMI source goes to sleep (CecStandby) and puts back the "Custom" light level that VAVA resets at every
+     the HDMI source goes to sleep (CecStandby), backs the system up to the USB stick (BackupActivity) and puts back the "Custom" light level that VAVA resets at every
      power-on (LightRestore). Permissions: INTERNET (local ADB on 127.0.0.1), RECEIVE_BOOT_COMPLETED. -->
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     package="org.vavachroma.toolbox">
@@ -34,6 +34,7 @@
                 <action android:name="android.intent.action.BOOT_COMPLETED" />
             </intent-filter>
         </receiver>
+        <activity android:name=".BackupActivity" android:exported="false" />
         <receiver android:name=".LightRestore" android:exported="true" />
     </application>
 </manifest>

@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- VAVA's exact strings for the About menu in this language (GFSettings values-zh-rCN; the VAVA resource name is after each string). -->
+<resources>
+    <string name="about_title">关于</string>  <!-- str_menu_about -->
+    <string name="about_row_device_info">本机信息</string>  <!-- str_menu_device_info -->
+    <string name="about_row_device_name">本机名称</string>  <!-- str_menu_device_name -->
+    <string name="about_row_disk">磁盘信息</string>  <!-- str_menu_disk_info -->
+    <string name="about_row_disclaimer">免责声明</string>  <!-- str_menu_disclaimer -->
+    <string name="about_row_help">帮助</string>  <!-- str_menu_help -->
+    <string name="about_info_name">- 本机名称：%s</string>  <!-- str_machine_name -->
+    <string name="about_info_serial">- 序列号：%s</string>  <!-- str_serial_num -->
+    <string name="about_info_software">- 软件版本：%s</string>  <!-- str_software_version -->
+    <string name="about_info_mac">- Mac地址：%s</string>  <!-- str_mac_address -->
+    <string name="about_unavailable">不可用</string>  <!-- status_unavailable -->
+    <string name="about_mac_randomized">MAC地址随机</string>  <!-- wifi_status_mac_randomized -->
+    <string name="about_disk_total">- 总容量：%s</string>  <!-- str_disk_total_size -->
+    <string name="about_disk_remain">剩余空间：%s</string>  <!-- str_disk_remain_size -->
+    <string name="about_disk_used">已用空间：%s</string>  <!-- str_disk_used_size -->
+    <string name="about_disk_system">系统占用：%s</string>  <!-- str_disk_system_size -->
+    <string name="about_calculating">正在计算…</string>  <!-- storage_calculating_size -->
+    <string name="about_name_title">本机名称</string>  <!-- str_menu_device_name -->
+    <string name="about_cancel">取消</string>  <!-- str_cancel -->
+    <string name="about_confirm">确认</string>  <!-- str_confirm -->
+    <string name="about_help_title">帮助</string>  <!-- str_help -->
+    <string name="about_help_qa">Q&amp;A</string>  <!-- str_question -->
+    <!-- Prism's own About texts (not VAVA's): disclaimer, Help answers and project page. -->
+    <string name="about_disclaimer_title">免责声明</string>
+    <string name="about_disclaimer_text">Prism 是用于 VAVA Chroma 投影仪的独立非官方系统。它并非由 VAVA 或 Sunvalley 制作、支持或认可。VAVA 和 Chroma 是其所有者的名称，此处仅用于说明 Prism 适用于哪款投影仪。\n\n不提供担保\nPrism 按“原样”提供，不附带任何担保。安装和使用它的风险由您自行承担。对于由此可能造成的任何损坏、数据丢失或保修失效，其作者概不负责。\n\n您的投影仪\nPrism 绝不会更改投影仪的出厂校准或其密钥。如果您在安装 Prism 之前做了 USB 备份，可以随时用它恢复原来的系统（请参阅项目页面）。\n\n隐私\nPrism 本身不添加任何跟踪或分析功能。您安装的应用以及您登录的服务遵循其各自的隐私政策。\n\n其他应用\n您选择下载的应用，例如应用商店或其他主屏幕，来自其开发者，并受其各自的条款约束。\n\n开源\nPrism 基于 Android Open Source Project（Apache License 2.0）构建。Inter 字体依据 SIL Open Font License 1.1 使用。Prism 的源代码和许可证见项目页面：github.com/nipmarsh/VavaChroma</string>
+    <string name="about_help_project">项目</string>
+    <string name="about_help_project_head">Prism 项目</string>
+    <string name="about_help_project_text">Prism 是一个免费的独立项目。VAVA 不为其提供支持：请勿就此软件联系 VAVA。\n\n问题、故障和建议：\n%s</string>
+    <string name="about_help_q1">如何让画面清晰？</string>
+    <string name="about_help_a1">打开 设置 > 图像 > 电动对焦。按左或右键，直到屏幕上的文字和边缘看起来清晰，然后按返回键。</string>
+    <string name="about_help_q2">如何让画面方正？</string>
+    <string name="about_help_a2">打开 设置 > 图像 > 梯形校正。选择一个角或一条边的中点，然后用方向键移动它，直到画面成为一个端正的矩形。Reset 会让所有点恢复原位。</string>
+    <string name="about_help_q3">画面上下颠倒或左右镜像</string>
+    <string name="about_help_a3">打开 设置 > 图像 > 投影方式，选择投影仪的摆放方式：放在桌上或吊在天花板上，在屏幕前方或后方。</string>
+    <string name="about_help_q4">如何连接蓝牙音箱或耳机？</string>
+    <string name="about_help_a4">打开 设置 > 蓝牙，打开 蓝牙开关。将 蓝牙连接模式 设为 音箱/耳机。让音箱进入配对模式，然后打开 设备管理，在 其它设备 中选择它。</string>
+    <string name="about_help_q5">遥控器无法使用</string>
+    <string name="about_help_a5">在投影仪附近同时按住返回键和菜单键 3 秒钟。遥控器会自动重新配对。如果仍然没有反应，请更换电池。</string>
+    <string name="about_help_q6">如何选择声音从哪里输出？</string>
+    <string name="about_help_a6">打开 设置 > 声音 > 输出设备：内置音箱、SPDIF、HDMI ARC 或 耳机。选择 SPDIF 或 HDMI ARC 时，下方会出现 输出模式 一行：选择 RAW 会把 Dolby 和 DTS 音频原样送到功放；如果听不到声音，请选择 PCM。</string>
+    <string name="about_help_q7">声音比画面快或慢</string>
+    <string name="about_help_a7">打开 设置 > 声音 > 音画同步，移动滑块，直到声音与口型一致。</string>
+    <string name="about_help_q8">如何选择投影仪开机时显示的内容？</string>
+    <string name="about_help_a8">打开 设置 > 通用 > 开关机设置 > 默认开机通道：主页、某个 HDMI 输入或 上次信号源。通用 中的 自动切换信号源 会在设备接入后立即显示该设备。</string>
+    <string name="about_help_q9">如何安装应用？</string>
+    <string name="about_help_a9">使用应用商店，例如 Aptoide TV，Prism 可以在首次设置后为您下载。您也可以用文件管理器从 U 盘安装 APK 文件。</string>
+    <string name="about_help_q10">如何获取新版本？</string>
+    <string name="about_help_a10">前往 设置 &gt; 关于 &gt; 软件更新 检查新版本并安装。也可以从 U 盘安装版本：按住投影仪的电源键的同时开机。</string>
+    <!-- Prism's own translation (no VAVA text for this language) -->
+    <string name="about_info_eth_mac">- 以太网Mac地址：%s</string>
+    <string name="about_help_q11">投影仪检查更新时会发送任何信息吗？</string>
+    <!-- Settings > Toolbox (Prism's own text, 2026-12-20) -->
+    <string name="about_help_q12">工具箱里有什么？</string>
+    <string name="about_help_a12">打开 设置 &gt; 工具箱，供应用开发者使用或用于排查问题。开发者选项 会开启面向应用开发者的 Android 选项并打开它们。网络调试 允许您网络中的电脑通过 ADB 连接；仅在需要时开启，每次重启后自动关闭。IP 地址 显示投影仪在您网络中的地址。</string>
+</resources>

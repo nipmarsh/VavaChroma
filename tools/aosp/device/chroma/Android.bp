@@ -1,0 +1,293 @@
+// VAVA Chroma: prebuilt VAVA fan/projector libraries (from the projector's Android 9 system) and the HIDL shim
+cc_prebuilt_library_shared {
+    name: "libchroma_hidlp9",
+    srcs: ["prebuilt/lib/libchroma_hidlp9.so"],
+    compile_multilib: "32",
+    check_elf_files: false,
+    strip: { none: true },
+}
+
+cc_prebuilt_library_shared {
+    name: "libfanmanager_hidl",
+    srcs: ["prebuilt/lib/libfanmanager_hidl.so"],
+    compile_multilib: "32",
+    check_elf_files: false,
+    strip: { none: true },
+}
+
+cc_prebuilt_library_shared {
+    name: "libfanmanager_jni",
+    srcs: ["prebuilt/lib/libfanmanager_jni.so"],
+    compile_multilib: "32",
+    check_elf_files: false,
+    strip: { none: true },
+}
+
+cc_prebuilt_library_shared {
+    name: "libkeytouchmanager_hidl",
+    srcs: ["prebuilt/lib/libkeytouchmanager_hidl.so"],
+    compile_multilib: "32",
+    check_elf_files: false,
+    strip: { none: true },
+}
+
+cc_prebuilt_library_shared {
+    name: "libkeytouchmanager_jni",
+    srcs: ["prebuilt/lib/libkeytouchmanager_jni.so"],
+    compile_multilib: "32",
+    check_elf_files: false,
+    strip: { none: true },
+}
+
+cc_prebuilt_library_shared {
+    name: "libledmanager_hidl",
+    srcs: ["prebuilt/lib/libledmanager_hidl.so"],
+    compile_multilib: "32",
+    check_elf_files: false,
+    strip: { none: true },
+}
+
+cc_prebuilt_library_shared {
+    name: "libledmanager_jni",
+    srcs: ["prebuilt/lib/libledmanager_jni.so"],
+    compile_multilib: "32",
+    check_elf_files: false,
+    strip: { none: true },
+}
+
+cc_prebuilt_library_shared {
+    name: "liblightmanager_hidl",
+    srcs: ["prebuilt/lib/liblightmanager_hidl.so"],
+    compile_multilib: "32",
+    check_elf_files: false,
+    strip: { none: true },
+}
+
+cc_prebuilt_library_shared {
+    name: "liblightmanager_jni",
+    srcs: ["prebuilt/lib/liblightmanager_jni.so"],
+    compile_multilib: "32",
+    check_elf_files: false,
+    strip: { none: true },
+}
+
+cc_prebuilt_library_shared {
+    name: "libmotormanager_hidl",
+    srcs: ["prebuilt/lib/libmotormanager_hidl.so"],
+    compile_multilib: "32",
+    check_elf_files: false,
+    strip: { none: true },
+}
+
+cc_prebuilt_library_shared {
+    name: "libmotormanager_jni",
+    srcs: ["prebuilt/lib/libmotormanager_jni.so"],
+    compile_multilib: "32",
+    check_elf_files: false,
+    strip: { none: true },
+}
+
+cc_prebuilt_library_shared {
+    name: "libprojectormanager_hidl",
+    srcs: ["prebuilt/lib/libprojectormanager_hidl.so"],
+    compile_multilib: "32",
+    check_elf_files: false,
+    strip: { none: true },
+}
+
+cc_prebuilt_library_shared {
+    name: "libprojectormanager_jni",
+    srcs: ["prebuilt/lib/libprojectormanager_jni.so"],
+    compile_multilib: "32",
+    check_elf_files: false,
+    strip: { none: true },
+}
+
+cc_prebuilt_library_shared {
+    name: "libserialmanager_jni",
+    srcs: ["prebuilt/lib/libserialmanager_jni.so"],
+    compile_multilib: "32",
+    check_elf_files: false,
+    strip: { none: true },
+}
+
+cc_prebuilt_library_shared {
+    name: "libsmcmanager_jni",
+    srcs: ["prebuilt/lib/libsmcmanager_jni.so"],
+    compile_multilib: "32",
+    check_elf_files: false,
+    strip: { none: true },
+}
+
+cc_prebuilt_library_shared {
+    name: "vendor.smc.hardware.fan@1.0",
+    srcs: ["prebuilt/lib/vendor.smc.hardware.fan@1.0.so"],
+    compile_multilib: "32",
+    check_elf_files: false,
+    strip: { none: true },
+}
+
+cc_prebuilt_library_shared {
+    name: "vendor.smc.hardware.keytouch@1.0",
+    srcs: ["prebuilt/lib/vendor.smc.hardware.keytouch@1.0.so"],
+    compile_multilib: "32",
+    check_elf_files: false,
+    strip: { none: true },
+}
+
+cc_prebuilt_library_shared {
+    name: "vendor.smc.hardware.led@1.0",
+    srcs: ["prebuilt/lib/vendor.smc.hardware.led@1.0.so"],
+    compile_multilib: "32",
+    check_elf_files: false,
+    strip: { none: true },
+}
+
+cc_prebuilt_library_shared {
+    name: "vendor.smc.hardware.light@1.0",
+    srcs: ["prebuilt/lib/vendor.smc.hardware.light@1.0.so"],
+    compile_multilib: "32",
+    check_elf_files: false,
+    strip: { none: true },
+}
+
+cc_prebuilt_library_shared {
+    name: "vendor.smc.hardware.motor@1.0",
+    srcs: ["prebuilt/lib/vendor.smc.hardware.motor@1.0.so"],
+    compile_multilib: "32",
+    check_elf_files: false,
+    strip: { none: true },
+}
+
+cc_prebuilt_library_shared {
+    name: "vendor.smc.hardware.projector@1.0",
+    srcs: ["prebuilt/lib/vendor.smc.hardware.projector@1.0.so"],
+    compile_multilib: "32",
+    check_elf_files: false,
+    strip: { none: true },
+}
+
+// VAVA fan/thermal app, patched for Android 13 (no /storage listing) and signed with the AOSP platform key
+android_app_import {
+    name: "SmcService",
+    apk: "prebuilt/app/SmcService.apk",
+    certificate: "platform",
+    privileged: true,
+    dex_preopt: { enabled: false },
+}
+
+// VAVA / MediaTek apps from the projector's Android 9 system (same place as there).
+// Those that run as the system user are re-signed by the build with our platform key.
+android_app_import { name: "MtkTvInput", apk: "prebuilt/vava9/MtkTvInput.apk", certificate: "platform", privileged: true, dex_preopt: { enabled: false } }
+android_app_import { name: "LiveTV", apk: "prebuilt/vava9/LiveTV.apk", certificate: "platform", privileged: true, dex_preopt: { enabled: false } }
+android_app_import { name: "ProjectorSettings", apk: "prebuilt/vava9/ProjectorSettings.apk", certificate: "platform", privileged: true, dex_preopt: { enabled: false } }
+android_app_import { name: "PowerMenu", apk: "prebuilt/vava9/PowerMenu.apk", certificate: "platform", privileged: true, dex_preopt: { enabled: false } }
+// GFBootWizard (com.smc.gf.bootwizard) left out on purpose: Prism's SetupActivity (first setup) replaces VAVA's
+// setup wizard. The APK stays in prebuilt/vava9 for rollback.
+android_app_import { name: "GFSettings", apk: "prebuilt/vava9/GFSettings.apk", certificate: "platform", privileged: true, dex_preopt: { enabled: false } }
+android_app_import { name: "LiveTVSetupWizard", apk: "prebuilt/vava9/LiveTVSetupWizard.apk", certificate: "platform", privileged: true, dex_preopt: { enabled: false } }
+android_app_import { name: "AVS", apk: "prebuilt/vava9/AVS.apk", certificate: "platform", privileged: true, dex_preopt: { enabled: false } }
+android_app_import { name: "EShareServer", apk: "prebuilt/vava9/EShareServer.apk", certificate: "platform", dex_preopt: { enabled: false } }
+// WFDSinkTest (com.mediatek.androidbox) left out on purpose: MediaTek's Miracast test app; it crashed at start on
+// Android 13 (WifiP2pManager.setWfdSupport is gone) and nothing opens it. Mirroring is eShare / EAirPlay.
+// XMGallery, XMMusicPlayer, XMVideoPlayer and MLocalMM2 left out on purpose: Prism's own Video, Music and Photos
+// players replace them (Prism Files opens every media type itself). XMExplorer (com.xming.xmexplorer) left out too:
+// Prism Files replaces it (Home's Files tile, the Inputs USB tile, and LiveTV's input panel USB entry
+// through compat/hook-livetv.py). The APKs stay in prebuilt/vava9 for rollback.
+android_app_import { name: "A2dpSinkPlayer", apk: "prebuilt/vava9/A2dpSinkPlayer.apk", certificate: "platform", dex_preopt: { enabled: false } }
+android_app_import { name: "AutoPair", apk: "prebuilt/vava9/AutoPair.apk", certificate: "platform", dex_preopt: { enabled: false } }
+android_app_import { name: "AIPQDisplay", apk: "prebuilt/vava9/AIPQDisplay.apk", certificate: "platform", dex_preopt: { enabled: false } }
+android_app_import { name: "MtkNetworkMonitorService", apk: "prebuilt/vava9/MtkNetworkMonitorService.apk", certificate: "platform", dex_preopt: { enabled: false } }
+// MultiMediaPlayer (com.mediatek.wwtv.mediaplayer) left out on purpose: it plays through MediaTek's TV and
+// media libraries (twoworlds JNI, libmediaplayer_mtk) that Android 13 does not have; nothing opened it on VAVA
+android_app_import { name: "HotKeyDispatcher", apk: "prebuilt/vava9/HotKeyDispatcher.apk", certificate: "platform", product_specific: true, dex_preopt: { enabled: false } }
+// BootVideo (com.mediatek.bootvideo) left out on purpose: its player only runs from VAVA's Android 9 framework
+// (asleep video), which this build does not have; boot video stays off (vendor.mtk.enablebootvideo=0). The
+// native `bootvideo` init service (set_bootvideo.sh) stays: init waits for its chk_bootvideo_done file.
+android_app_import { name: "VendorDisclaimer", apk: "prebuilt/vava9/VendorDisclaimer.apk", certificate: "platform", product_specific: true, dex_preopt: { enabled: false } }
+// Apps with their own signature (kept, so their own updates still install).
+android_app_import { name: "Arbitratorservice", apk: "prebuilt/vava9/Arbitratorservice.apk", presigned: true, privileged: true, dex_preopt: { enabled: false } }
+// EAirPlay is patched (patch-vava-apks.sh: mirroring screen closes when a Mac stops), so the build signs it.
+android_app_import { name: "EAirPlay", apk: "prebuilt/vava9/EAirPlay.apk", default_dev_cert: true, dex_preopt: { enabled: false } }
+android_app_import { name: "EDLNA", apk: "prebuilt/vava9/EDLNA.apk", presigned: true, dex_preopt: { enabled: false } }
+android_app_import { name: "AppStore", apk: "prebuilt/vava9/AppStore.apk", presigned: true, dex_preopt: { enabled: false } }
+android_app_import { name: "moffice", apk: "prebuilt/vava9/moffice.apk", presigned: true, dex_preopt: { enabled: false } }
+android_app_import { name: "RCVoiceDemo", apk: "prebuilt/vava9/RCVoiceDemo.apk", presigned: true, dex_preopt: { enabled: false } }
+
+
+// VAVA's Android 9 media libraries (MStar-modified VNDK v28). The stock v28 copies in Android 13's VNDK
+// APEX send OMX version 1.0; VAVA's decoder only accepts 1.2, answers OK without a buffer, and the
+// decoder service crashes (black screen in every video app). chroma-probe.rc mounts these over them.
+cc_prebuilt_library_shared {
+    name: "chroma_v28_libstagefright_omx",
+    srcs: ["prebuilt/vava9/vndk28/libstagefright_omx.so"],
+    stem: "libstagefright_omx",
+    relative_install_path: "chroma-vndk28",
+    compile_multilib: "32",
+    check_elf_files: false,
+    strip: { none: true },
+}
+cc_prebuilt_library_shared {
+    name: "chroma_v28_libstagefright_foundation",
+    srcs: ["prebuilt/vava9/vndk28/libstagefright_foundation.so"],
+    stem: "libstagefright_foundation",
+    relative_install_path: "chroma-vndk28",
+    compile_multilib: "32",
+    check_elf_files: false,
+    strip: { none: true },
+}
+cc_prebuilt_library_shared {
+    name: "chroma_v28_libmedia_omx",
+    srcs: ["prebuilt/vava9/vndk28/libmedia_omx.so"],
+    stem: "libmedia_omx",
+    relative_install_path: "chroma-vndk28",
+    compile_multilib: "32",
+    check_elf_files: false,
+    strip: { none: true },
+}
+cc_prebuilt_library_shared {
+    name: "chroma_v28_android_hardware_media_omx_1_0",
+    srcs: ["prebuilt/vava9/vndk28/android.hardware.media.omx@1.0.so"],
+    stem: "android.hardware.media.omx@1.0",
+    relative_install_path: "chroma-vndk28",
+    compile_multilib: "32",
+    check_elf_files: false,
+    strip: { none: true },
+}
+cc_prebuilt_library_shared {
+    name: "chroma_v28_libstagefright_bufferqueue_helper",
+    srcs: ["prebuilt/vava9/vndk28/libstagefright_bufferqueue_helper.so"],
+    stem: "libstagefright_bufferqueue_helper",
+    relative_install_path: "chroma-vndk28",
+    compile_multilib: "32",
+    check_elf_files: false,
+    strip: { none: true },
+}
+cc_prebuilt_library_shared {
+    name: "chroma_v28_libstagefright_omx_utils",
+    srcs: ["prebuilt/vava9/vndk28/libstagefright_omx_utils.so"],
+    stem: "libstagefright_omx_utils",
+    relative_install_path: "chroma-vndk28",
+    compile_multilib: "32",
+    check_elf_files: false,
+    strip: { none: true },
+}
+cc_prebuilt_library_shared {
+    name: "chroma_v28_libstagefright_xmlparser",
+    srcs: ["prebuilt/vava9/vndk28/libstagefright_xmlparser.so"],
+    stem: "libstagefright_xmlparser",
+    relative_install_path: "chroma-vndk28",
+    compile_multilib: "32",
+    check_elf_files: false,
+    strip: { none: true },
+}
+
+// OTA root helper (static 32-bit ARM, built on the Mac by tools/ota/build-chroma-ota.sh) -> /system/bin/chroma-ota.
+// An ELF file may not go through PRODUCT_COPY_FILES (the build refuses it), so it is a prebuilt binary module.
+cc_prebuilt_binary {
+    name: "chroma-ota",
+    srcs: ["prebuilt/chroma-ota"],
+    compile_multilib: "32",
+    check_elf_files: false,
+    strip: { none: true },
+}

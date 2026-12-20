@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="remote_overlay_title">连接遥控器</string>
+    <string name="remote_overlay_tip_1">按下「 」</string>
+    <string name="remote_overlay_tip_2">按钮和!</string>
+    <string name="remote_overlay_tip_3">持续 3 秒即可进行蓝牙配对。成功配对后，即可控制任意方向的激光电视，且体验更佳。</string>
+    <string name="remote_overlay_success">成功连接遥控器！</string>
+    <string name="remote_overlay_ok">确定</string>
+    <string name="remote_overlay_retry">重试</string>
+    <string name="remote_overlay_cancel">取消</string>
+    <string name="remote_overlay_failed">遥控器配对失败</string>
+    <string name="remote_paired_start">设备</string>
+    <string name="remote_paired_pairing">自动配对.</string>
+    <string name="remote_paired_bonded">已连结.</string>
+    <string name="remote_paired_end">已配对.</string>
+    <string name="remote_paired_failed">自动配对失败.</string>
+</resources>

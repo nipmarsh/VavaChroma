@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tile_hdmi1_on">HDMI1 · Connesso</string>
+    <string name="tile_hdmi2_on">HDMI2 · Connesso</string>
+    <string name="tile_hdmi3_on">HDMI3 · Connesso</string>
+    <string name="tile_av_on">AV · Connesso</string>
+</resources>

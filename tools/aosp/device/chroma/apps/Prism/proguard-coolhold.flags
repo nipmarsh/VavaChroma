@@ -1,0 +1,5 @@
+# tools/ota-adb-sim.sh starts Prism's fan hold on test builds as root through app_process
+# (HardwareGuard.main cool-hold): nothing in the app calls main, so R8 must keep it by name.
+-keep class org.prism.projector.HardwareGuard {
+    public static void main(java.lang.String[]);
+}

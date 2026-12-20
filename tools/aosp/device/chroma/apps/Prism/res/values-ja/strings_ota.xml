@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The Software update screen (OTA from the project's GitHub releases); English approved by the user 2026-12-16/17 (design 2026-12-17-ota-github, "Texts"). ota_help is also Help's answer 11. -->
+<resources>
+    <string name="ota_title">ソフトウェアアップデート</string>
+    <string name="ota_current_version">インストール済みのバージョン: %1$s</string>
+    <string name="ota_button_check">今すぐ確認</string>
+    <string name="ota_status_checking">アップデートを確認しています...</string>
+    <string name="ota_status_up_to_date">お使いのプロジェクターは最新の状態です。</string>
+    <string name="ota_status_available">バージョン %1$s を利用できます (%2$s)。</string>
+    <string name="ota_status_check_failed">アップデートを確認できませんでした。後でもう一度お試しください。</string>
+    <string name="ota_button_release_notes">新しい内容</string>
+    <string name="ota_button_download">ダウンロード</string>
+    <string name="ota_status_downloading">ダウンロード中... %1$d%%</string>
+    <string name="ota_button_pause">一時停止</string>
+    <string name="ota_button_resume">再開</string>
+    <string name="ota_status_verifying">ダウンロードを確認しています...</string>
+    <string name="ota_status_ready">インストールの準備ができました。</string>
+    <string name="ota_button_install">今すぐインストール</string>
+    <string name="ota_install_warning">プロジェクターが再起動し、アップデートには数分かかります。電源プラグを抜かないでください。</string>
+    <string name="ota_status_installing">アップデートをインストールしています... プロジェクターの電源プラグを抜かないでください。</string>
+    <string name="ota_error_verify_failed">ダウンロードを検証できなかったため、削除しました。</string>
+    <string name="ota_error_not_newer">このバージョンはインストール済みのバージョンより新しくありません。</string>
+    <string name="ota_error_no_space">空き容量が足りません。%1$s を空けてから、もう一度お試しください。</string>
+    <string name="ota_error_install_failed">アップデートをインストールできませんでした。以前のバージョンはそのまま残っています。</string>
+    <string name="ota_status_rolled_back">アップデートに失敗したため、以前のバージョンに戻しました。</string>
+    <string name="ota_status_installed">バージョン %1$s にアップデートしました。</string>
+    <string name="ota_status_download_failed">ダウンロードが停止しました。後でもう一度お試しください。</string>
+    <string name="ota_status_withdrawn">このアップデートは利用できなくなりました。</string>
+    <string name="ota_status_paused">一時停止中。</string>
+    <string name="ota_status_paused_watching">視聴中のため一時停止しています。視聴をやめるとダウンロードが続きます。</string>
+    <string name="ota_status_waiting_network">ネットワークを待っています...</string>
+    <string name="ota_setting_auto_check">毎日アップデートを確認</string>
+    <string name="ota_setting_auto_check_summary">1 日 1 回 GitHub に接続して新しいバージョンを探します。</string>
+    <string name="ota_help">アップデートは GitHub 上のプロジェクトのリリースから提供されます。確認とダウンロードの際、GitHub にはプロジェクターのインターネットアドレスが見えます。プロジェクターについてそれ以外の情報は送信されません。</string>
+    <string name="ota_error_restart_first">プロジェクターを再起動してから、「今すぐインストール」を押してください。</string>
+    <!-- 2026-12-18, waiting for the user's OK: the screen just before the restart, and the one-time notice after a failed update -->
+    <string name="ota_status_restarting">インストールのために再起動しています...</string>
+    <string name="ota_notice_update_kept">アップデートをインストールできませんでした。バージョン %1$s はそのまま残っています。</string>
+</resources>

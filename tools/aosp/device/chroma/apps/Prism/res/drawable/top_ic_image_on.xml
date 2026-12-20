@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Prism top menu icon (own drawing, image): focused, solid -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="25dp" android:height="25dp" android:viewportWidth="24" android:viewportHeight="24">
+    <path android:pathData="M3.5,4.5 h17 a1.5,1.5 0 0 1 1.5,1.5 v12 a1.5,1.5 0 0 1 -1.5,1.5 h-17 a1.5,1.5 0 0 1 -1.5,-1.5 v-12 a1.5,1.5 0 0 1 1.5,-1.5 z" android:fillColor="#FFFFFFFF"/>
+    <path android:pathData="M2,17.5 L8.5,11 L12.5,15 L15.5,12 L22,18.5 L22,19 L2,19 z" android:fillColor="#FF1C1C22"/>
+    <path android:pathData="M14.5,8.5 a2,2 0 1 0 4,0 a2,2 0 1 0 -4,0 z" android:fillColor="#FF1C1C22"/>
+</vector>

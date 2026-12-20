@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Settings > Toolbox (spec docs/superpowers/specs/2026-12-17-prism-toolbox-design.md, section 4). Cancel reuses about_cancel. -->
+<resources>
+    <string name="top_toolbox">Werkzeuge</string>
+    <string name="tb_title">Werkzeuge</string>
+    <string name="tb_row_developer">Entwickleroptionen</string>
+    <string name="tb_row_netadb">Netzwerk-Debugging</string>
+    <string name="tb_desc_developer">Die Android-Optionen für App-Entwickler.</string>
+    <string name="tb_desc_netadb">Ermöglicht einem Computer in Ihrem Netzwerk, sich per ADB mit diesem Projektor zu verbinden. Schaltet sich bei jedem Neustart aus.</string>
+    <string name="tb_desc_netadb_test">Testversion: immer an.</string>
+    <string name="tb_on">An</string>
+    <string name="tb_off">Aus</string>
+    <string name="tb_on_address" formatted="true">An · %1$s</string>
+    <string name="tb_turn_on">Einschalten</string>
+    <string name="tb_developer_confirm">Entwickleroptionen von Android einschalten?</string>
+    <string name="tb_netadb_confirm">Solange es an ist, kann jeder Computer in Ihrem Netzwerk anfragen, diesen Projektor zu steuern. Netzwerk-Debugging einschalten?</string>
+    <string name="tb_netadb_failed">Netzwerk-Debugging konnte nicht eingeschaltet werden.</string>
+    <string name="tb_open_failed">Dieser Bildschirm ist nicht verfügbar.</string>
+    <string name="tb_row_address">IP-Adresse</string>
+    <string name="tb_desc_address">Die Adresse des Projektors in Ihrem Netzwerk.</string>
+    <string name="tb_no_address">Nicht verbunden</string>
+</resources>

@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Prism top menu icon: solid while the row is focused (VAVA swaps the icon with the selected state), outline otherwise -->
+<selector xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:state_focused="true" android:drawable="@drawable/top_ic_network_on" />
+    <item android:drawable="@drawable/top_ic_network_off" />
+</selector>

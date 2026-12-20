@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Task 8, VAVA's keystone texts (GFSettings str_des_keystone_correction, str_menu_reset) -->
+<resources>
+    <string name="keystone_reset">Reset</string>
+</resources>
