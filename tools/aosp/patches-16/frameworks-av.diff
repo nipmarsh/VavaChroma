@@ -1,0 +1,69 @@
+diff --git a/media/libaudiohal/Android.bp b/media/libaudiohal/Android.bp
+--- a/media/libaudiohal/Android.bp
++++ b/media/libaudiohal/Android.bp
+@@ -23,6 +23,8 @@
+     ],
+ 
+     required: [
++        // chroma: VAVA's vendor audio HAL is android.hardware.audio@4.0 (HIDL); 16 dropped this client.
++        "libaudiohal@4.0",
+         "libaudiohal@6.0",
+         "libaudiohal@7.0",
+         "libaudiohal@7.1",
+diff --git a/media/libaudiohal/FactoryHal.cpp b/media/libaudiohal/FactoryHal.cpp
+--- a/media/libaudiohal/FactoryHal.cpp
++++ b/media/libaudiohal/FactoryHal.cpp
+@@ -50,11 +50,13 @@
+  * This list need to keep sync with AudioHalVersionInfo.VERSIONS in
+  * media/java/android/media/AudioHalVersionInfo.java.
+  */
+-static const std::array<AudioHalVersionInfo, 4> sAudioHALVersions = {
++static const std::array<AudioHalVersionInfo, 5> sAudioHALVersions = {
+     AudioHalVersionInfo(AudioHalVersionInfo::Type::AIDL, 1, 0),
+     AudioHalVersionInfo(AudioHalVersionInfo::Type::HIDL, 7, 1),
+     AudioHalVersionInfo(AudioHalVersionInfo::Type::HIDL, 7, 0),
+     AudioHalVersionInfo(AudioHalVersionInfo::Type::HIDL, 6, 0),
++    // chroma: VAVA's vendor audio HAL is 4.0; kept last so any newer HAL still wins.
++    {AudioHalVersionInfo::Type::HIDL, 4, 0},
+ };
+ 
+ static const std::map<AudioHalVersionInfo::Type, InterfaceName> sDevicesHALInterfaces = {
+diff --git a/media/libaudiohal/impl/Android.bp b/media/libaudiohal/impl/Android.bp
+--- a/media/libaudiohal/impl/Android.bp
++++ b/media/libaudiohal/impl/Android.bp
+@@ -108,6 +108,35 @@
+     ],
+ }
+ 
++// chroma: restored from Android 13 (dropped in 16). Same shape as libaudiohal@6.0:
++// VAVA's vendor audio HAL is android.hardware.audio@4.0. The code paths are the
++// existing `#if MAJOR_VERSION == 4` branches in the impl sources.
++cc_library_shared {
++    name: "libaudiohal@4.0",
++    defaults: [
++        "libaudiohal_default",
++        "libaudiohal_hidl_default",
++    ],
++    srcs: [
++        ":audio_core_hal_client_sources",
++        ":audio_effect_hidl_hal_client_sources",
++        "EffectsFactoryHalEntry.cpp",
++    ],
++    shared_libs: [
++        "android.hardware.audio.common@4.0",
++        "android.hardware.audio.common@4.0-util",
++        "android.hardware.audio.effect@4.0",
++        "android.hardware.audio.effect@4.0-util",
++        "android.hardware.audio@4.0",
++        "android.hardware.audio@4.0-util",
++    ],
++    cflags: [
++        "-DMAJOR_VERSION=4",
++        "-DMINOR_VERSION=0",
++        "-include common/all-versions/VersionMacro.h",
++    ],
++}
++
+ cc_library_static {
+     name: "libaudiohal.effect@7.0",
+     defaults: [
