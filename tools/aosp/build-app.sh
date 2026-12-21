@@ -24,7 +24,7 @@ line 0 "Copying the apps into the tree"
 COPYFILE_DISABLE=1 tar --no-xattrs -C tools/aosp/device -cf - chroma/apps 2>/dev/null | $D -i "$CHROMA_DOCKER_IMAGE" \
     bash -c 'rm -rf /aosp/device/chroma/apps && tar -C /aosp/device -xf -'
 LOG=$CHROMA_WORK/build-$M.log
-$D -e JOBS="$CHROMA_JOBS" -e CHROMA_LUNCH_BASE="$CHROMA_LUNCH_BASE" -e M="$M" -e SMALI="$SMALI" "$CHROMA_DOCKER_IMAGE" bash -c '
+$D -e JOBS="$CHROMA_JOBS" $CHROMA_DOCKER_ENV -e M="$M" -e SMALI="$SMALI" "$CHROMA_DOCKER_IMAGE" bash -c '
   cd /aosp && source build/envsetup.sh >/dev/null && lunch $CHROMA_LUNCH_BASE-userdebug >/dev/null && WITH_TIDY=0 m -j$JOBS $M 2>&1
   if [ "$SMALI" = 1 ]; then
     j=$(find out/soong/.intermediates/device/chroma/apps -path "*$M/android_common/javac/$M.jar" | head -1); echo "JAR: $j"

@@ -35,20 +35,29 @@ def system_android(img):
 
 
 def boot_android(img):
-    """the Android of a boot image: the marker in the unpacked ramdisk; none = 13."""
-    with open(img, "rb") as f:
-        d = f.read()
-    if d[:8] == b"ANDROID!":
-        ks, _, rs, _, _, _, _, ps = struct.unpack("<8I", d[8:40])
-        off = ps + ((ks + ps - 1) // ps) * ps
-        rd = d[off:off + rs]
-        try:
-            rd = gzip.decompress(rd)
-        except (OSError, EOFError):
-            pass   # not gzipped: search it as it is
-        m = MARK.search(rd)
-    else:
-        m = MARK.search(d)
+    """the Android of a boot image: the marker in the unpacked ramdisk; a ramdisk without one = 13 (the released 1.0
+    boots). Anything that is not a readable v0-v2 ANDROID! image with a gzipped ramdisk raises RuntimeError: it is
+    not guessed to be 13."""
+    why = "cannot tell which Android this boot is for: "
+    try:
+        with open(img, "rb") as f:
+            d = f.read()
+    except OSError as e:
+        raise RuntimeError(why + str(e))
+    if d[:8] != b"ANDROID!" or len(d) < 48:
+        raise RuntimeError(why + "not an ANDROID! boot image")
+    ks, _, rs, _, _, _, _, ps = struct.unpack("<8I", d[8:40])
+    ver = struct.unpack("<I", d[40:44])[0]   # header_version
+    if ver > 2:
+        raise RuntimeError(why + "boot header version %d (only 0-2 are read)" % ver)
+    if ps == 0 or rs == 0:
+        raise RuntimeError(why + "no ramdisk")
+    off = ps + ((ks + ps - 1) // ps) * ps
+    try:
+        rd = gzip.decompress(d[off:off + rs])
+    except (OSError, EOFError, ValueError) as e:
+        raise RuntimeError(why + "the ramdisk does not unpack (%s)" % e)
+    m = MARK.search(rd)
     return m.group(1).decode() if m else "13"
 
 

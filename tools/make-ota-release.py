@@ -186,7 +186,10 @@ def main(argv):
         die(f"system is {ssize} bytes, must be {want}")
     if bsize > BOOT_MAX or bsize <= 0 or bsize % 512:
         die(f"boot is {bsize} bytes: must be a positive multiple of 512 and at most 32 MiB")
-    err = android_mix.mixed_error(props.get("ro.chroma.android", "13"), android_mix.boot_android(a.boot))
+    try:
+        err = android_mix.mixed_error(props.get("ro.chroma.android", "13"), android_mix.boot_android(a.boot))
+    except RuntimeError as e:
+        die(str(e))
     if err:
         die(err)
     if not os.path.isfile(a.rollback):

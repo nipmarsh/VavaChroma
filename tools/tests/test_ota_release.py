@@ -1,8 +1,10 @@
 """tools/make-ota-release.py on small fake images (sparse 1,887,436,800-byte system, 1 MiB boot)."""
+import gzip
 import hashlib
 import importlib.util
 import os
 import re
+import struct
 import subprocess
 import sys
 import tempfile
@@ -26,6 +28,15 @@ LINES = [r"\{", r'"format": 1,', r'"version": "\d+\.\d+\.\d+",', r'"serial": \d+
          r'"apply_file": "ota-apply-\d+\.\d+\.\d+\.bin",', r'"apply_size": \d+,', rf'"apply_sha256": "{SHA}"', r"\}"]
 
 
+def fake_boot(path, size):
+    """a size-byte boot image the pack tools can read (header v0, gzipped ramdisk without a chroma-android mark = 13)"""
+    ps, rd = 2048, gzip.compress(b"/init\0")
+    hdr = b"ANDROID!" + struct.pack("<8I", 16, 0, len(rd), 0, 0, 0, 0, ps) + struct.pack("<I", 0)
+    body = hdr + bytes(ps - len(hdr)) + b"K" * 16 + bytes(ps - 16) + rd
+    with open(path, "wb") as f:
+        f.write(body + bytes(size - len(body)))
+
+
 def sha(path):
     return hashlib.sha256(open(path, "rb").read()).hexdigest()
 
@@ -40,8 +51,10 @@ class T(unittest.TestCase):
             f.write(b"SYSTEM" * 100)
             f.truncate(SYSTEM_SIZE)
         cls.boot = os.path.join(t, "boot.img")
-        with open(cls.boot, "wb") as f:
-            f.write(os.urandom(4096) + bytes(BOOT_SIZE - 4096))
+        fake_boot(cls.boot, BOOT_SIZE)
+        with open(cls.boot, "r+b") as f:
+            f.seek(8192)
+            f.write(os.urandom(4096))
         cls.small = os.path.join(t, "small-system.img")
         with open(cls.small, "wb") as f:
             f.write(b"SYSTEM" * 100)
@@ -189,8 +202,7 @@ class T(unittest.TestCase):
 
     def test_refuses_rollback_boot_mismatch(self):
         other = os.path.join(self.tmp.name, "boot2.img")
-        with open(other, "wb") as f:
-            f.truncate(BOOT_SIZE + 512)
+        fake_boot(other, BOOT_SIZE + 512)
         self.refused(*self.run_maker(boot=other), "ota-rollback")
 
     def test_refuses_nonempty_out_and_bad_min_serial(self):

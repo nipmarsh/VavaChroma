@@ -32,7 +32,7 @@ keep_awake $$
 ok=
 for try in 1 2 3 4 5; do
     docker rm -f chroma-build >/dev/null 2>&1 || true
-    if $D -t --name chroma-build -e JOBS="$CHROMA_JOBS" -e VARIANT="$VARIANT" -e CHROMA_LUNCH_BASE="$CHROMA_LUNCH_BASE" -e CHROMA_ANDROID="$CHROMA_ANDROID" ${CHROMA_S1_MINIMAL:+-e CHROMA_S1_MINIMAL=$CHROMA_S1_MINIMAL} -e GOAL="$GOAL" "$CHROMA_DOCKER_IMAGE" bash -c '
+    if $D -t --name chroma-build -e JOBS="$CHROMA_JOBS" -e VARIANT="$VARIANT" $CHROMA_DOCKER_ENV -e GOAL="$GOAL" "$CHROMA_DOCKER_IMAGE" bash -c '
         cd /aosp && source build/envsetup.sh >/dev/null && lunch $CHROMA_LUNCH_BASE-$VARIANT && WITH_TIDY=0 m -j$JOBS $GOAL'; then
         ok=1; break
     fi

@@ -43,7 +43,7 @@ cd "$(dirname "$0")"
 DIR=$CHROMA_VENDOR
 [ -f "$DIR/GFSettings.apk.orig" ] || [ -f "$DIR/GFSettings.apk" ] || { echo "VAVA files missing in $DIR: run tools/aosp/extract-vava.sh first" >&2; exit 1; }
 docker run --rm --platform linux/amd64 -v "$CHROMA_DOCKER_VOLUME":/aosp -v "$DIR":/apks -v "$PWD":/tools:ro -v "$PWD/compat":/compat:ro \
-    -e JOBS="$CHROMA_JOBS" -e CHROMA_LUNCH_BASE="$CHROMA_LUNCH_BASE" "$CHROMA_DOCKER_IMAGE" bash -c '
+    -e JOBS="$CHROMA_JOBS" $CHROMA_DOCKER_ENV "$CHROMA_DOCKER_IMAGE" bash -c '
 set -e
 B=/aosp/out/host/linux-x86/bin
 export PATH=/aosp/prebuilts/jdk/jdk11/linux-x86/bin:$PATH   # java for smali/baksmali (lunch set it before)

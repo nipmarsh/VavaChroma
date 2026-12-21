@@ -102,6 +102,9 @@ chroma_need_release() {
         echo "BUILD FAILED: set CHROMA_RELEASE16 (the tag's release config)"; exit 1
     fi
 }
+# The docker -e arguments every script that lunches must pass (unquoted: $CHROMA_DOCKER_ENV), so the product makefile sees
+# the same Android as the host: CHROMA_ANDROID always, CHROMA_S1_MINIMAL only when set (empty would beat make's default).
+CHROMA_DOCKER_ENV="-e CHROMA_LUNCH_BASE=$CHROMA_LUNCH_BASE -e CHROMA_ANDROID=$CHROMA_ANDROID${CHROMA_RELEASE16:+ -e CHROMA_RELEASE16=$CHROMA_RELEASE16}${CHROMA_S1_MINIMAL:+ -e CHROMA_S1_MINIMAL=$CHROMA_S1_MINIMAL}"
 # Stop with a clear message when the projector's address is needed and not set.
 chroma_need_ip() {
     [ -n "$CHROMA_SERIAL" ] && return 0

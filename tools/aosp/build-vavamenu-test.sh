@@ -51,7 +51,7 @@ line() {
 }
 LOG=$CHROMA_WORK/build-VavaMenuTest.log
 # The test copy must not stay in out/: the next full build would put it into the system image.
-$D -e JOBS="$CHROMA_JOBS" -e CHROMA_LUNCH_BASE="$CHROMA_LUNCH_BASE" "$CHROMA_DOCKER_IMAGE" bash -c '
+$D -e JOBS="$CHROMA_JOBS" $CHROMA_DOCKER_ENV "$CHROMA_DOCKER_IMAGE" bash -c '
   cd /aosp && source build/envsetup.sh >/dev/null && lunch $CHROMA_LUNCH_BASE-userdebug >/dev/null &&
   WITH_TIDY=0 m -j$JOBS VavaMenuTest 2>&1
   f=$(find out/target/product/generic -name VavaMenuTest.apk | head -1); cat $f > /aosp/out/VavaMenuTest.apk

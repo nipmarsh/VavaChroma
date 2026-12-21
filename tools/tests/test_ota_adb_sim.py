@@ -2,11 +2,13 @@
 
 The release build is skipped: each test makes a small "already built" work folder (the script reuses a build whose
 recorded inputs match), so make-ota-release.py's 1.8 GB path is not run here (it has its own tests)."""
+import gzip
 import hashlib
 import json
 import os
 import re
 import shutil
+import struct
 import subprocess
 import tempfile
 import unittest
@@ -36,7 +38,10 @@ class Sim(unittest.TestCase):
             f.write(b"\0" * 4096 + b"\nro.build.type=userdebug\nro.chroma.version=1.0.1\nro.chroma.ota.serial=2\n" + b"\0" * 4096)
         self.boot = os.path.join(self.d, "boot-log3.img")
         with open(self.boot, "wb") as f:
-            f.write(b"ANDROID!" + b"\1" * (8192 - 8))
+            # a readable boot (header v0, gzipped ramdisk, no chroma-android mark = 13) that is 8192 bytes long
+            hdr = b"ANDROID!" + struct.pack("<8I", 16, 0, 26, 0, 0, 0, 0, 2048) + struct.pack("<I", 0)
+            body = hdr + bytes(2048 - len(hdr)) + b"\1" * 16 + bytes(2048 - 16) + gzip.compress(b"/init\0", mtime=0)
+            f.write(body + b"\1" * (8192 - len(body)))
         self.work = os.path.join(self.d, "work")
         self.rel = os.path.join(self.work, "release")
         os.makedirs(self.rel)

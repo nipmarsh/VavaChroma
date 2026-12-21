@@ -36,7 +36,7 @@ chmod 600 "${CHROMA_KEYS:-$CHROMA_DATA/keys}/apex_payload.pem"
 # The signing tools are host programs the system build doesn't make: build them once (ninja's % as the bar).
 TOOLS="sign_target_files_apks apksigner sign_apex img_from_target_files"
 docker rm -f chroma-sign >/dev/null 2>&1 || true
-$D --name chroma-sign -e TOOLS="$TOOLS" -e CHROMA_LUNCH_BASE="$CHROMA_LUNCH_BASE" "$CHROMA_DOCKER_IMAGE" bash -c '
+$D --name chroma-sign -e TOOLS="$TOOLS" $CHROMA_DOCKER_ENV "$CHROMA_DOCKER_IMAGE" bash -c '
   cd /aosp; for t in $TOOLS; do [ -x out/host/linux-x86/bin/$t ] || miss=1; done
   [ -z "$miss" ] && { echo "TOOLS READY"; exit 0; }
   source build/envsetup.sh >/dev/null; lunch $CHROMA_LUNCH_BASE-user >/dev/null
@@ -51,7 +51,7 @@ wait $PID || true
 grep -q "^TOOLS READY" "$LOG.tools" || { line 0 "SIGNING TOOLS FAILED: see $LOG.tools"; echo; tail -20 "$LOG.tools"; exit 1; }
 
 docker rm -f chroma-sign >/dev/null 2>&1 || true
-$D --name chroma-sign -e PYTHONUNBUFFERED=1 -e CHROMA_LUNCH_BASE="$CHROMA_LUNCH_BASE" "$CHROMA_DOCKER_IMAGE" bash -c '
+$D --name chroma-sign -e PYTHONUNBUFFERED=1 $CHROMA_DOCKER_ENV "$CHROMA_DOCKER_IMAGE" bash -c '
   set -e; cd /aosp; source build/envsetup.sh >/dev/null; lunch $CHROMA_LUNCH_BASE-user >/dev/null
   K=vendor/chroma/security
   TF=$(ls -t out/target/product/generic/obj/PACKAGING/target_files_intermediates/*-target_files-*.zip | head -1)

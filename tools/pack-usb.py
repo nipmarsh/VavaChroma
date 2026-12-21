@@ -5,7 +5,8 @@ for each step (one line, redrawn in place, sized to the terminal).
 usage: tools/pack-usb.py VERSION [STICK] [--release | --release-boot | --fallback-probe]   e.g. tools/pack-usb.py v5o /Volumes/CHROMAB
 
 --release: for system-release.img from tools/aosp/sign-release.sh (VERSION "release"): boot is
-boot-release.img, our starter built with -DNO_LOG (mounts system read-only, records nothing).
+boot-release.img (Android 13 only: packing a 16 release needs a marked 16 release boot, not built yet),
+our starter built with -DNO_LOG (mounts system read-only, records nothing).
 VAVA's own boot image cannot start Android 13 (see tools/bootlog/starter.c), so boot is always written.
 --release-boot: system-VERSION.img (e.g. a CHROMA_VARIANT=user build, not signed: test keys) with the release
 boot, as the release installs it: the final version tried before signing, fixes still installable over ADB.
@@ -95,7 +96,11 @@ def main():
     if not os.path.isfile(boot):
         print('no %s' % boot)
         return 1
-    err = android_mix.mixed_error(sys_a, android_mix.boot_android(boot))
+    try:
+        err = android_mix.mixed_error(sys_a, android_mix.boot_android(boot))
+    except RuntimeError as e:
+        print('%s: %s' % (boot, e))
+        return 1
     if err:
         print(err)
         return 1

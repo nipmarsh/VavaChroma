@@ -15,7 +15,7 @@ line() {
     t=$(printf '[%s] %3d%%  %s' "$b" "$1" "$2")
     printf '\r\033[K%s' "${t:0:$((cols - 1))}"
 }
-$D -e JOBS="$CHROMA_JOBS" -e M="$M" -e CHROMA_LUNCH_BASE="$CHROMA_LUNCH_BASE" "$CHROMA_DOCKER_IMAGE" bash -c '
+$D -e JOBS="$CHROMA_JOBS" -e M="$M" $CHROMA_DOCKER_ENV "$CHROMA_DOCKER_IMAGE" bash -c '
   cd /aosp && source build/envsetup.sh >/dev/null && lunch $CHROMA_LUNCH_BASE-userdebug >/dev/null &&
   WITH_TIDY=0 m -j$JOBS $M 2>&1
   f=out/target/product/generic/system/apex/$M.apex; [ -f $f ] && cat $f > /aosp/out/$M-test.apex' > "$LOG" 2>&1 &
