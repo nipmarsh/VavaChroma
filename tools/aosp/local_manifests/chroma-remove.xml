@@ -7,4 +7,5 @@
   <remove-project name="platform/prebuilts/go/darwin-x86" />
   <remove-project name="platform/prebuilts/qemu-kernel" />
   <remove-project name="platform/test/mlts/models" />
+  <remove-project name="platform/packages/apps/Car/References" optional="true" /><!-- car sample apps; its fetch fails on Android 16 r4 -->
 </manifest>
