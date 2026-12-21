@@ -10,6 +10,11 @@ JOB=${2:-}
 P="$(cd "$(dirname "$0")" && pwd)/aosp/device/chroma/prebuilt/vava9"
 APPS="GFSettings GFBootWizard AutoPair AVS MtkNetworkMonitorService ProjectorSettings EAirPlay Launcher"
 printf '\033[?25l'; trap 'printf "\033[?25h\n"; exit' INT TERM
+kill_tree() {   # a process and everything it started
+    local kids k
+    kids=$(pgrep -P "$1"); kill "$1" 2>/dev/null
+    for k in $kids; do kill_tree "$k"; done
+}
 while [ ! -f "$LOG" ]; do sleep 1; done
 START=$(stat -f %B "$LOG")
 gated=-60   # the free disk space is checked once a minute: a full disk stops the build container
@@ -35,6 +40,9 @@ while :; do
     if [ $((SECONDS - gated)) -ge 60 ]; then
         gated=$SECONDS
         if ! stop=$(chroma_space_gate "${CHROMA_MIN_FREE_GB:-20}"); then
+            # The job first: the check also runs before the container exists, and the job would start it later
+            # (2026-12-21: "stopped" was printed while the build went on).
+            [ -n "$JOB" ] && kill_tree "$JOB"
             chroma_docker; docker rm -f chroma-build >/dev/null 2>&1
             printf '\033[?25h\n%s\nBUILD STOPPED: container chroma-build removed\n' "$stop"
             break

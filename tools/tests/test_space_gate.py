@@ -326,6 +326,22 @@ class SpaceGate(unittest.TestCase):
         self.assertIn("SPACE STOP: 19 GB free", r.stdout)
         self.assertIn("docker rm -f chroma-build", self.logged())
 
+    def test_watch_build_stop_ends_a_job_that_has_no_container_yet(self):
+        self.fake("df", BSD_DF.replace("@KB@", str(19 * KB_PER_GB)))
+        biglog = os.path.join(self.tmp.name, "build.log")
+        open(biglog, "w").close()
+        late = os.path.join(self.tmp.name, "started-later")
+        job = subprocess.Popen(["bash", "-c", "(/bin/sleep 3; touch '%s'); true" % late])
+        try:
+            r = self.run_script(["bash", "tools/watch-build.sh", biglog, str(job.pid)])
+            self.assertIn("BUILD STOPPED", r.stdout)
+            self.assertNotEqual(job.wait(timeout=2), 0)
+            time.sleep(3.5)
+            self.assertFalse(os.path.exists(late), "the job's child went on after the stop")
+        finally:
+            if job.poll() is None:
+                job.kill()
+
 
 if __name__ == "__main__":
     unittest.main()
