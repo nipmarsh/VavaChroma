@@ -1,0 +1,9 @@
+# Android 16 only (chroma_tv_arm.mk, CHROMA_ANDROID=16).
+# On 16 the "on boot" trigger (class_start hal / main) waits in zygote-start for odsign.verification.done, i.e. for
+# the first-start compile of the boot classpath. On the projector that compile was still running at 58 s, and every
+# 16 start (5-8, 2026-12-21) lost power at 58.4-58.6 s with no kernel message and nothing kept in ramoops: a cut from
+# outside the kernel, most likely VAVA's MCU when its SMC services (smc_projector, smc_fan, ...) have not started.
+# So VAVA's vendor HALs start as soon as /data is mounted, before that wait. class_start is a no-op for a service
+# already running, so the normal "on boot" start later changes nothing.
+on post-fs-data
+    class_start hal

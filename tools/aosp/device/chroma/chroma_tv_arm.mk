@@ -13,6 +13,8 @@ PRODUCT_SYSTEM_PROPERTIES += ro.chroma.android=16
 # S1 (the first 16 image): the GSI, the SMC fan/thermal block, the boot animation and the OTA helper only. Prism and
 # the VAVA apps are behind CHROMA_S1_MINIMAL (default 1 on 16 until the apps are ported, plan task 11).
 CHROMA_S1_MINIMAL ?= 1
+# VAVA's vendor HALs (SMC/MCU, fan, power) start when /data is mounted, not after the first-start compile (see the rc).
+PRODUCT_COPY_FILES += device/chroma/prebuilt/chroma-a16-early-hal.rc:$(TARGET_COPY_OUT_SYSTEM)/etc/init/chroma-a16-early-hal.rc
 else
 PRODUCT_SYSTEM_PROPERTIES += ro.chroma.android=13
 # 13 always ships the apps (the released 1.0 product is unchanged).
