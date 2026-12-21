@@ -1,0 +1,52 @@
+diff --git a/Android.bp b/Android.bp
+index dc1d7596f5f67c5c57e1a3a6888dbef67b5c4750..28664cc002e19a765780251e848e802fd9bc4835 100644
+--- a/Android.bp
++++ b/Android.bp
+@@ -39,47 +39,3 @@ prebuilt_etc {
+ // Using java_genrule_host as it is the only genrule variant that has an
+ // explicit host version. This is rather hacky but there is no built-in module
+ // in soong to package up host tools.
+-java_genrule_host {
+-    name: "trusty-host_package",
+-    tools: [
+-        "adb",
+-        "assemble_cvd",
+-        "dtc",
+-        "depmod",
+-        "e2fsdroid",
+-        "lz4",
+-        "make_f2fs",
+-        "mkbootfs",
+-        "mke2fs",
+-        "replace_ramdisk_modules",
+-        "rpmb_dev",
+-        "sload_f2fs",
+-        "toybox",
+-        "trusty_qemu_system_aarch64",
+-    ],
+-    srcs: [
+-        ":trusty_qemu_shared_files",
+-    ],
+-    cmd: "mkdir -p $(genDir)/trusty-host_package/bin && " +
+-        "cp -f -t $(genDir)/trusty-host_package/bin " +
+-        "$(location adb) $(location assemble_cvd) $(location depmod) $(location dtc) " +
+-        "$(location e2fsdroid) $(location lz4) $(location make_f2fs) $(location mkbootfs) " +
+-        "$(location mke2fs) $(location replace_ramdisk_modules) " +
+-        "$(location rpmb_dev) $(location sload_f2fs) " +
+-        "$(location toybox) $(location trusty_qemu_system_aarch64) && " +
+-        "cp -f -r `dirname $(location dtc)`/../lib64 $(genDir)/trusty-host_package/ && " +
+-        "mkdir -p $(genDir)/trusty-host_package/share/qemu &&" +
+-        "cp -f $(in) $(genDir)/trusty-host_package/share/qemu/ && " +
+-        "tar Scfz $(out) -C $(genDir)/trusty-host_package --mtime='2020-01-01' .",
+-    out: ["trusty-host_package.tar.gz"],
+-
+-    dist: {
+-        targets: ["trusty-host_package"],
+-    },
+-
+-    target: {
+-        darwin: {
+-            enabled: false,
+-        },
+-    },
+-}
