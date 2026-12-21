@@ -1,0 +1,11 @@
+# Android 16 bring-up only (chroma_tv_arm.mk, CHROMA_ANDROID=16): copies Android's error and crash lines into the
+# kernel log, which the USB boot logger saves on the stick. Network ADB needs system_server, so while the framework
+# restarts in a loop (a16-s1g: surfaceflinger SIGABRT 17 times, no reason in the kernel log) this is the only way
+# to read the reason. Remove once Android 16 boots (keep-boot-logger rule).
+service chroma_logkmsg /system/bin/logcat -b main -b system -b crash -v brief -f /dev/kmsg *:E
+    user root
+    group log
+    seclabel u:r:shell:s0
+
+on late-fs
+    start chroma_logkmsg

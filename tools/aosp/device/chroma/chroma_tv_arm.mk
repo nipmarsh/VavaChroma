@@ -15,6 +15,8 @@ PRODUCT_SYSTEM_PROPERTIES += ro.chroma.android=16
 CHROMA_S1_MINIMAL ?= 1
 # odsign as on our 13: no boot-time compile holding init (power lost at 58 s otherwise; see the rc).
 PRODUCT_COPY_FILES += device/chroma/prebuilt/chroma-a16-odsign.rc:$(TARGET_COPY_OUT_SYSTEM)/etc/init/chroma-a16-odsign.rc
+# Bring-up only: Android's error lines go to the kernel log, saved by the USB boot logger (see the rc).
+PRODUCT_COPY_FILES += device/chroma/prebuilt/chroma-a16-logkmsg.rc:$(TARGET_COPY_OUT_SYSTEM)/etc/init/chroma-a16-logkmsg.rc
 else
 PRODUCT_SYSTEM_PROPERTIES += ro.chroma.android=13
 # 13 always ships the apps (the released 1.0 product is unchanged).
