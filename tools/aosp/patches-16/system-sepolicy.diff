@@ -2016,3 +2016,31 @@ index e25bb9b312b8a5dede580f6fbc19b9bba77bdfaf..54e4db3554d58c202557816c78218df0
  genfscon sysfs /devices/cs_etm                    u:object_r:sysfs_devices_cs_etm:s0
  genfscon sysfs /devices/system/cpu u:object_r:sysfs_devices_system_cpu:s0
  genfscon sysfs /class/android_usb                 u:object_r:sysfs_android_usb:s0
+diff --git a/private/keys.conf b/private/keys.conf
+index b70a2a100704c6538ad8ab2ab394d9647d03a32d..27cbb3334339cb1ceab3d3b4543dccb08fc19844 100644
+--- a/private/keys.conf
++++ b/private/keys.conf
+@@ -23,9 +23,6 @@ ALL : $DEFAULT_SYSTEM_DEV_CERTIFICATE/media.x509.pem
+ [@NETWORK_STACK]
+ ALL : $MAINLINE_SEPOLICY_DEV_CERTIFICATES/networkstack.x509.pem
+ 
+-[@NFC]
+-ALL : $MAINLINE_SEPOLICY_DEV_CERTIFICATES/nfc.x509.pem
+-
+ [@SHARED]
+ ALL : $DEFAULT_SYSTEM_DEV_CERTIFICATE/shared.x509.pem
+ 
+diff --git a/private/mac_permissions.xml b/private/mac_permissions.xml
+index fa8ffcfbef2cec54c695c41ce2a7e6a91ff1a245..310fad44d0212ab7a53df73b491650ebb9cbe185 100644
+--- a/private/mac_permissions.xml
++++ b/private/mac_permissions.xml
+@@ -70,8 +70,5 @@
+       <seinfo value="network_stack" />
+     </signer>
+ 
+-    <!-- NFC key in AOSP -->
+-    <signer signature="@NFC" >
+-      <seinfo value="nfc" />
+-    </signer>
++    <!-- chroma: no nfc key; NfcNci is platform-signed (seapp_contexts user=nfc seinfo=platform) -->
+ </policy>
