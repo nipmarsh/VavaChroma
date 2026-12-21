@@ -1,9 +1,8 @@
 diff --git a/tests/tests/neuralnetworks/benchmark/Android.bp b/tests/tests/neuralnetworks/benchmark/Android.bp
-deleted file mode 100644
-index 811d3ce46f4ce2fe56f107ae4c0b6bd2284c5da9..0000000000000000000000000000000000000000
+index 811d3ce46f4ce2fe56f107ae4c0b6bd2284c5da9..e4fea93c9b4bcc1d80405298c21a0f8379960f86 100644
 --- a/tests/tests/neuralnetworks/benchmark/Android.bp
-+++ /dev/null
-@@ -1,45 +0,0 @@
++++ b/tests/tests/neuralnetworks/benchmark/Android.bp
+@@ -1,45 +1,2 @@
 -// Copyright (C) 2019 The Android Open Source Project
 -//
 -// Licensed under the Apache License, Version 2.0 (the "License");
@@ -49,3 +48,5 @@ index 811d3ce46f4ce2fe56f107ae4c0b6bd2284c5da9..00000000000000000000000000000000
 -    srcs: ["src/**/*.java"],
 -    sdk_version: "30",
 -}
++// chroma: CtsNNAPIBenchmarkTestCases removed (as on 13): it needs test_mlts_models_assets, and test/mlts/models is
++// not synced for the projector build. A test module; nothing on the image uses it.

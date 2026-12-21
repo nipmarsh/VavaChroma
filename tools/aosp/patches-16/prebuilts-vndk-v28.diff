@@ -1,3288 +1,3696 @@
 diff --git a/arm/Android.bp b/arm/Android.bp
-index 5543e5d057a2402eb589d1a1505b74a7dd68a613..538633af749ba01403b7a40b59f3072f6fb33941 100644
+index 5543e5d057a2402eb589d1a1505b74a7dd68a613..8aac8dd692ca6b0e5546c07db21be686df02ff43 100644
 --- a/arm/Android.bp
 +++ b/arm/Android.bp
-@@ -1726,7 +1726,6 @@ vndk_prebuilt_shared {
+@@ -1726,7 +1726,7 @@ vndk_prebuilt_shared {
      vndk: {
          enabled: true,
      },
 -    notice: ":vndk-v28-libaudioroute.so-notice",
++    // chroma: Soong 16 has no 'notice' property (the v28 snapshot's notice line was here)
      arch: {
          arm: {
              srcs: ["arch-arm-armv7-a-neon/shared/vndk-core/libaudioroute.so"],
-@@ -1791,7 +1790,6 @@ vndk_prebuilt_shared {
+@@ -1791,7 +1791,7 @@ vndk_prebuilt_shared {
      vndk: {
          enabled: true,
      },
 -    notice: ":vndk-v28-libcap.so-notice",
++    // chroma: Soong 16 has no 'notice' property (the v28 snapshot's notice line was here)
      arch: {
          arm: {
              srcs: ["arch-arm-armv7-a-neon/shared/vndk-core/libcap.so"],
-@@ -1824,7 +1822,6 @@ vndk_prebuilt_shared {
+@@ -1824,7 +1824,7 @@ vndk_prebuilt_shared {
      vndk: {
          enabled: true,
      },
 -    notice: ":vndk-v28-libcrypto.so-notice",
++    // chroma: Soong 16 has no 'notice' property (the v28 snapshot's notice line was here)
      arch: {
          arm: {
              srcs: ["arch-arm-armv7-a-neon/shared/vndk-core/libcrypto.so"],
-@@ -1857,7 +1854,6 @@ vndk_prebuilt_shared {
+@@ -1857,7 +1857,7 @@ vndk_prebuilt_shared {
      vndk: {
          enabled: true,
      },
 -    notice: ":vndk-v28-libcurl.so-notice",
++    // chroma: Soong 16 has no 'notice' property (the v28 snapshot's notice line was here)
      arch: {
          arm: {
              srcs: ["arch-arm-armv7-a-neon/shared/vndk-core/libcurl.so"],
-@@ -1906,7 +1902,6 @@ vndk_prebuilt_shared {
+@@ -1906,7 +1906,7 @@ vndk_prebuilt_shared {
      vndk: {
          enabled: true,
      },
 -    notice: ":vndk-v28-libevent.so-notice",
++    // chroma: Soong 16 has no 'notice' property (the v28 snapshot's notice line was here)
      arch: {
          arm: {
              srcs: ["arch-arm-armv7-a-neon/shared/vndk-core/libevent.so"],
-@@ -1923,7 +1918,6 @@ vndk_prebuilt_shared {
+@@ -1923,7 +1923,7 @@ vndk_prebuilt_shared {
      vndk: {
          enabled: true,
      },
 -    notice: ":vndk-v28-libexif.so-notice",
++    // chroma: Soong 16 has no 'notice' property (the v28 snapshot's notice line was here)
      arch: {
          arm: {
              srcs: ["arch-arm-armv7-a-neon/shared/vndk-core/libexif.so"],
-@@ -2005,7 +1999,6 @@ vndk_prebuilt_shared {
+@@ -2005,7 +2005,7 @@ vndk_prebuilt_shared {
      vndk: {
          enabled: true,
      },
 -    notice: ":vndk-v28-libhardware_legacy.so-notice",
++    // chroma: Soong 16 has no 'notice' property (the v28 snapshot's notice line was here)
      arch: {
          arm: {
              srcs: ["arch-arm-armv7-a-neon/shared/vndk-core/libhardware_legacy.so"],
-@@ -2054,7 +2047,6 @@ vndk_prebuilt_shared {
+@@ -2054,7 +2054,7 @@ vndk_prebuilt_shared {
      vndk: {
          enabled: true,
      },
 -    notice: ":vndk-v28-libjpeg.so-notice",
++    // chroma: Soong 16 has no 'notice' property (the v28 snapshot's notice line was here)
      arch: {
          arm: {
              srcs: ["arch-arm-armv7-a-neon/shared/vndk-core/libjpeg.so"],
-@@ -2071,7 +2063,6 @@ vndk_prebuilt_shared {
+@@ -2071,7 +2071,7 @@ vndk_prebuilt_shared {
      vndk: {
          enabled: true,
      },
 -    notice: ":vndk-v28-libkeymaster_messages.so-notice",
++    // chroma: Soong 16 has no 'notice' property (the v28 snapshot's notice line was here)
      arch: {
          arm: {
              srcs: ["arch-arm-armv7-a-neon/shared/vndk-core/libkeymaster_messages.so"],
-@@ -2088,7 +2079,6 @@ vndk_prebuilt_shared {
+@@ -2088,7 +2088,7 @@ vndk_prebuilt_shared {
      vndk: {
          enabled: true,
      },
 -    notice: ":vndk-v28-libkeymaster_portable.so-notice",
++    // chroma: Soong 16 has no 'notice' property (the v28 snapshot's notice line was here)
      arch: {
          arm: {
              srcs: ["arch-arm-armv7-a-neon/shared/vndk-core/libkeymaster_portable.so"],
-@@ -2105,7 +2095,6 @@ vndk_prebuilt_shared {
+@@ -2105,7 +2105,7 @@ vndk_prebuilt_shared {
      vndk: {
          enabled: true,
      },
 -    notice: ":vndk-v28-libldacBT_abr.so-notice",
++    // chroma: Soong 16 has no 'notice' property (the v28 snapshot's notice line was here)
      arch: {
          arm: {
              srcs: ["arch-arm-armv7-a-neon/shared/vndk-core/libldacBT_abr.so"],
-@@ -2122,7 +2111,6 @@ vndk_prebuilt_shared {
+@@ -2122,7 +2122,7 @@ vndk_prebuilt_shared {
      vndk: {
          enabled: true,
      },
 -    notice: ":vndk-v28-libldacBT_enc.so-notice",
++    // chroma: Soong 16 has no 'notice' property (the v28 snapshot's notice line was here)
      arch: {
          arm: {
              srcs: ["arch-arm-armv7-a-neon/shared/vndk-core/libldacBT_enc.so"],
-@@ -2139,7 +2127,6 @@ vndk_prebuilt_shared {
+@@ -2139,7 +2139,7 @@ vndk_prebuilt_shared {
      vndk: {
          enabled: true,
      },
 -    notice: ":vndk-v28-liblz4.so-notice",
++    // chroma: Soong 16 has no 'notice' property (the v28 snapshot's notice line was here)
      arch: {
          arm: {
              srcs: ["arch-arm-armv7-a-neon/shared/vndk-core/liblz4.so"],
-@@ -2156,7 +2143,6 @@ vndk_prebuilt_shared {
+@@ -2156,7 +2156,7 @@ vndk_prebuilt_shared {
      vndk: {
          enabled: true,
      },
 -    notice: ":vndk-v28-libmedia_helper.so-notice",
++    // chroma: Soong 16 has no 'notice' property (the v28 snapshot's notice line was here)
      arch: {
          arm: {
              srcs: ["arch-arm-armv7-a-neon/shared/vndk-core/libmedia_helper.so"],
-@@ -2173,7 +2159,6 @@ vndk_prebuilt_shared {
+@@ -2173,7 +2173,7 @@ vndk_prebuilt_shared {
      vndk: {
          enabled: true,
      },
 -    notice: ":vndk-v28-libmedia_omx.so-notice",
++    // chroma: Soong 16 has no 'notice' property (the v28 snapshot's notice line was here)
      arch: {
          arm: {
              srcs: ["arch-arm-armv7-a-neon/shared/vndk-core/libmedia_omx.so"],
-@@ -2206,7 +2191,6 @@ vndk_prebuilt_shared {
+@@ -2206,7 +2206,7 @@ vndk_prebuilt_shared {
      vndk: {
          enabled: true,
      },
 -    notice: ":vndk-v28-libminijail.so-notice",
++    // chroma: Soong 16 has no 'notice' property (the v28 snapshot's notice line was here)
      arch: {
          arm: {
              srcs: ["arch-arm-armv7-a-neon/shared/vndk-core/libminijail.so"],
-@@ -2239,7 +2223,6 @@ vndk_prebuilt_shared {
+@@ -2239,7 +2239,7 @@ vndk_prebuilt_shared {
      vndk: {
          enabled: true,
      },
 -    notice: ":vndk-v28-libnetutils.so-notice",
++    // chroma: Soong 16 has no 'notice' property (the v28 snapshot's notice line was here)
      arch: {
          arm: {
              srcs: ["arch-arm-armv7-a-neon/shared/vndk-core/libnetutils.so"],
-@@ -2256,7 +2239,6 @@ vndk_prebuilt_shared {
+@@ -2256,7 +2256,7 @@ vndk_prebuilt_shared {
      vndk: {
          enabled: true,
      },
 -    notice: ":vndk-v28-libnl.so-notice",
++    // chroma: Soong 16 has no 'notice' property (the v28 snapshot's notice line was here)
      arch: {
          arm: {
              srcs: ["arch-arm-armv7-a-neon/shared/vndk-core/libnl.so"],
-@@ -2273,7 +2255,6 @@ vndk_prebuilt_shared {
+@@ -2273,7 +2273,7 @@ vndk_prebuilt_shared {
      vndk: {
          enabled: true,
      },
 -    notice: ":vndk-v28-libopus.so-notice",
++    // chroma: Soong 16 has no 'notice' property (the v28 snapshot's notice line was here)
      arch: {
          arm: {
              srcs: ["arch-arm-armv7-a-neon/shared/vndk-core/libopus.so"],
-@@ -2290,7 +2271,6 @@ vndk_prebuilt_shared {
+@@ -2290,7 +2290,7 @@ vndk_prebuilt_shared {
      vndk: {
          enabled: true,
      },
 -    notice: ":vndk-v28-libpagemap.so-notice",
++    // chroma: Soong 16 has no 'notice' property (the v28 snapshot's notice line was here)
      arch: {
          arm: {
              srcs: ["arch-arm-armv7-a-neon/shared/vndk-core/libpagemap.so"],
-@@ -2307,7 +2287,6 @@ vndk_prebuilt_shared {
+@@ -2307,7 +2307,7 @@ vndk_prebuilt_shared {
      vndk: {
          enabled: true,
      },
 -    notice: ":vndk-v28-libpcre2.so-notice",
++    // chroma: Soong 16 has no 'notice' property (the v28 snapshot's notice line was here)
      arch: {
          arm: {
              srcs: ["arch-arm-armv7-a-neon/shared/vndk-core/libpcre2.so"],
-@@ -2324,7 +2303,6 @@ vndk_prebuilt_shared {
+@@ -2324,7 +2324,7 @@ vndk_prebuilt_shared {
      vndk: {
          enabled: true,
      },
 -    notice: ":vndk-v28-libpiex.so-notice",
++    // chroma: Soong 16 has no 'notice' property (the v28 snapshot's notice line was here)
      arch: {
          arm: {
              srcs: ["arch-arm-armv7-a-neon/shared/vndk-core/libpiex.so"],
-@@ -2357,7 +2335,6 @@ vndk_prebuilt_shared {
+@@ -2357,7 +2357,7 @@ vndk_prebuilt_shared {
      vndk: {
          enabled: true,
      },
 -    notice: ":vndk-v28-libpower.so-notice",
++    // chroma: Soong 16 has no 'notice' property (the v28 snapshot's notice line was here)
      arch: {
          arm: {
              srcs: ["arch-arm-armv7-a-neon/shared/vndk-core/libpower.so"],
-@@ -2390,7 +2367,6 @@ vndk_prebuilt_shared {
+@@ -2390,7 +2390,7 @@ vndk_prebuilt_shared {
      vndk: {
          enabled: true,
      },
 -    notice: ":vndk-v28-libprotobuf-cpp-full.so-notice",
++    // chroma: Soong 16 has no 'notice' property (the v28 snapshot's notice line was here)
      arch: {
          arm: {
              srcs: ["arch-arm-armv7-a-neon/shared/vndk-core/libprotobuf-cpp-full.so"],
-@@ -2407,7 +2383,6 @@ vndk_prebuilt_shared {
+@@ -2407,7 +2407,7 @@ vndk_prebuilt_shared {
      vndk: {
          enabled: true,
      },
 -    notice: ":vndk-v28-libprotobuf-cpp-lite.so-notice",
++    // chroma: Soong 16 has no 'notice' property (the v28 snapshot's notice line was here)
      arch: {
          arm: {
              srcs: ["arch-arm-armv7-a-neon/shared/vndk-core/libprotobuf-cpp-lite.so"],
-@@ -2424,7 +2399,6 @@ vndk_prebuilt_shared {
+@@ -2424,7 +2424,7 @@ vndk_prebuilt_shared {
      vndk: {
          enabled: true,
      },
 -    notice: ":vndk-v28-libpuresoftkeymasterdevice.so-notice",
++    // chroma: Soong 16 has no 'notice' property (the v28 snapshot's notice line was here)
      arch: {
          arm: {
              srcs: ["arch-arm-armv7-a-neon/shared/vndk-core/libpuresoftkeymasterdevice.so"],
-@@ -2473,7 +2447,6 @@ vndk_prebuilt_shared {
+@@ -2473,7 +2473,7 @@ vndk_prebuilt_shared {
      vndk: {
          enabled: true,
      },
 -    notice: ":vndk-v28-libsoftkeymasterdevice.so-notice",
++    // chroma: Soong 16 has no 'notice' property (the v28 snapshot's notice line was here)
      arch: {
          arm: {
              srcs: ["arch-arm-armv7-a-neon/shared/vndk-core/libsoftkeymasterdevice.so"],
-@@ -2490,7 +2463,6 @@ vndk_prebuilt_shared {
+@@ -2490,7 +2490,7 @@ vndk_prebuilt_shared {
      vndk: {
          enabled: true,
      },
 -    notice: ":vndk-v28-libspeexresampler.so-notice",
++    // chroma: Soong 16 has no 'notice' property (the v28 snapshot's notice line was here)
      arch: {
          arm: {
              srcs: ["arch-arm-armv7-a-neon/shared/vndk-core/libspeexresampler.so"],
-@@ -2507,7 +2479,6 @@ vndk_prebuilt_shared {
+@@ -2507,7 +2507,7 @@ vndk_prebuilt_shared {
      vndk: {
          enabled: true,
      },
 -    notice: ":vndk-v28-libsqlite.so-notice",
++    // chroma: Soong 16 has no 'notice' property (the v28 snapshot's notice line was here)
      arch: {
          arm: {
              srcs: ["arch-arm-armv7-a-neon/shared/vndk-core/libsqlite.so"],
-@@ -2524,7 +2495,6 @@ vndk_prebuilt_shared {
+@@ -2524,7 +2524,7 @@ vndk_prebuilt_shared {
      vndk: {
          enabled: true,
      },
 -    notice: ":vndk-v28-libssl.so-notice",
++    // chroma: Soong 16 has no 'notice' property (the v28 snapshot's notice line was here)
      arch: {
          arm: {
              srcs: ["arch-arm-armv7-a-neon/shared/vndk-core/libssl.so"],
-@@ -2541,7 +2511,6 @@ vndk_prebuilt_shared {
+@@ -2541,7 +2541,7 @@ vndk_prebuilt_shared {
      vndk: {
          enabled: true,
      },
 -    notice: ":vndk-v28-libstagefright_amrnb_common.so-notice",
++    // chroma: Soong 16 has no 'notice' property (the v28 snapshot's notice line was here)
      arch: {
          arm: {
              srcs: ["arch-arm-armv7-a-neon/shared/vndk-core/libstagefright_amrnb_common.so"],
-@@ -2574,7 +2543,6 @@ vndk_prebuilt_shared {
+@@ -2574,7 +2574,7 @@ vndk_prebuilt_shared {
      vndk: {
          enabled: true,
      },
 -    notice: ":vndk-v28-libstagefright_enc_common.so-notice",
++    // chroma: Soong 16 has no 'notice' property (the v28 snapshot's notice line was here)
      arch: {
          arm: {
              srcs: ["arch-arm-armv7-a-neon/shared/vndk-core/libstagefright_enc_common.so"],
-@@ -2591,7 +2559,6 @@ vndk_prebuilt_shared {
+@@ -2591,7 +2591,7 @@ vndk_prebuilt_shared {
      vndk: {
          enabled: true,
      },
 -    notice: ":vndk-v28-libstagefright_flacdec.so-notice",
++    // chroma: Soong 16 has no 'notice' property (the v28 snapshot's notice line was here)
      arch: {
          arm: {
              srcs: ["arch-arm-armv7-a-neon/shared/vndk-core/libstagefright_flacdec.so"],
-@@ -2608,7 +2575,6 @@ vndk_prebuilt_shared {
+@@ -2608,7 +2608,7 @@ vndk_prebuilt_shared {
      vndk: {
          enabled: true,
      },
 -    notice: ":vndk-v28-libstagefright_foundation.so-notice",
++    // chroma: Soong 16 has no 'notice' property (the v28 snapshot's notice line was here)
      arch: {
          arm: {
              srcs: ["arch-arm-armv7-a-neon/shared/vndk-core/libstagefright_foundation.so"],
-@@ -2625,7 +2591,6 @@ vndk_prebuilt_shared {
+@@ -2625,7 +2625,7 @@ vndk_prebuilt_shared {
      vndk: {
          enabled: true,
      },
 -    notice: ":vndk-v28-libstagefright_omx.so-notice",
++    // chroma: Soong 16 has no 'notice' property (the v28 snapshot's notice line was here)
      arch: {
          arm: {
              srcs: ["arch-arm-armv7-a-neon/shared/vndk-core/libstagefright_omx.so"],
-@@ -2642,7 +2607,6 @@ vndk_prebuilt_shared {
+@@ -2642,7 +2642,7 @@ vndk_prebuilt_shared {
      vndk: {
          enabled: true,
      },
 -    notice: ":vndk-v28-libstagefright_omx_utils.so-notice",
++    // chroma: Soong 16 has no 'notice' property (the v28 snapshot's notice line was here)
      arch: {
          arm: {
              srcs: ["arch-arm-armv7-a-neon/shared/vndk-core/libstagefright_omx_utils.so"],
-@@ -2659,7 +2623,6 @@ vndk_prebuilt_shared {
+@@ -2659,7 +2659,7 @@ vndk_prebuilt_shared {
      vndk: {
          enabled: true,
      },
 -    notice: ":vndk-v28-libstagefright_soft_aacdec.so-notice",
++    // chroma: Soong 16 has no 'notice' property (the v28 snapshot's notice line was here)
      arch: {
          arm: {
              srcs: ["arch-arm-armv7-a-neon/shared/vndk-core/libstagefright_soft_aacdec.so"],
-@@ -2676,7 +2639,6 @@ vndk_prebuilt_shared {
+@@ -2676,7 +2676,7 @@ vndk_prebuilt_shared {
      vndk: {
          enabled: true,
      },
 -    notice: ":vndk-v28-libstagefright_soft_aacenc.so-notice",
++    // chroma: Soong 16 has no 'notice' property (the v28 snapshot's notice line was here)
      arch: {
          arm: {
              srcs: ["arch-arm-armv7-a-neon/shared/vndk-core/libstagefright_soft_aacenc.so"],
-@@ -2693,7 +2655,6 @@ vndk_prebuilt_shared {
+@@ -2693,7 +2693,7 @@ vndk_prebuilt_shared {
      vndk: {
          enabled: true,
      },
 -    notice: ":vndk-v28-libstagefright_soft_amrdec.so-notice",
++    // chroma: Soong 16 has no 'notice' property (the v28 snapshot's notice line was here)
      arch: {
          arm: {
              srcs: ["arch-arm-armv7-a-neon/shared/vndk-core/libstagefright_soft_amrdec.so"],
-@@ -2710,7 +2671,6 @@ vndk_prebuilt_shared {
+@@ -2710,7 +2710,7 @@ vndk_prebuilt_shared {
      vndk: {
          enabled: true,
      },
 -    notice: ":vndk-v28-libstagefright_soft_amrnbenc.so-notice",
++    // chroma: Soong 16 has no 'notice' property (the v28 snapshot's notice line was here)
      arch: {
          arm: {
              srcs: ["arch-arm-armv7-a-neon/shared/vndk-core/libstagefright_soft_amrnbenc.so"],
-@@ -2727,7 +2687,6 @@ vndk_prebuilt_shared {
+@@ -2727,7 +2727,7 @@ vndk_prebuilt_shared {
      vndk: {
          enabled: true,
      },
 -    notice: ":vndk-v28-libstagefright_soft_amrwbenc.so-notice",
++    // chroma: Soong 16 has no 'notice' property (the v28 snapshot's notice line was here)
      arch: {
          arm: {
              srcs: ["arch-arm-armv7-a-neon/shared/vndk-core/libstagefright_soft_amrwbenc.so"],
-@@ -2776,7 +2735,6 @@ vndk_prebuilt_shared {
+@@ -2776,7 +2776,7 @@ vndk_prebuilt_shared {
      vndk: {
          enabled: true,
      },
 -    notice: ":vndk-v28-libstagefright_soft_flacdec.so-notice",
++    // chroma: Soong 16 has no 'notice' property (the v28 snapshot's notice line was here)
      arch: {
          arm: {
              srcs: ["arch-arm-armv7-a-neon/shared/vndk-core/libstagefright_soft_flacdec.so"],
-@@ -2793,7 +2751,6 @@ vndk_prebuilt_shared {
+@@ -2793,7 +2793,7 @@ vndk_prebuilt_shared {
      vndk: {
          enabled: true,
      },
 -    notice: ":vndk-v28-libstagefright_soft_flacenc.so-notice",
++    // chroma: Soong 16 has no 'notice' property (the v28 snapshot's notice line was here)
      arch: {
          arm: {
              srcs: ["arch-arm-armv7-a-neon/shared/vndk-core/libstagefright_soft_flacenc.so"],
-@@ -2810,7 +2767,6 @@ vndk_prebuilt_shared {
+@@ -2810,7 +2810,7 @@ vndk_prebuilt_shared {
      vndk: {
          enabled: true,
      },
 -    notice: ":vndk-v28-libstagefright_soft_g711dec.so-notice",
++    // chroma: Soong 16 has no 'notice' property (the v28 snapshot's notice line was here)
      arch: {
          arm: {
              srcs: ["arch-arm-armv7-a-neon/shared/vndk-core/libstagefright_soft_g711dec.so"],
-@@ -2827,7 +2783,6 @@ vndk_prebuilt_shared {
+@@ -2827,7 +2827,7 @@ vndk_prebuilt_shared {
      vndk: {
          enabled: true,
      },
 -    notice: ":vndk-v28-libstagefright_soft_gsmdec.so-notice",
++    // chroma: Soong 16 has no 'notice' property (the v28 snapshot's notice line was here)
      arch: {
          arm: {
              srcs: ["arch-arm-armv7-a-neon/shared/vndk-core/libstagefright_soft_gsmdec.so"],
-@@ -2860,7 +2815,6 @@ vndk_prebuilt_shared {
+@@ -2860,7 +2860,7 @@ vndk_prebuilt_shared {
      vndk: {
          enabled: true,
      },
 -    notice: ":vndk-v28-libstagefright_soft_mp3dec.so-notice",
++    // chroma: Soong 16 has no 'notice' property (the v28 snapshot's notice line was here)
      arch: {
          arm: {
              srcs: ["arch-arm-armv7-a-neon/shared/vndk-core/libstagefright_soft_mp3dec.so"],
-@@ -2893,7 +2847,6 @@ vndk_prebuilt_shared {
+@@ -2893,7 +2893,7 @@ vndk_prebuilt_shared {
      vndk: {
          enabled: true,
      },
 -    notice: ":vndk-v28-libstagefright_soft_mpeg4dec.so-notice",
++    // chroma: Soong 16 has no 'notice' property (the v28 snapshot's notice line was here)
      arch: {
          arm: {
              srcs: ["arch-arm-armv7-a-neon/shared/vndk-core/libstagefright_soft_mpeg4dec.so"],
-@@ -2910,7 +2863,6 @@ vndk_prebuilt_shared {
+@@ -2910,7 +2910,7 @@ vndk_prebuilt_shared {
      vndk: {
          enabled: true,
      },
 -    notice: ":vndk-v28-libstagefright_soft_mpeg4enc.so-notice",
++    // chroma: Soong 16 has no 'notice' property (the v28 snapshot's notice line was here)
      arch: {
          arm: {
              srcs: ["arch-arm-armv7-a-neon/shared/vndk-core/libstagefright_soft_mpeg4enc.so"],
-@@ -2943,7 +2895,6 @@ vndk_prebuilt_shared {
+@@ -2943,7 +2943,7 @@ vndk_prebuilt_shared {
      vndk: {
          enabled: true,
      },
 -    notice: ":vndk-v28-libstagefright_soft_rawdec.so-notice",
++    // chroma: Soong 16 has no 'notice' property (the v28 snapshot's notice line was here)
      arch: {
          arm: {
              srcs: ["arch-arm-armv7-a-neon/shared/vndk-core/libstagefright_soft_rawdec.so"],
-@@ -2960,7 +2911,6 @@ vndk_prebuilt_shared {
+@@ -2960,7 +2960,7 @@ vndk_prebuilt_shared {
      vndk: {
          enabled: true,
      },
 -    notice: ":vndk-v28-libstagefright_soft_vorbisdec.so-notice",
++    // chroma: Soong 16 has no 'notice' property (the v28 snapshot's notice line was here)
      arch: {
          arm: {
              srcs: ["arch-arm-armv7-a-neon/shared/vndk-core/libstagefright_soft_vorbisdec.so"],
-@@ -2977,7 +2927,6 @@ vndk_prebuilt_shared {
+@@ -2977,7 +2977,7 @@ vndk_prebuilt_shared {
      vndk: {
          enabled: true,
      },
 -    notice: ":vndk-v28-libstagefright_soft_vpxdec.so-notice",
++    // chroma: Soong 16 has no 'notice' property (the v28 snapshot's notice line was here)
      arch: {
          arm: {
              srcs: ["arch-arm-armv7-a-neon/shared/vndk-core/libstagefright_soft_vpxdec.so"],
-@@ -2994,7 +2943,6 @@ vndk_prebuilt_shared {
+@@ -2994,7 +2994,7 @@ vndk_prebuilt_shared {
      vndk: {
          enabled: true,
      },
 -    notice: ":vndk-v28-libstagefright_soft_vpxenc.so-notice",
++    // chroma: Soong 16 has no 'notice' property (the v28 snapshot's notice line was here)
      arch: {
          arm: {
              srcs: ["arch-arm-armv7-a-neon/shared/vndk-core/libstagefright_soft_vpxenc.so"],
-@@ -3059,7 +3007,6 @@ vndk_prebuilt_shared {
+@@ -3059,7 +3059,7 @@ vndk_prebuilt_shared {
      vndk: {
          enabled: true,
      },
 -    notice: ":vndk-v28-libtinyalsa.so-notice",
++    // chroma: Soong 16 has no 'notice' property (the v28 snapshot's notice line was here)
      arch: {
          arm: {
              srcs: ["arch-arm-armv7-a-neon/shared/vndk-core/libtinyalsa.so"],
-@@ -3076,7 +3023,6 @@ vndk_prebuilt_shared {
+@@ -3076,7 +3076,7 @@ vndk_prebuilt_shared {
      vndk: {
          enabled: true,
      },
 -    notice: ":vndk-v28-libtinyxml2.so-notice",
++    // chroma: Soong 16 has no 'notice' property (the v28 snapshot's notice line was here)
      arch: {
          arm: {
              srcs: ["arch-arm-armv7-a-neon/shared/vndk-core/libtinyxml2.so"],
-@@ -3093,7 +3039,6 @@ vndk_prebuilt_shared {
+@@ -3093,7 +3093,7 @@ vndk_prebuilt_shared {
      vndk: {
          enabled: true,
      },
 -    notice: ":vndk-v28-libui.so-notice",
++    // chroma: Soong 16 has no 'notice' property (the v28 snapshot's notice line was here)
      arch: {
          arm: {
              srcs: ["arch-arm-armv7-a-neon/shared/vndk-core/libui.so"],
-@@ -3158,7 +3103,6 @@ vndk_prebuilt_shared {
+@@ -3158,7 +3158,7 @@ vndk_prebuilt_shared {
      vndk: {
          enabled: true,
      },
 -    notice: ":vndk-v28-libvorbisidec.so-notice",
++    // chroma: Soong 16 has no 'notice' property (the v28 snapshot's notice line was here)
      arch: {
          arm: {
              srcs: ["arch-arm-armv7-a-neon/shared/vndk-core/libvorbisidec.so"],
-@@ -3191,7 +3135,6 @@ vndk_prebuilt_shared {
+@@ -3191,7 +3191,7 @@ vndk_prebuilt_shared {
      vndk: {
          enabled: true,
      },
 -    notice: ":vndk-v28-libxml2.so-notice",
++    // chroma: Soong 16 has no 'notice' property (the v28 snapshot's notice line was here)
      arch: {
          arm: {
              srcs: ["arch-arm-armv7-a-neon/shared/vndk-core/libxml2.so"],
-@@ -3498,7 +3441,6 @@ vndk_prebuilt_shared {
+@@ -3498,7 +3498,7 @@ vndk_prebuilt_shared {
          support_system_process: true,
          private: true,
      },
 -    notice: ":vndk-v28-libblas.so-notice",
++    // chroma: Soong 16 has no 'notice' property (the v28 snapshot's notice line was here)
      arch: {
          arm: {
              srcs: ["arch-arm-armv7-a-neon/shared/vndk-sp/libblas.so"],
-@@ -3516,7 +3458,6 @@ vndk_prebuilt_shared {
+@@ -3516,7 +3516,7 @@ vndk_prebuilt_shared {
          enabled: true,
          support_system_process: true,
      },
 -    notice: ":vndk-v28-libc++.so-notice",
++    // chroma: Soong 16 has no 'notice' property (the v28 snapshot's notice line was here)
      arch: {
          arm: {
              srcs: ["arch-arm-armv7-a-neon/shared/vndk-sp/libc++.so"],
-@@ -3535,7 +3476,6 @@ vndk_prebuilt_shared {
+@@ -3535,7 +3535,7 @@ vndk_prebuilt_shared {
          support_system_process: true,
          private: true,
      },
 -    notice: ":vndk-v28-libcompiler_rt.so-notice",
++    // chroma: Soong 16 has no 'notice' property (the v28 snapshot's notice line was here)
      arch: {
          arm: {
              srcs: ["arch-arm-armv7-a-neon/shared/vndk-sp/libcompiler_rt.so"],
-@@ -3553,7 +3493,6 @@ vndk_prebuilt_shared {
+@@ -3553,7 +3553,7 @@ vndk_prebuilt_shared {
          enabled: true,
          support_system_process: true,
      },
 -    notice: ":vndk-v28-libcutils.so-notice",
++    // chroma: Soong 16 has no 'notice' property (the v28 snapshot's notice line was here)
      arch: {
          arm: {
              srcs: ["arch-arm-armv7-a-neon/shared/vndk-sp/libcutils.so"],
-@@ -3571,7 +3510,6 @@ vndk_prebuilt_shared {
+@@ -3571,7 +3571,7 @@ vndk_prebuilt_shared {
          enabled: true,
          support_system_process: true,
      },
 -    notice: ":vndk-v28-libhardware.so-notice",
++    // chroma: Soong 16 has no 'notice' property (the v28 snapshot's notice line was here)
      arch: {
          arm: {
              srcs: ["arch-arm-armv7-a-neon/shared/vndk-sp/libhardware.so"],
-@@ -3640,7 +3578,6 @@ vndk_prebuilt_shared {
+@@ -3640,7 +3640,7 @@ vndk_prebuilt_shared {
          enabled: true,
          support_system_process: true,
      },
 -    notice: ":vndk-v28-libhwbinder.so-notice",
++    // chroma: Soong 16 has no 'notice' property (the v28 snapshot's notice line was here)
      arch: {
          arm: {
              srcs: ["arch-arm-armv7-a-neon/shared/vndk-sp/libhwbinder.so"],
-@@ -3658,7 +3595,6 @@ vndk_prebuilt_shared {
+@@ -3658,7 +3658,7 @@ vndk_prebuilt_shared {
          enabled: true,
          support_system_process: true,
      },
 -    notice: ":vndk-v28-libhwbinder_noltopgo.so-notice",
++    // chroma: Soong 16 has no 'notice' property (the v28 snapshot's notice line was here)
      arch: {
          arm: {
              srcs: ["arch-arm-armv7-a-neon/shared/vndk-sp/libhwbinder_noltopgo.so"],
-@@ -3711,7 +3647,6 @@ vndk_prebuilt_shared {
+@@ -3711,7 +3711,7 @@ vndk_prebuilt_shared {
          support_system_process: true,
          private: true,
      },
 -    notice: ":vndk-v28-libunwind.so-notice",
++    // chroma: Soong 16 has no 'notice' property (the v28 snapshot's notice line was here)
      arch: {
          arm: {
              srcs: ["arch-arm-armv7-a-neon/shared/vndk-sp/libunwind.so"],
-@@ -3746,7 +3681,6 @@ vndk_prebuilt_shared {
+@@ -3746,7 +3746,7 @@ vndk_prebuilt_shared {
          enabled: true,
          support_system_process: true,
      },
 -    notice: ":vndk-v28-libutils.so-notice",
++    // chroma: Soong 16 has no 'notice' property (the v28 snapshot's notice line was here)
      arch: {
          arm: {
              srcs: ["arch-arm-armv7-a-neon/shared/vndk-sp/libutils.so"],
-@@ -3764,7 +3698,6 @@ vndk_prebuilt_shared {
+@@ -3764,7 +3764,7 @@ vndk_prebuilt_shared {
          enabled: true,
          support_system_process: true,
      },
 -    notice: ":vndk-v28-libutilscallstack.so-notice",
++    // chroma: Soong 16 has no 'notice' property (the v28 snapshot's notice line was here)
      arch: {
          arm: {
              srcs: ["arch-arm-armv7-a-neon/shared/vndk-sp/libutilscallstack.so"],
-@@ -3782,7 +3715,6 @@ vndk_prebuilt_shared {
+@@ -3782,7 +3782,7 @@ vndk_prebuilt_shared {
          enabled: true,
          support_system_process: true,
      },
 -    notice: ":vndk-v28-libz.so-notice",
++    // chroma: Soong 16 has no 'notice' property (the v28 snapshot's notice line was here)
      arch: {
          arm: {
              srcs: ["arch-arm-armv7-a-neon/shared/vndk-sp/libz.so"],
 diff --git a/arm/binder32/Android.bp b/arm/binder32/Android.bp
-index 0c67f563e286eab9fddf640551289df0459f39f2..708c821bd0e9bc1b8cecc5da3eb653096ee38a70 100644
+index 0c67f563e286eab9fddf640551289df0459f39f2..a2038af19527ea5ca3a2970e26cc995d26fc6de5 100644
 --- a/arm/binder32/Android.bp
 +++ b/arm/binder32/Android.bp
-@@ -1834,7 +1834,6 @@ vndk_prebuilt_shared {
+@@ -1834,7 +1834,7 @@ vndk_prebuilt_shared {
      vndk: {
          enabled: true,
      },
 -    notice: ":vndk-v28-libaudioroute.so-notice",
++    // chroma: Soong 16 has no 'notice' property (the v28 snapshot's notice line was here)
      arch: {
          arm: {
              srcs: ["arch-arm-armv7-a-neon/shared/vndk-core/libaudioroute.so"],
-@@ -1903,7 +1902,6 @@ vndk_prebuilt_shared {
+@@ -1903,7 +1903,7 @@ vndk_prebuilt_shared {
      vndk: {
          enabled: true,
      },
 -    notice: ":vndk-v28-libcap.so-notice",
++    // chroma: Soong 16 has no 'notice' property (the v28 snapshot's notice line was here)
      arch: {
          arm: {
              srcs: ["arch-arm-armv7-a-neon/shared/vndk-core/libcap.so"],
-@@ -1938,7 +1936,6 @@ vndk_prebuilt_shared {
+@@ -1938,7 +1938,7 @@ vndk_prebuilt_shared {
      vndk: {
          enabled: true,
      },
 -    notice: ":vndk-v28-libcrypto.so-notice",
++    // chroma: Soong 16 has no 'notice' property (the v28 snapshot's notice line was here)
      arch: {
          arm: {
              srcs: ["arch-arm-armv7-a-neon/shared/vndk-core/libcrypto.so"],
-@@ -1973,7 +1970,6 @@ vndk_prebuilt_shared {
+@@ -1973,7 +1973,7 @@ vndk_prebuilt_shared {
      vndk: {
          enabled: true,
      },
 -    notice: ":vndk-v28-libcurl.so-notice",
++    // chroma: Soong 16 has no 'notice' property (the v28 snapshot's notice line was here)
      arch: {
          arm: {
              srcs: ["arch-arm-armv7-a-neon/shared/vndk-core/libcurl.so"],
-@@ -2025,7 +2021,6 @@ vndk_prebuilt_shared {
+@@ -2025,7 +2025,7 @@ vndk_prebuilt_shared {
      vndk: {
          enabled: true,
      },
 -    notice: ":vndk-v28-libevent.so-notice",
++    // chroma: Soong 16 has no 'notice' property (the v28 snapshot's notice line was here)
      arch: {
          arm: {
              srcs: ["arch-arm-armv7-a-neon/shared/vndk-core/libevent.so"],
-@@ -2043,7 +2038,6 @@ vndk_prebuilt_shared {
+@@ -2043,7 +2043,7 @@ vndk_prebuilt_shared {
      vndk: {
          enabled: true,
      },
 -    notice: ":vndk-v28-libexif.so-notice",
++    // chroma: Soong 16 has no 'notice' property (the v28 snapshot's notice line was here)
      arch: {
          arm: {
              srcs: ["arch-arm-armv7-a-neon/shared/vndk-core/libexif.so"],
-@@ -2130,7 +2124,6 @@ vndk_prebuilt_shared {
+@@ -2130,7 +2130,7 @@ vndk_prebuilt_shared {
      vndk: {
          enabled: true,
      },
 -    notice: ":vndk-v28-libhardware_legacy.so-notice",
++    // chroma: Soong 16 has no 'notice' property (the v28 snapshot's notice line was here)
      arch: {
          arm: {
              srcs: ["arch-arm-armv7-a-neon/shared/vndk-core/libhardware_legacy.so"],
-@@ -2182,7 +2175,6 @@ vndk_prebuilt_shared {
+@@ -2182,7 +2182,7 @@ vndk_prebuilt_shared {
      vndk: {
          enabled: true,
      },
 -    notice: ":vndk-v28-libjpeg.so-notice",
++    // chroma: Soong 16 has no 'notice' property (the v28 snapshot's notice line was here)
      arch: {
          arm: {
              srcs: ["arch-arm-armv7-a-neon/shared/vndk-core/libjpeg.so"],
-@@ -2200,7 +2192,6 @@ vndk_prebuilt_shared {
+@@ -2200,7 +2200,7 @@ vndk_prebuilt_shared {
      vndk: {
          enabled: true,
      },
 -    notice: ":vndk-v28-libkeymaster_messages.so-notice",
++    // chroma: Soong 16 has no 'notice' property (the v28 snapshot's notice line was here)
      arch: {
          arm: {
              srcs: ["arch-arm-armv7-a-neon/shared/vndk-core/libkeymaster_messages.so"],
-@@ -2218,7 +2209,6 @@ vndk_prebuilt_shared {
+@@ -2218,7 +2218,7 @@ vndk_prebuilt_shared {
      vndk: {
          enabled: true,
      },
 -    notice: ":vndk-v28-libkeymaster_portable.so-notice",
++    // chroma: Soong 16 has no 'notice' property (the v28 snapshot's notice line was here)
      arch: {
          arm: {
              srcs: ["arch-arm-armv7-a-neon/shared/vndk-core/libkeymaster_portable.so"],
-@@ -2236,7 +2226,6 @@ vndk_prebuilt_shared {
+@@ -2236,7 +2236,7 @@ vndk_prebuilt_shared {
      vndk: {
          enabled: true,
      },
 -    notice: ":vndk-v28-libldacBT_abr.so-notice",
++    // chroma: Soong 16 has no 'notice' property (the v28 snapshot's notice line was here)
      arch: {
          arm: {
              srcs: ["arch-arm-armv7-a-neon/shared/vndk-core/libldacBT_abr.so"],
-@@ -2254,7 +2243,6 @@ vndk_prebuilt_shared {
+@@ -2254,7 +2254,7 @@ vndk_prebuilt_shared {
      vndk: {
          enabled: true,
      },
 -    notice: ":vndk-v28-libldacBT_enc.so-notice",
++    // chroma: Soong 16 has no 'notice' property (the v28 snapshot's notice line was here)
      arch: {
          arm: {
              srcs: ["arch-arm-armv7-a-neon/shared/vndk-core/libldacBT_enc.so"],
-@@ -2272,7 +2260,6 @@ vndk_prebuilt_shared {
+@@ -2272,7 +2272,7 @@ vndk_prebuilt_shared {
      vndk: {
          enabled: true,
      },
 -    notice: ":vndk-v28-liblz4.so-notice",
++    // chroma: Soong 16 has no 'notice' property (the v28 snapshot's notice line was here)
      arch: {
          arm: {
              srcs: ["arch-arm-armv7-a-neon/shared/vndk-core/liblz4.so"],
-@@ -2290,7 +2277,6 @@ vndk_prebuilt_shared {
+@@ -2290,7 +2290,7 @@ vndk_prebuilt_shared {
      vndk: {
          enabled: true,
      },
 -    notice: ":vndk-v28-libmedia_helper.so-notice",
++    // chroma: Soong 16 has no 'notice' property (the v28 snapshot's notice line was here)
      arch: {
          arm: {
              srcs: ["arch-arm-armv7-a-neon/shared/vndk-core/libmedia_helper.so"],
-@@ -2308,7 +2294,6 @@ vndk_prebuilt_shared {
+@@ -2308,7 +2308,7 @@ vndk_prebuilt_shared {
      vndk: {
          enabled: true,
      },
 -    notice: ":vndk-v28-libmedia_omx.so-notice",
++    // chroma: Soong 16 has no 'notice' property (the v28 snapshot's notice line was here)
      arch: {
          arm: {
              srcs: ["arch-arm-armv7-a-neon/shared/vndk-core/libmedia_omx.so"],
-@@ -2343,7 +2328,6 @@ vndk_prebuilt_shared {
+@@ -2343,7 +2343,7 @@ vndk_prebuilt_shared {
      vndk: {
          enabled: true,
      },
 -    notice: ":vndk-v28-libminijail.so-notice",
++    // chroma: Soong 16 has no 'notice' property (the v28 snapshot's notice line was here)
      arch: {
          arm: {
              srcs: ["arch-arm-armv7-a-neon/shared/vndk-core/libminijail.so"],
-@@ -2378,7 +2362,6 @@ vndk_prebuilt_shared {
+@@ -2378,7 +2378,7 @@ vndk_prebuilt_shared {
      vndk: {
          enabled: true,
      },
 -    notice: ":vndk-v28-libnetutils.so-notice",
++    // chroma: Soong 16 has no 'notice' property (the v28 snapshot's notice line was here)
      arch: {
          arm: {
              srcs: ["arch-arm-armv7-a-neon/shared/vndk-core/libnetutils.so"],
-@@ -2396,7 +2379,6 @@ vndk_prebuilt_shared {
+@@ -2396,7 +2396,7 @@ vndk_prebuilt_shared {
      vndk: {
          enabled: true,
      },
 -    notice: ":vndk-v28-libnl.so-notice",
++    // chroma: Soong 16 has no 'notice' property (the v28 snapshot's notice line was here)
      arch: {
          arm: {
              srcs: ["arch-arm-armv7-a-neon/shared/vndk-core/libnl.so"],
-@@ -2414,7 +2396,6 @@ vndk_prebuilt_shared {
+@@ -2414,7 +2414,7 @@ vndk_prebuilt_shared {
      vndk: {
          enabled: true,
      },
 -    notice: ":vndk-v28-libopus.so-notice",
++    // chroma: Soong 16 has no 'notice' property (the v28 snapshot's notice line was here)
      arch: {
          arm: {
              srcs: ["arch-arm-armv7-a-neon/shared/vndk-core/libopus.so"],
-@@ -2432,7 +2413,6 @@ vndk_prebuilt_shared {
+@@ -2432,7 +2432,7 @@ vndk_prebuilt_shared {
      vndk: {
          enabled: true,
      },
 -    notice: ":vndk-v28-libpagemap.so-notice",
++    // chroma: Soong 16 has no 'notice' property (the v28 snapshot's notice line was here)
      arch: {
          arm: {
              srcs: ["arch-arm-armv7-a-neon/shared/vndk-core/libpagemap.so"],
-@@ -2450,7 +2430,6 @@ vndk_prebuilt_shared {
+@@ -2450,7 +2450,7 @@ vndk_prebuilt_shared {
      vndk: {
          enabled: true,
      },
 -    notice: ":vndk-v28-libpcre2.so-notice",
++    // chroma: Soong 16 has no 'notice' property (the v28 snapshot's notice line was here)
      arch: {
          arm: {
              srcs: ["arch-arm-armv7-a-neon/shared/vndk-core/libpcre2.so"],
-@@ -2468,7 +2447,6 @@ vndk_prebuilt_shared {
+@@ -2468,7 +2468,7 @@ vndk_prebuilt_shared {
      vndk: {
          enabled: true,
      },
 -    notice: ":vndk-v28-libpiex.so-notice",
++    // chroma: Soong 16 has no 'notice' property (the v28 snapshot's notice line was here)
      arch: {
          arm: {
              srcs: ["arch-arm-armv7-a-neon/shared/vndk-core/libpiex.so"],
-@@ -2503,7 +2481,6 @@ vndk_prebuilt_shared {
+@@ -2503,7 +2503,7 @@ vndk_prebuilt_shared {
      vndk: {
          enabled: true,
      },
 -    notice: ":vndk-v28-libpower.so-notice",
++    // chroma: Soong 16 has no 'notice' property (the v28 snapshot's notice line was here)
      arch: {
          arm: {
              srcs: ["arch-arm-armv7-a-neon/shared/vndk-core/libpower.so"],
-@@ -2538,7 +2515,6 @@ vndk_prebuilt_shared {
+@@ -2538,7 +2538,7 @@ vndk_prebuilt_shared {
      vndk: {
          enabled: true,
      },
 -    notice: ":vndk-v28-libprotobuf-cpp-full.so-notice",
++    // chroma: Soong 16 has no 'notice' property (the v28 snapshot's notice line was here)
      arch: {
          arm: {
              srcs: ["arch-arm-armv7-a-neon/shared/vndk-core/libprotobuf-cpp-full.so"],
-@@ -2556,7 +2532,6 @@ vndk_prebuilt_shared {
+@@ -2556,7 +2556,7 @@ vndk_prebuilt_shared {
      vndk: {
          enabled: true,
      },
 -    notice: ":vndk-v28-libprotobuf-cpp-lite.so-notice",
++    // chroma: Soong 16 has no 'notice' property (the v28 snapshot's notice line was here)
      arch: {
          arm: {
              srcs: ["arch-arm-armv7-a-neon/shared/vndk-core/libprotobuf-cpp-lite.so"],
-@@ -2574,7 +2549,6 @@ vndk_prebuilt_shared {
+@@ -2574,7 +2574,7 @@ vndk_prebuilt_shared {
      vndk: {
          enabled: true,
      },
 -    notice: ":vndk-v28-libpuresoftkeymasterdevice.so-notice",
++    // chroma: Soong 16 has no 'notice' property (the v28 snapshot's notice line was here)
      arch: {
          arm: {
              srcs: ["arch-arm-armv7-a-neon/shared/vndk-core/libpuresoftkeymasterdevice.so"],
-@@ -2626,7 +2600,6 @@ vndk_prebuilt_shared {
+@@ -2626,7 +2626,7 @@ vndk_prebuilt_shared {
      vndk: {
          enabled: true,
      },
 -    notice: ":vndk-v28-libsoftkeymasterdevice.so-notice",
++    // chroma: Soong 16 has no 'notice' property (the v28 snapshot's notice line was here)
      arch: {
          arm: {
              srcs: ["arch-arm-armv7-a-neon/shared/vndk-core/libsoftkeymasterdevice.so"],
-@@ -2644,7 +2617,6 @@ vndk_prebuilt_shared {
+@@ -2644,7 +2644,7 @@ vndk_prebuilt_shared {
      vndk: {
          enabled: true,
      },
 -    notice: ":vndk-v28-libspeexresampler.so-notice",
++    // chroma: Soong 16 has no 'notice' property (the v28 snapshot's notice line was here)
      arch: {
          arm: {
              srcs: ["arch-arm-armv7-a-neon/shared/vndk-core/libspeexresampler.so"],
-@@ -2662,7 +2634,6 @@ vndk_prebuilt_shared {
+@@ -2662,7 +2662,7 @@ vndk_prebuilt_shared {
      vndk: {
          enabled: true,
      },
 -    notice: ":vndk-v28-libsqlite.so-notice",
++    // chroma: Soong 16 has no 'notice' property (the v28 snapshot's notice line was here)
      arch: {
          arm: {
              srcs: ["arch-arm-armv7-a-neon/shared/vndk-core/libsqlite.so"],
-@@ -2680,7 +2651,6 @@ vndk_prebuilt_shared {
+@@ -2680,7 +2680,7 @@ vndk_prebuilt_shared {
      vndk: {
          enabled: true,
      },
 -    notice: ":vndk-v28-libssl.so-notice",
++    // chroma: Soong 16 has no 'notice' property (the v28 snapshot's notice line was here)
      arch: {
          arm: {
              srcs: ["arch-arm-armv7-a-neon/shared/vndk-core/libssl.so"],
-@@ -2698,7 +2668,6 @@ vndk_prebuilt_shared {
+@@ -2698,7 +2698,7 @@ vndk_prebuilt_shared {
      vndk: {
          enabled: true,
      },
 -    notice: ":vndk-v28-libstagefright_amrnb_common.so-notice",
++    // chroma: Soong 16 has no 'notice' property (the v28 snapshot's notice line was here)
      arch: {
          arm: {
              srcs: ["arch-arm-armv7-a-neon/shared/vndk-core/libstagefright_amrnb_common.so"],
-@@ -2733,7 +2702,6 @@ vndk_prebuilt_shared {
+@@ -2733,7 +2733,7 @@ vndk_prebuilt_shared {
      vndk: {
          enabled: true,
      },
 -    notice: ":vndk-v28-libstagefright_enc_common.so-notice",
++    // chroma: Soong 16 has no 'notice' property (the v28 snapshot's notice line was here)
      arch: {
          arm: {
              srcs: ["arch-arm-armv7-a-neon/shared/vndk-core/libstagefright_enc_common.so"],
-@@ -2751,7 +2719,6 @@ vndk_prebuilt_shared {
+@@ -2751,7 +2751,7 @@ vndk_prebuilt_shared {
      vndk: {
          enabled: true,
      },
 -    notice: ":vndk-v28-libstagefright_flacdec.so-notice",
++    // chroma: Soong 16 has no 'notice' property (the v28 snapshot's notice line was here)
      arch: {
          arm: {
              srcs: ["arch-arm-armv7-a-neon/shared/vndk-core/libstagefright_flacdec.so"],
-@@ -2769,7 +2736,6 @@ vndk_prebuilt_shared {
+@@ -2769,7 +2769,7 @@ vndk_prebuilt_shared {
      vndk: {
          enabled: true,
      },
 -    notice: ":vndk-v28-libstagefright_foundation.so-notice",
++    // chroma: Soong 16 has no 'notice' property (the v28 snapshot's notice line was here)
      arch: {
          arm: {
              srcs: ["arch-arm-armv7-a-neon/shared/vndk-core/libstagefright_foundation.so"],
-@@ -2787,7 +2753,6 @@ vndk_prebuilt_shared {
+@@ -2787,7 +2787,7 @@ vndk_prebuilt_shared {
      vndk: {
          enabled: true,
      },
 -    notice: ":vndk-v28-libstagefright_omx.so-notice",
++    // chroma: Soong 16 has no 'notice' property (the v28 snapshot's notice line was here)
      arch: {
          arm: {
              srcs: ["arch-arm-armv7-a-neon/shared/vndk-core/libstagefright_omx.so"],
-@@ -2805,7 +2770,6 @@ vndk_prebuilt_shared {
+@@ -2805,7 +2805,7 @@ vndk_prebuilt_shared {
      vndk: {
          enabled: true,
      },
 -    notice: ":vndk-v28-libstagefright_omx_utils.so-notice",
++    // chroma: Soong 16 has no 'notice' property (the v28 snapshot's notice line was here)
      arch: {
          arm: {
              srcs: ["arch-arm-armv7-a-neon/shared/vndk-core/libstagefright_omx_utils.so"],
-@@ -2823,7 +2787,6 @@ vndk_prebuilt_shared {
+@@ -2823,7 +2823,7 @@ vndk_prebuilt_shared {
      vndk: {
          enabled: true,
      },
 -    notice: ":vndk-v28-libstagefright_soft_aacdec.so-notice",
++    // chroma: Soong 16 has no 'notice' property (the v28 snapshot's notice line was here)
      arch: {
          arm: {
              srcs: ["arch-arm-armv7-a-neon/shared/vndk-core/libstagefright_soft_aacdec.so"],
-@@ -2841,7 +2804,6 @@ vndk_prebuilt_shared {
+@@ -2841,7 +2841,7 @@ vndk_prebuilt_shared {
      vndk: {
          enabled: true,
      },
 -    notice: ":vndk-v28-libstagefright_soft_aacenc.so-notice",
++    // chroma: Soong 16 has no 'notice' property (the v28 snapshot's notice line was here)
      arch: {
          arm: {
              srcs: ["arch-arm-armv7-a-neon/shared/vndk-core/libstagefright_soft_aacenc.so"],
-@@ -2859,7 +2821,6 @@ vndk_prebuilt_shared {
+@@ -2859,7 +2859,7 @@ vndk_prebuilt_shared {
      vndk: {
          enabled: true,
      },
 -    notice: ":vndk-v28-libstagefright_soft_amrdec.so-notice",
++    // chroma: Soong 16 has no 'notice' property (the v28 snapshot's notice line was here)
      arch: {
          arm: {
              srcs: ["arch-arm-armv7-a-neon/shared/vndk-core/libstagefright_soft_amrdec.so"],
-@@ -2877,7 +2838,6 @@ vndk_prebuilt_shared {
+@@ -2877,7 +2877,7 @@ vndk_prebuilt_shared {
      vndk: {
          enabled: true,
      },
 -    notice: ":vndk-v28-libstagefright_soft_amrnbenc.so-notice",
++    // chroma: Soong 16 has no 'notice' property (the v28 snapshot's notice line was here)
      arch: {
          arm: {
              srcs: ["arch-arm-armv7-a-neon/shared/vndk-core/libstagefright_soft_amrnbenc.so"],
-@@ -2895,7 +2855,6 @@ vndk_prebuilt_shared {
+@@ -2895,7 +2895,7 @@ vndk_prebuilt_shared {
      vndk: {
          enabled: true,
      },
 -    notice: ":vndk-v28-libstagefright_soft_amrwbenc.so-notice",
++    // chroma: Soong 16 has no 'notice' property (the v28 snapshot's notice line was here)
      arch: {
          arm: {
              srcs: ["arch-arm-armv7-a-neon/shared/vndk-core/libstagefright_soft_amrwbenc.so"],
-@@ -2947,7 +2906,6 @@ vndk_prebuilt_shared {
+@@ -2947,7 +2947,7 @@ vndk_prebuilt_shared {
      vndk: {
          enabled: true,
      },
 -    notice: ":vndk-v28-libstagefright_soft_flacdec.so-notice",
++    // chroma: Soong 16 has no 'notice' property (the v28 snapshot's notice line was here)
      arch: {
          arm: {
              srcs: ["arch-arm-armv7-a-neon/shared/vndk-core/libstagefright_soft_flacdec.so"],
-@@ -2965,7 +2923,6 @@ vndk_prebuilt_shared {
+@@ -2965,7 +2965,7 @@ vndk_prebuilt_shared {
      vndk: {
          enabled: true,
      },
 -    notice: ":vndk-v28-libstagefright_soft_flacenc.so-notice",
++    // chroma: Soong 16 has no 'notice' property (the v28 snapshot's notice line was here)
      arch: {
          arm: {
              srcs: ["arch-arm-armv7-a-neon/shared/vndk-core/libstagefright_soft_flacenc.so"],
-@@ -2983,7 +2940,6 @@ vndk_prebuilt_shared {
+@@ -2983,7 +2983,7 @@ vndk_prebuilt_shared {
      vndk: {
          enabled: true,
      },
 -    notice: ":vndk-v28-libstagefright_soft_g711dec.so-notice",
++    // chroma: Soong 16 has no 'notice' property (the v28 snapshot's notice line was here)
      arch: {
          arm: {
              srcs: ["arch-arm-armv7-a-neon/shared/vndk-core/libstagefright_soft_g711dec.so"],
-@@ -3001,7 +2957,6 @@ vndk_prebuilt_shared {
+@@ -3001,7 +3001,7 @@ vndk_prebuilt_shared {
      vndk: {
          enabled: true,
      },
 -    notice: ":vndk-v28-libstagefright_soft_gsmdec.so-notice",
++    // chroma: Soong 16 has no 'notice' property (the v28 snapshot's notice line was here)
      arch: {
          arm: {
              srcs: ["arch-arm-armv7-a-neon/shared/vndk-core/libstagefright_soft_gsmdec.so"],
-@@ -3036,7 +2991,6 @@ vndk_prebuilt_shared {
+@@ -3036,7 +3036,7 @@ vndk_prebuilt_shared {
      vndk: {
          enabled: true,
      },
 -    notice: ":vndk-v28-libstagefright_soft_mp3dec.so-notice",
++    // chroma: Soong 16 has no 'notice' property (the v28 snapshot's notice line was here)
      arch: {
          arm: {
              srcs: ["arch-arm-armv7-a-neon/shared/vndk-core/libstagefright_soft_mp3dec.so"],
-@@ -3071,7 +3025,6 @@ vndk_prebuilt_shared {
+@@ -3071,7 +3071,7 @@ vndk_prebuilt_shared {
      vndk: {
          enabled: true,
      },
 -    notice: ":vndk-v28-libstagefright_soft_mpeg4dec.so-notice",
++    // chroma: Soong 16 has no 'notice' property (the v28 snapshot's notice line was here)
      arch: {
          arm: {
              srcs: ["arch-arm-armv7-a-neon/shared/vndk-core/libstagefright_soft_mpeg4dec.so"],
-@@ -3089,7 +3042,6 @@ vndk_prebuilt_shared {
+@@ -3089,7 +3089,7 @@ vndk_prebuilt_shared {
      vndk: {
          enabled: true,
      },
 -    notice: ":vndk-v28-libstagefright_soft_mpeg4enc.so-notice",
++    // chroma: Soong 16 has no 'notice' property (the v28 snapshot's notice line was here)
      arch: {
          arm: {
              srcs: ["arch-arm-armv7-a-neon/shared/vndk-core/libstagefright_soft_mpeg4enc.so"],
-@@ -3124,7 +3076,6 @@ vndk_prebuilt_shared {
+@@ -3124,7 +3124,7 @@ vndk_prebuilt_shared {
      vndk: {
          enabled: true,
      },
 -    notice: ":vndk-v28-libstagefright_soft_rawdec.so-notice",
++    // chroma: Soong 16 has no 'notice' property (the v28 snapshot's notice line was here)
      arch: {
          arm: {
              srcs: ["arch-arm-armv7-a-neon/shared/vndk-core/libstagefright_soft_rawdec.so"],
-@@ -3142,7 +3093,6 @@ vndk_prebuilt_shared {
+@@ -3142,7 +3142,7 @@ vndk_prebuilt_shared {
      vndk: {
          enabled: true,
      },
 -    notice: ":vndk-v28-libstagefright_soft_vorbisdec.so-notice",
++    // chroma: Soong 16 has no 'notice' property (the v28 snapshot's notice line was here)
      arch: {
          arm: {
              srcs: ["arch-arm-armv7-a-neon/shared/vndk-core/libstagefright_soft_vorbisdec.so"],
-@@ -3160,7 +3110,6 @@ vndk_prebuilt_shared {
+@@ -3160,7 +3160,7 @@ vndk_prebuilt_shared {
      vndk: {
          enabled: true,
      },
 -    notice: ":vndk-v28-libstagefright_soft_vpxdec.so-notice",
++    // chroma: Soong 16 has no 'notice' property (the v28 snapshot's notice line was here)
      arch: {
          arm: {
              srcs: ["arch-arm-armv7-a-neon/shared/vndk-core/libstagefright_soft_vpxdec.so"],
-@@ -3178,7 +3127,6 @@ vndk_prebuilt_shared {
+@@ -3178,7 +3178,7 @@ vndk_prebuilt_shared {
      vndk: {
          enabled: true,
      },
 -    notice: ":vndk-v28-libstagefright_soft_vpxenc.so-notice",
++    // chroma: Soong 16 has no 'notice' property (the v28 snapshot's notice line was here)
      arch: {
          arm: {
              srcs: ["arch-arm-armv7-a-neon/shared/vndk-core/libstagefright_soft_vpxenc.so"],
-@@ -3247,7 +3195,6 @@ vndk_prebuilt_shared {
+@@ -3247,7 +3247,7 @@ vndk_prebuilt_shared {
      vndk: {
          enabled: true,
      },
 -    notice: ":vndk-v28-libtinyalsa.so-notice",
++    // chroma: Soong 16 has no 'notice' property (the v28 snapshot's notice line was here)
      arch: {
          arm: {
              srcs: ["arch-arm-armv7-a-neon/shared/vndk-core/libtinyalsa.so"],
-@@ -3265,7 +3212,6 @@ vndk_prebuilt_shared {
+@@ -3265,7 +3265,7 @@ vndk_prebuilt_shared {
      vndk: {
          enabled: true,
      },
 -    notice: ":vndk-v28-libtinyxml2.so-notice",
++    // chroma: Soong 16 has no 'notice' property (the v28 snapshot's notice line was here)
      arch: {
          arm: {
              srcs: ["arch-arm-armv7-a-neon/shared/vndk-core/libtinyxml2.so"],
-@@ -3283,7 +3229,6 @@ vndk_prebuilt_shared {
+@@ -3283,7 +3283,7 @@ vndk_prebuilt_shared {
      vndk: {
          enabled: true,
      },
 -    notice: ":vndk-v28-libui.so-notice",
++    // chroma: Soong 16 has no 'notice' property (the v28 snapshot's notice line was here)
      arch: {
          arm: {
              srcs: ["arch-arm-armv7-a-neon/shared/vndk-core/libui.so"],
-@@ -3352,7 +3297,6 @@ vndk_prebuilt_shared {
+@@ -3352,7 +3352,7 @@ vndk_prebuilt_shared {
      vndk: {
          enabled: true,
      },
 -    notice: ":vndk-v28-libvorbisidec.so-notice",
++    // chroma: Soong 16 has no 'notice' property (the v28 snapshot's notice line was here)
      arch: {
          arm: {
              srcs: ["arch-arm-armv7-a-neon/shared/vndk-core/libvorbisidec.so"],
-@@ -3387,7 +3331,6 @@ vndk_prebuilt_shared {
+@@ -3387,7 +3387,7 @@ vndk_prebuilt_shared {
      vndk: {
          enabled: true,
      },
 -    notice: ":vndk-v28-libxml2.so-notice",
++    // chroma: Soong 16 has no 'notice' property (the v28 snapshot's notice line was here)
      arch: {
          arm: {
              srcs: ["arch-arm-armv7-a-neon/shared/vndk-core/libxml2.so"],
-@@ -3712,7 +3655,6 @@ vndk_prebuilt_shared {
+@@ -3712,7 +3712,7 @@ vndk_prebuilt_shared {
          support_system_process: true,
          private: true,
      },
 -    notice: ":vndk-v28-libblas.so-notice",
++    // chroma: Soong 16 has no 'notice' property (the v28 snapshot's notice line was here)
      arch: {
          arm: {
              srcs: ["arch-arm-armv7-a-neon/shared/vndk-sp/libblas.so"],
-@@ -3731,7 +3673,6 @@ vndk_prebuilt_shared {
+@@ -3731,7 +3731,7 @@ vndk_prebuilt_shared {
          enabled: true,
          support_system_process: true,
      },
 -    notice: ":vndk-v28-libc++.so-notice",
++    // chroma: Soong 16 has no 'notice' property (the v28 snapshot's notice line was here)
      arch: {
          arm: {
              srcs: ["arch-arm-armv7-a-neon/shared/vndk-sp/libc++.so"],
-@@ -3751,7 +3692,6 @@ vndk_prebuilt_shared {
+@@ -3751,7 +3751,7 @@ vndk_prebuilt_shared {
          support_system_process: true,
          private: true,
      },
 -    notice: ":vndk-v28-libcompiler_rt.so-notice",
++    // chroma: Soong 16 has no 'notice' property (the v28 snapshot's notice line was here)
      arch: {
          arm: {
              srcs: ["arch-arm-armv7-a-neon/shared/vndk-sp/libcompiler_rt.so"],
-@@ -3770,7 +3710,6 @@ vndk_prebuilt_shared {
+@@ -3770,7 +3770,7 @@ vndk_prebuilt_shared {
          enabled: true,
          support_system_process: true,
      },
 -    notice: ":vndk-v28-libcutils.so-notice",
++    // chroma: Soong 16 has no 'notice' property (the v28 snapshot's notice line was here)
      arch: {
          arm: {
              srcs: ["arch-arm-armv7-a-neon/shared/vndk-sp/libcutils.so"],
-@@ -3789,7 +3728,6 @@ vndk_prebuilt_shared {
+@@ -3789,7 +3789,7 @@ vndk_prebuilt_shared {
          enabled: true,
          support_system_process: true,
      },
 -    notice: ":vndk-v28-libhardware.so-notice",
++    // chroma: Soong 16 has no 'notice' property (the v28 snapshot's notice line was here)
      arch: {
          arm: {
              srcs: ["arch-arm-armv7-a-neon/shared/vndk-sp/libhardware.so"],
-@@ -3862,7 +3800,6 @@ vndk_prebuilt_shared {
+@@ -3862,7 +3862,7 @@ vndk_prebuilt_shared {
          enabled: true,
          support_system_process: true,
      },
 -    notice: ":vndk-v28-libhwbinder.so-notice",
++    // chroma: Soong 16 has no 'notice' property (the v28 snapshot's notice line was here)
      arch: {
          arm: {
              srcs: ["arch-arm-armv7-a-neon/shared/vndk-sp/libhwbinder.so"],
-@@ -3881,7 +3818,6 @@ vndk_prebuilt_shared {
+@@ -3881,7 +3881,7 @@ vndk_prebuilt_shared {
          enabled: true,
          support_system_process: true,
      },
 -    notice: ":vndk-v28-libhwbinder_noltopgo.so-notice",
++    // chroma: Soong 16 has no 'notice' property (the v28 snapshot's notice line was here)
      arch: {
          arm: {
              srcs: ["arch-arm-armv7-a-neon/shared/vndk-sp/libhwbinder_noltopgo.so"],
-@@ -3937,7 +3873,6 @@ vndk_prebuilt_shared {
+@@ -3937,7 +3937,7 @@ vndk_prebuilt_shared {
          support_system_process: true,
          private: true,
      },
 -    notice: ":vndk-v28-libunwind.so-notice",
++    // chroma: Soong 16 has no 'notice' property (the v28 snapshot's notice line was here)
      arch: {
          arm: {
              srcs: ["arch-arm-armv7-a-neon/shared/vndk-sp/libunwind.so"],
-@@ -3974,7 +3909,6 @@ vndk_prebuilt_shared {
+@@ -3974,7 +3974,7 @@ vndk_prebuilt_shared {
          enabled: true,
          support_system_process: true,
      },
 -    notice: ":vndk-v28-libutils.so-notice",
++    // chroma: Soong 16 has no 'notice' property (the v28 snapshot's notice line was here)
      arch: {
          arm: {
              srcs: ["arch-arm-armv7-a-neon/shared/vndk-sp/libutils.so"],
-@@ -3993,7 +3927,6 @@ vndk_prebuilt_shared {
+@@ -3993,7 +3993,7 @@ vndk_prebuilt_shared {
          enabled: true,
          support_system_process: true,
      },
 -    notice: ":vndk-v28-libutilscallstack.so-notice",
++    // chroma: Soong 16 has no 'notice' property (the v28 snapshot's notice line was here)
      arch: {
          arm: {
              srcs: ["arch-arm-armv7-a-neon/shared/vndk-sp/libutilscallstack.so"],
-@@ -4012,7 +3945,6 @@ vndk_prebuilt_shared {
+@@ -4012,7 +4012,7 @@ vndk_prebuilt_shared {
          enabled: true,
          support_system_process: true,
      },
 -    notice: ":vndk-v28-libz.so-notice",
++    // chroma: Soong 16 has no 'notice' property (the v28 snapshot's notice line was here)
      arch: {
          arm: {
              srcs: ["arch-arm-armv7-a-neon/shared/vndk-sp/libz.so"],
 diff --git a/arm64/Android.bp b/arm64/Android.bp
-index 0ceadc40cda0490a0329088c458d3d2844d269f8..8e8e3415f985f3ee9b33a955052b17a85cafea2c 100644
+index 0ceadc40cda0490a0329088c458d3d2844d269f8..180a5d5261ea56afe9e3673a6cf315ff8ad5654f 100644
 --- a/arm64/Android.bp
 +++ b/arm64/Android.bp
-@@ -2047,7 +2047,6 @@ vndk_prebuilt_shared {
+@@ -2047,7 +2047,7 @@ vndk_prebuilt_shared {
      vndk: {
          enabled: true,
      },
 -    notice: ":vndk-v28-libaudioroute.so-notice",
++    // chroma: Soong 16 has no 'notice' property (the v28 snapshot's notice line was here)
      arch: {
          arm: {
              srcs: ["arch-arm-armv8-a/shared/vndk-core/libaudioroute.so"],
-@@ -2124,7 +2123,6 @@ vndk_prebuilt_shared {
+@@ -2124,7 +2124,7 @@ vndk_prebuilt_shared {
      vndk: {
          enabled: true,
      },
 -    notice: ":vndk-v28-libcap.so-notice",
++    // chroma: Soong 16 has no 'notice' property (the v28 snapshot's notice line was here)
      arch: {
          arm: {
              srcs: ["arch-arm-armv8-a/shared/vndk-core/libcap.so"],
-@@ -2163,7 +2161,6 @@ vndk_prebuilt_shared {
+@@ -2163,7 +2163,7 @@ vndk_prebuilt_shared {
      vndk: {
          enabled: true,
      },
 -    notice: ":vndk-v28-libcrypto.so-notice",
++    // chroma: Soong 16 has no 'notice' property (the v28 snapshot's notice line was here)
      arch: {
          arm: {
              srcs: ["arch-arm-armv8-a/shared/vndk-core/libcrypto.so"],
-@@ -2202,7 +2199,6 @@ vndk_prebuilt_shared {
+@@ -2202,7 +2202,7 @@ vndk_prebuilt_shared {
      vndk: {
          enabled: true,
      },
 -    notice: ":vndk-v28-libcurl.so-notice",
++    // chroma: Soong 16 has no 'notice' property (the v28 snapshot's notice line was here)
      arch: {
          arm: {
              srcs: ["arch-arm-armv8-a/shared/vndk-core/libcurl.so"],
-@@ -2260,7 +2256,6 @@ vndk_prebuilt_shared {
+@@ -2260,7 +2260,7 @@ vndk_prebuilt_shared {
      vndk: {
          enabled: true,
      },
 -    notice: ":vndk-v28-libevent.so-notice",
++    // chroma: Soong 16 has no 'notice' property (the v28 snapshot's notice line was here)
      arch: {
          arm: {
              srcs: ["arch-arm-armv8-a/shared/vndk-core/libevent.so"],
-@@ -2280,7 +2275,6 @@ vndk_prebuilt_shared {
+@@ -2280,7 +2280,7 @@ vndk_prebuilt_shared {
      vndk: {
          enabled: true,
      },
 -    notice: ":vndk-v28-libexif.so-notice",
++    // chroma: Soong 16 has no 'notice' property (the v28 snapshot's notice line was here)
      arch: {
          arm: {
              srcs: ["arch-arm-armv8-a/shared/vndk-core/libexif.so"],
-@@ -2377,7 +2371,6 @@ vndk_prebuilt_shared {
+@@ -2377,7 +2377,7 @@ vndk_prebuilt_shared {
      vndk: {
          enabled: true,
      },
 -    notice: ":vndk-v28-libhardware_legacy.so-notice",
++    // chroma: Soong 16 has no 'notice' property (the v28 snapshot's notice line was here)
      arch: {
          arm: {
              srcs: ["arch-arm-armv8-a/shared/vndk-core/libhardware_legacy.so"],
-@@ -2435,7 +2428,6 @@ vndk_prebuilt_shared {
+@@ -2435,7 +2435,7 @@ vndk_prebuilt_shared {
      vndk: {
          enabled: true,
      },
 -    notice: ":vndk-v28-libjpeg.so-notice",
++    // chroma: Soong 16 has no 'notice' property (the v28 snapshot's notice line was here)
      arch: {
          arm: {
              srcs: ["arch-arm-armv8-a/shared/vndk-core/libjpeg.so"],
-@@ -2455,7 +2447,6 @@ vndk_prebuilt_shared {
+@@ -2455,7 +2455,7 @@ vndk_prebuilt_shared {
      vndk: {
          enabled: true,
      },
 -    notice: ":vndk-v28-libkeymaster_messages.so-notice",
++    // chroma: Soong 16 has no 'notice' property (the v28 snapshot's notice line was here)
      arch: {
          arm: {
              srcs: ["arch-arm-armv8-a/shared/vndk-core/libkeymaster_messages.so"],
-@@ -2475,7 +2466,6 @@ vndk_prebuilt_shared {
+@@ -2475,7 +2475,7 @@ vndk_prebuilt_shared {
      vndk: {
          enabled: true,
      },
 -    notice: ":vndk-v28-libkeymaster_portable.so-notice",
++    // chroma: Soong 16 has no 'notice' property (the v28 snapshot's notice line was here)
      arch: {
          arm: {
              srcs: ["arch-arm-armv8-a/shared/vndk-core/libkeymaster_portable.so"],
-@@ -2495,7 +2485,6 @@ vndk_prebuilt_shared {
+@@ -2495,7 +2495,7 @@ vndk_prebuilt_shared {
      vndk: {
          enabled: true,
      },
 -    notice: ":vndk-v28-libldacBT_abr.so-notice",
++    // chroma: Soong 16 has no 'notice' property (the v28 snapshot's notice line was here)
      arch: {
          arm: {
              srcs: ["arch-arm-armv8-a/shared/vndk-core/libldacBT_abr.so"],
-@@ -2515,7 +2504,6 @@ vndk_prebuilt_shared {
+@@ -2515,7 +2515,7 @@ vndk_prebuilt_shared {
      vndk: {
          enabled: true,
      },
 -    notice: ":vndk-v28-libldacBT_enc.so-notice",
++    // chroma: Soong 16 has no 'notice' property (the v28 snapshot's notice line was here)
      arch: {
          arm: {
              srcs: ["arch-arm-armv8-a/shared/vndk-core/libldacBT_enc.so"],
-@@ -2535,7 +2523,6 @@ vndk_prebuilt_shared {
+@@ -2535,7 +2535,7 @@ vndk_prebuilt_shared {
      vndk: {
          enabled: true,
      },
 -    notice: ":vndk-v28-liblz4.so-notice",
++    // chroma: Soong 16 has no 'notice' property (the v28 snapshot's notice line was here)
      arch: {
          arm: {
              srcs: ["arch-arm-armv8-a/shared/vndk-core/liblz4.so"],
-@@ -2555,7 +2542,6 @@ vndk_prebuilt_shared {
+@@ -2555,7 +2555,7 @@ vndk_prebuilt_shared {
      vndk: {
          enabled: true,
      },
 -    notice: ":vndk-v28-libmedia_helper.so-notice",
++    // chroma: Soong 16 has no 'notice' property (the v28 snapshot's notice line was here)
      arch: {
          arm: {
              srcs: ["arch-arm-armv8-a/shared/vndk-core/libmedia_helper.so"],
-@@ -2575,7 +2561,6 @@ vndk_prebuilt_shared {
+@@ -2575,7 +2575,7 @@ vndk_prebuilt_shared {
      vndk: {
          enabled: true,
      },
 -    notice: ":vndk-v28-libmedia_omx.so-notice",
++    // chroma: Soong 16 has no 'notice' property (the v28 snapshot's notice line was here)
      arch: {
          arm: {
              srcs: ["arch-arm-armv8-a/shared/vndk-core/libmedia_omx.so"],
-@@ -2614,7 +2599,6 @@ vndk_prebuilt_shared {
+@@ -2614,7 +2614,7 @@ vndk_prebuilt_shared {
      vndk: {
          enabled: true,
      },
 -    notice: ":vndk-v28-libminijail.so-notice",
++    // chroma: Soong 16 has no 'notice' property (the v28 snapshot's notice line was here)
      arch: {
          arm: {
              srcs: ["arch-arm-armv8-a/shared/vndk-core/libminijail.so"],
-@@ -2653,7 +2637,6 @@ vndk_prebuilt_shared {
+@@ -2653,7 +2653,7 @@ vndk_prebuilt_shared {
      vndk: {
          enabled: true,
      },
 -    notice: ":vndk-v28-libnetutils.so-notice",
++    // chroma: Soong 16 has no 'notice' property (the v28 snapshot's notice line was here)
      arch: {
          arm: {
              srcs: ["arch-arm-armv8-a/shared/vndk-core/libnetutils.so"],
-@@ -2673,7 +2656,6 @@ vndk_prebuilt_shared {
+@@ -2673,7 +2673,7 @@ vndk_prebuilt_shared {
      vndk: {
          enabled: true,
      },
 -    notice: ":vndk-v28-libnl.so-notice",
++    // chroma: Soong 16 has no 'notice' property (the v28 snapshot's notice line was here)
      arch: {
          arm: {
              srcs: ["arch-arm-armv8-a/shared/vndk-core/libnl.so"],
-@@ -2693,7 +2675,6 @@ vndk_prebuilt_shared {
+@@ -2693,7 +2693,7 @@ vndk_prebuilt_shared {
      vndk: {
          enabled: true,
      },
 -    notice: ":vndk-v28-libopus.so-notice",
++    // chroma: Soong 16 has no 'notice' property (the v28 snapshot's notice line was here)
      arch: {
          arm: {
              srcs: ["arch-arm-armv8-a/shared/vndk-core/libopus.so"],
-@@ -2713,7 +2694,6 @@ vndk_prebuilt_shared {
+@@ -2713,7 +2713,7 @@ vndk_prebuilt_shared {
      vndk: {
          enabled: true,
      },
 -    notice: ":vndk-v28-libpagemap.so-notice",
++    // chroma: Soong 16 has no 'notice' property (the v28 snapshot's notice line was here)
      arch: {
          arm: {
              srcs: ["arch-arm-armv8-a/shared/vndk-core/libpagemap.so"],
-@@ -2733,7 +2713,6 @@ vndk_prebuilt_shared {
+@@ -2733,7 +2733,7 @@ vndk_prebuilt_shared {
      vndk: {
          enabled: true,
      },
 -    notice: ":vndk-v28-libpcre2.so-notice",
++    // chroma: Soong 16 has no 'notice' property (the v28 snapshot's notice line was here)
      arch: {
          arm: {
              srcs: ["arch-arm-armv8-a/shared/vndk-core/libpcre2.so"],
-@@ -2753,7 +2732,6 @@ vndk_prebuilt_shared {
+@@ -2753,7 +2753,7 @@ vndk_prebuilt_shared {
      vndk: {
          enabled: true,
      },
 -    notice: ":vndk-v28-libpiex.so-notice",
++    // chroma: Soong 16 has no 'notice' property (the v28 snapshot's notice line was here)
      arch: {
          arm: {
              srcs: ["arch-arm-armv8-a/shared/vndk-core/libpiex.so"],
-@@ -2792,7 +2770,6 @@ vndk_prebuilt_shared {
+@@ -2792,7 +2792,7 @@ vndk_prebuilt_shared {
      vndk: {
          enabled: true,
      },
 -    notice: ":vndk-v28-libpower.so-notice",
++    // chroma: Soong 16 has no 'notice' property (the v28 snapshot's notice line was here)
      arch: {
          arm: {
              srcs: ["arch-arm-armv8-a/shared/vndk-core/libpower.so"],
-@@ -2831,7 +2808,6 @@ vndk_prebuilt_shared {
+@@ -2831,7 +2831,7 @@ vndk_prebuilt_shared {
      vndk: {
          enabled: true,
      },
 -    notice: ":vndk-v28-libprotobuf-cpp-full.so-notice",
++    // chroma: Soong 16 has no 'notice' property (the v28 snapshot's notice line was here)
      arch: {
          arm: {
              srcs: ["arch-arm-armv8-a/shared/vndk-core/libprotobuf-cpp-full.so"],
-@@ -2851,7 +2827,6 @@ vndk_prebuilt_shared {
+@@ -2851,7 +2851,7 @@ vndk_prebuilt_shared {
      vndk: {
          enabled: true,
      },
 -    notice: ":vndk-v28-libprotobuf-cpp-lite.so-notice",
++    // chroma: Soong 16 has no 'notice' property (the v28 snapshot's notice line was here)
      arch: {
          arm: {
              srcs: ["arch-arm-armv8-a/shared/vndk-core/libprotobuf-cpp-lite.so"],
-@@ -2871,7 +2846,6 @@ vndk_prebuilt_shared {
+@@ -2871,7 +2871,7 @@ vndk_prebuilt_shared {
      vndk: {
          enabled: true,
      },
 -    notice: ":vndk-v28-libpuresoftkeymasterdevice.so-notice",
++    // chroma: Soong 16 has no 'notice' property (the v28 snapshot's notice line was here)
      arch: {
          arm: {
              srcs: ["arch-arm-armv8-a/shared/vndk-core/libpuresoftkeymasterdevice.so"],
-@@ -2929,7 +2903,6 @@ vndk_prebuilt_shared {
+@@ -2929,7 +2929,7 @@ vndk_prebuilt_shared {
      vndk: {
          enabled: true,
      },
 -    notice: ":vndk-v28-libsoftkeymasterdevice.so-notice",
++    // chroma: Soong 16 has no 'notice' property (the v28 snapshot's notice line was here)
      arch: {
          arm: {
              srcs: ["arch-arm-armv8-a/shared/vndk-core/libsoftkeymasterdevice.so"],
-@@ -2949,7 +2922,6 @@ vndk_prebuilt_shared {
+@@ -2949,7 +2949,7 @@ vndk_prebuilt_shared {
      vndk: {
          enabled: true,
      },
 -    notice: ":vndk-v28-libspeexresampler.so-notice",
++    // chroma: Soong 16 has no 'notice' property (the v28 snapshot's notice line was here)
      arch: {
          arm: {
              srcs: ["arch-arm-armv8-a/shared/vndk-core/libspeexresampler.so"],
-@@ -2969,7 +2941,6 @@ vndk_prebuilt_shared {
+@@ -2969,7 +2969,7 @@ vndk_prebuilt_shared {
      vndk: {
          enabled: true,
      },
 -    notice: ":vndk-v28-libsqlite.so-notice",
++    // chroma: Soong 16 has no 'notice' property (the v28 snapshot's notice line was here)
      arch: {
          arm: {
              srcs: ["arch-arm-armv8-a/shared/vndk-core/libsqlite.so"],
-@@ -2989,7 +2960,6 @@ vndk_prebuilt_shared {
+@@ -2989,7 +2989,7 @@ vndk_prebuilt_shared {
      vndk: {
          enabled: true,
      },
 -    notice: ":vndk-v28-libssl.so-notice",
++    // chroma: Soong 16 has no 'notice' property (the v28 snapshot's notice line was here)
      arch: {
          arm: {
              srcs: ["arch-arm-armv8-a/shared/vndk-core/libssl.so"],
-@@ -3009,7 +2979,6 @@ vndk_prebuilt_shared {
+@@ -3009,7 +3009,7 @@ vndk_prebuilt_shared {
      vndk: {
          enabled: true,
      },
 -    notice: ":vndk-v28-libstagefright_amrnb_common.so-notice",
++    // chroma: Soong 16 has no 'notice' property (the v28 snapshot's notice line was here)
      arch: {
          arm: {
              srcs: ["arch-arm-armv8-a/shared/vndk-core/libstagefright_amrnb_common.so"],
-@@ -3048,7 +3017,6 @@ vndk_prebuilt_shared {
+@@ -3048,7 +3048,7 @@ vndk_prebuilt_shared {
      vndk: {
          enabled: true,
      },
 -    notice: ":vndk-v28-libstagefright_enc_common.so-notice",
++    // chroma: Soong 16 has no 'notice' property (the v28 snapshot's notice line was here)
      arch: {
          arm: {
              srcs: ["arch-arm-armv8-a/shared/vndk-core/libstagefright_enc_common.so"],
-@@ -3068,7 +3036,6 @@ vndk_prebuilt_shared {
+@@ -3068,7 +3068,7 @@ vndk_prebuilt_shared {
      vndk: {
          enabled: true,
      },
 -    notice: ":vndk-v28-libstagefright_flacdec.so-notice",
++    // chroma: Soong 16 has no 'notice' property (the v28 snapshot's notice line was here)
      arch: {
          arm: {
              srcs: ["arch-arm-armv8-a/shared/vndk-core/libstagefright_flacdec.so"],
-@@ -3088,7 +3055,6 @@ vndk_prebuilt_shared {
+@@ -3088,7 +3088,7 @@ vndk_prebuilt_shared {
      vndk: {
          enabled: true,
      },
 -    notice: ":vndk-v28-libstagefright_foundation.so-notice",
++    // chroma: Soong 16 has no 'notice' property (the v28 snapshot's notice line was here)
      arch: {
          arm: {
              srcs: ["arch-arm-armv8-a/shared/vndk-core/libstagefright_foundation.so"],
-@@ -3108,7 +3074,6 @@ vndk_prebuilt_shared {
+@@ -3108,7 +3108,7 @@ vndk_prebuilt_shared {
      vndk: {
          enabled: true,
      },
 -    notice: ":vndk-v28-libstagefright_omx.so-notice",
++    // chroma: Soong 16 has no 'notice' property (the v28 snapshot's notice line was here)
      arch: {
          arm: {
              srcs: ["arch-arm-armv8-a/shared/vndk-core/libstagefright_omx.so"],
-@@ -3128,7 +3093,6 @@ vndk_prebuilt_shared {
+@@ -3128,7 +3128,7 @@ vndk_prebuilt_shared {
      vndk: {
          enabled: true,
      },
 -    notice: ":vndk-v28-libstagefright_omx_utils.so-notice",
++    // chroma: Soong 16 has no 'notice' property (the v28 snapshot's notice line was here)
      arch: {
          arm: {
              srcs: ["arch-arm-armv8-a/shared/vndk-core/libstagefright_omx_utils.so"],
-@@ -3148,7 +3112,6 @@ vndk_prebuilt_shared {
+@@ -3148,7 +3148,7 @@ vndk_prebuilt_shared {
      vndk: {
          enabled: true,
      },
 -    notice: ":vndk-v28-libstagefright_soft_aacdec.so-notice",
++    // chroma: Soong 16 has no 'notice' property (the v28 snapshot's notice line was here)
      arch: {
          arm: {
              srcs: ["arch-arm-armv8-a/shared/vndk-core/libstagefright_soft_aacdec.so"],
-@@ -3165,7 +3128,6 @@ vndk_prebuilt_shared {
+@@ -3165,7 +3165,7 @@ vndk_prebuilt_shared {
      vndk: {
          enabled: true,
      },
 -    notice: ":vndk-v28-libstagefright_soft_aacenc.so-notice",
++    // chroma: Soong 16 has no 'notice' property (the v28 snapshot's notice line was here)
      arch: {
          arm: {
              srcs: ["arch-arm-armv8-a/shared/vndk-core/libstagefright_soft_aacenc.so"],
-@@ -3182,7 +3144,6 @@ vndk_prebuilt_shared {
+@@ -3182,7 +3182,7 @@ vndk_prebuilt_shared {
      vndk: {
          enabled: true,
      },
 -    notice: ":vndk-v28-libstagefright_soft_amrdec.so-notice",
++    // chroma: Soong 16 has no 'notice' property (the v28 snapshot's notice line was here)
      arch: {
          arm: {
              srcs: ["arch-arm-armv8-a/shared/vndk-core/libstagefright_soft_amrdec.so"],
-@@ -3199,7 +3160,6 @@ vndk_prebuilt_shared {
+@@ -3199,7 +3199,7 @@ vndk_prebuilt_shared {
      vndk: {
          enabled: true,
      },
 -    notice: ":vndk-v28-libstagefright_soft_amrnbenc.so-notice",
++    // chroma: Soong 16 has no 'notice' property (the v28 snapshot's notice line was here)
      arch: {
          arm: {
              srcs: ["arch-arm-armv8-a/shared/vndk-core/libstagefright_soft_amrnbenc.so"],
-@@ -3216,7 +3176,6 @@ vndk_prebuilt_shared {
+@@ -3216,7 +3216,7 @@ vndk_prebuilt_shared {
      vndk: {
          enabled: true,
      },
 -    notice: ":vndk-v28-libstagefright_soft_amrwbenc.so-notice",
++    // chroma: Soong 16 has no 'notice' property (the v28 snapshot's notice line was here)
      arch: {
          arm: {
              srcs: ["arch-arm-armv8-a/shared/vndk-core/libstagefright_soft_amrwbenc.so"],
-@@ -3265,7 +3224,6 @@ vndk_prebuilt_shared {
+@@ -3265,7 +3265,7 @@ vndk_prebuilt_shared {
      vndk: {
          enabled: true,
      },
 -    notice: ":vndk-v28-libstagefright_soft_flacdec.so-notice",
++    // chroma: Soong 16 has no 'notice' property (the v28 snapshot's notice line was here)
      arch: {
          arm: {
              srcs: ["arch-arm-armv8-a/shared/vndk-core/libstagefright_soft_flacdec.so"],
-@@ -3282,7 +3240,6 @@ vndk_prebuilt_shared {
+@@ -3282,7 +3282,7 @@ vndk_prebuilt_shared {
      vndk: {
          enabled: true,
      },
 -    notice: ":vndk-v28-libstagefright_soft_flacenc.so-notice",
++    // chroma: Soong 16 has no 'notice' property (the v28 snapshot's notice line was here)
      arch: {
          arm: {
              srcs: ["arch-arm-armv8-a/shared/vndk-core/libstagefright_soft_flacenc.so"],
-@@ -3299,7 +3256,6 @@ vndk_prebuilt_shared {
+@@ -3299,7 +3299,7 @@ vndk_prebuilt_shared {
      vndk: {
          enabled: true,
      },
 -    notice: ":vndk-v28-libstagefright_soft_g711dec.so-notice",
++    // chroma: Soong 16 has no 'notice' property (the v28 snapshot's notice line was here)
      arch: {
          arm: {
              srcs: ["arch-arm-armv8-a/shared/vndk-core/libstagefright_soft_g711dec.so"],
-@@ -3316,7 +3272,6 @@ vndk_prebuilt_shared {
+@@ -3316,7 +3316,7 @@ vndk_prebuilt_shared {
      vndk: {
          enabled: true,
      },
 -    notice: ":vndk-v28-libstagefright_soft_gsmdec.so-notice",
++    // chroma: Soong 16 has no 'notice' property (the v28 snapshot's notice line was here)
      arch: {
          arm: {
              srcs: ["arch-arm-armv8-a/shared/vndk-core/libstagefright_soft_gsmdec.so"],
-@@ -3349,7 +3304,6 @@ vndk_prebuilt_shared {
+@@ -3349,7 +3349,7 @@ vndk_prebuilt_shared {
      vndk: {
          enabled: true,
      },
 -    notice: ":vndk-v28-libstagefright_soft_mp3dec.so-notice",
++    // chroma: Soong 16 has no 'notice' property (the v28 snapshot's notice line was here)
      arch: {
          arm: {
              srcs: ["arch-arm-armv8-a/shared/vndk-core/libstagefright_soft_mp3dec.so"],
-@@ -3382,7 +3336,6 @@ vndk_prebuilt_shared {
+@@ -3382,7 +3382,7 @@ vndk_prebuilt_shared {
      vndk: {
          enabled: true,
      },
 -    notice: ":vndk-v28-libstagefright_soft_mpeg4dec.so-notice",
++    // chroma: Soong 16 has no 'notice' property (the v28 snapshot's notice line was here)
      arch: {
          arm: {
              srcs: ["arch-arm-armv8-a/shared/vndk-core/libstagefright_soft_mpeg4dec.so"],
-@@ -3399,7 +3352,6 @@ vndk_prebuilt_shared {
+@@ -3399,7 +3399,7 @@ vndk_prebuilt_shared {
      vndk: {
          enabled: true,
      },
 -    notice: ":vndk-v28-libstagefright_soft_mpeg4enc.so-notice",
++    // chroma: Soong 16 has no 'notice' property (the v28 snapshot's notice line was here)
      arch: {
          arm: {
              srcs: ["arch-arm-armv8-a/shared/vndk-core/libstagefright_soft_mpeg4enc.so"],
-@@ -3432,7 +3384,6 @@ vndk_prebuilt_shared {
+@@ -3432,7 +3432,7 @@ vndk_prebuilt_shared {
      vndk: {
          enabled: true,
      },
 -    notice: ":vndk-v28-libstagefright_soft_rawdec.so-notice",
++    // chroma: Soong 16 has no 'notice' property (the v28 snapshot's notice line was here)
      arch: {
          arm: {
              srcs: ["arch-arm-armv8-a/shared/vndk-core/libstagefright_soft_rawdec.so"],
-@@ -3449,7 +3400,6 @@ vndk_prebuilt_shared {
+@@ -3449,7 +3449,7 @@ vndk_prebuilt_shared {
      vndk: {
          enabled: true,
      },
 -    notice: ":vndk-v28-libstagefright_soft_vorbisdec.so-notice",
++    // chroma: Soong 16 has no 'notice' property (the v28 snapshot's notice line was here)
      arch: {
          arm: {
              srcs: ["arch-arm-armv8-a/shared/vndk-core/libstagefright_soft_vorbisdec.so"],
-@@ -3466,7 +3416,6 @@ vndk_prebuilt_shared {
+@@ -3466,7 +3466,7 @@ vndk_prebuilt_shared {
      vndk: {
          enabled: true,
      },
 -    notice: ":vndk-v28-libstagefright_soft_vpxdec.so-notice",
++    // chroma: Soong 16 has no 'notice' property (the v28 snapshot's notice line was here)
      arch: {
          arm: {
              srcs: ["arch-arm-armv8-a/shared/vndk-core/libstagefright_soft_vpxdec.so"],
-@@ -3483,7 +3432,6 @@ vndk_prebuilt_shared {
+@@ -3483,7 +3483,7 @@ vndk_prebuilt_shared {
      vndk: {
          enabled: true,
      },
 -    notice: ":vndk-v28-libstagefright_soft_vpxenc.so-notice",
++    // chroma: Soong 16 has no 'notice' property (the v28 snapshot's notice line was here)
      arch: {
          arm: {
              srcs: ["arch-arm-armv8-a/shared/vndk-core/libstagefright_soft_vpxenc.so"],
-@@ -3557,7 +3505,6 @@ vndk_prebuilt_shared {
+@@ -3557,7 +3557,7 @@ vndk_prebuilt_shared {
      vndk: {
          enabled: true,
      },
 -    notice: ":vndk-v28-libtinyalsa.so-notice",
++    // chroma: Soong 16 has no 'notice' property (the v28 snapshot's notice line was here)
      arch: {
          arm: {
              srcs: ["arch-arm-armv8-a/shared/vndk-core/libtinyalsa.so"],
-@@ -3577,7 +3524,6 @@ vndk_prebuilt_shared {
+@@ -3577,7 +3577,7 @@ vndk_prebuilt_shared {
      vndk: {
          enabled: true,
      },
 -    notice: ":vndk-v28-libtinyxml2.so-notice",
++    // chroma: Soong 16 has no 'notice' property (the v28 snapshot's notice line was here)
      arch: {
          arm: {
              srcs: ["arch-arm-armv8-a/shared/vndk-core/libtinyxml2.so"],
-@@ -3597,7 +3543,6 @@ vndk_prebuilt_shared {
+@@ -3597,7 +3597,7 @@ vndk_prebuilt_shared {
      vndk: {
          enabled: true,
      },
 -    notice: ":vndk-v28-libui.so-notice",
++    // chroma: Soong 16 has no 'notice' property (the v28 snapshot's notice line was here)
      arch: {
          arm: {
              srcs: ["arch-arm-armv8-a/shared/vndk-core/libui.so"],
-@@ -3674,7 +3619,6 @@ vndk_prebuilt_shared {
+@@ -3674,7 +3674,7 @@ vndk_prebuilt_shared {
      vndk: {
          enabled: true,
      },
 -    notice: ":vndk-v28-libvorbisidec.so-notice",
++    // chroma: Soong 16 has no 'notice' property (the v28 snapshot's notice line was here)
      arch: {
          arm: {
              srcs: ["arch-arm-armv8-a/shared/vndk-core/libvorbisidec.so"],
-@@ -3713,7 +3657,6 @@ vndk_prebuilt_shared {
+@@ -3713,7 +3713,7 @@ vndk_prebuilt_shared {
      vndk: {
          enabled: true,
      },
 -    notice: ":vndk-v28-libxml2.so-notice",
++    // chroma: Soong 16 has no 'notice' property (the v28 snapshot's notice line was here)
      arch: {
          arm: {
              srcs: ["arch-arm-armv8-a/shared/vndk-core/libxml2.so"],
-@@ -4088,7 +4031,6 @@ vndk_prebuilt_shared {
+@@ -4088,7 +4088,7 @@ vndk_prebuilt_shared {
          support_system_process: true,
          private: true,
      },
 -    notice: ":vndk-v28-libblas.so-notice",
++    // chroma: Soong 16 has no 'notice' property (the v28 snapshot's notice line was here)
      arch: {
          arm: {
              srcs: ["arch-arm-armv8-a/shared/vndk-sp/libblas.so"],
-@@ -4109,7 +4051,6 @@ vndk_prebuilt_shared {
+@@ -4109,7 +4109,7 @@ vndk_prebuilt_shared {
          enabled: true,
          support_system_process: true,
      },
 -    notice: ":vndk-v28-libc++.so-notice",
++    // chroma: Soong 16 has no 'notice' property (the v28 snapshot's notice line was here)
      arch: {
          arm: {
              srcs: ["arch-arm-armv8-a/shared/vndk-sp/libc++.so"],
-@@ -4131,7 +4072,6 @@ vndk_prebuilt_shared {
+@@ -4131,7 +4131,7 @@ vndk_prebuilt_shared {
          support_system_process: true,
          private: true,
      },
 -    notice: ":vndk-v28-libcompiler_rt.so-notice",
++    // chroma: Soong 16 has no 'notice' property (the v28 snapshot's notice line was here)
      arch: {
          arm: {
              srcs: ["arch-arm-armv8-a/shared/vndk-sp/libcompiler_rt.so"],
-@@ -4152,7 +4092,6 @@ vndk_prebuilt_shared {
+@@ -4152,7 +4152,7 @@ vndk_prebuilt_shared {
          enabled: true,
          support_system_process: true,
      },
 -    notice: ":vndk-v28-libcutils.so-notice",
++    // chroma: Soong 16 has no 'notice' property (the v28 snapshot's notice line was here)
      arch: {
          arm: {
              srcs: ["arch-arm-armv8-a/shared/vndk-sp/libcutils.so"],
-@@ -4173,7 +4112,6 @@ vndk_prebuilt_shared {
+@@ -4173,7 +4173,7 @@ vndk_prebuilt_shared {
          enabled: true,
          support_system_process: true,
      },
 -    notice: ":vndk-v28-libhardware.so-notice",
++    // chroma: Soong 16 has no 'notice' property (the v28 snapshot's notice line was here)
      arch: {
          arm: {
              srcs: ["arch-arm-armv8-a/shared/vndk-sp/libhardware.so"],
-@@ -4254,7 +4192,6 @@ vndk_prebuilt_shared {
+@@ -4254,7 +4254,7 @@ vndk_prebuilt_shared {
          enabled: true,
          support_system_process: true,
      },
 -    notice: ":vndk-v28-libhwbinder.so-notice",
++    // chroma: Soong 16 has no 'notice' property (the v28 snapshot's notice line was here)
      arch: {
          arm: {
              srcs: ["arch-arm-armv8-a/shared/vndk-sp/libhwbinder.so"],
-@@ -4275,7 +4212,6 @@ vndk_prebuilt_shared {
+@@ -4275,7 +4275,7 @@ vndk_prebuilt_shared {
          enabled: true,
          support_system_process: true,
      },
 -    notice: ":vndk-v28-libhwbinder_noltopgo.so-notice",
++    // chroma: Soong 16 has no 'notice' property (the v28 snapshot's notice line was here)
      arch: {
          arm: {
              srcs: ["arch-arm-armv8-a/shared/vndk-sp/libhwbinder_noltopgo.so"],
-@@ -4337,7 +4273,6 @@ vndk_prebuilt_shared {
+@@ -4337,7 +4337,7 @@ vndk_prebuilt_shared {
          support_system_process: true,
          private: true,
      },
 -    notice: ":vndk-v28-libunwind.so-notice",
++    // chroma: Soong 16 has no 'notice' property (the v28 snapshot's notice line was here)
      arch: {
          arm: {
              srcs: ["arch-arm-armv8-a/shared/vndk-sp/libunwind.so"],
-@@ -4378,7 +4313,6 @@ vndk_prebuilt_shared {
+@@ -4378,7 +4378,7 @@ vndk_prebuilt_shared {
          enabled: true,
          support_system_process: true,
      },
 -    notice: ":vndk-v28-libutils.so-notice",
++    // chroma: Soong 16 has no 'notice' property (the v28 snapshot's notice line was here)
      arch: {
          arm: {
              srcs: ["arch-arm-armv8-a/shared/vndk-sp/libutils.so"],
-@@ -4399,7 +4333,6 @@ vndk_prebuilt_shared {
+@@ -4399,7 +4399,7 @@ vndk_prebuilt_shared {
          enabled: true,
          support_system_process: true,
      },
 -    notice: ":vndk-v28-libutilscallstack.so-notice",
++    // chroma: Soong 16 has no 'notice' property (the v28 snapshot's notice line was here)
      arch: {
          arm: {
              srcs: ["arch-arm-armv8-a/shared/vndk-sp/libutilscallstack.so"],
-@@ -4420,7 +4353,6 @@ vndk_prebuilt_shared {
+@@ -4420,7 +4420,7 @@ vndk_prebuilt_shared {
          enabled: true,
          support_system_process: true,
      },
 -    notice: ":vndk-v28-libz.so-notice",
++    // chroma: Soong 16 has no 'notice' property (the v28 snapshot's notice line was here)
      arch: {
          arm: {
              srcs: ["arch-arm-armv8-a/shared/vndk-sp/libz.so"],
 diff --git a/x86/Android.bp b/x86/Android.bp
-index 826752794306b30ed42bbc2eec9c093bfc6babbd..4591e8c336d169b76a1c397b2fc64aa1a324111d 100644
+index 826752794306b30ed42bbc2eec9c093bfc6babbd..f334c98ca29feffd0a38266bfd8ce0b5e1dc1cc1 100644
 --- a/x86/Android.bp
 +++ b/x86/Android.bp
-@@ -1726,7 +1726,6 @@ vndk_prebuilt_shared {
+@@ -1726,7 +1726,7 @@ vndk_prebuilt_shared {
      vndk: {
          enabled: true,
      },
 -    notice: ":vndk-v28-libaudioroute.so-notice",
++    // chroma: Soong 16 has no 'notice' property (the v28 snapshot's notice line was here)
      arch: {
          x86: {
              srcs: ["arch-x86-x86/shared/vndk-core/libaudioroute.so"],
-@@ -1791,7 +1790,6 @@ vndk_prebuilt_shared {
+@@ -1791,7 +1791,7 @@ vndk_prebuilt_shared {
      vndk: {
          enabled: true,
      },
 -    notice: ":vndk-v28-libcap.so-notice",
++    // chroma: Soong 16 has no 'notice' property (the v28 snapshot's notice line was here)
      arch: {
          x86: {
              srcs: ["arch-x86-x86/shared/vndk-core/libcap.so"],
-@@ -1824,7 +1822,6 @@ vndk_prebuilt_shared {
+@@ -1824,7 +1824,7 @@ vndk_prebuilt_shared {
      vndk: {
          enabled: true,
      },
 -    notice: ":vndk-v28-libcrypto.so-notice",
++    // chroma: Soong 16 has no 'notice' property (the v28 snapshot's notice line was here)
      arch: {
          x86: {
              srcs: ["arch-x86-x86/shared/vndk-core/libcrypto.so"],
-@@ -1857,7 +1854,6 @@ vndk_prebuilt_shared {
+@@ -1857,7 +1857,7 @@ vndk_prebuilt_shared {
      vndk: {
          enabled: true,
      },
 -    notice: ":vndk-v28-libcurl.so-notice",
++    // chroma: Soong 16 has no 'notice' property (the v28 snapshot's notice line was here)
      arch: {
          x86: {
              srcs: ["arch-x86-x86/shared/vndk-core/libcurl.so"],
-@@ -1906,7 +1902,6 @@ vndk_prebuilt_shared {
+@@ -1906,7 +1906,7 @@ vndk_prebuilt_shared {
      vndk: {
          enabled: true,
      },
 -    notice: ":vndk-v28-libevent.so-notice",
++    // chroma: Soong 16 has no 'notice' property (the v28 snapshot's notice line was here)
      arch: {
          x86: {
              srcs: ["arch-x86-x86/shared/vndk-core/libevent.so"],
-@@ -1923,7 +1918,6 @@ vndk_prebuilt_shared {
+@@ -1923,7 +1923,7 @@ vndk_prebuilt_shared {
      vndk: {
          enabled: true,
      },
 -    notice: ":vndk-v28-libexif.so-notice",
++    // chroma: Soong 16 has no 'notice' property (the v28 snapshot's notice line was here)
      arch: {
          x86: {
              srcs: ["arch-x86-x86/shared/vndk-core/libexif.so"],
-@@ -2005,7 +1999,6 @@ vndk_prebuilt_shared {
+@@ -2005,7 +2005,7 @@ vndk_prebuilt_shared {
      vndk: {
          enabled: true,
      },
 -    notice: ":vndk-v28-libhardware_legacy.so-notice",
++    // chroma: Soong 16 has no 'notice' property (the v28 snapshot's notice line was here)
      arch: {
          x86: {
              srcs: ["arch-x86-x86/shared/vndk-core/libhardware_legacy.so"],
-@@ -2054,7 +2047,6 @@ vndk_prebuilt_shared {
+@@ -2054,7 +2054,7 @@ vndk_prebuilt_shared {
      vndk: {
          enabled: true,
      },
 -    notice: ":vndk-v28-libjpeg.so-notice",
++    // chroma: Soong 16 has no 'notice' property (the v28 snapshot's notice line was here)
      arch: {
          x86: {
              srcs: ["arch-x86-x86/shared/vndk-core/libjpeg.so"],
-@@ -2071,7 +2063,6 @@ vndk_prebuilt_shared {
+@@ -2071,7 +2071,7 @@ vndk_prebuilt_shared {
      vndk: {
          enabled: true,
      },
 -    notice: ":vndk-v28-libkeymaster_messages.so-notice",
++    // chroma: Soong 16 has no 'notice' property (the v28 snapshot's notice line was here)
      arch: {
          x86: {
              srcs: ["arch-x86-x86/shared/vndk-core/libkeymaster_messages.so"],
-@@ -2088,7 +2079,6 @@ vndk_prebuilt_shared {
+@@ -2088,7 +2088,7 @@ vndk_prebuilt_shared {
      vndk: {
          enabled: true,
      },
 -    notice: ":vndk-v28-libkeymaster_portable.so-notice",
++    // chroma: Soong 16 has no 'notice' property (the v28 snapshot's notice line was here)
      arch: {
          x86: {
              srcs: ["arch-x86-x86/shared/vndk-core/libkeymaster_portable.so"],
-@@ -2105,7 +2095,6 @@ vndk_prebuilt_shared {
+@@ -2105,7 +2105,7 @@ vndk_prebuilt_shared {
      vndk: {
          enabled: true,
      },
 -    notice: ":vndk-v28-libldacBT_abr.so-notice",
++    // chroma: Soong 16 has no 'notice' property (the v28 snapshot's notice line was here)
      arch: {
          x86: {
              srcs: ["arch-x86-x86/shared/vndk-core/libldacBT_abr.so"],
-@@ -2122,7 +2111,6 @@ vndk_prebuilt_shared {
+@@ -2122,7 +2122,7 @@ vndk_prebuilt_shared {
      vndk: {
          enabled: true,
      },
 -    notice: ":vndk-v28-libldacBT_enc.so-notice",
++    // chroma: Soong 16 has no 'notice' property (the v28 snapshot's notice line was here)
      arch: {
          x86: {
              srcs: ["arch-x86-x86/shared/vndk-core/libldacBT_enc.so"],
-@@ -2139,7 +2127,6 @@ vndk_prebuilt_shared {
+@@ -2139,7 +2139,7 @@ vndk_prebuilt_shared {
      vndk: {
          enabled: true,
      },
 -    notice: ":vndk-v28-liblz4.so-notice",
++    // chroma: Soong 16 has no 'notice' property (the v28 snapshot's notice line was here)
      arch: {
          x86: {
              srcs: ["arch-x86-x86/shared/vndk-core/liblz4.so"],
-@@ -2156,7 +2143,6 @@ vndk_prebuilt_shared {
+@@ -2156,7 +2156,7 @@ vndk_prebuilt_shared {
      vndk: {
          enabled: true,
      },
 -    notice: ":vndk-v28-libmedia_helper.so-notice",
++    // chroma: Soong 16 has no 'notice' property (the v28 snapshot's notice line was here)
      arch: {
          x86: {
              srcs: ["arch-x86-x86/shared/vndk-core/libmedia_helper.so"],
-@@ -2173,7 +2159,6 @@ vndk_prebuilt_shared {
+@@ -2173,7 +2173,7 @@ vndk_prebuilt_shared {
      vndk: {
          enabled: true,
      },
 -    notice: ":vndk-v28-libmedia_omx.so-notice",
++    // chroma: Soong 16 has no 'notice' property (the v28 snapshot's notice line was here)
      arch: {
          x86: {
              srcs: ["arch-x86-x86/shared/vndk-core/libmedia_omx.so"],
-@@ -2206,7 +2191,6 @@ vndk_prebuilt_shared {
+@@ -2206,7 +2206,7 @@ vndk_prebuilt_shared {
      vndk: {
          enabled: true,
      },
 -    notice: ":vndk-v28-libminijail.so-notice",
++    // chroma: Soong 16 has no 'notice' property (the v28 snapshot's notice line was here)
      arch: {
          x86: {
              srcs: ["arch-x86-x86/shared/vndk-core/libminijail.so"],
-@@ -2239,7 +2223,6 @@ vndk_prebuilt_shared {
+@@ -2239,7 +2239,7 @@ vndk_prebuilt_shared {
      vndk: {
          enabled: true,
      },
 -    notice: ":vndk-v28-libnetutils.so-notice",
++    // chroma: Soong 16 has no 'notice' property (the v28 snapshot's notice line was here)
      arch: {
          x86: {
              srcs: ["arch-x86-x86/shared/vndk-core/libnetutils.so"],
-@@ -2256,7 +2239,6 @@ vndk_prebuilt_shared {
+@@ -2256,7 +2256,7 @@ vndk_prebuilt_shared {
      vndk: {
          enabled: true,
      },
 -    notice: ":vndk-v28-libnl.so-notice",
++    // chroma: Soong 16 has no 'notice' property (the v28 snapshot's notice line was here)
      arch: {
          x86: {
              srcs: ["arch-x86-x86/shared/vndk-core/libnl.so"],
-@@ -2273,7 +2255,6 @@ vndk_prebuilt_shared {
+@@ -2273,7 +2273,7 @@ vndk_prebuilt_shared {
      vndk: {
          enabled: true,
      },
 -    notice: ":vndk-v28-libopus.so-notice",
++    // chroma: Soong 16 has no 'notice' property (the v28 snapshot's notice line was here)
      arch: {
          x86: {
              srcs: ["arch-x86-x86/shared/vndk-core/libopus.so"],
-@@ -2290,7 +2271,6 @@ vndk_prebuilt_shared {
+@@ -2290,7 +2290,7 @@ vndk_prebuilt_shared {
      vndk: {
          enabled: true,
      },
 -    notice: ":vndk-v28-libpagemap.so-notice",
++    // chroma: Soong 16 has no 'notice' property (the v28 snapshot's notice line was here)
      arch: {
          x86: {
              srcs: ["arch-x86-x86/shared/vndk-core/libpagemap.so"],
-@@ -2307,7 +2287,6 @@ vndk_prebuilt_shared {
+@@ -2307,7 +2307,7 @@ vndk_prebuilt_shared {
      vndk: {
          enabled: true,
      },
 -    notice: ":vndk-v28-libpcre2.so-notice",
++    // chroma: Soong 16 has no 'notice' property (the v28 snapshot's notice line was here)
      arch: {
          x86: {
              srcs: ["arch-x86-x86/shared/vndk-core/libpcre2.so"],
-@@ -2324,7 +2303,6 @@ vndk_prebuilt_shared {
+@@ -2324,7 +2324,7 @@ vndk_prebuilt_shared {
      vndk: {
          enabled: true,
      },
 -    notice: ":vndk-v28-libpiex.so-notice",
++    // chroma: Soong 16 has no 'notice' property (the v28 snapshot's notice line was here)
      arch: {
          x86: {
              srcs: ["arch-x86-x86/shared/vndk-core/libpiex.so"],
-@@ -2357,7 +2335,6 @@ vndk_prebuilt_shared {
+@@ -2357,7 +2357,7 @@ vndk_prebuilt_shared {
      vndk: {
          enabled: true,
      },
 -    notice: ":vndk-v28-libpower.so-notice",
++    // chroma: Soong 16 has no 'notice' property (the v28 snapshot's notice line was here)
      arch: {
          x86: {
              srcs: ["arch-x86-x86/shared/vndk-core/libpower.so"],
-@@ -2390,7 +2367,6 @@ vndk_prebuilt_shared {
+@@ -2390,7 +2390,7 @@ vndk_prebuilt_shared {
      vndk: {
          enabled: true,
      },
 -    notice: ":vndk-v28-libprotobuf-cpp-full.so-notice",
++    // chroma: Soong 16 has no 'notice' property (the v28 snapshot's notice line was here)
      arch: {
          x86: {
              srcs: ["arch-x86-x86/shared/vndk-core/libprotobuf-cpp-full.so"],
-@@ -2407,7 +2383,6 @@ vndk_prebuilt_shared {
+@@ -2407,7 +2407,7 @@ vndk_prebuilt_shared {
      vndk: {
          enabled: true,
      },
 -    notice: ":vndk-v28-libprotobuf-cpp-lite.so-notice",
++    // chroma: Soong 16 has no 'notice' property (the v28 snapshot's notice line was here)
      arch: {
          x86: {
              srcs: ["arch-x86-x86/shared/vndk-core/libprotobuf-cpp-lite.so"],
-@@ -2424,7 +2399,6 @@ vndk_prebuilt_shared {
+@@ -2424,7 +2424,7 @@ vndk_prebuilt_shared {
      vndk: {
          enabled: true,
      },
 -    notice: ":vndk-v28-libpuresoftkeymasterdevice.so-notice",
++    // chroma: Soong 16 has no 'notice' property (the v28 snapshot's notice line was here)
      arch: {
          x86: {
              srcs: ["arch-x86-x86/shared/vndk-core/libpuresoftkeymasterdevice.so"],
-@@ -2473,7 +2447,6 @@ vndk_prebuilt_shared {
+@@ -2473,7 +2473,7 @@ vndk_prebuilt_shared {
      vndk: {
          enabled: true,
      },
 -    notice: ":vndk-v28-libsoftkeymasterdevice.so-notice",
++    // chroma: Soong 16 has no 'notice' property (the v28 snapshot's notice line was here)
      arch: {
          x86: {
              srcs: ["arch-x86-x86/shared/vndk-core/libsoftkeymasterdevice.so"],
-@@ -2490,7 +2463,6 @@ vndk_prebuilt_shared {
+@@ -2490,7 +2490,7 @@ vndk_prebuilt_shared {
      vndk: {
          enabled: true,
      },
 -    notice: ":vndk-v28-libspeexresampler.so-notice",
++    // chroma: Soong 16 has no 'notice' property (the v28 snapshot's notice line was here)
      arch: {
          x86: {
              srcs: ["arch-x86-x86/shared/vndk-core/libspeexresampler.so"],
-@@ -2507,7 +2479,6 @@ vndk_prebuilt_shared {
+@@ -2507,7 +2507,7 @@ vndk_prebuilt_shared {
      vndk: {
          enabled: true,
      },
 -    notice: ":vndk-v28-libsqlite.so-notice",
++    // chroma: Soong 16 has no 'notice' property (the v28 snapshot's notice line was here)
      arch: {
          x86: {
              srcs: ["arch-x86-x86/shared/vndk-core/libsqlite.so"],
-@@ -2524,7 +2495,6 @@ vndk_prebuilt_shared {
+@@ -2524,7 +2524,7 @@ vndk_prebuilt_shared {
      vndk: {
          enabled: true,
      },
 -    notice: ":vndk-v28-libssl.so-notice",
++    // chroma: Soong 16 has no 'notice' property (the v28 snapshot's notice line was here)
      arch: {
          x86: {
              srcs: ["arch-x86-x86/shared/vndk-core/libssl.so"],
-@@ -2541,7 +2511,6 @@ vndk_prebuilt_shared {
+@@ -2541,7 +2541,7 @@ vndk_prebuilt_shared {
      vndk: {
          enabled: true,
      },
 -    notice: ":vndk-v28-libstagefright_amrnb_common.so-notice",
++    // chroma: Soong 16 has no 'notice' property (the v28 snapshot's notice line was here)
      arch: {
          x86: {
              srcs: ["arch-x86-x86/shared/vndk-core/libstagefright_amrnb_common.so"],
-@@ -2574,7 +2543,6 @@ vndk_prebuilt_shared {
+@@ -2574,7 +2574,7 @@ vndk_prebuilt_shared {
      vndk: {
          enabled: true,
      },
 -    notice: ":vndk-v28-libstagefright_enc_common.so-notice",
++    // chroma: Soong 16 has no 'notice' property (the v28 snapshot's notice line was here)
      arch: {
          x86: {
              srcs: ["arch-x86-x86/shared/vndk-core/libstagefright_enc_common.so"],
-@@ -2591,7 +2559,6 @@ vndk_prebuilt_shared {
+@@ -2591,7 +2591,7 @@ vndk_prebuilt_shared {
      vndk: {
          enabled: true,
      },
 -    notice: ":vndk-v28-libstagefright_flacdec.so-notice",
++    // chroma: Soong 16 has no 'notice' property (the v28 snapshot's notice line was here)
      arch: {
          x86: {
              srcs: ["arch-x86-x86/shared/vndk-core/libstagefright_flacdec.so"],
-@@ -2608,7 +2575,6 @@ vndk_prebuilt_shared {
+@@ -2608,7 +2608,7 @@ vndk_prebuilt_shared {
      vndk: {
          enabled: true,
      },
 -    notice: ":vndk-v28-libstagefright_foundation.so-notice",
++    // chroma: Soong 16 has no 'notice' property (the v28 snapshot's notice line was here)
      arch: {
          x86: {
              srcs: ["arch-x86-x86/shared/vndk-core/libstagefright_foundation.so"],
-@@ -2625,7 +2591,6 @@ vndk_prebuilt_shared {
+@@ -2625,7 +2625,7 @@ vndk_prebuilt_shared {
      vndk: {
          enabled: true,
      },
 -    notice: ":vndk-v28-libstagefright_omx.so-notice",
++    // chroma: Soong 16 has no 'notice' property (the v28 snapshot's notice line was here)
      arch: {
          x86: {
              srcs: ["arch-x86-x86/shared/vndk-core/libstagefright_omx.so"],
-@@ -2642,7 +2607,6 @@ vndk_prebuilt_shared {
+@@ -2642,7 +2642,7 @@ vndk_prebuilt_shared {
      vndk: {
          enabled: true,
      },
 -    notice: ":vndk-v28-libstagefright_omx_utils.so-notice",
++    // chroma: Soong 16 has no 'notice' property (the v28 snapshot's notice line was here)
      arch: {
          x86: {
              srcs: ["arch-x86-x86/shared/vndk-core/libstagefright_omx_utils.so"],
-@@ -2659,7 +2623,6 @@ vndk_prebuilt_shared {
+@@ -2659,7 +2659,7 @@ vndk_prebuilt_shared {
      vndk: {
          enabled: true,
      },
 -    notice: ":vndk-v28-libstagefright_soft_aacdec.so-notice",
++    // chroma: Soong 16 has no 'notice' property (the v28 snapshot's notice line was here)
      arch: {
          x86: {
              srcs: ["arch-x86-x86/shared/vndk-core/libstagefright_soft_aacdec.so"],
-@@ -2676,7 +2639,6 @@ vndk_prebuilt_shared {
+@@ -2676,7 +2676,7 @@ vndk_prebuilt_shared {
      vndk: {
          enabled: true,
      },
 -    notice: ":vndk-v28-libstagefright_soft_aacenc.so-notice",
++    // chroma: Soong 16 has no 'notice' property (the v28 snapshot's notice line was here)
      arch: {
          x86: {
              srcs: ["arch-x86-x86/shared/vndk-core/libstagefright_soft_aacenc.so"],
-@@ -2693,7 +2655,6 @@ vndk_prebuilt_shared {
+@@ -2693,7 +2693,7 @@ vndk_prebuilt_shared {
      vndk: {
          enabled: true,
      },
 -    notice: ":vndk-v28-libstagefright_soft_amrdec.so-notice",
++    // chroma: Soong 16 has no 'notice' property (the v28 snapshot's notice line was here)
      arch: {
          x86: {
              srcs: ["arch-x86-x86/shared/vndk-core/libstagefright_soft_amrdec.so"],
-@@ -2710,7 +2671,6 @@ vndk_prebuilt_shared {
+@@ -2710,7 +2710,7 @@ vndk_prebuilt_shared {
      vndk: {
          enabled: true,
      },
 -    notice: ":vndk-v28-libstagefright_soft_amrnbenc.so-notice",
++    // chroma: Soong 16 has no 'notice' property (the v28 snapshot's notice line was here)
      arch: {
          x86: {
              srcs: ["arch-x86-x86/shared/vndk-core/libstagefright_soft_amrnbenc.so"],
-@@ -2727,7 +2687,6 @@ vndk_prebuilt_shared {
+@@ -2727,7 +2727,7 @@ vndk_prebuilt_shared {
      vndk: {
          enabled: true,
      },
 -    notice: ":vndk-v28-libstagefright_soft_amrwbenc.so-notice",
++    // chroma: Soong 16 has no 'notice' property (the v28 snapshot's notice line was here)
      arch: {
          x86: {
              srcs: ["arch-x86-x86/shared/vndk-core/libstagefright_soft_amrwbenc.so"],
-@@ -2776,7 +2735,6 @@ vndk_prebuilt_shared {
+@@ -2776,7 +2776,7 @@ vndk_prebuilt_shared {
      vndk: {
          enabled: true,
      },
 -    notice: ":vndk-v28-libstagefright_soft_flacdec.so-notice",
++    // chroma: Soong 16 has no 'notice' property (the v28 snapshot's notice line was here)
      arch: {
          x86: {
              srcs: ["arch-x86-x86/shared/vndk-core/libstagefright_soft_flacdec.so"],
-@@ -2793,7 +2751,6 @@ vndk_prebuilt_shared {
+@@ -2793,7 +2793,7 @@ vndk_prebuilt_shared {
      vndk: {
          enabled: true,
      },
 -    notice: ":vndk-v28-libstagefright_soft_flacenc.so-notice",
++    // chroma: Soong 16 has no 'notice' property (the v28 snapshot's notice line was here)
      arch: {
          x86: {
              srcs: ["arch-x86-x86/shared/vndk-core/libstagefright_soft_flacenc.so"],
-@@ -2810,7 +2767,6 @@ vndk_prebuilt_shared {
+@@ -2810,7 +2810,7 @@ vndk_prebuilt_shared {
      vndk: {
          enabled: true,
      },
 -    notice: ":vndk-v28-libstagefright_soft_g711dec.so-notice",
++    // chroma: Soong 16 has no 'notice' property (the v28 snapshot's notice line was here)
      arch: {
          x86: {
              srcs: ["arch-x86-x86/shared/vndk-core/libstagefright_soft_g711dec.so"],
-@@ -2827,7 +2783,6 @@ vndk_prebuilt_shared {
+@@ -2827,7 +2827,7 @@ vndk_prebuilt_shared {
      vndk: {
          enabled: true,
      },
 -    notice: ":vndk-v28-libstagefright_soft_gsmdec.so-notice",
++    // chroma: Soong 16 has no 'notice' property (the v28 snapshot's notice line was here)
      arch: {
          x86: {
              srcs: ["arch-x86-x86/shared/vndk-core/libstagefright_soft_gsmdec.so"],
-@@ -2860,7 +2815,6 @@ vndk_prebuilt_shared {
+@@ -2860,7 +2860,7 @@ vndk_prebuilt_shared {
      vndk: {
          enabled: true,
      },
 -    notice: ":vndk-v28-libstagefright_soft_mp3dec.so-notice",
++    // chroma: Soong 16 has no 'notice' property (the v28 snapshot's notice line was here)
      arch: {
          x86: {
              srcs: ["arch-x86-x86/shared/vndk-core/libstagefright_soft_mp3dec.so"],
-@@ -2893,7 +2847,6 @@ vndk_prebuilt_shared {
+@@ -2893,7 +2893,7 @@ vndk_prebuilt_shared {
      vndk: {
          enabled: true,
      },
 -    notice: ":vndk-v28-libstagefright_soft_mpeg4dec.so-notice",
++    // chroma: Soong 16 has no 'notice' property (the v28 snapshot's notice line was here)
      arch: {
          x86: {
              srcs: ["arch-x86-x86/shared/vndk-core/libstagefright_soft_mpeg4dec.so"],
-@@ -2910,7 +2863,6 @@ vndk_prebuilt_shared {
+@@ -2910,7 +2910,7 @@ vndk_prebuilt_shared {
      vndk: {
          enabled: true,
      },
 -    notice: ":vndk-v28-libstagefright_soft_mpeg4enc.so-notice",
++    // chroma: Soong 16 has no 'notice' property (the v28 snapshot's notice line was here)
      arch: {
          x86: {
              srcs: ["arch-x86-x86/shared/vndk-core/libstagefright_soft_mpeg4enc.so"],
-@@ -2943,7 +2895,6 @@ vndk_prebuilt_shared {
+@@ -2943,7 +2943,7 @@ vndk_prebuilt_shared {
      vndk: {
          enabled: true,
      },
 -    notice: ":vndk-v28-libstagefright_soft_rawdec.so-notice",
++    // chroma: Soong 16 has no 'notice' property (the v28 snapshot's notice line was here)
      arch: {
          x86: {
              srcs: ["arch-x86-x86/shared/vndk-core/libstagefright_soft_rawdec.so"],
-@@ -2960,7 +2911,6 @@ vndk_prebuilt_shared {
+@@ -2960,7 +2960,7 @@ vndk_prebuilt_shared {
      vndk: {
          enabled: true,
      },
 -    notice: ":vndk-v28-libstagefright_soft_vorbisdec.so-notice",
++    // chroma: Soong 16 has no 'notice' property (the v28 snapshot's notice line was here)
      arch: {
          x86: {
              srcs: ["arch-x86-x86/shared/vndk-core/libstagefright_soft_vorbisdec.so"],
-@@ -2977,7 +2927,6 @@ vndk_prebuilt_shared {
+@@ -2977,7 +2977,7 @@ vndk_prebuilt_shared {
      vndk: {
          enabled: true,
      },
 -    notice: ":vndk-v28-libstagefright_soft_vpxdec.so-notice",
++    // chroma: Soong 16 has no 'notice' property (the v28 snapshot's notice line was here)
      arch: {
          x86: {
              srcs: ["arch-x86-x86/shared/vndk-core/libstagefright_soft_vpxdec.so"],
-@@ -2994,7 +2943,6 @@ vndk_prebuilt_shared {
+@@ -2994,7 +2994,7 @@ vndk_prebuilt_shared {
      vndk: {
          enabled: true,
      },
 -    notice: ":vndk-v28-libstagefright_soft_vpxenc.so-notice",
++    // chroma: Soong 16 has no 'notice' property (the v28 snapshot's notice line was here)
      arch: {
          x86: {
              srcs: ["arch-x86-x86/shared/vndk-core/libstagefright_soft_vpxenc.so"],
-@@ -3059,7 +3007,6 @@ vndk_prebuilt_shared {
+@@ -3059,7 +3059,7 @@ vndk_prebuilt_shared {
      vndk: {
          enabled: true,
      },
 -    notice: ":vndk-v28-libtinyalsa.so-notice",
++    // chroma: Soong 16 has no 'notice' property (the v28 snapshot's notice line was here)
      arch: {
          x86: {
              srcs: ["arch-x86-x86/shared/vndk-core/libtinyalsa.so"],
-@@ -3076,7 +3023,6 @@ vndk_prebuilt_shared {
+@@ -3076,7 +3076,7 @@ vndk_prebuilt_shared {
      vndk: {
          enabled: true,
      },
 -    notice: ":vndk-v28-libtinyxml2.so-notice",
++    // chroma: Soong 16 has no 'notice' property (the v28 snapshot's notice line was here)
      arch: {
          x86: {
              srcs: ["arch-x86-x86/shared/vndk-core/libtinyxml2.so"],
-@@ -3093,7 +3039,6 @@ vndk_prebuilt_shared {
+@@ -3093,7 +3093,7 @@ vndk_prebuilt_shared {
      vndk: {
          enabled: true,
      },
 -    notice: ":vndk-v28-libui.so-notice",
++    // chroma: Soong 16 has no 'notice' property (the v28 snapshot's notice line was here)
      arch: {
          x86: {
              srcs: ["arch-x86-x86/shared/vndk-core/libui.so"],
-@@ -3158,7 +3103,6 @@ vndk_prebuilt_shared {
+@@ -3158,7 +3158,7 @@ vndk_prebuilt_shared {
      vndk: {
          enabled: true,
      },
 -    notice: ":vndk-v28-libvorbisidec.so-notice",
++    // chroma: Soong 16 has no 'notice' property (the v28 snapshot's notice line was here)
      arch: {
          x86: {
              srcs: ["arch-x86-x86/shared/vndk-core/libvorbisidec.so"],
-@@ -3191,7 +3135,6 @@ vndk_prebuilt_shared {
+@@ -3191,7 +3191,7 @@ vndk_prebuilt_shared {
      vndk: {
          enabled: true,
      },
 -    notice: ":vndk-v28-libxml2.so-notice",
++    // chroma: Soong 16 has no 'notice' property (the v28 snapshot's notice line was here)
      arch: {
          x86: {
              srcs: ["arch-x86-x86/shared/vndk-core/libxml2.so"],
-@@ -3498,7 +3441,6 @@ vndk_prebuilt_shared {
+@@ -3498,7 +3498,7 @@ vndk_prebuilt_shared {
          support_system_process: true,
          private: true,
      },
 -    notice: ":vndk-v28-libblas.so-notice",
++    // chroma: Soong 16 has no 'notice' property (the v28 snapshot's notice line was here)
      arch: {
          x86: {
              srcs: ["arch-x86-x86/shared/vndk-sp/libblas.so"],
-@@ -3516,7 +3458,6 @@ vndk_prebuilt_shared {
+@@ -3516,7 +3516,7 @@ vndk_prebuilt_shared {
          enabled: true,
          support_system_process: true,
      },
 -    notice: ":vndk-v28-libc++.so-notice",
++    // chroma: Soong 16 has no 'notice' property (the v28 snapshot's notice line was here)
      arch: {
          x86: {
              srcs: ["arch-x86-x86/shared/vndk-sp/libc++.so"],
-@@ -3535,7 +3476,6 @@ vndk_prebuilt_shared {
+@@ -3535,7 +3535,7 @@ vndk_prebuilt_shared {
          support_system_process: true,
          private: true,
      },
 -    notice: ":vndk-v28-libcompiler_rt.so-notice",
++    // chroma: Soong 16 has no 'notice' property (the v28 snapshot's notice line was here)
      arch: {
          x86: {
              srcs: ["arch-x86-x86/shared/vndk-sp/libcompiler_rt.so"],
-@@ -3553,7 +3493,6 @@ vndk_prebuilt_shared {
+@@ -3553,7 +3553,7 @@ vndk_prebuilt_shared {
          enabled: true,
          support_system_process: true,
      },
 -    notice: ":vndk-v28-libcutils.so-notice",
++    // chroma: Soong 16 has no 'notice' property (the v28 snapshot's notice line was here)
      arch: {
          x86: {
              srcs: ["arch-x86-x86/shared/vndk-sp/libcutils.so"],
-@@ -3571,7 +3510,6 @@ vndk_prebuilt_shared {
+@@ -3571,7 +3571,7 @@ vndk_prebuilt_shared {
          enabled: true,
          support_system_process: true,
      },
 -    notice: ":vndk-v28-libhardware.so-notice",
++    // chroma: Soong 16 has no 'notice' property (the v28 snapshot's notice line was here)
      arch: {
          x86: {
              srcs: ["arch-x86-x86/shared/vndk-sp/libhardware.so"],
-@@ -3640,7 +3578,6 @@ vndk_prebuilt_shared {
+@@ -3640,7 +3640,7 @@ vndk_prebuilt_shared {
          enabled: true,
          support_system_process: true,
      },
 -    notice: ":vndk-v28-libhwbinder.so-notice",
++    // chroma: Soong 16 has no 'notice' property (the v28 snapshot's notice line was here)
      arch: {
          x86: {
              srcs: ["arch-x86-x86/shared/vndk-sp/libhwbinder.so"],
-@@ -3658,7 +3595,6 @@ vndk_prebuilt_shared {
+@@ -3658,7 +3658,7 @@ vndk_prebuilt_shared {
          enabled: true,
          support_system_process: true,
      },
 -    notice: ":vndk-v28-libhwbinder_noltopgo.so-notice",
++    // chroma: Soong 16 has no 'notice' property (the v28 snapshot's notice line was here)
      arch: {
          x86: {
              srcs: ["arch-x86-x86/shared/vndk-sp/libhwbinder_noltopgo.so"],
-@@ -3711,7 +3647,6 @@ vndk_prebuilt_shared {
+@@ -3711,7 +3711,7 @@ vndk_prebuilt_shared {
          support_system_process: true,
          private: true,
      },
 -    notice: ":vndk-v28-libunwind.so-notice",
++    // chroma: Soong 16 has no 'notice' property (the v28 snapshot's notice line was here)
      arch: {
          x86: {
              srcs: ["arch-x86-x86/shared/vndk-sp/libunwind.so"],
-@@ -3746,7 +3681,6 @@ vndk_prebuilt_shared {
+@@ -3746,7 +3746,7 @@ vndk_prebuilt_shared {
          enabled: true,
          support_system_process: true,
      },
 -    notice: ":vndk-v28-libutils.so-notice",
++    // chroma: Soong 16 has no 'notice' property (the v28 snapshot's notice line was here)
      arch: {
          x86: {
              srcs: ["arch-x86-x86/shared/vndk-sp/libutils.so"],
-@@ -3764,7 +3698,6 @@ vndk_prebuilt_shared {
+@@ -3764,7 +3764,7 @@ vndk_prebuilt_shared {
          enabled: true,
          support_system_process: true,
      },
 -    notice: ":vndk-v28-libutilscallstack.so-notice",
++    // chroma: Soong 16 has no 'notice' property (the v28 snapshot's notice line was here)
      arch: {
          x86: {
              srcs: ["arch-x86-x86/shared/vndk-sp/libutilscallstack.so"],
-@@ -3782,7 +3715,6 @@ vndk_prebuilt_shared {
+@@ -3782,7 +3782,7 @@ vndk_prebuilt_shared {
          enabled: true,
          support_system_process: true,
      },
 -    notice: ":vndk-v28-libz.so-notice",
++    // chroma: Soong 16 has no 'notice' property (the v28 snapshot's notice line was here)
      arch: {
          x86: {
              srcs: ["arch-x86-x86/shared/vndk-sp/libz.so"],
 diff --git a/x86/binder32/Android.bp b/x86/binder32/Android.bp
-index 8622abefdb2406ae99c05095248e88a328ed5a6e..2d5fd8032fe007c07256e9f246a3f1ea894110df 100644
+index 8622abefdb2406ae99c05095248e88a328ed5a6e..985537568925aa2b3dc6635dd102b51c60f755d2 100644
 --- a/x86/binder32/Android.bp
 +++ b/x86/binder32/Android.bp
-@@ -1834,7 +1834,6 @@ vndk_prebuilt_shared {
+@@ -1834,7 +1834,7 @@ vndk_prebuilt_shared {
      vndk: {
          enabled: true,
      },
 -    notice: ":vndk-v28-libaudioroute.so-notice",
++    // chroma: Soong 16 has no 'notice' property (the v28 snapshot's notice line was here)
      arch: {
          x86: {
              srcs: ["arch-x86-x86/shared/vndk-core/libaudioroute.so"],
-@@ -1903,7 +1902,6 @@ vndk_prebuilt_shared {
+@@ -1903,7 +1903,7 @@ vndk_prebuilt_shared {
      vndk: {
          enabled: true,
      },
 -    notice: ":vndk-v28-libcap.so-notice",
++    // chroma: Soong 16 has no 'notice' property (the v28 snapshot's notice line was here)
      arch: {
          x86: {
              srcs: ["arch-x86-x86/shared/vndk-core/libcap.so"],
-@@ -1938,7 +1936,6 @@ vndk_prebuilt_shared {
+@@ -1938,7 +1938,7 @@ vndk_prebuilt_shared {
      vndk: {
          enabled: true,
      },
 -    notice: ":vndk-v28-libcrypto.so-notice",
++    // chroma: Soong 16 has no 'notice' property (the v28 snapshot's notice line was here)
      arch: {
          x86: {
              srcs: ["arch-x86-x86/shared/vndk-core/libcrypto.so"],
-@@ -1973,7 +1970,6 @@ vndk_prebuilt_shared {
+@@ -1973,7 +1973,7 @@ vndk_prebuilt_shared {
      vndk: {
          enabled: true,
      },
 -    notice: ":vndk-v28-libcurl.so-notice",
++    // chroma: Soong 16 has no 'notice' property (the v28 snapshot's notice line was here)
      arch: {
          x86: {
              srcs: ["arch-x86-x86/shared/vndk-core/libcurl.so"],
-@@ -2025,7 +2021,6 @@ vndk_prebuilt_shared {
+@@ -2025,7 +2025,7 @@ vndk_prebuilt_shared {
      vndk: {
          enabled: true,
      },
 -    notice: ":vndk-v28-libevent.so-notice",
++    // chroma: Soong 16 has no 'notice' property (the v28 snapshot's notice line was here)
      arch: {
          x86: {
              srcs: ["arch-x86-x86/shared/vndk-core/libevent.so"],
-@@ -2043,7 +2038,6 @@ vndk_prebuilt_shared {
+@@ -2043,7 +2043,7 @@ vndk_prebuilt_shared {
      vndk: {
          enabled: true,
      },
 -    notice: ":vndk-v28-libexif.so-notice",
++    // chroma: Soong 16 has no 'notice' property (the v28 snapshot's notice line was here)
      arch: {
          x86: {
              srcs: ["arch-x86-x86/shared/vndk-core/libexif.so"],
-@@ -2130,7 +2124,6 @@ vndk_prebuilt_shared {
+@@ -2130,7 +2130,7 @@ vndk_prebuilt_shared {
      vndk: {
          enabled: true,
      },
 -    notice: ":vndk-v28-libhardware_legacy.so-notice",
++    // chroma: Soong 16 has no 'notice' property (the v28 snapshot's notice line was here)
      arch: {
          x86: {
              srcs: ["arch-x86-x86/shared/vndk-core/libhardware_legacy.so"],
-@@ -2182,7 +2175,6 @@ vndk_prebuilt_shared {
+@@ -2182,7 +2182,7 @@ vndk_prebuilt_shared {
      vndk: {
          enabled: true,
      },
 -    notice: ":vndk-v28-libjpeg.so-notice",
++    // chroma: Soong 16 has no 'notice' property (the v28 snapshot's notice line was here)
      arch: {
          x86: {
              srcs: ["arch-x86-x86/shared/vndk-core/libjpeg.so"],
-@@ -2200,7 +2192,6 @@ vndk_prebuilt_shared {
+@@ -2200,7 +2200,7 @@ vndk_prebuilt_shared {
      vndk: {
          enabled: true,
      },
 -    notice: ":vndk-v28-libkeymaster_messages.so-notice",
++    // chroma: Soong 16 has no 'notice' property (the v28 snapshot's notice line was here)
      arch: {
          x86: {
              srcs: ["arch-x86-x86/shared/vndk-core/libkeymaster_messages.so"],
-@@ -2218,7 +2209,6 @@ vndk_prebuilt_shared {
+@@ -2218,7 +2218,7 @@ vndk_prebuilt_shared {
      vndk: {
          enabled: true,
      },
 -    notice: ":vndk-v28-libkeymaster_portable.so-notice",
++    // chroma: Soong 16 has no 'notice' property (the v28 snapshot's notice line was here)
      arch: {
          x86: {
              srcs: ["arch-x86-x86/shared/vndk-core/libkeymaster_portable.so"],
-@@ -2236,7 +2226,6 @@ vndk_prebuilt_shared {
+@@ -2236,7 +2236,7 @@ vndk_prebuilt_shared {
      vndk: {
          enabled: true,
      },
 -    notice: ":vndk-v28-libldacBT_abr.so-notice",
++    // chroma: Soong 16 has no 'notice' property (the v28 snapshot's notice line was here)
      arch: {
          x86: {
              srcs: ["arch-x86-x86/shared/vndk-core/libldacBT_abr.so"],
-@@ -2254,7 +2243,6 @@ vndk_prebuilt_shared {
+@@ -2254,7 +2254,7 @@ vndk_prebuilt_shared {
      vndk: {
          enabled: true,
      },
 -    notice: ":vndk-v28-libldacBT_enc.so-notice",
++    // chroma: Soong 16 has no 'notice' property (the v28 snapshot's notice line was here)
      arch: {
          x86: {
              srcs: ["arch-x86-x86/shared/vndk-core/libldacBT_enc.so"],
-@@ -2272,7 +2260,6 @@ vndk_prebuilt_shared {
+@@ -2272,7 +2272,7 @@ vndk_prebuilt_shared {
      vndk: {
          enabled: true,
      },
 -    notice: ":vndk-v28-liblz4.so-notice",
++    // chroma: Soong 16 has no 'notice' property (the v28 snapshot's notice line was here)
      arch: {
          x86: {
              srcs: ["arch-x86-x86/shared/vndk-core/liblz4.so"],
-@@ -2290,7 +2277,6 @@ vndk_prebuilt_shared {
+@@ -2290,7 +2290,7 @@ vndk_prebuilt_shared {
      vndk: {
          enabled: true,
      },
 -    notice: ":vndk-v28-libmedia_helper.so-notice",
++    // chroma: Soong 16 has no 'notice' property (the v28 snapshot's notice line was here)
      arch: {
          x86: {
              srcs: ["arch-x86-x86/shared/vndk-core/libmedia_helper.so"],
-@@ -2308,7 +2294,6 @@ vndk_prebuilt_shared {
+@@ -2308,7 +2308,7 @@ vndk_prebuilt_shared {
      vndk: {
          enabled: true,
      },
 -    notice: ":vndk-v28-libmedia_omx.so-notice",
++    // chroma: Soong 16 has no 'notice' property (the v28 snapshot's notice line was here)
      arch: {
          x86: {
              srcs: ["arch-x86-x86/shared/vndk-core/libmedia_omx.so"],
-@@ -2343,7 +2328,6 @@ vndk_prebuilt_shared {
+@@ -2343,7 +2343,7 @@ vndk_prebuilt_shared {
      vndk: {
          enabled: true,
      },
 -    notice: ":vndk-v28-libminijail.so-notice",
++    // chroma: Soong 16 has no 'notice' property (the v28 snapshot's notice line was here)
      arch: {
          x86: {
              srcs: ["arch-x86-x86/shared/vndk-core/libminijail.so"],
-@@ -2378,7 +2362,6 @@ vndk_prebuilt_shared {
+@@ -2378,7 +2378,7 @@ vndk_prebuilt_shared {
      vndk: {
          enabled: true,
      },
 -    notice: ":vndk-v28-libnetutils.so-notice",
++    // chroma: Soong 16 has no 'notice' property (the v28 snapshot's notice line was here)
      arch: {
          x86: {
              srcs: ["arch-x86-x86/shared/vndk-core/libnetutils.so"],
-@@ -2396,7 +2379,6 @@ vndk_prebuilt_shared {
+@@ -2396,7 +2396,7 @@ vndk_prebuilt_shared {
      vndk: {
          enabled: true,
      },
 -    notice: ":vndk-v28-libnl.so-notice",
++    // chroma: Soong 16 has no 'notice' property (the v28 snapshot's notice line was here)
      arch: {
          x86: {
              srcs: ["arch-x86-x86/shared/vndk-core/libnl.so"],
-@@ -2414,7 +2396,6 @@ vndk_prebuilt_shared {
+@@ -2414,7 +2414,7 @@ vndk_prebuilt_shared {
      vndk: {
          enabled: true,
      },
 -    notice: ":vndk-v28-libopus.so-notice",
++    // chroma: Soong 16 has no 'notice' property (the v28 snapshot's notice line was here)
      arch: {
          x86: {
              srcs: ["arch-x86-x86/shared/vndk-core/libopus.so"],
-@@ -2432,7 +2413,6 @@ vndk_prebuilt_shared {
+@@ -2432,7 +2432,7 @@ vndk_prebuilt_shared {
      vndk: {
          enabled: true,
      },
 -    notice: ":vndk-v28-libpagemap.so-notice",
++    // chroma: Soong 16 has no 'notice' property (the v28 snapshot's notice line was here)
      arch: {
          x86: {
              srcs: ["arch-x86-x86/shared/vndk-core/libpagemap.so"],
-@@ -2450,7 +2430,6 @@ vndk_prebuilt_shared {
+@@ -2450,7 +2450,7 @@ vndk_prebuilt_shared {
      vndk: {
          enabled: true,
      },
 -    notice: ":vndk-v28-libpcre2.so-notice",
++    // chroma: Soong 16 has no 'notice' property (the v28 snapshot's notice line was here)
      arch: {
          x86: {
              srcs: ["arch-x86-x86/shared/vndk-core/libpcre2.so"],
-@@ -2468,7 +2447,6 @@ vndk_prebuilt_shared {
+@@ -2468,7 +2468,7 @@ vndk_prebuilt_shared {
      vndk: {
          enabled: true,
      },
 -    notice: ":vndk-v28-libpiex.so-notice",
++    // chroma: Soong 16 has no 'notice' property (the v28 snapshot's notice line was here)
      arch: {
          x86: {
              srcs: ["arch-x86-x86/shared/vndk-core/libpiex.so"],
-@@ -2503,7 +2481,6 @@ vndk_prebuilt_shared {
+@@ -2503,7 +2503,7 @@ vndk_prebuilt_shared {
      vndk: {
          enabled: true,
      },
 -    notice: ":vndk-v28-libpower.so-notice",
++    // chroma: Soong 16 has no 'notice' property (the v28 snapshot's notice line was here)
      arch: {
          x86: {
              srcs: ["arch-x86-x86/shared/vndk-core/libpower.so"],
-@@ -2538,7 +2515,6 @@ vndk_prebuilt_shared {
+@@ -2538,7 +2538,7 @@ vndk_prebuilt_shared {
      vndk: {
          enabled: true,
      },
 -    notice: ":vndk-v28-libprotobuf-cpp-full.so-notice",
++    // chroma: Soong 16 has no 'notice' property (the v28 snapshot's notice line was here)
      arch: {
          x86: {
              srcs: ["arch-x86-x86/shared/vndk-core/libprotobuf-cpp-full.so"],
-@@ -2556,7 +2532,6 @@ vndk_prebuilt_shared {
+@@ -2556,7 +2556,7 @@ vndk_prebuilt_shared {
      vndk: {
          enabled: true,
      },
 -    notice: ":vndk-v28-libprotobuf-cpp-lite.so-notice",
++    // chroma: Soong 16 has no 'notice' property (the v28 snapshot's notice line was here)
      arch: {
          x86: {
              srcs: ["arch-x86-x86/shared/vndk-core/libprotobuf-cpp-lite.so"],
-@@ -2574,7 +2549,6 @@ vndk_prebuilt_shared {
+@@ -2574,7 +2574,7 @@ vndk_prebuilt_shared {
      vndk: {
          enabled: true,
      },
 -    notice: ":vndk-v28-libpuresoftkeymasterdevice.so-notice",
++    // chroma: Soong 16 has no 'notice' property (the v28 snapshot's notice line was here)
      arch: {
          x86: {
              srcs: ["arch-x86-x86/shared/vndk-core/libpuresoftkeymasterdevice.so"],
-@@ -2626,7 +2600,6 @@ vndk_prebuilt_shared {
+@@ -2626,7 +2626,7 @@ vndk_prebuilt_shared {
      vndk: {
          enabled: true,
      },
 -    notice: ":vndk-v28-libsoftkeymasterdevice.so-notice",
++    // chroma: Soong 16 has no 'notice' property (the v28 snapshot's notice line was here)
      arch: {
          x86: {
              srcs: ["arch-x86-x86/shared/vndk-core/libsoftkeymasterdevice.so"],
-@@ -2644,7 +2617,6 @@ vndk_prebuilt_shared {
+@@ -2644,7 +2644,7 @@ vndk_prebuilt_shared {
      vndk: {
          enabled: true,
      },
 -    notice: ":vndk-v28-libspeexresampler.so-notice",
++    // chroma: Soong 16 has no 'notice' property (the v28 snapshot's notice line was here)
      arch: {
          x86: {
              srcs: ["arch-x86-x86/shared/vndk-core/libspeexresampler.so"],
-@@ -2662,7 +2634,6 @@ vndk_prebuilt_shared {
+@@ -2662,7 +2662,7 @@ vndk_prebuilt_shared {
      vndk: {
          enabled: true,
      },
 -    notice: ":vndk-v28-libsqlite.so-notice",
++    // chroma: Soong 16 has no 'notice' property (the v28 snapshot's notice line was here)
      arch: {
          x86: {
              srcs: ["arch-x86-x86/shared/vndk-core/libsqlite.so"],
-@@ -2680,7 +2651,6 @@ vndk_prebuilt_shared {
+@@ -2680,7 +2680,7 @@ vndk_prebuilt_shared {
      vndk: {
          enabled: true,
      },
 -    notice: ":vndk-v28-libssl.so-notice",
++    // chroma: Soong 16 has no 'notice' property (the v28 snapshot's notice line was here)
      arch: {
          x86: {
              srcs: ["arch-x86-x86/shared/vndk-core/libssl.so"],
-@@ -2698,7 +2668,6 @@ vndk_prebuilt_shared {
+@@ -2698,7 +2698,7 @@ vndk_prebuilt_shared {
      vndk: {
          enabled: true,
      },
 -    notice: ":vndk-v28-libstagefright_amrnb_common.so-notice",
++    // chroma: Soong 16 has no 'notice' property (the v28 snapshot's notice line was here)
      arch: {
          x86: {
              srcs: ["arch-x86-x86/shared/vndk-core/libstagefright_amrnb_common.so"],
-@@ -2733,7 +2702,6 @@ vndk_prebuilt_shared {
+@@ -2733,7 +2733,7 @@ vndk_prebuilt_shared {
      vndk: {
          enabled: true,
      },
 -    notice: ":vndk-v28-libstagefright_enc_common.so-notice",
++    // chroma: Soong 16 has no 'notice' property (the v28 snapshot's notice line was here)
      arch: {
          x86: {
              srcs: ["arch-x86-x86/shared/vndk-core/libstagefright_enc_common.so"],
-@@ -2751,7 +2719,6 @@ vndk_prebuilt_shared {
+@@ -2751,7 +2751,7 @@ vndk_prebuilt_shared {
      vndk: {
          enabled: true,
      },
 -    notice: ":vndk-v28-libstagefright_flacdec.so-notice",
++    // chroma: Soong 16 has no 'notice' property (the v28 snapshot's notice line was here)
      arch: {
          x86: {
              srcs: ["arch-x86-x86/shared/vndk-core/libstagefright_flacdec.so"],
-@@ -2769,7 +2736,6 @@ vndk_prebuilt_shared {
+@@ -2769,7 +2769,7 @@ vndk_prebuilt_shared {
      vndk: {
          enabled: true,
      },
 -    notice: ":vndk-v28-libstagefright_foundation.so-notice",
++    // chroma: Soong 16 has no 'notice' property (the v28 snapshot's notice line was here)
      arch: {
          x86: {
              srcs: ["arch-x86-x86/shared/vndk-core/libstagefright_foundation.so"],
-@@ -2787,7 +2753,6 @@ vndk_prebuilt_shared {
+@@ -2787,7 +2787,7 @@ vndk_prebuilt_shared {
      vndk: {
          enabled: true,
      },
 -    notice: ":vndk-v28-libstagefright_omx.so-notice",
++    // chroma: Soong 16 has no 'notice' property (the v28 snapshot's notice line was here)
      arch: {
          x86: {
              srcs: ["arch-x86-x86/shared/vndk-core/libstagefright_omx.so"],
-@@ -2805,7 +2770,6 @@ vndk_prebuilt_shared {
+@@ -2805,7 +2805,7 @@ vndk_prebuilt_shared {
      vndk: {
          enabled: true,
      },
 -    notice: ":vndk-v28-libstagefright_omx_utils.so-notice",
++    // chroma: Soong 16 has no 'notice' property (the v28 snapshot's notice line was here)
      arch: {
          x86: {
              srcs: ["arch-x86-x86/shared/vndk-core/libstagefright_omx_utils.so"],
-@@ -2823,7 +2787,6 @@ vndk_prebuilt_shared {
+@@ -2823,7 +2823,7 @@ vndk_prebuilt_shared {
      vndk: {
          enabled: true,
      },
 -    notice: ":vndk-v28-libstagefright_soft_aacdec.so-notice",
++    // chroma: Soong 16 has no 'notice' property (the v28 snapshot's notice line was here)
      arch: {
          x86: {
              srcs: ["arch-x86-x86/shared/vndk-core/libstagefright_soft_aacdec.so"],
-@@ -2841,7 +2804,6 @@ vndk_prebuilt_shared {
+@@ -2841,7 +2841,7 @@ vndk_prebuilt_shared {
      vndk: {
          enabled: true,
      },
 -    notice: ":vndk-v28-libstagefright_soft_aacenc.so-notice",
++    // chroma: Soong 16 has no 'notice' property (the v28 snapshot's notice line was here)
      arch: {
          x86: {
              srcs: ["arch-x86-x86/shared/vndk-core/libstagefright_soft_aacenc.so"],
-@@ -2859,7 +2821,6 @@ vndk_prebuilt_shared {
+@@ -2859,7 +2859,7 @@ vndk_prebuilt_shared {
      vndk: {
          enabled: true,
      },
 -    notice: ":vndk-v28-libstagefright_soft_amrdec.so-notice",
++    // chroma: Soong 16 has no 'notice' property (the v28 snapshot's notice line was here)
      arch: {
          x86: {
              srcs: ["arch-x86-x86/shared/vndk-core/libstagefright_soft_amrdec.so"],
-@@ -2877,7 +2838,6 @@ vndk_prebuilt_shared {
+@@ -2877,7 +2877,7 @@ vndk_prebuilt_shared {
      vndk: {
          enabled: true,
      },
 -    notice: ":vndk-v28-libstagefright_soft_amrnbenc.so-notice",
++    // chroma: Soong 16 has no 'notice' property (the v28 snapshot's notice line was here)
      arch: {
          x86: {
              srcs: ["arch-x86-x86/shared/vndk-core/libstagefright_soft_amrnbenc.so"],
-@@ -2895,7 +2855,6 @@ vndk_prebuilt_shared {
+@@ -2895,7 +2895,7 @@ vndk_prebuilt_shared {
      vndk: {
          enabled: true,
      },
 -    notice: ":vndk-v28-libstagefright_soft_amrwbenc.so-notice",
++    // chroma: Soong 16 has no 'notice' property (the v28 snapshot's notice line was here)
      arch: {
          x86: {
              srcs: ["arch-x86-x86/shared/vndk-core/libstagefright_soft_amrwbenc.so"],
-@@ -2947,7 +2906,6 @@ vndk_prebuilt_shared {
+@@ -2947,7 +2947,7 @@ vndk_prebuilt_shared {
      vndk: {
          enabled: true,
      },
 -    notice: ":vndk-v28-libstagefright_soft_flacdec.so-notice",
++    // chroma: Soong 16 has no 'notice' property (the v28 snapshot's notice line was here)
      arch: {
          x86: {
              srcs: ["arch-x86-x86/shared/vndk-core/libstagefright_soft_flacdec.so"],
-@@ -2965,7 +2923,6 @@ vndk_prebuilt_shared {
+@@ -2965,7 +2965,7 @@ vndk_prebuilt_shared {
      vndk: {
          enabled: true,
      },
 -    notice: ":vndk-v28-libstagefright_soft_flacenc.so-notice",
++    // chroma: Soong 16 has no 'notice' property (the v28 snapshot's notice line was here)
      arch: {
          x86: {
              srcs: ["arch-x86-x86/shared/vndk-core/libstagefright_soft_flacenc.so"],
-@@ -2983,7 +2940,6 @@ vndk_prebuilt_shared {
+@@ -2983,7 +2983,7 @@ vndk_prebuilt_shared {
      vndk: {
          enabled: true,
      },
 -    notice: ":vndk-v28-libstagefright_soft_g711dec.so-notice",
++    // chroma: Soong 16 has no 'notice' property (the v28 snapshot's notice line was here)
      arch: {
          x86: {
              srcs: ["arch-x86-x86/shared/vndk-core/libstagefright_soft_g711dec.so"],
-@@ -3001,7 +2957,6 @@ vndk_prebuilt_shared {
+@@ -3001,7 +3001,7 @@ vndk_prebuilt_shared {
      vndk: {
          enabled: true,
      },
 -    notice: ":vndk-v28-libstagefright_soft_gsmdec.so-notice",
++    // chroma: Soong 16 has no 'notice' property (the v28 snapshot's notice line was here)
      arch: {
          x86: {
              srcs: ["arch-x86-x86/shared/vndk-core/libstagefright_soft_gsmdec.so"],
-@@ -3036,7 +2991,6 @@ vndk_prebuilt_shared {
+@@ -3036,7 +3036,7 @@ vndk_prebuilt_shared {
      vndk: {
          enabled: true,
      },
 -    notice: ":vndk-v28-libstagefright_soft_mp3dec.so-notice",
++    // chroma: Soong 16 has no 'notice' property (the v28 snapshot's notice line was here)
      arch: {
          x86: {
              srcs: ["arch-x86-x86/shared/vndk-core/libstagefright_soft_mp3dec.so"],
-@@ -3071,7 +3025,6 @@ vndk_prebuilt_shared {
+@@ -3071,7 +3071,7 @@ vndk_prebuilt_shared {
      vndk: {
          enabled: true,
      },
 -    notice: ":vndk-v28-libstagefright_soft_mpeg4dec.so-notice",
++    // chroma: Soong 16 has no 'notice' property (the v28 snapshot's notice line was here)
      arch: {
          x86: {
              srcs: ["arch-x86-x86/shared/vndk-core/libstagefright_soft_mpeg4dec.so"],
-@@ -3089,7 +3042,6 @@ vndk_prebuilt_shared {
+@@ -3089,7 +3089,7 @@ vndk_prebuilt_shared {
      vndk: {
          enabled: true,
      },
 -    notice: ":vndk-v28-libstagefright_soft_mpeg4enc.so-notice",
++    // chroma: Soong 16 has no 'notice' property (the v28 snapshot's notice line was here)
      arch: {
          x86: {
              srcs: ["arch-x86-x86/shared/vndk-core/libstagefright_soft_mpeg4enc.so"],
-@@ -3124,7 +3076,6 @@ vndk_prebuilt_shared {
+@@ -3124,7 +3124,7 @@ vndk_prebuilt_shared {
      vndk: {
          enabled: true,
      },
 -    notice: ":vndk-v28-libstagefright_soft_rawdec.so-notice",
++    // chroma: Soong 16 has no 'notice' property (the v28 snapshot's notice line was here)
      arch: {
          x86: {
              srcs: ["arch-x86-x86/shared/vndk-core/libstagefright_soft_rawdec.so"],
-@@ -3142,7 +3093,6 @@ vndk_prebuilt_shared {
+@@ -3142,7 +3142,7 @@ vndk_prebuilt_shared {
      vndk: {
          enabled: true,
      },
 -    notice: ":vndk-v28-libstagefright_soft_vorbisdec.so-notice",
++    // chroma: Soong 16 has no 'notice' property (the v28 snapshot's notice line was here)
      arch: {
          x86: {
              srcs: ["arch-x86-x86/shared/vndk-core/libstagefright_soft_vorbisdec.so"],
-@@ -3160,7 +3110,6 @@ vndk_prebuilt_shared {
+@@ -3160,7 +3160,7 @@ vndk_prebuilt_shared {
      vndk: {
          enabled: true,
      },
 -    notice: ":vndk-v28-libstagefright_soft_vpxdec.so-notice",
++    // chroma: Soong 16 has no 'notice' property (the v28 snapshot's notice line was here)
      arch: {
          x86: {
              srcs: ["arch-x86-x86/shared/vndk-core/libstagefright_soft_vpxdec.so"],
-@@ -3178,7 +3127,6 @@ vndk_prebuilt_shared {
+@@ -3178,7 +3178,7 @@ vndk_prebuilt_shared {
      vndk: {
          enabled: true,
      },
 -    notice: ":vndk-v28-libstagefright_soft_vpxenc.so-notice",
++    // chroma: Soong 16 has no 'notice' property (the v28 snapshot's notice line was here)
      arch: {
          x86: {
              srcs: ["arch-x86-x86/shared/vndk-core/libstagefright_soft_vpxenc.so"],
-@@ -3247,7 +3195,6 @@ vndk_prebuilt_shared {
+@@ -3247,7 +3247,7 @@ vndk_prebuilt_shared {
      vndk: {
          enabled: true,
      },
 -    notice: ":vndk-v28-libtinyalsa.so-notice",
++    // chroma: Soong 16 has no 'notice' property (the v28 snapshot's notice line was here)
      arch: {
          x86: {
              srcs: ["arch-x86-x86/shared/vndk-core/libtinyalsa.so"],
-@@ -3265,7 +3212,6 @@ vndk_prebuilt_shared {
+@@ -3265,7 +3265,7 @@ vndk_prebuilt_shared {
      vndk: {
          enabled: true,
      },
 -    notice: ":vndk-v28-libtinyxml2.so-notice",
++    // chroma: Soong 16 has no 'notice' property (the v28 snapshot's notice line was here)
      arch: {
          x86: {
              srcs: ["arch-x86-x86/shared/vndk-core/libtinyxml2.so"],
-@@ -3283,7 +3229,6 @@ vndk_prebuilt_shared {
+@@ -3283,7 +3283,7 @@ vndk_prebuilt_shared {
      vndk: {
          enabled: true,
      },
 -    notice: ":vndk-v28-libui.so-notice",
++    // chroma: Soong 16 has no 'notice' property (the v28 snapshot's notice line was here)
      arch: {
          x86: {
              srcs: ["arch-x86-x86/shared/vndk-core/libui.so"],
-@@ -3352,7 +3297,6 @@ vndk_prebuilt_shared {
+@@ -3352,7 +3352,7 @@ vndk_prebuilt_shared {
      vndk: {
          enabled: true,
      },
 -    notice: ":vndk-v28-libvorbisidec.so-notice",
++    // chroma: Soong 16 has no 'notice' property (the v28 snapshot's notice line was here)
      arch: {
          x86: {
              srcs: ["arch-x86-x86/shared/vndk-core/libvorbisidec.so"],
-@@ -3387,7 +3331,6 @@ vndk_prebuilt_shared {
+@@ -3387,7 +3387,7 @@ vndk_prebuilt_shared {
      vndk: {
          enabled: true,
      },
 -    notice: ":vndk-v28-libxml2.so-notice",
++    // chroma: Soong 16 has no 'notice' property (the v28 snapshot's notice line was here)
      arch: {
          x86: {
              srcs: ["arch-x86-x86/shared/vndk-core/libxml2.so"],
-@@ -3712,7 +3655,6 @@ vndk_prebuilt_shared {
+@@ -3712,7 +3712,7 @@ vndk_prebuilt_shared {
          support_system_process: true,
          private: true,
      },
 -    notice: ":vndk-v28-libblas.so-notice",
++    // chroma: Soong 16 has no 'notice' property (the v28 snapshot's notice line was here)
      arch: {
          x86: {
              srcs: ["arch-x86-x86/shared/vndk-sp/libblas.so"],
-@@ -3731,7 +3673,6 @@ vndk_prebuilt_shared {
+@@ -3731,7 +3731,7 @@ vndk_prebuilt_shared {
          enabled: true,
          support_system_process: true,
      },
 -    notice: ":vndk-v28-libc++.so-notice",
++    // chroma: Soong 16 has no 'notice' property (the v28 snapshot's notice line was here)
      arch: {
          x86: {
              srcs: ["arch-x86-x86/shared/vndk-sp/libc++.so"],
-@@ -3751,7 +3692,6 @@ vndk_prebuilt_shared {
+@@ -3751,7 +3751,7 @@ vndk_prebuilt_shared {
          support_system_process: true,
          private: true,
      },
 -    notice: ":vndk-v28-libcompiler_rt.so-notice",
++    // chroma: Soong 16 has no 'notice' property (the v28 snapshot's notice line was here)
      arch: {
          x86: {
              srcs: ["arch-x86-x86/shared/vndk-sp/libcompiler_rt.so"],
-@@ -3770,7 +3710,6 @@ vndk_prebuilt_shared {
+@@ -3770,7 +3770,7 @@ vndk_prebuilt_shared {
          enabled: true,
          support_system_process: true,
      },
 -    notice: ":vndk-v28-libcutils.so-notice",
++    // chroma: Soong 16 has no 'notice' property (the v28 snapshot's notice line was here)
      arch: {
          x86: {
              srcs: ["arch-x86-x86/shared/vndk-sp/libcutils.so"],
-@@ -3789,7 +3728,6 @@ vndk_prebuilt_shared {
+@@ -3789,7 +3789,7 @@ vndk_prebuilt_shared {
          enabled: true,
          support_system_process: true,
      },
 -    notice: ":vndk-v28-libhardware.so-notice",
++    // chroma: Soong 16 has no 'notice' property (the v28 snapshot's notice line was here)
      arch: {
          x86: {
              srcs: ["arch-x86-x86/shared/vndk-sp/libhardware.so"],
-@@ -3862,7 +3800,6 @@ vndk_prebuilt_shared {
+@@ -3862,7 +3862,7 @@ vndk_prebuilt_shared {
          enabled: true,
          support_system_process: true,
      },
 -    notice: ":vndk-v28-libhwbinder.so-notice",
++    // chroma: Soong 16 has no 'notice' property (the v28 snapshot's notice line was here)
      arch: {
          x86: {
              srcs: ["arch-x86-x86/shared/vndk-sp/libhwbinder.so"],
-@@ -3881,7 +3818,6 @@ vndk_prebuilt_shared {
+@@ -3881,7 +3881,7 @@ vndk_prebuilt_shared {
          enabled: true,
          support_system_process: true,
      },
 -    notice: ":vndk-v28-libhwbinder_noltopgo.so-notice",
++    // chroma: Soong 16 has no 'notice' property (the v28 snapshot's notice line was here)
      arch: {
          x86: {
              srcs: ["arch-x86-x86/shared/vndk-sp/libhwbinder_noltopgo.so"],
-@@ -3937,7 +3873,6 @@ vndk_prebuilt_shared {
+@@ -3937,7 +3937,7 @@ vndk_prebuilt_shared {
          support_system_process: true,
          private: true,
      },
 -    notice: ":vndk-v28-libunwind.so-notice",
++    // chroma: Soong 16 has no 'notice' property (the v28 snapshot's notice line was here)
      arch: {
          x86: {
              srcs: ["arch-x86-x86/shared/vndk-sp/libunwind.so"],
-@@ -3974,7 +3909,6 @@ vndk_prebuilt_shared {
+@@ -3974,7 +3974,7 @@ vndk_prebuilt_shared {
          enabled: true,
          support_system_process: true,
      },
 -    notice: ":vndk-v28-libutils.so-notice",
++    // chroma: Soong 16 has no 'notice' property (the v28 snapshot's notice line was here)
      arch: {
          x86: {
              srcs: ["arch-x86-x86/shared/vndk-sp/libutils.so"],
-@@ -3993,7 +3927,6 @@ vndk_prebuilt_shared {
+@@ -3993,7 +3993,7 @@ vndk_prebuilt_shared {
          enabled: true,
          support_system_process: true,
      },
 -    notice: ":vndk-v28-libutilscallstack.so-notice",
++    // chroma: Soong 16 has no 'notice' property (the v28 snapshot's notice line was here)
      arch: {
          x86: {
              srcs: ["arch-x86-x86/shared/vndk-sp/libutilscallstack.so"],
-@@ -4012,7 +3945,6 @@ vndk_prebuilt_shared {
+@@ -4012,7 +4012,7 @@ vndk_prebuilt_shared {
          enabled: true,
          support_system_process: true,
      },
 -    notice: ":vndk-v28-libz.so-notice",
++    // chroma: Soong 16 has no 'notice' property (the v28 snapshot's notice line was here)
      arch: {
          x86: {
              srcs: ["arch-x86-x86/shared/vndk-sp/libz.so"],
 diff --git a/x86_64/Android.bp b/x86_64/Android.bp
-index fddda87cb912435abade3eea70a9b976d03c73ff..1a43e0ba53b5a61224bad34aa75e8796d09f7478 100644
+index fddda87cb912435abade3eea70a9b976d03c73ff..dae3d331df2be878b3ba5bce6ef2e21a79c30632 100644
 --- a/x86_64/Android.bp
 +++ b/x86_64/Android.bp
-@@ -2047,7 +2047,6 @@ vndk_prebuilt_shared {
+@@ -2047,7 +2047,7 @@ vndk_prebuilt_shared {
      vndk: {
          enabled: true,
      },
 -    notice: ":vndk-v28-libaudioroute.so-notice",
++    // chroma: Soong 16 has no 'notice' property (the v28 snapshot's notice line was here)
      arch: {
          x86: {
              srcs: ["arch-x86-x86_64/shared/vndk-core/libaudioroute.so"],
-@@ -2124,7 +2123,6 @@ vndk_prebuilt_shared {
+@@ -2124,7 +2124,7 @@ vndk_prebuilt_shared {
      vndk: {
          enabled: true,
      },
 -    notice: ":vndk-v28-libcap.so-notice",
++    // chroma: Soong 16 has no 'notice' property (the v28 snapshot's notice line was here)
      arch: {
          x86: {
              srcs: ["arch-x86-x86_64/shared/vndk-core/libcap.so"],
-@@ -2163,7 +2161,6 @@ vndk_prebuilt_shared {
+@@ -2163,7 +2163,7 @@ vndk_prebuilt_shared {
      vndk: {
          enabled: true,
      },
 -    notice: ":vndk-v28-libcrypto.so-notice",
++    // chroma: Soong 16 has no 'notice' property (the v28 snapshot's notice line was here)
      arch: {
          x86: {
              srcs: ["arch-x86-x86_64/shared/vndk-core/libcrypto.so"],
-@@ -2202,7 +2199,6 @@ vndk_prebuilt_shared {
+@@ -2202,7 +2202,7 @@ vndk_prebuilt_shared {
      vndk: {
          enabled: true,
      },
 -    notice: ":vndk-v28-libcurl.so-notice",
++    // chroma: Soong 16 has no 'notice' property (the v28 snapshot's notice line was here)
      arch: {
          x86: {
              srcs: ["arch-x86-x86_64/shared/vndk-core/libcurl.so"],
-@@ -2260,7 +2256,6 @@ vndk_prebuilt_shared {
+@@ -2260,7 +2260,7 @@ vndk_prebuilt_shared {
      vndk: {
          enabled: true,
      },
 -    notice: ":vndk-v28-libevent.so-notice",
++    // chroma: Soong 16 has no 'notice' property (the v28 snapshot's notice line was here)
      arch: {
          x86: {
              srcs: ["arch-x86-x86_64/shared/vndk-core/libevent.so"],
-@@ -2280,7 +2275,6 @@ vndk_prebuilt_shared {
+@@ -2280,7 +2280,7 @@ vndk_prebuilt_shared {
      vndk: {
          enabled: true,
      },
 -    notice: ":vndk-v28-libexif.so-notice",
++    // chroma: Soong 16 has no 'notice' property (the v28 snapshot's notice line was here)
      arch: {
          x86: {
              srcs: ["arch-x86-x86_64/shared/vndk-core/libexif.so"],
-@@ -2377,7 +2371,6 @@ vndk_prebuilt_shared {
+@@ -2377,7 +2377,7 @@ vndk_prebuilt_shared {
      vndk: {
          enabled: true,
      },
 -    notice: ":vndk-v28-libhardware_legacy.so-notice",
++    // chroma: Soong 16 has no 'notice' property (the v28 snapshot's notice line was here)
      arch: {
          x86: {
              srcs: ["arch-x86-x86_64/shared/vndk-core/libhardware_legacy.so"],
-@@ -2435,7 +2428,6 @@ vndk_prebuilt_shared {
+@@ -2435,7 +2435,7 @@ vndk_prebuilt_shared {
      vndk: {
          enabled: true,
      },
 -    notice: ":vndk-v28-libjpeg.so-notice",
++    // chroma: Soong 16 has no 'notice' property (the v28 snapshot's notice line was here)
      arch: {
          x86: {
              srcs: ["arch-x86-x86_64/shared/vndk-core/libjpeg.so"],
-@@ -2455,7 +2447,6 @@ vndk_prebuilt_shared {
+@@ -2455,7 +2455,7 @@ vndk_prebuilt_shared {
      vndk: {
          enabled: true,
      },
 -    notice: ":vndk-v28-libkeymaster_messages.so-notice",
++    // chroma: Soong 16 has no 'notice' property (the v28 snapshot's notice line was here)
      arch: {
          x86: {
              srcs: ["arch-x86-x86_64/shared/vndk-core/libkeymaster_messages.so"],
-@@ -2475,7 +2466,6 @@ vndk_prebuilt_shared {
+@@ -2475,7 +2475,7 @@ vndk_prebuilt_shared {
      vndk: {
          enabled: true,
      },
 -    notice: ":vndk-v28-libkeymaster_portable.so-notice",
++    // chroma: Soong 16 has no 'notice' property (the v28 snapshot's notice line was here)
      arch: {
          x86: {
              srcs: ["arch-x86-x86_64/shared/vndk-core/libkeymaster_portable.so"],
-@@ -2495,7 +2485,6 @@ vndk_prebuilt_shared {
+@@ -2495,7 +2495,7 @@ vndk_prebuilt_shared {
      vndk: {
          enabled: true,
      },
 -    notice: ":vndk-v28-libldacBT_abr.so-notice",
++    // chroma: Soong 16 has no 'notice' property (the v28 snapshot's notice line was here)
      arch: {
          x86: {
              srcs: ["arch-x86-x86_64/shared/vndk-core/libldacBT_abr.so"],
-@@ -2515,7 +2504,6 @@ vndk_prebuilt_shared {
+@@ -2515,7 +2515,7 @@ vndk_prebuilt_shared {
      vndk: {
          enabled: true,
      },
 -    notice: ":vndk-v28-libldacBT_enc.so-notice",
++    // chroma: Soong 16 has no 'notice' property (the v28 snapshot's notice line was here)
      arch: {
          x86: {
              srcs: ["arch-x86-x86_64/shared/vndk-core/libldacBT_enc.so"],
-@@ -2535,7 +2523,6 @@ vndk_prebuilt_shared {
+@@ -2535,7 +2535,7 @@ vndk_prebuilt_shared {
      vndk: {
          enabled: true,
      },
 -    notice: ":vndk-v28-liblz4.so-notice",
++    // chroma: Soong 16 has no 'notice' property (the v28 snapshot's notice line was here)
      arch: {
          x86: {
              srcs: ["arch-x86-x86_64/shared/vndk-core/liblz4.so"],
-@@ -2555,7 +2542,6 @@ vndk_prebuilt_shared {
+@@ -2555,7 +2555,7 @@ vndk_prebuilt_shared {
      vndk: {
          enabled: true,
      },
 -    notice: ":vndk-v28-libmedia_helper.so-notice",
++    // chroma: Soong 16 has no 'notice' property (the v28 snapshot's notice line was here)
      arch: {
          x86: {
              srcs: ["arch-x86-x86_64/shared/vndk-core/libmedia_helper.so"],
-@@ -2575,7 +2561,6 @@ vndk_prebuilt_shared {
+@@ -2575,7 +2575,7 @@ vndk_prebuilt_shared {
      vndk: {
          enabled: true,
      },
 -    notice: ":vndk-v28-libmedia_omx.so-notice",
++    // chroma: Soong 16 has no 'notice' property (the v28 snapshot's notice line was here)
      arch: {
          x86: {
              srcs: ["arch-x86-x86_64/shared/vndk-core/libmedia_omx.so"],
-@@ -2614,7 +2599,6 @@ vndk_prebuilt_shared {
+@@ -2614,7 +2614,7 @@ vndk_prebuilt_shared {
      vndk: {
          enabled: true,
      },
 -    notice: ":vndk-v28-libminijail.so-notice",
++    // chroma: Soong 16 has no 'notice' property (the v28 snapshot's notice line was here)
      arch: {
          x86: {
              srcs: ["arch-x86-x86_64/shared/vndk-core/libminijail.so"],
-@@ -2653,7 +2637,6 @@ vndk_prebuilt_shared {
+@@ -2653,7 +2653,7 @@ vndk_prebuilt_shared {
      vndk: {
          enabled: true,
      },
 -    notice: ":vndk-v28-libnetutils.so-notice",
++    // chroma: Soong 16 has no 'notice' property (the v28 snapshot's notice line was here)
      arch: {
          x86: {
              srcs: ["arch-x86-x86_64/shared/vndk-core/libnetutils.so"],
-@@ -2673,7 +2656,6 @@ vndk_prebuilt_shared {
+@@ -2673,7 +2673,7 @@ vndk_prebuilt_shared {
      vndk: {
          enabled: true,
      },
 -    notice: ":vndk-v28-libnl.so-notice",
++    // chroma: Soong 16 has no 'notice' property (the v28 snapshot's notice line was here)
      arch: {
          x86: {
              srcs: ["arch-x86-x86_64/shared/vndk-core/libnl.so"],
-@@ -2693,7 +2675,6 @@ vndk_prebuilt_shared {
+@@ -2693,7 +2693,7 @@ vndk_prebuilt_shared {
      vndk: {
          enabled: true,
      },
 -    notice: ":vndk-v28-libopus.so-notice",
++    // chroma: Soong 16 has no 'notice' property (the v28 snapshot's notice line was here)
      arch: {
          x86: {
              srcs: ["arch-x86-x86_64/shared/vndk-core/libopus.so"],
-@@ -2713,7 +2694,6 @@ vndk_prebuilt_shared {
+@@ -2713,7 +2713,7 @@ vndk_prebuilt_shared {
      vndk: {
          enabled: true,
      },
 -    notice: ":vndk-v28-libpagemap.so-notice",
++    // chroma: Soong 16 has no 'notice' property (the v28 snapshot's notice line was here)
      arch: {
          x86: {
              srcs: ["arch-x86-x86_64/shared/vndk-core/libpagemap.so"],
-@@ -2733,7 +2713,6 @@ vndk_prebuilt_shared {
+@@ -2733,7 +2733,7 @@ vndk_prebuilt_shared {
      vndk: {
          enabled: true,
      },
 -    notice: ":vndk-v28-libpcre2.so-notice",
++    // chroma: Soong 16 has no 'notice' property (the v28 snapshot's notice line was here)
      arch: {
          x86: {
              srcs: ["arch-x86-x86_64/shared/vndk-core/libpcre2.so"],
-@@ -2753,7 +2732,6 @@ vndk_prebuilt_shared {
+@@ -2753,7 +2753,7 @@ vndk_prebuilt_shared {
      vndk: {
          enabled: true,
      },
 -    notice: ":vndk-v28-libpiex.so-notice",
++    // chroma: Soong 16 has no 'notice' property (the v28 snapshot's notice line was here)
      arch: {
          x86: {
              srcs: ["arch-x86-x86_64/shared/vndk-core/libpiex.so"],
-@@ -2792,7 +2770,6 @@ vndk_prebuilt_shared {
+@@ -2792,7 +2792,7 @@ vndk_prebuilt_shared {
      vndk: {
          enabled: true,
      },
 -    notice: ":vndk-v28-libpower.so-notice",
++    // chroma: Soong 16 has no 'notice' property (the v28 snapshot's notice line was here)
      arch: {
          x86: {
              srcs: ["arch-x86-x86_64/shared/vndk-core/libpower.so"],
-@@ -2831,7 +2808,6 @@ vndk_prebuilt_shared {
+@@ -2831,7 +2831,7 @@ vndk_prebuilt_shared {
      vndk: {
          enabled: true,
      },
 -    notice: ":vndk-v28-libprotobuf-cpp-full.so-notice",
++    // chroma: Soong 16 has no 'notice' property (the v28 snapshot's notice line was here)
      arch: {
          x86: {
              srcs: ["arch-x86-x86_64/shared/vndk-core/libprotobuf-cpp-full.so"],
-@@ -2851,7 +2827,6 @@ vndk_prebuilt_shared {
+@@ -2851,7 +2851,7 @@ vndk_prebuilt_shared {
      vndk: {
          enabled: true,
      },
 -    notice: ":vndk-v28-libprotobuf-cpp-lite.so-notice",
++    // chroma: Soong 16 has no 'notice' property (the v28 snapshot's notice line was here)
      arch: {
          x86: {
              srcs: ["arch-x86-x86_64/shared/vndk-core/libprotobuf-cpp-lite.so"],
-@@ -2871,7 +2846,6 @@ vndk_prebuilt_shared {
+@@ -2871,7 +2871,7 @@ vndk_prebuilt_shared {
      vndk: {
          enabled: true,
      },
 -    notice: ":vndk-v28-libpuresoftkeymasterdevice.so-notice",
++    // chroma: Soong 16 has no 'notice' property (the v28 snapshot's notice line was here)
      arch: {
          x86: {
              srcs: ["arch-x86-x86_64/shared/vndk-core/libpuresoftkeymasterdevice.so"],
-@@ -2929,7 +2903,6 @@ vndk_prebuilt_shared {
+@@ -2929,7 +2929,7 @@ vndk_prebuilt_shared {
      vndk: {
          enabled: true,
      },
 -    notice: ":vndk-v28-libsoftkeymasterdevice.so-notice",
++    // chroma: Soong 16 has no 'notice' property (the v28 snapshot's notice line was here)
      arch: {
          x86: {
              srcs: ["arch-x86-x86_64/shared/vndk-core/libsoftkeymasterdevice.so"],
-@@ -2949,7 +2922,6 @@ vndk_prebuilt_shared {
+@@ -2949,7 +2949,7 @@ vndk_prebuilt_shared {
      vndk: {
          enabled: true,
      },
 -    notice: ":vndk-v28-libspeexresampler.so-notice",
++    // chroma: Soong 16 has no 'notice' property (the v28 snapshot's notice line was here)
      arch: {
          x86: {
              srcs: ["arch-x86-x86_64/shared/vndk-core/libspeexresampler.so"],
-@@ -2969,7 +2941,6 @@ vndk_prebuilt_shared {
+@@ -2969,7 +2969,7 @@ vndk_prebuilt_shared {
      vndk: {
          enabled: true,
      },
 -    notice: ":vndk-v28-libsqlite.so-notice",
++    // chroma: Soong 16 has no 'notice' property (the v28 snapshot's notice line was here)
      arch: {
          x86: {
              srcs: ["arch-x86-x86_64/shared/vndk-core/libsqlite.so"],
-@@ -2989,7 +2960,6 @@ vndk_prebuilt_shared {
+@@ -2989,7 +2989,7 @@ vndk_prebuilt_shared {
      vndk: {
          enabled: true,
      },
 -    notice: ":vndk-v28-libssl.so-notice",
++    // chroma: Soong 16 has no 'notice' property (the v28 snapshot's notice line was here)
      arch: {
          x86: {
              srcs: ["arch-x86-x86_64/shared/vndk-core/libssl.so"],
-@@ -3009,7 +2979,6 @@ vndk_prebuilt_shared {
+@@ -3009,7 +3009,7 @@ vndk_prebuilt_shared {
      vndk: {
          enabled: true,
      },
 -    notice: ":vndk-v28-libstagefright_amrnb_common.so-notice",
++    // chroma: Soong 16 has no 'notice' property (the v28 snapshot's notice line was here)
      arch: {
          x86: {
              srcs: ["arch-x86-x86_64/shared/vndk-core/libstagefright_amrnb_common.so"],
-@@ -3048,7 +3017,6 @@ vndk_prebuilt_shared {
+@@ -3048,7 +3048,7 @@ vndk_prebuilt_shared {
      vndk: {
          enabled: true,
      },
 -    notice: ":vndk-v28-libstagefright_enc_common.so-notice",
++    // chroma: Soong 16 has no 'notice' property (the v28 snapshot's notice line was here)
      arch: {
          x86: {
              srcs: ["arch-x86-x86_64/shared/vndk-core/libstagefright_enc_common.so"],
-@@ -3068,7 +3036,6 @@ vndk_prebuilt_shared {
+@@ -3068,7 +3068,7 @@ vndk_prebuilt_shared {
      vndk: {
          enabled: true,
      },
 -    notice: ":vndk-v28-libstagefright_flacdec.so-notice",
++    // chroma: Soong 16 has no 'notice' property (the v28 snapshot's notice line was here)
      arch: {
          x86: {
              srcs: ["arch-x86-x86_64/shared/vndk-core/libstagefright_flacdec.so"],
-@@ -3088,7 +3055,6 @@ vndk_prebuilt_shared {
+@@ -3088,7 +3088,7 @@ vndk_prebuilt_shared {
      vndk: {
          enabled: true,
      },
 -    notice: ":vndk-v28-libstagefright_foundation.so-notice",
++    // chroma: Soong 16 has no 'notice' property (the v28 snapshot's notice line was here)
      arch: {
          x86: {
              srcs: ["arch-x86-x86_64/shared/vndk-core/libstagefright_foundation.so"],
-@@ -3108,7 +3074,6 @@ vndk_prebuilt_shared {
+@@ -3108,7 +3108,7 @@ vndk_prebuilt_shared {
      vndk: {
          enabled: true,
      },
 -    notice: ":vndk-v28-libstagefright_omx.so-notice",
++    // chroma: Soong 16 has no 'notice' property (the v28 snapshot's notice line was here)
      arch: {
          x86: {
              srcs: ["arch-x86-x86_64/shared/vndk-core/libstagefright_omx.so"],
-@@ -3128,7 +3093,6 @@ vndk_prebuilt_shared {
+@@ -3128,7 +3128,7 @@ vndk_prebuilt_shared {
      vndk: {
          enabled: true,
      },
 -    notice: ":vndk-v28-libstagefright_omx_utils.so-notice",
++    // chroma: Soong 16 has no 'notice' property (the v28 snapshot's notice line was here)
      arch: {
          x86: {
              srcs: ["arch-x86-x86_64/shared/vndk-core/libstagefright_omx_utils.so"],
-@@ -3148,7 +3112,6 @@ vndk_prebuilt_shared {
+@@ -3148,7 +3148,7 @@ vndk_prebuilt_shared {
      vndk: {
          enabled: true,
      },
 -    notice: ":vndk-v28-libstagefright_soft_aacdec.so-notice",
++    // chroma: Soong 16 has no 'notice' property (the v28 snapshot's notice line was here)
      arch: {
          x86: {
              srcs: ["arch-x86-x86_64/shared/vndk-core/libstagefright_soft_aacdec.so"],
-@@ -3165,7 +3128,6 @@ vndk_prebuilt_shared {
+@@ -3165,7 +3165,7 @@ vndk_prebuilt_shared {
      vndk: {
          enabled: true,
      },
 -    notice: ":vndk-v28-libstagefright_soft_aacenc.so-notice",
++    // chroma: Soong 16 has no 'notice' property (the v28 snapshot's notice line was here)
      arch: {
          x86: {
              srcs: ["arch-x86-x86_64/shared/vndk-core/libstagefright_soft_aacenc.so"],
-@@ -3182,7 +3144,6 @@ vndk_prebuilt_shared {
+@@ -3182,7 +3182,7 @@ vndk_prebuilt_shared {
      vndk: {
          enabled: true,
      },
 -    notice: ":vndk-v28-libstagefright_soft_amrdec.so-notice",
++    // chroma: Soong 16 has no 'notice' property (the v28 snapshot's notice line was here)
      arch: {
          x86: {
              srcs: ["arch-x86-x86_64/shared/vndk-core/libstagefright_soft_amrdec.so"],
-@@ -3199,7 +3160,6 @@ vndk_prebuilt_shared {
+@@ -3199,7 +3199,7 @@ vndk_prebuilt_shared {
      vndk: {
          enabled: true,
      },
 -    notice: ":vndk-v28-libstagefright_soft_amrnbenc.so-notice",
++    // chroma: Soong 16 has no 'notice' property (the v28 snapshot's notice line was here)
      arch: {
          x86: {
              srcs: ["arch-x86-x86_64/shared/vndk-core/libstagefright_soft_amrnbenc.so"],
-@@ -3216,7 +3176,6 @@ vndk_prebuilt_shared {
+@@ -3216,7 +3216,7 @@ vndk_prebuilt_shared {
      vndk: {
          enabled: true,
      },
 -    notice: ":vndk-v28-libstagefright_soft_amrwbenc.so-notice",
++    // chroma: Soong 16 has no 'notice' property (the v28 snapshot's notice line was here)
      arch: {
          x86: {
              srcs: ["arch-x86-x86_64/shared/vndk-core/libstagefright_soft_amrwbenc.so"],
-@@ -3265,7 +3224,6 @@ vndk_prebuilt_shared {
+@@ -3265,7 +3265,7 @@ vndk_prebuilt_shared {
      vndk: {
          enabled: true,
      },
 -    notice: ":vndk-v28-libstagefright_soft_flacdec.so-notice",
++    // chroma: Soong 16 has no 'notice' property (the v28 snapshot's notice line was here)
      arch: {
          x86: {
              srcs: ["arch-x86-x86_64/shared/vndk-core/libstagefright_soft_flacdec.so"],
-@@ -3282,7 +3240,6 @@ vndk_prebuilt_shared {
+@@ -3282,7 +3282,7 @@ vndk_prebuilt_shared {
      vndk: {
          enabled: true,
      },
 -    notice: ":vndk-v28-libstagefright_soft_flacenc.so-notice",
++    // chroma: Soong 16 has no 'notice' property (the v28 snapshot's notice line was here)
      arch: {
          x86: {
              srcs: ["arch-x86-x86_64/shared/vndk-core/libstagefright_soft_flacenc.so"],
-@@ -3299,7 +3256,6 @@ vndk_prebuilt_shared {
+@@ -3299,7 +3299,7 @@ vndk_prebuilt_shared {
      vndk: {
          enabled: true,
      },
 -    notice: ":vndk-v28-libstagefright_soft_g711dec.so-notice",
++    // chroma: Soong 16 has no 'notice' property (the v28 snapshot's notice line was here)
      arch: {
          x86: {
              srcs: ["arch-x86-x86_64/shared/vndk-core/libstagefright_soft_g711dec.so"],
-@@ -3316,7 +3272,6 @@ vndk_prebuilt_shared {
+@@ -3316,7 +3316,7 @@ vndk_prebuilt_shared {
      vndk: {
          enabled: true,
      },
 -    notice: ":vndk-v28-libstagefright_soft_gsmdec.so-notice",
++    // chroma: Soong 16 has no 'notice' property (the v28 snapshot's notice line was here)
      arch: {
          x86: {
              srcs: ["arch-x86-x86_64/shared/vndk-core/libstagefright_soft_gsmdec.so"],
-@@ -3349,7 +3304,6 @@ vndk_prebuilt_shared {
+@@ -3349,7 +3349,7 @@ vndk_prebuilt_shared {
      vndk: {
          enabled: true,
      },
 -    notice: ":vndk-v28-libstagefright_soft_mp3dec.so-notice",
++    // chroma: Soong 16 has no 'notice' property (the v28 snapshot's notice line was here)
      arch: {
          x86: {
              srcs: ["arch-x86-x86_64/shared/vndk-core/libstagefright_soft_mp3dec.so"],
-@@ -3382,7 +3336,6 @@ vndk_prebuilt_shared {
+@@ -3382,7 +3382,7 @@ vndk_prebuilt_shared {
      vndk: {
          enabled: true,
      },
 -    notice: ":vndk-v28-libstagefright_soft_mpeg4dec.so-notice",
++    // chroma: Soong 16 has no 'notice' property (the v28 snapshot's notice line was here)
      arch: {
          x86: {
              srcs: ["arch-x86-x86_64/shared/vndk-core/libstagefright_soft_mpeg4dec.so"],
-@@ -3399,7 +3352,6 @@ vndk_prebuilt_shared {
+@@ -3399,7 +3399,7 @@ vndk_prebuilt_shared {
      vndk: {
          enabled: true,
      },
 -    notice: ":vndk-v28-libstagefright_soft_mpeg4enc.so-notice",
++    // chroma: Soong 16 has no 'notice' property (the v28 snapshot's notice line was here)
      arch: {
          x86: {
              srcs: ["arch-x86-x86_64/shared/vndk-core/libstagefright_soft_mpeg4enc.so"],
-@@ -3432,7 +3384,6 @@ vndk_prebuilt_shared {
+@@ -3432,7 +3432,7 @@ vndk_prebuilt_shared {
      vndk: {
          enabled: true,
      },
 -    notice: ":vndk-v28-libstagefright_soft_rawdec.so-notice",
++    // chroma: Soong 16 has no 'notice' property (the v28 snapshot's notice line was here)
      arch: {
          x86: {
              srcs: ["arch-x86-x86_64/shared/vndk-core/libstagefright_soft_rawdec.so"],
-@@ -3449,7 +3400,6 @@ vndk_prebuilt_shared {
+@@ -3449,7 +3449,7 @@ vndk_prebuilt_shared {
      vndk: {
          enabled: true,
      },
 -    notice: ":vndk-v28-libstagefright_soft_vorbisdec.so-notice",
++    // chroma: Soong 16 has no 'notice' property (the v28 snapshot's notice line was here)
      arch: {
          x86: {
              srcs: ["arch-x86-x86_64/shared/vndk-core/libstagefright_soft_vorbisdec.so"],
-@@ -3466,7 +3416,6 @@ vndk_prebuilt_shared {
+@@ -3466,7 +3466,7 @@ vndk_prebuilt_shared {
      vndk: {
          enabled: true,
      },
 -    notice: ":vndk-v28-libstagefright_soft_vpxdec.so-notice",
++    // chroma: Soong 16 has no 'notice' property (the v28 snapshot's notice line was here)
      arch: {
          x86: {
              srcs: ["arch-x86-x86_64/shared/vndk-core/libstagefright_soft_vpxdec.so"],
-@@ -3483,7 +3432,6 @@ vndk_prebuilt_shared {
+@@ -3483,7 +3483,7 @@ vndk_prebuilt_shared {
      vndk: {
          enabled: true,
      },
 -    notice: ":vndk-v28-libstagefright_soft_vpxenc.so-notice",
++    // chroma: Soong 16 has no 'notice' property (the v28 snapshot's notice line was here)
      arch: {
          x86: {
              srcs: ["arch-x86-x86_64/shared/vndk-core/libstagefright_soft_vpxenc.so"],
-@@ -3557,7 +3505,6 @@ vndk_prebuilt_shared {
+@@ -3557,7 +3557,7 @@ vndk_prebuilt_shared {
      vndk: {
          enabled: true,
      },
 -    notice: ":vndk-v28-libtinyalsa.so-notice",
++    // chroma: Soong 16 has no 'notice' property (the v28 snapshot's notice line was here)
      arch: {
          x86: {
              srcs: ["arch-x86-x86_64/shared/vndk-core/libtinyalsa.so"],
-@@ -3577,7 +3524,6 @@ vndk_prebuilt_shared {
+@@ -3577,7 +3577,7 @@ vndk_prebuilt_shared {
      vndk: {
          enabled: true,
      },
 -    notice: ":vndk-v28-libtinyxml2.so-notice",
++    // chroma: Soong 16 has no 'notice' property (the v28 snapshot's notice line was here)
      arch: {
          x86: {
              srcs: ["arch-x86-x86_64/shared/vndk-core/libtinyxml2.so"],
-@@ -3597,7 +3543,6 @@ vndk_prebuilt_shared {
+@@ -3597,7 +3597,7 @@ vndk_prebuilt_shared {
      vndk: {
          enabled: true,
      },
 -    notice: ":vndk-v28-libui.so-notice",
++    // chroma: Soong 16 has no 'notice' property (the v28 snapshot's notice line was here)
      arch: {
          x86: {
              srcs: ["arch-x86-x86_64/shared/vndk-core/libui.so"],
-@@ -3674,7 +3619,6 @@ vndk_prebuilt_shared {
+@@ -3674,7 +3674,7 @@ vndk_prebuilt_shared {
      vndk: {
          enabled: true,
      },
 -    notice: ":vndk-v28-libvorbisidec.so-notice",
++    // chroma: Soong 16 has no 'notice' property (the v28 snapshot's notice line was here)
      arch: {
          x86: {
              srcs: ["arch-x86-x86_64/shared/vndk-core/libvorbisidec.so"],
-@@ -3713,7 +3657,6 @@ vndk_prebuilt_shared {
+@@ -3713,7 +3713,7 @@ vndk_prebuilt_shared {
      vndk: {
          enabled: true,
      },
 -    notice: ":vndk-v28-libxml2.so-notice",
++    // chroma: Soong 16 has no 'notice' property (the v28 snapshot's notice line was here)
      arch: {
          x86: {
              srcs: ["arch-x86-x86_64/shared/vndk-core/libxml2.so"],
-@@ -4088,7 +4031,6 @@ vndk_prebuilt_shared {
+@@ -4088,7 +4088,7 @@ vndk_prebuilt_shared {
          support_system_process: true,
          private: true,
      },
 -    notice: ":vndk-v28-libblas.so-notice",
++    // chroma: Soong 16 has no 'notice' property (the v28 snapshot's notice line was here)
      arch: {
          x86: {
              srcs: ["arch-x86-x86_64/shared/vndk-sp/libblas.so"],
-@@ -4109,7 +4051,6 @@ vndk_prebuilt_shared {
+@@ -4109,7 +4109,7 @@ vndk_prebuilt_shared {
          enabled: true,
          support_system_process: true,
      },
 -    notice: ":vndk-v28-libc++.so-notice",
++    // chroma: Soong 16 has no 'notice' property (the v28 snapshot's notice line was here)
      arch: {
          x86: {
              srcs: ["arch-x86-x86_64/shared/vndk-sp/libc++.so"],
-@@ -4131,7 +4072,6 @@ vndk_prebuilt_shared {
+@@ -4131,7 +4131,7 @@ vndk_prebuilt_shared {
          support_system_process: true,
          private: true,
      },
 -    notice: ":vndk-v28-libcompiler_rt.so-notice",
++    // chroma: Soong 16 has no 'notice' property (the v28 snapshot's notice line was here)
      arch: {
          x86: {
              srcs: ["arch-x86-x86_64/shared/vndk-sp/libcompiler_rt.so"],
-@@ -4152,7 +4092,6 @@ vndk_prebuilt_shared {
+@@ -4152,7 +4152,7 @@ vndk_prebuilt_shared {
          enabled: true,
          support_system_process: true,
      },
 -    notice: ":vndk-v28-libcutils.so-notice",
++    // chroma: Soong 16 has no 'notice' property (the v28 snapshot's notice line was here)
      arch: {
          x86: {
              srcs: ["arch-x86-x86_64/shared/vndk-sp/libcutils.so"],
-@@ -4173,7 +4112,6 @@ vndk_prebuilt_shared {
+@@ -4173,7 +4173,7 @@ vndk_prebuilt_shared {
          enabled: true,
          support_system_process: true,
      },
 -    notice: ":vndk-v28-libhardware.so-notice",
++    // chroma: Soong 16 has no 'notice' property (the v28 snapshot's notice line was here)
      arch: {
          x86: {
              srcs: ["arch-x86-x86_64/shared/vndk-sp/libhardware.so"],
-@@ -4254,7 +4192,6 @@ vndk_prebuilt_shared {
+@@ -4254,7 +4254,7 @@ vndk_prebuilt_shared {
          enabled: true,
          support_system_process: true,
      },
 -    notice: ":vndk-v28-libhwbinder.so-notice",
++    // chroma: Soong 16 has no 'notice' property (the v28 snapshot's notice line was here)
      arch: {
          x86: {
              srcs: ["arch-x86-x86_64/shared/vndk-sp/libhwbinder.so"],
-@@ -4275,7 +4212,6 @@ vndk_prebuilt_shared {
+@@ -4275,7 +4275,7 @@ vndk_prebuilt_shared {
          enabled: true,
          support_system_process: true,
      },
 -    notice: ":vndk-v28-libhwbinder_noltopgo.so-notice",
++    // chroma: Soong 16 has no 'notice' property (the v28 snapshot's notice line was here)
      arch: {
          x86: {
              srcs: ["arch-x86-x86_64/shared/vndk-sp/libhwbinder_noltopgo.so"],
-@@ -4337,7 +4273,6 @@ vndk_prebuilt_shared {
+@@ -4337,7 +4337,7 @@ vndk_prebuilt_shared {
          support_system_process: true,
          private: true,
      },
 -    notice: ":vndk-v28-libunwind.so-notice",
++    // chroma: Soong 16 has no 'notice' property (the v28 snapshot's notice line was here)
      arch: {
          x86: {
              srcs: ["arch-x86-x86_64/shared/vndk-sp/libunwind.so"],
-@@ -4378,7 +4313,6 @@ vndk_prebuilt_shared {
+@@ -4378,7 +4378,7 @@ vndk_prebuilt_shared {
          enabled: true,
          support_system_process: true,
      },
 -    notice: ":vndk-v28-libutils.so-notice",
++    // chroma: Soong 16 has no 'notice' property (the v28 snapshot's notice line was here)
      arch: {
          x86: {
              srcs: ["arch-x86-x86_64/shared/vndk-sp/libutils.so"],
-@@ -4399,7 +4333,6 @@ vndk_prebuilt_shared {
+@@ -4399,7 +4399,7 @@ vndk_prebuilt_shared {
          enabled: true,
          support_system_process: true,
      },
 -    notice: ":vndk-v28-libutilscallstack.so-notice",
++    // chroma: Soong 16 has no 'notice' property (the v28 snapshot's notice line was here)
      arch: {
          x86: {
              srcs: ["arch-x86-x86_64/shared/vndk-sp/libutilscallstack.so"],
-@@ -4420,7 +4353,6 @@ vndk_prebuilt_shared {
+@@ -4420,7 +4420,7 @@ vndk_prebuilt_shared {
          enabled: true,
          support_system_process: true,
      },
 -    notice: ":vndk-v28-libz.so-notice",
++    // chroma: Soong 16 has no 'notice' property (the v28 snapshot's notice line was here)
      arch: {
          x86: {
              srcs: ["arch-x86-x86_64/shared/vndk-sp/libz.so"],

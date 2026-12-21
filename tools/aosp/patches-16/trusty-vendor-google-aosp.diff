@@ -1,8 +1,8 @@
 diff --git a/scripts/Android.bp b/scripts/Android.bp
-index 4f0805ac3e9b64823df951c1ea54fb3c6d256729..2854166b569fd90ae9198ff22b7e90bea8e642c6 100644
+index 4f0805ac3e9b64823df951c1ea54fb3c6d256729..1c6545228c8df3d035c513a0db9b18e8fd8eecb2 100644
 --- a/scripts/Android.bp
 +++ b/scripts/Android.bp
-@@ -423,24 +423,3 @@ genrule_tee_cmd_template = "(mkdir -p $(genDir)/build-root && " +
+@@ -423,24 +423,5 @@ genrule_tee_cmd_template = "(mkdir -p $(genDir)/build-root && " +
      "echo Trusty build FAILED; echo stdout:; cat $(genDir)/stdout.log; echo stderr:; cat $(genDir)/stderr.log; false)) && " +
      "cp -f $(genDir)/build-root/build-$$PROJECT_NAME/trusty_image_package.tar.gz $(out)"
  
@@ -27,3 +27,5 @@ index 4f0805ac3e9b64823df951c1ea54fb3c6d256729..2854166b569fd90ae9198ff22b7e90be
 -    },
 -    cmd: "PROJECT_NAME=qemu-generic-arm64-gicv3-test-debug; " + genrule_tee_cmd_template,
 -}
++// chroma: genrule trusty_tee_package removed: it needs trusty_qemu_system_aarch64 (the emulator is not synced for the
++// projector build). An emulator package; nothing on the image uses it.

@@ -1974,13 +1974,14 @@ index 0000000000000000000000000000000000000000..f352c70da6aae8d99921a779f92e5bcb
 +(allow vendor_init debugfs_file_type (file (create getattr open read write setattr relabelfrom unlink map)))
 +(allow vendor_init debugfs_fs_type (file (open read setattr map)))
 diff --git a/private/file_contexts b/private/file_contexts
-index bc79eebf79c83eb8bb7dd4f28243d5e4ece8f92b..595bf483fb5f640bb520c60b141df03d90a62003 100644
+index bc79eebf79c83eb8bb7dd4f28243d5e4ece8f92b..82ec201576eb2b70042c6c930dbd31b8bed2944a 100644
 --- a/private/file_contexts
 +++ b/private/file_contexts
-@@ -58,6 +58,7 @@
+@@ -58,6 +58,8 @@
  
  # Postinstall directories
  /postinstall         u:object_r:postinstall_mnt_dir:s0
++# chroma: /factory, VAVA's factory partition mounts here (its factory HAL answers only when /factory/bin/factory_svc exists)
 +/factory            u:object_r:rootfs:s0
  
  /apex/(\.(bootstrap|default)-)?apex-info-list.xml u:object_r:apex_info_file:s0
@@ -2017,19 +2018,19 @@ index e25bb9b312b8a5dede580f6fbc19b9bba77bdfaf..54e4db3554d58c202557816c78218df0
  genfscon sysfs /devices/system/cpu u:object_r:sysfs_devices_system_cpu:s0
  genfscon sysfs /class/android_usb                 u:object_r:sysfs_android_usb:s0
 diff --git a/private/keys.conf b/private/keys.conf
-index b70a2a100704c6538ad8ab2ab394d9647d03a32d..27cbb3334339cb1ceab3d3b4543dccb08fc19844 100644
+index b70a2a100704c6538ad8ab2ab394d9647d03a32d..bfc621e606168603c7895363e5ee20d27914fb77 100644
 --- a/private/keys.conf
 +++ b/private/keys.conf
-@@ -23,9 +23,6 @@ ALL : $DEFAULT_SYSTEM_DEV_CERTIFICATE/media.x509.pem
+@@ -23,8 +23,7 @@ ALL : $DEFAULT_SYSTEM_DEV_CERTIFICATE/media.x509.pem
  [@NETWORK_STACK]
  ALL : $MAINLINE_SEPOLICY_DEV_CERTIFICATES/networkstack.x509.pem
  
 -[@NFC]
 -ALL : $MAINLINE_SEPOLICY_DEV_CERTIFICATES/nfc.x509.pem
--
++# chroma: no [@NFC] key (no nfc.x509.pem in the build); NfcNci is platform-signed, as on 13
+ 
  [@SHARED]
  ALL : $DEFAULT_SYSTEM_DEV_CERTIFICATE/shared.x509.pem
- 
 diff --git a/private/mac_permissions.xml b/private/mac_permissions.xml
 index fa8ffcfbef2cec54c695c41ce2a7e6a91ff1a245..310fad44d0212ab7a53df73b491650ebb9cbe185 100644
 --- a/private/mac_permissions.xml

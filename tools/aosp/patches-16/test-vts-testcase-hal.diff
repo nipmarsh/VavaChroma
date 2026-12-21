@@ -1,9 +1,8 @@
 diff --git a/neuralnetworks/V1_2/benchmark/java/Android.bp b/neuralnetworks/V1_2/benchmark/java/Android.bp
-deleted file mode 100644
-index d9924921a8b931a4da07e1a7e1d6997af2f7633a..0000000000000000000000000000000000000000
+index d9924921a8b931a4da07e1a7e1d6997af2f7633a..2f453048c7ff2969891cf29f830801dda688fc44 100644
 --- a/neuralnetworks/V1_2/benchmark/java/Android.bp
-+++ /dev/null
-@@ -1,48 +0,0 @@
++++ b/neuralnetworks/V1_2/benchmark/java/Android.bp
+@@ -1,48 +1,2 @@
 -// Copyright (C) 2019 The Android Open Source Project
 -//
 -// Licensed under the Apache License, Version 2.0 (the "License");
@@ -52,12 +51,13 @@ index d9924921a8b931a4da07e1a7e1d6997af2f7633a..00000000000000000000000000000000
 -    srcs: ["src/**/*.java"],
 -    sdk_version: "system_current",
 -}
++// chroma: the VTS NNAPI 1.2 benchmark removed: it needs test_mlts_models_assets, and test/mlts/models is not synced
++// for the projector build. A test module; nothing on the image uses it.
 diff --git a/neuralnetworks/V1_3/benchmark/java/Android.bp b/neuralnetworks/V1_3/benchmark/java/Android.bp
-deleted file mode 100644
-index b1cf9ec3a16cb6d26a21db445e20b5922de915b2..0000000000000000000000000000000000000000
+index b1cf9ec3a16cb6d26a21db445e20b5922de915b2..283db3c4e13e8a3f55d5ea578e8d08549025c28d 100644
 --- a/neuralnetworks/V1_3/benchmark/java/Android.bp
-+++ /dev/null
-@@ -1,48 +0,0 @@
++++ b/neuralnetworks/V1_3/benchmark/java/Android.bp
+@@ -1,48 +1,2 @@
 -// Copyright (C) 2019 The Android Open Source Project
 -//
 -// Licensed under the Apache License, Version 2.0 (the "License");
@@ -106,3 +106,5 @@ index b1cf9ec3a16cb6d26a21db445e20b5922de915b2..00000000000000000000000000000000
 -    srcs: ["src/**/*.java"],
 -    sdk_version: "system_current",
 -}
++// chroma: the VTS NNAPI 1.3 benchmark removed: it needs test_mlts_models_assets, and test/mlts/models is not synced
++// for the projector build. A test module; nothing on the image uses it.

@@ -21,11 +21,14 @@ index a8e7708c30256a3744f9f86d550069d3553576db..22e17c3031685f29c51b26bd5ed8e439
          "-DWORLD_WRITABLE_KMSG=0",
          "-DDUMP_ON_UMOUNT_FAILURE=0",
 diff --git a/rootdir/create_root_structure.mk b/rootdir/create_root_structure.mk
-index 14b0fd104c3970de5e21b8134b820164390e3ace..a42ba2d35725d2f514ac0f71f3f7a31759141ea6 100644
+index 14b0fd104c3970de5e21b8134b820164390e3ace..29c231fe848ce042e58938ec0b511735843787d2 100644
 --- a/rootdir/create_root_structure.mk
 +++ b/rootdir/create_root_structure.mk
-@@ -28,7 +28,7 @@ endif
+@@ -26,9 +26,10 @@ endif
+ # because init.rc is conditionally included.
+ #
  # create some directories (some are mount points) and symlinks
++# chroma: 'factory' added: VAVA's factory partition mounts here (its factory HAL answers only when /factory/bin/factory_svc exists)
  LOCAL_POST_INSTALL_CMD := mkdir -p $(addprefix $(TARGET_ROOT_OUT)/, \
      dev proc sys system data data_mirror odm oem config storage mnt apex bootstrap-apex debug_ramdisk \
 -    linkerconfig second_stage_resources postinstall tmp $(BOARD_ROOT_EXTRA_FOLDERS)); \

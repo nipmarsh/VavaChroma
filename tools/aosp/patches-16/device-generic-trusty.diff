@@ -1,8 +1,8 @@
 diff --git a/Android.bp b/Android.bp
-index dc1d7596f5f67c5c57e1a3a6888dbef67b5c4750..28664cc002e19a765780251e848e802fd9bc4835 100644
+index dc1d7596f5f67c5c57e1a3a6888dbef67b5c4750..cb3f9622352c4a9ac06e45127d84ecc6b0e54d60 100644
 --- a/Android.bp
 +++ b/Android.bp
-@@ -39,47 +39,3 @@ prebuilt_etc {
+@@ -39,47 +39,5 @@ prebuilt_etc {
  // Using java_genrule_host as it is the only genrule variant that has an
  // explicit host version. This is rather hacky but there is no built-in module
  // in soong to package up host tools.
@@ -50,3 +50,5 @@ index dc1d7596f5f67c5c57e1a3a6888dbef67b5c4750..28664cc002e19a765780251e848e802f
 -        },
 -    },
 -}
++// chroma: java_genrule_host trusty-host_package removed: it needs trusty_qemu_shared_files (the emulator is not
++// synced for the projector build). A host emulator package; nothing on the image uses it.

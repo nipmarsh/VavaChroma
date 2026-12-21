@@ -1,28 +1,31 @@
 diff --git a/Android.bp b/Android.bp
-index 3a078e041d6e7e66fc23c04b074ec0b44cec482d..5396c7010b35e4b58e9b4241a7a79f678c6d58f6 100644
+index 3a078e041d6e7e66fc23c04b074ec0b44cec482d..ef65de091f0312cf4af9ff8fb5e7269e405ef575 100644
 --- a/Android.bp
 +++ b/Android.bp
-@@ -55,7 +55,6 @@ java_defaults {
+@@ -55,7 +55,7 @@ java_defaults {
          "androidx.test.rules",
          "android-common",
          // Assets settings: test/mlts/models/assets
 -        "test_mlts_models_assets",
++        // chroma: "test_mlts_models_assets" dropped: test/mlts/models is not synced for the projector build
      ],
      libs: [
          "android.test.base.stubs",
-@@ -119,7 +118,6 @@ android_test {
+@@ -119,7 +119,7 @@ android_test {
          "androidx.test.rules",
          "collector-device-lib",
          // Assets settings: test/mlts/models/assets
 -        "test_mlts_models_assets",
++        // chroma: "test_mlts_models_assets" dropped: test/mlts/models is not synced for the projector build
      ],
      libs: [
          "android.test.base.stubs",
-@@ -143,7 +141,6 @@ android_test {
+@@ -143,7 +143,7 @@ android_test {
      static_libs: [
          "androidx.test.rules",
          // Assets settings: test/mlts/models/assets
 -        "test_mlts_models_assets",
++        // chroma: "test_mlts_models_assets" dropped: test/mlts/models is not synced for the projector build
      ],
      libs: [
          "android.test.base.stubs",
