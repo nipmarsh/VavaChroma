@@ -48,7 +48,7 @@ case "$CHROMA_ANDROID" in
     16)
         CHROMA_AOSP_TAG=${CHROMA_AOSP_TAG16:-android-16.0.0_r4}
         CHROMA_PATCH_DIR=$CHROMA_REPO/tools/aosp/patches-16
-        CHROMA_PROJECTS="$PROJECTS_13 frameworks/av packages/modules/vndk prebuilts/vndk/v28 test/vts-testcase/hal test/mlts/benchmark device/generic/trusty"
+        CHROMA_PROJECTS="$PROJECTS_13 frameworks/av packages/modules/vndk prebuilts/vndk/v28 test/vts-testcase/hal test/mlts/benchmark device/generic/trusty trusty/vendor/google/aosp"
         CHROMA_LUNCH_BASE=chroma_tv_arm${CHROMA_RELEASE16:+-$CHROMA_RELEASE16} ;;
     *) echo "CHROMA_ANDROID must be 13 or 16 (it is '$CHROMA_ANDROID')" >&2; exit 1 ;;
 esac

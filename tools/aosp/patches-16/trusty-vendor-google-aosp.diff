@@ -1,0 +1,29 @@
+diff --git a/scripts/Android.bp b/scripts/Android.bp
+index 4f0805ac3e9b64823df951c1ea54fb3c6d256729..2854166b569fd90ae9198ff22b7e90bea8e642c6 100644
+--- a/scripts/Android.bp
++++ b/scripts/Android.bp
+@@ -423,24 +423,3 @@ genrule_tee_cmd_template = "(mkdir -p $(genDir)/build-root && " +
+     "echo Trusty build FAILED; echo stdout:; cat $(genDir)/stdout.log; echo stderr:; cat $(genDir)/stderr.log; false)) && " +
+     "cp -f $(genDir)/build-root/build-$$PROJECT_NAME/trusty_image_package.tar.gz $(out)"
+ 
+-genrule {
+-    name: "trusty_tee_package",
+-    enabled: select(soong_config_variable("trusty_tee", "enabled"), {
+-        true: true,
+-        default: false,
+-    }),
+-    defaults: [
+-        "trusty_aosp.gen.defaults",
+-    ],
+-    tools: [
+-        "trusty_qemu_system_aarch64",
+-        "mke2fs",
+-    ],
+-    out: [
+-        "trusty_tee_package.tar.gz",
+-    ],
+-    dist: {
+-        targets: ["trusty-tee_package"],
+-    },
+-    cmd: "PROJECT_NAME=qemu-generic-arm64-gicv3-test-debug; " + genrule_tee_cmd_template,
+-}
