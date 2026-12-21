@@ -3,7 +3,9 @@
 # the first-start compile of the boot classpath. On the projector that compile was still running at 58 s, and every
 # 16 start (5-8, 2026-12-21) lost power at 58.4-58.6 s with no kernel message and nothing kept in ramoops: a cut from
 # outside the kernel, most likely VAVA's MCU when its SMC services (smc_projector, smc_fan, ...) have not started.
-# So VAVA's vendor HALs start as soon as /data is mounted, before that wait. class_start is a no-op for a service
-# already running, so the normal "on boot" start later changes nothing.
-on post-fs-data
+# post-fs-data is too late: start 9 showed init's own post-fs-data action (init.rc, wait_for_prop odsign.key.done)
+# blocks the action queue for the whole compile, so a post-fs-data action of ours never ran. late-fs is where AOSP
+# starts its early_hal class (hwservicemanager is up by then; /vendor mounted, /data not yet).
+# class_start is a no-op for a service already running, so the normal "on boot" start later changes nothing.
+on late-fs
     class_start hal
