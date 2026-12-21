@@ -1,0 +1,213 @@
+diff --git a/system/gd/hci/acl_manager/le_impl_test.cc b/system/gd/hci/acl_manager/le_impl_test.cc
+index e624acac3e06dc1d35aedf6050ef6bb6a5942e01..c606097fc4bf95892101ba11d618cf8e29c4035e 100644
+--- a/system/gd/hci/acl_manager/le_impl_test.cc
++++ b/system/gd/hci/acl_manager/le_impl_test.cc
+@@ -1019,6 +1019,8 @@ TEST_F(LeImplTest, DISABLED_add_device_to_resolving_list) {
+ 
+ TEST_F(LeImplTest, add_device_to_resolving_list__SupportsBlePrivacy) {
+   controller_->supports_ble_privacy_ = true;
++  // chroma: LE_SET_PRIVACY_MODE is now sent only when the controller lists it
++  controller_->AddSupported(OpCode::LE_SET_PRIVACY_MODE);
+ 
+   // Some kind of privacy policy must be set for LeAddressManager to operate properly
+   set_privacy_policy_for_initiator_address(fixed_address_,
+diff --git a/system/gd/hci/controller_impl.cc b/system/gd/hci/controller_impl.cc
+index 69b2294bbe6b38cb5c1bf8e6b17e2e65b4f320a4..c92afbde153fe28b74d121e4284e335d5cb39b57 100644
+--- a/system/gd/hci/controller_impl.cc
++++ b/system/gd/hci/controller_impl.cc
+@@ -437,9 +437,12 @@ struct ControllerImpl::impl {
+ 
+   void read_local_supported_codecs_v1_handler(CommandCompleteView view) {
+     auto complete_view = ReadLocalSupportedCodecsV1CompleteView::Create(view);
+-    ASSERT(complete_view.IsValid());
+-    ErrorCode status = complete_view.GetStatus();
+-    log::assert_that(status == ErrorCode::SUCCESS, "Status {}", ErrorCodeText(status));
++    // chroma: precaution, not seen on the projector. Android 13 never sent this command at start-up,
++    // so the MediaTek controller's answer is unknown; the codec list is not worth an abort loop.
++    if (!complete_view.IsValid() || complete_view.GetStatus() != ErrorCode::SUCCESS) {
++      log::warn("chroma: READ_LOCAL_SUPPORTED_CODECS_V1 refused or unreadable: no codec list");
++      return;
++    }
+     local_supported_codec_ids_ = complete_view.GetSupportedCodecs();
+     local_supported_vendor_codec_ids_ = complete_view.GetVendorSpecificCodecs();
+   }
+diff --git a/system/gd/hci/hci_layer.cc b/system/gd/hci/hci_layer.cc
+index 0ab2036af1878921ca46aad287a6a5bdac8f9450..ac7adc0ae69e76f6dbad33f3ca3f670acfcb0a43 100644
+--- a/system/gd/hci/hci_layer.cc
++++ b/system/gd/hci/hci_layer.cc
+@@ -251,11 +251,13 @@ struct HciLayer::impl {
+     log::assert_that(waiting_command_ == op_code, "Waiting for {}, got {}",
+                      OpCodeText(waiting_command_), OpCodeText(op_code));
+ 
+-    bool is_vendor_specific = (static_cast<int>(op_code) & (0x3f << 10)) == (0x3f << 10);
+     using WaitingFor = CommandQueueEntry::WaitingFor;
+     WaitingFor waiting_for = command_queue_.front().waiting_for_;
+     CommandStatusView status_view = CommandStatusView::Create(event);
+-    if (is_vendor_specific && (is_status && waiting_for == WaitingFor::COMPLETE) &&
++    // chroma: for every command, not only vendor specific ones. The projector's MediaTek controller
++    // refuses LE_SET_PRIVACY_MODE this way. Android 13's looser "vendor specific" test let it pass;
++    // Android 16's exact test would abort below ("was not expecting status event").
++    if ((is_status && waiting_for == WaitingFor::COMPLETE) &&
+         (status_view.IsValid() && status_view.GetStatus() == ErrorCode::UNKNOWN_HCI_COMMAND)) {
+       // If this is a command status of a vendor specific command, and command complete is expected,
+       // we can't treat this as hard failure since we have no way of probing this lack of support at
+@@ -454,8 +456,49 @@ struct HciLayer::impl {
+     }
+   }
+ 
++  // chroma: the projector's MediaTek controller sometimes answers a command twice or late (seen on
++  // Android 13 with INQUIRY_CANCEL and LE_SET_SCAN_ENABLE after a device search). The checks further
++  // down abort on that, which restarts Bluetooth in a loop and drops the VAVA remote. Drop the answer
++  // here, before log_hci_event(), which would pair it with the wrong (or a not yet sent) command.
++  bool drop_stray_response(EventView event) {
++    OpCode op_code = OpCode::NONE;
++    uint8_t credits = 0;
++    if (event.GetEventCode() == EventCode::COMMAND_COMPLETE) {
++      auto view = CommandCompleteView::Create(event);
++      if (!view.IsValid()) {
++        return false;
++      }
++      op_code = view.GetCommandOpCode();
++      credits = view.GetNumHciCommandPackets();
++    } else if (event.GetEventCode() == EventCode::COMMAND_STATUS) {
++      auto view = CommandStatusView::Create(event);
++      if (!view.IsValid()) {
++        return false;
++      }
++      op_code = view.GetCommandOpCode();
++      credits = view.GetNumHciCommandPackets();
++    }
++    // Opcode NONE is flow control; after an HCI timeout handle_command_response() discards by itself.
++    if (op_code == OpCode::NONE || op_code == waiting_command_ ||
++        waiting_command_ == OpCode::CONTROLLER_DEBUG_INFO) {
++      return false;
++    }
++    log::warn("chroma: stray {} for {} while waiting for {}: ignored",
++              EventCodeText(event.GetEventCode()), OpCodeText(op_code),
++              OpCodeText(waiting_command_));
++    if (credits > 0) {
++      command_credits_ = credits;
++      send_next_command();
++    }
++    return true;
++  }
++
+   void on_hci_event(EventView event) {
+     log::assert_that(event.IsValid(), "assert failed: event.IsValid()");
++    // chroma: see drop_stray_response()
++    if (drop_stray_response(event)) {
++      return;
++    }
+     if (command_queue_.empty()) {
+       auto event_code = event.GetEventCode();
+       // BT Core spec 5.2 (Volume 4, Part E section 4.4) allows anytime
+diff --git a/system/gd/hci/hci_layer_unittest.cc b/system/gd/hci/hci_layer_unittest.cc
+index de2d289be8e54f921abe45b4681d714d6cc7fd69..6298b25993a7d4c00565ac8216e8ae6b9eb2434b 100644
+--- a/system/gd/hci/hci_layer_unittest.cc
++++ b/system/gd/hci/hci_layer_unittest.cc
+@@ -444,52 +444,49 @@ TEST_F(HciLayerTest, vendor_specific_status_instead_of_complete) {
+   ASSERT_EQ(OpCode::LE_GET_VENDOR_CAPABILITIES, callback_future.get());
+ }
+ 
+-TEST_F(HciLayerDeathTest,
+-       command_complete_callback_is_invoked_with_an_opcode_that_does_not_match_command_queue) {
+-  ASSERT_DEATH(
+-          {
+-            FailIfResetNotSent();
+-            hci_->EnqueueCommand(ReadClockOffsetBuilder::Create(0x001),
+-                                 client_handler_->BindOnce([](CommandCompleteView /* view */) {}));
+-            hal_->InjectEvent(ReadClockOffsetStatusBuilder::Create(ErrorCode::SUCCESS, 1));
+-            sync_handler();
+-          },
+-          "");
+-}
++// chroma: a standard command refused with a command status reaches its command complete callback
++TEST_F(HciLayerTest, standard_command_status_instead_of_complete) {
++  std::promise<OpCode> callback_promise;
++  auto callback_future = callback_promise.get_future();
++  FailIfResetNotSent();
++  hal_->InjectEvent(ResetCompleteBuilder::Create(1, ErrorCode::SUCCESS));
++  hci_->EnqueueCommand(LeSetPrivacyModeBuilder::Create(
++                               PeerAddressType::PUBLIC_DEVICE_OR_IDENTITY_ADDRESS, Address::kEmpty,
++                               PrivacyMode::DEVICE),
++                       client_handler_->BindOnce(
++                               [](std::promise<OpCode> promise, CommandCompleteView view) {
++                                 auto complete = LeSetPrivacyModeCompleteView::Create(view);
++                                 ASSERT_TRUE(complete.IsValid());
++                                 ASSERT_EQ(ErrorCode::UNKNOWN_HCI_COMMAND, complete.GetStatus());
++                                 promise.set_value(view.GetCommandOpCode());
++                               },
++                               std::move(callback_promise)));
++  hal_->InjectEvent(CommandStatusBuilder::Create(ErrorCode::UNKNOWN_HCI_COMMAND, 1,
++                                                 OpCode::LE_SET_PRIVACY_MODE,
++                                                 std::make_unique<RawBuilder>()));
+ 
+-TEST_F(HciLayerDeathTest,
+-       command_status_callback_is_invoked_with_an_opcode_that_does_not_match_command_queue) {
+-  ASSERT_DEATH(
+-          {
+-            FailIfResetNotSent();
+-            hci_->EnqueueCommand(ReadClockOffsetBuilder::Create(0x001),
+-                                 client_handler_->BindOnce([](CommandStatusView /* view */) {}));
+-            hal_->InjectEvent(ReadClockOffsetStatusBuilder::Create(ErrorCode::SUCCESS, 1));
+-            sync_handler();
+-          },
+-          "");
++  ASSERT_EQ(std::future_status::ready, callback_future.wait_for(std::chrono::seconds(1)));
++  ASSERT_EQ(OpCode::LE_SET_PRIVACY_MODE, callback_future.get());
+ }
+ 
+-TEST_F(HciLayerDeathTest, command_complete_callback_is_invoked_but_command_queue_empty) {
+-  ASSERT_DEATH(
+-          {
+-            FailIfResetNotSent();
+-            hal_->InjectEvent(ResetCompleteBuilder::Create(1, ErrorCode::SUCCESS));
+-            hal_->InjectEvent(ResetCompleteBuilder::Create(1, ErrorCode::SUCCESS));
+-            sync_handler();
+-          },
+-          "");
++// chroma: stray answers are dropped; these four cases were death tests
++TEST_F(HciLayerTest, response_that_does_not_match_the_waiting_command_is_ignored) {
++  FailIfResetNotSent();
++  hci_->EnqueueCommand(ReadClockOffsetBuilder::Create(0x001),
++                       client_handler_->BindOnce([](CommandStatusView /* view */) {
++                         FAIL() << "answered before the command was sent";
++                       }));
++  hal_->InjectEvent(ReadClockOffsetStatusBuilder::Create(ErrorCode::SUCCESS, 1));
++  hal_->InjectEvent(ReadLocalNameCompleteBuilder::Create(1, ErrorCode::SUCCESS, {}));
++  sync_handler();
+ }
+ 
+-TEST_F(HciLayerDeathTest, command_status_callback_is_invoked_but_command_queue_empty) {
+-  ASSERT_DEATH(
+-          {
+-            FailIfResetNotSent();
+-            hal_->InjectEvent(ResetCompleteBuilder::Create(1, ErrorCode::SUCCESS));
+-            hal_->InjectEvent(ReadClockOffsetStatusBuilder::Create(ErrorCode::SUCCESS, 1));
+-            sync_handler();
+-          },
+-          "");
++TEST_F(HciLayerTest, response_without_a_waiting_command_is_ignored) {
++  FailIfResetNotSent();
++  hal_->InjectEvent(ResetCompleteBuilder::Create(1, ErrorCode::SUCCESS));
++  hal_->InjectEvent(ResetCompleteBuilder::Create(1, ErrorCode::SUCCESS));
++  hal_->InjectEvent(ReadClockOffsetStatusBuilder::Create(ErrorCode::SUCCESS, 1));
++  sync_handler();
+ }
+ 
+ TEST_F(HciLayerTest, command_status_callback_is_invoked_with_failure_status) {
+diff --git a/system/gd/hci/le_address_manager.cc b/system/gd/hci/le_address_manager.cc
+index d0a980a69d2648c7bd268605700e75292fcbd762..b986df81bdfca1ea04ceed9fba2d1d1697517581 100644
+--- a/system/gd/hci/le_address_manager.cc
++++ b/system/gd/hci/le_address_manager.cc
+@@ -667,7 +667,9 @@ void LeAddressManager::AddDeviceToResolvingList(PeerAddressType peer_identity_ad
+                      HCICommand{std::move(packet_builder)}};
+   cached_commands_.push(std::move(command));
+ 
+-  if (supports_ble_privacy_) {
++  // chroma: only when the controller lists LE Set Privacy Mode. The projector's MediaTek controller
++  // supports LE privacy but not this command and answers UNKNOWN_HCI_COMMAND.
++  if (controller_->IsSupported(OpCode::LE_SET_PRIVACY_MODE)) {
+     auto packet_builder = hci::LeSetPrivacyModeBuilder::Create(
+             peer_identity_address_type, peer_identity_address, PrivacyMode::DEVICE);
+     Command command = {CommandType::LE_SET_PRIVACY_MODE, HCICommand{std::move(packet_builder)}};

@@ -38,7 +38,7 @@ Status: **device** = seen working on the projector; **built** = in the image, no
 | V6 | Enforcing SELinux in user builds | VAVA boots permissive | `system-core.diff` | `system-core.diff` | built |
 | V7 | `/factory` mount point | VAVA's factory HAL needs it | `system-core.diff` | `system-core.diff` (`create_root_structure.mk`) | built |
 | V8 | hwservicemanager, installed only up to API 34 | Every VAVA HAL is HIDL | present | `PRODUCT_SHIPPING_API_LEVEL := 28` | device |
-| V9 | Bluetooth controller that follows the spec | MediaTek's refuses the LE event mask, has no LE privacy mode and sends stray answers: Bluetooth restarts in a loop, the remote drops | `packages-modules-Bluetooth.diff` | not ported | **todo**, before the remote is tested |
+| V9 | Bluetooth controller that follows the spec | MediaTek's refuses the LE event mask, has no LE privacy mode and sends stray answers: Bluetooth restarts in a loop, the remote drops | `packages-modules-Bluetooth.diff` | `packages-modules-Bluetooth.diff` | not built yet |
 | V10 | `/dev/mik/NAME` device names | On 16 the nodes are `/dev/mik!NAME`: `chroma-probe.rc`'s chown and links do nothing | works | none | **todo** |
 | V11 | `__aeabi_uidiv@LIBC` for `AIPQService` | Cannot link, exits 1 | fails too | none | same as 13, left alone |
 
@@ -79,8 +79,11 @@ that tag reachable.
 
 **V4 audio 4.0.** Restored from 13's source. Watch: each version drops another audio HAL client.
 
-**V9 Bluetooth.** Three separate fixes on 13: refused event mask accepted, stray answers dropped, privacy mode only when the
-controller lists it. On 16 `controller.cc` is now `controller_impl.cc`.
+**V9 Bluetooth.** Log: `chroma: stray`, `was not expecting status event`. On 16: stray answers dropped at the top of
+`on_hci_event`; privacy mode sent only when the controller lists it; the refused event mask is now tolerated upstream.
+**Hidden fallback**: 13 accepted "unknown command" for almost any command by accident (a loose bit test), 16 only for vendor
+commands, so 16 needs a patch where 13 had none. Watch: new commands sent at start-up (`controller_impl.cc`) that abort when
+refused, and the HIDL backend being dropped (`hal/hci_backend_hidl.cc`).
 
 **V10 mik nodes.** Harmless so far: VAVA's ueventd rule already gives the nodes mode 0666.
 
