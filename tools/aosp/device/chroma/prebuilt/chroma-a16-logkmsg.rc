@@ -2,7 +2,7 @@
 # kernel log, which the USB boot logger saves on the stick. Network ADB needs system_server, so while the framework
 # restarts in a loop (a16-s1g: surfaceflinger SIGABRT 17 times, no reason in the kernel log) this is the only way
 # to read the reason. Remove once Android 16 boots (keep-boot-logger rule).
-service chroma_logkmsg /system/bin/logcat -b main -b system -b crash -v brief -f /dev/kmsg *:E
+service chroma_logkmsg /system/bin/sh /system/etc/chroma-a16-logkmsg.sh
     user root
     group log
     seclabel u:r:shell:s0

@@ -17,6 +17,7 @@ CHROMA_S1_MINIMAL ?= 1
 PRODUCT_COPY_FILES += device/chroma/prebuilt/chroma-a16-odsign.rc:$(TARGET_COPY_OUT_SYSTEM)/etc/init/chroma-a16-odsign.rc
 # Bring-up only: Android's error lines go to the kernel log, saved by the USB boot logger (see the rc).
 PRODUCT_COPY_FILES += device/chroma/prebuilt/chroma-a16-logkmsg.rc:$(TARGET_COPY_OUT_SYSTEM)/etc/init/chroma-a16-logkmsg.rc
+PRODUCT_COPY_FILES += device/chroma/prebuilt/chroma-a16-logkmsg.sh:$(TARGET_COPY_OUT_SYSTEM)/etc/chroma-a16-logkmsg.sh
 else
 PRODUCT_SYSTEM_PROPERTIES += ro.chroma.android=13
 # 13 always ships the apps (the released 1.0 product is unchanged).
