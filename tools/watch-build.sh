@@ -42,7 +42,7 @@ while :; do
         steps=$(printf '%s' "$last" | sed -E 's/^\[ *[0-9]+% ([0-9]+\/[0-9]+)\].*/\1/')
         what=$(printf '%s' "$last" | sed -E 's/^\[[^]]*\] //')
         chroma_line "$pct" "Build $steps $what"
-    elif ! printf '%s\n' "$clean" | grep -aq 'PATCH DONE'; then
+    elif ! printf '%s\n' "$clean" | grep -aq 'PATCH DONE\|re-pack skipped'; then
         n=0; for a in $APPS; do [ "$(stat -f %m "$P/$a.apk" 2>/dev/null || echo 0)" -ge "$START" ] && n=$((n + 1)); done
         chroma_line $((n * 100 / 9)) "Re-pack of the VAVA apps: $n/9"
     else
