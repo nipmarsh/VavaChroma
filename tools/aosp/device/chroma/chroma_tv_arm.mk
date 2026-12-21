@@ -223,3 +223,11 @@ PRODUCT_SYSTEM_PROPERTIES += \
     bluetooth.profile.avrcp.controller.enabled=true \
     bluetooth.profile.bas.client.enabled=true \
     bluetooth.profile.gatt.enabled=true
+
+# Android 16 refuses PRODUCT_SYSTEM_PROPERTIES from a device makefile under ATV's 'system' artifact path requirement
+# unless each name is allowed. Our properties must stay in /system/build.prop (the pack tools read ro.chroma.android
+# there), so allow exactly the names this file sets. Keep this block last.
+ifeq ($(CHROMA_ANDROID),16)
+PRODUCT_ARTIFACT_PATH_REQUIREMENT_SYSPROP_ALLOWED_LIST += \
+    $(sort $(foreach p,$(PRODUCT_SYSTEM_PROPERTIES) $(PRODUCT_SYSTEM_DEFAULT_PROPERTIES),$(firstword $(subst =, ,$(p)))))
+endif
