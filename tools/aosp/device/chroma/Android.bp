@@ -291,3 +291,13 @@ cc_prebuilt_binary {
     check_elf_files: false,
     strip: { none: true },
 }
+// The Android 16 build of the same helper (build-chroma-ota.sh with CHROMA_ANDROID=16: erase16.* only, never erase.req,
+// which the 16 starter ignores). Same install name, /system/bin/chroma-ota; chroma_tv_arm.mk installs one of the two.
+cc_prebuilt_binary {
+    name: "chroma-ota-a16",
+    stem: "chroma-ota",
+    srcs: ["prebuilt/chroma-ota-a16"],
+    compile_multilib: "32",
+    check_elf_files: false,
+    strip: { none: true },
+}

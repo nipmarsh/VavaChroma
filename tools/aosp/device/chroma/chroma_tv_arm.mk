@@ -181,7 +181,13 @@ PRODUCT_SYSTEM_PROPERTIES += ro.control_privapp_permissions=log
 # tools/ota/build-chroma-ota.sh; an Android.bp prebuilt binary module, since an ELF can't be a copied file), its init services (started by Prism through sys.chroma.ota), the public key and the
 # MBOOT rollback script (a copy of tools/ota/ota-rollback.bin; check-release.py checks they are the same).
 # ota-pub.bin is still the THROWAWAY TEST KEY of the fixtures: check-release.py (ota_key) refuses a release with it.
+# 16 gets the 16 build of the helper (erase16.*; the 13 one writes erase.req, which the 16 starter ignores and a later
+# 13 starter would act on). Both install /system/bin/chroma-ota.
+ifeq ($(CHROMA_ANDROID),16)
+PRODUCT_PACKAGES += chroma-ota-a16
+else
 PRODUCT_PACKAGES += chroma-ota
+endif
 PRODUCT_COPY_FILES += \
     device/chroma/prebuilt/chroma-ota.rc:$(TARGET_COPY_OUT_SYSTEM)/etc/init/chroma-ota.rc \
     device/chroma/prebuilt/ota-pub.bin:$(TARGET_COPY_OUT_SYSTEM)/etc/chroma/ota-pub.bin \
