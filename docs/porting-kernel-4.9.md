@@ -21,16 +21,18 @@ Status: **device** = seen working on the projector; **built** = in the image, no
 | K3 | Kernel 4.14 / 4.19 / 5.4 / 5.10 minimums in NetBpfLoad and netd | Loader exits, boot loop | no such minimums | `packages-modules-Connectivity.diff`: minimums removed | device (start 15: `netd.o` loads) |
 | K4 | LPM_TRIE bpf maps | Missing | not needed | same diff: HASH below 4.14 | built |
 | K5 | `CONFIG_BPF_JIT`, `bpf_jit_kallsyms` (4.13) | Not in the kernel: the writes fail | not needed | same diff: writes skipped | device (start 15) |
-| K6 | gpuMem, gpuWork, timeInState, fuseMedia bpf programs | Do not load. `gpuservice` aborts in `GpuWork::initialize` (starts 14-16) | not checked | none | **todo**: check that it does not block the start |
-| K7 | iptables CONNMARK rules (netd's strict controller) | iptables says "not supported, missing kernel module?", but VAVA's config has `NETFILTER_XT_*CONNMARK=y`: cause unknown | not checked | none | seen, start 16; effect unknown |
-| K8 | `/metadata` for aconfig storage | No such partition: aconfigd cannot write its flag files | no aconfig in 13 | none | seen, start 16; effect unknown |
+| K6 | Tracepoint bpf programs (gpuMem, gpuWork, timeInState, fuseMedia) | No `CONFIG_FTRACE`: refused, and 16's loader then pins no map of that file. `gpuservice` aborts every ~31 s; the start is not blocked | maps pinned before the programs load (from memory, not checked) | `frameworks-native.diff` (`GpuWork.cpp`) | not built yet |
+| K7 | iptables CONNMARK rules (netd's strict controller) | False warning: iptables 1.8.11 first asks for revision 2, the kernel has 1 and uses it. The rules are installed | older iptables, silent (from memory) | none needed (a log-only fix is drafted) | harmless |
+| K8 | `/metadata` for aconfig storage | No such partition: flags fall back to built-in values, except that Java libraries built with `mode: "exported"` read **false** for every flag | no aconfig in 13 | none yet; drafted: a tmpfs on `/metadata/aconfig` | **todo**, after 16 boots |
 | K9 | EROFS APEXes, `LOOP_CONFIGURE` | Not in 4.9 | ext4 | keep APEXes ext4; apexd falls back by itself | device |
+| K10 | Per-path SELinux labels on bpffs | 4.9 gives every file there `fs_bpf`: `ClatCoordinator`'s label check aborts `system_server` when the network code loads | no such check | `packages-modules-Connectivity.diff`: label check skipped on bpffs below 4.14 | not built yet |
+| K11 | System code assumes kernel 5.4 or newer without asking (`isAtLeastKernelVersion` is always true outside the APEXes) | 4.9 cannot answer the map questions (4.13): opening any bpf map aborts the process | asked the running kernel (from memory) | same diff (`BpfMap.h`: ask the running kernel), `system-memory-libmeminfo.diff` (missing GPU map: `dumpsys meminfo` would abort `system_server`) | not built yet |
 
 ## Android 9 driver (vendor) gaps
 
 | # | What Android expects | What VAVA has, and what breaks | 13 | 16 | Status on 16 |
 |---|---|---|---|---|---|
-| V1 | GPU driver named after `ro.hardware.egl` or `ro.board.platform` | `libGLES_mali.so`, but the platform is `m7642` and no name is set. surfaceflinger aborts in a loop | **Same mismatch, hidden**: 13 loads any `libGLES_*.so`. Never written down, so found again on 16 | `ro.hardware.egl=mali` in `chroma_tv_arm.mk` | built (s1j) |
+| V1 | GPU driver named after `ro.hardware.egl` or `ro.board.platform` | `libGLES_mali.so`, but the platform is `m7642` and no name is set. surfaceflinger aborts in a loop | **Same mismatch, hidden**: 13 loads any `libGLES_*.so`. Never written down, so found again on 16 | `ro.hardware.egl=mali` in `chroma_tv_arm.mk` | device (start 17) |
 | V2 | A short start before `class main` | VAVA's TV firmware (`dtv-svc`, class main) must start early: power is cut at 58 s. 16's odsign compiles ~40 s first | odsign exits in 23 ms | `chroma-a16-odsign.rc` | device (start 14) |
 | V3 | VNDK 28 APEX and snapshot | Dropped after 13; VAVA's drivers need it | in the tree | `packages-modules-vndk.diff`, `prebuilts-vndk-v28.diff`, local manifest | device (HALs start) |
 | V4 | Audio HAL 6.0 or newer | VAVA's is 4.0: no sound | still supported | `frameworks-av.diff`, `frameworks-base.diff` (`AudioHalVersionInfo`) | built |
@@ -39,8 +41,12 @@ Status: **device** = seen working on the projector; **built** = in the image, no
 | V7 | `/factory` mount point | VAVA's factory HAL needs it | `system-core.diff` | `system-core.diff` (`create_root_structure.mk`) | built |
 | V8 | hwservicemanager, installed only up to API 34 | Every VAVA HAL is HIDL | present | `PRODUCT_SHIPPING_API_LEVEL := 28` | device |
 | V9 | Bluetooth controller that follows the spec | MediaTek's refuses the LE event mask, has no LE privacy mode and sends stray answers: Bluetooth restarts in a loop, the remote drops | `packages-modules-Bluetooth.diff` | `packages-modules-Bluetooth.diff` | not built yet |
-| V10 | `/dev/mik/NAME` device names | On 16 the nodes are `/dev/mik!NAME`: `chroma-probe.rc`'s chown and links do nothing | works | none | **todo** |
+| V10 | `/dev/mik/NAME` device names | The nodes are `/dev/mik!NAME` (sysfs name): `chroma-probe.rc` waits 5 s for nothing at each start and its 0660 never applies | same fault on 13 | none yet; drafted in two steps | **todo**, 13 and 16 |
 | V11 | `__aeabi_uidiv@LIBC` for `AIPQService` | Cannot link, exits 1 | fails too | none | same as 13, left alone |
+| V12 | An AIDL power HAL (`IPower`) | None. 16's `HintManagerService` leaves `mSupportInfo` null and uses it: `system_server` crashes in a loop, stuck on the start animation | service did not need it | `frameworks-base.diff` (`HintManagerService.java`) | not built yet |
+| V13 | Remote-microphone HAL that survives a restart of `audioserver` | `audio.blehid` crashes (`write_cmd_start`) when it is opened a second time without a remote; the audio HAL then restarts and works | not checked | none | seen, start 17; only after Android itself restarted |
+| V14 | `NetworkStackNext` in the image | Not a driver gap: our `Android.mk` removed `NetworkStack` because 13 had both. 16 only has that one: no DHCP, no network, no ADB | `NetworkStackNext` | `Android.mk`: removed on 13 only | not built yet |
+| V15 | A quick start of `system_server` | No ART boot image: about 10 s just to reach `HintManagerService`. Android's Watchdog kills it after 60 s | 115 s to `boot_completed`, never killed | `ro.hw_timeout_multiplier=4` in `chroma_tv_arm.mk` | precaution, not seen |
 
 ## Notes per entry
 
@@ -66,6 +72,12 @@ extension revision, and check whether 13 logs the same (our 13 reference log has
 **K8 /metadata.** Log: `aconfigd ... /metadata/aconfig/maps`. Android then falls back to built-in flag values. Watch: later
 versions may make this storage mandatory.
 
+**K10 bpffs labels.** Log: `jniClatCoordinator: context of '/sys/fs/bpf/...'`. Permissive SELinux does not help, it compares text.
+Found by reading the source before it was hit.
+
+**K11 assumed kernel version.** Log: `bpfGetFdMapFlags fail`, `abortOnMismatch`. Watch: every new use of `isAtLeastKernelVersion`,
+`BpfMap` or `BpfMapRO` in system code.
+
 **V1 GPU driver.** Log: `couldn't find an OpenGL ES implementation`. Found on start 16, after three installs, because the
 kernel log does not show Android's errors. The rule in 16 (`libEGL/Loader.cpp`): once a name is set and its file is missing,
 the `libGLES_*.so` search is skipped. Watch: Vulkan uses the same kind of name (`vulkan.m7642.so`, which does exist).
@@ -85,9 +97,17 @@ that tag reachable.
 commands, so 16 needs a patch where 13 had none. Watch: new commands sent at start-up (`controller_impl.cc`) that abort when
 refused, and the HIDL backend being dropped (`hal/hci_backend_hidl.cc`).
 
-**V10 mik nodes.** Harmless so far: VAVA's ueventd rule already gives the nodes mode 0666.
+**V10 mik nodes.** ueventd did not change between 13 and 16. The 0660 step can lock out a vendor service: test fan, light, sound
+and video before keeping it.
 
 **V11 AIPQService.** VAVA's library asks for the symbol under version `LIBC`; bionic exports it as `LIBC_PRIVATE`, on 13 too.
+
+**V12 missing HALs.** Log: `FATAL EXCEPTION IN SYSTEM PROCESS`. Found on start 17. The pattern to look for in each new version:
+`if (hal != null) { x = ...; }` followed by an unguarded use of `x`. Compare the HALs VAVA declares (vendor manifest) with what
+each system service asks for, before the first install.
+
+**V13 remote microphone.** Log: `libhbgdecode.so (write_cmd_start+22)`. Every crash came within a second of `zygote` restarting,
+never on a first start: look for what restarted Android.
 
 ## The kernel itself
 
@@ -116,6 +136,9 @@ checkout), `packages-modules-Nfc.diff` (signing key). `chroma-a16-logkmsg.rc` is
 
 ## Next Android version: check these before the first build
 
+Most of the stops met on 16 (V1, V12, the kernel minimums) could have been read in the source before the first install. V2 (power
+cut at 58 s) could not: only the projector shows it. Each missed one costs an install, so do this list first.
+
 1. Walk both tables: does each patch still apply, and is the code it changes still where it was?
 2. **Look for fallbacks we rely on without a patch** (V1, K2 and V2 worked on 13 by luck). For each one, read the new
    code and set the value explicitly.
@@ -126,3 +149,10 @@ checkout), `packages-modules-Nfc.diff` (signing key). `chroma-a16-logkmsg.rc` is
 5. HAL versions dropped (audio, VNDK, gralloc 2, composer 2.x, keymaster 3, gatekeeper 1.0, health 2.0, Bluetooth 1.0).
 6. Keep a log of a good start of the current version (`tools/bootlog`, `CHROMA_USB_LOG=1`) to compare with.
 7. Put the error recorder (`chroma-a16-logkmsg.rc`) in the **first** image, not the fourteenth.
+8. **Missing HALs** (V12). List what VAVA declares (`backup/vendor.img`: `etc/vintf`, `manifest.xml`) and what each service started by
+   `SystemServer.java` asks for (`waitForDeclaredService`, `getService`, `IServiceManager`). For each missing one, read what the
+   service does with null.
+9. **Start path of `system_server`**: every JNI library it loads that aborts (`ALOGF`, `abort()`), and every throw outside a
+   try/catch in `startBootstrapServices`, `startCoreServices` and `startOtherServices` (K10, K11, V12 were all there).
+10. **Our own removals**: is every package in `Android.mk`'s `LOCAL_OVERRIDES_MODULES` still a duplicate (V14)?
+11. Check the image, not only the source: each needed app, library and property is in `system-<version>.img` (`debugfs`).

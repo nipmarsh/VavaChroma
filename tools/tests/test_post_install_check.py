@@ -133,7 +133,7 @@ class PostInstall(unittest.TestCase):
         self.assertIn("stage3 remote", open(d2 + "/fake/stages.log").read())
 
     def test_boot_animation_is_the_prism_zip_by_size(self):
-        # the image installs prebuilt/bootanimation-prism.zip AS /system/media/bootanimation.zip
+        # the image installs prebuilt/bootanimation-prism-<Android version>.zip AS /system/media/bootanimation.zip
         d, _ = run(); self.addCleanup(shutil.rmtree, d, True)
         self.assertIn("stat -c %s /system/media/bootanimation.zip", calls(d))
         self.assertEqual(rows(d)["C13"][0][0], "PASS")

@@ -12,7 +12,6 @@ LOCAL_SRC_FILES := prebuilt/chroma-slim.txt
 LOCAL_LICENSE_KINDS := SPDX-license-identifier-Apache-2.0
 LOCAL_LICENSE_CONDITIONS := notice
 LOCAL_OVERRIDES_MODULES := \
-    NetworkStack \
     ManagedProvisioning \
     PrintSpooler \
     SecureElement \
@@ -27,8 +26,10 @@ LOCAL_OVERRIDES_MODULES := \
 #   such module (not in tools/aosp/module-names-16.txt); CHROMA_ANDROID comes from build.sh's docker environment.
 ifneq ($(CHROMA_ANDROID),16)
 LOCAL_OVERRIDES_MODULES += com.android.apex.cts.shim.v1_with_prebuilts.flattened
+# chroma: 13 only. 16 has no NetworkStackNext, so NetworkStack is its only network stack (no DHCP without it).
+LOCAL_OVERRIDES_MODULES += NetworkStack
 endif
-# NetworkStack: the device runs NetworkStackNext (priv-app/NetworkStackNext, process network_stack;
+# NetworkStack (13 only): the device runs NetworkStackNext (priv-app/NetworkStackNext, process network_stack;
 #   TetheringNext needs it); the older NetworkStack.apk next to it is never used.
 # ManagedProvisioning: work-profile / device-owner setup; no app on the projector starts it.
 # PrintSpooler: printing; the device has no android.software.print feature, so the print service never starts.

@@ -236,16 +236,17 @@ c12() {
 }
 c13() {
     # The image installs the Prism animation AS /system/media/bootanimation.zip (chroma_tv_arm.mk PRODUCT_COPY_FILES:
-    # prebuilt/bootanimation-prism.zip:system/media/bootanimation.zip); no file is named bootanimation-prism.zip on
-    # the device. It is told from VAVA's (3928028 bytes) by its size = the prebuilt's.
-    local v z want pz=$TOOLS/aosp/device/chroma/prebuilt/bootanimation-prism.zip
+    # prebuilt/bootanimation-prism-<13, 16>.zip:system/media/bootanimation.zip), one per Android version, named in it.
+    # It is told from VAVA's (3928028 bytes) by its size = the prebuilt's.
+    local v z want pn pz
+    pn=bootanimation-prism-$(sh_ getprop ro.build.version.release).zip; pz=$TOOLS/aosp/device/chroma/prebuilt/$pn
     v=$(sh_ getprop vendor.mtk.enablebootvideo)
     z=$(sh_ 'stat -c %s /system/media/bootanimation.zip 2>/dev/null')
     want=$(wc -c 2>/dev/null < "$pz" | tr -d ' ')
     if [ "$v" != 0 ]; then rec FAIL "Prism boot animation, boot video off" "vendor.mtk.enablebootvideo='$v'"
     elif [ -z "$z" ]; then rec FAIL "Prism boot animation, boot video off" "enablebootvideo=0 but /system/media/bootanimation.zip is missing"
-    elif [ -n "$want" ] && [ "$z" = "$want" ]; then rec PASS "Prism boot animation, boot video off" "enablebootvideo=0, /system/media/bootanimation.zip $z bytes = prebuilt/bootanimation-prism.zip (first-boot compile time: the user's eyes)"
-    elif [ -n "$want" ]; then rec FAIL "Prism boot animation, boot video off" "/system/media/bootanimation.zip is $z bytes, prebuilt/bootanimation-prism.zip $want (VAVA's is 3928028): not the Prism animation, or the prebuilt changed after this image"
+    elif [ -n "$want" ] && [ "$z" = "$want" ]; then rec PASS "Prism boot animation, boot video off" "enablebootvideo=0, /system/media/bootanimation.zip $z bytes = prebuilt/$pn (first-boot compile time: the user's eyes)"
+    elif [ -n "$want" ]; then rec FAIL "Prism boot animation, boot video off" "/system/media/bootanimation.zip is $z bytes, prebuilt/$pn $want (VAVA's is 3928028): not the Prism animation, or the prebuilt changed after this image"
     else rec MANUAL "Prism boot animation, boot video off" "enablebootvideo=0, /system/media/bootanimation.zip $z bytes; no prebuilt here to compare: the user's eyes"; fi
 }
 c14() { rec MANUAL "real Complete writes" "the user finishes a real first setup (7 writes, tvconfig at +10 s, LiveTV picture and sound)"; }

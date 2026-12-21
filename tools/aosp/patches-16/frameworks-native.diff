@@ -1,0 +1,23 @@
+diff --git a/services/gpuservice/gpuwork/GpuWork.cpp b/services/gpuservice/gpuwork/GpuWork.cpp
+index 4ad758a97427455351fc2b9dd9d01260c76cbb44..00170dc08c2fb9f0e545c821f00504c5ce4632c8 100644
+--- a/services/gpuservice/gpuwork/GpuWork.cpp
++++ b/services/gpuservice/gpuwork/GpuWork.cpp
+@@ -66,13 +66,13 @@ bool equalGpuIdUid(const android::gpuwork::GpuIdUid& l, const android::gpuwork::
+ // Gets a BPF map from |mapPath|.
+ template <class Key, class Value>
+ bool getBpfMap(const char* mapPath, bpf::BpfMap<Key, Value>* out) {
+-    errno = 0;
+-    auto map = bpf::BpfMap<Key, Value>(mapPath);
+-    if (!map.isValid()) {
+-        ALOGW("Failed to create bpf map from %s [%d(%s)]", mapPath, errno, strerror(errno));
++    // chroma: kernel 4.9 has no tracepoint bpf programs, so gpuWork.bpf is not loaded and its maps do not exist. The
++    // BpfMap(path) constructor aborts on a missing map (gpuservice died every 31 s); init() returns the error.
++    auto result = out->init(mapPath);
++    if (!result.ok()) {
++        ALOGW("Failed to create bpf map from %s [%s]", mapPath, result.error().message().c_str());
+         return false;
+     }
+-    *out = std::move(map);
+     return true;
+ }
+ 

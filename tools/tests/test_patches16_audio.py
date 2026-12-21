@@ -58,7 +58,7 @@ class AudioHal40(unittest.TestCase):
     def test_changes_commented(self):
         for name in ("frameworks-av.diff", "frameworks-base.diff"):
             for path, lines in added(name).items():
-                self.assertTrue(any("chroma:" in l for l in lines), (name, path))
+                self.assertTrue(any("chroma:" in l.lower() for l in lines), (name, path))
 
 
 if __name__ == "__main__":

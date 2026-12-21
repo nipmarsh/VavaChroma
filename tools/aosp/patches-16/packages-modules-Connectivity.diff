@@ -1,3 +1,18 @@
+diff --git a/bpf/headers/include/bpf/BpfMap.h b/bpf/headers/include/bpf/BpfMap.h
+index 8ef564dbf141608cdc85d1ba8cc2cd4f425e7a6c..60a55748709e684912a8e35b2599c8086ab4b462 100644
+--- a/bpf/headers/include/bpf/BpfMap.h
++++ b/bpf/headers/include/bpf/BpfMap.h
+@@ -107,7 +107,9 @@ class BpfMapRO {
+   protected:
+     void abortOnMismatch(bool writable) const {
+         if (!mMapFd.ok()) Abort(errno, "mMapFd %d is not valid", mMapFd.get());
+-        if (isAtLeastKernelVersion(4, 14)) {
++        // chroma: ask the running kernel. Platform code on 16 assumes 5.4+ in isAtLeastKernelVersion(), and 4.9
++        // cannot answer the map questions below: every platform user of a bpf map aborted.
++        if (kernelVersion() >= KVER(4, 14, 0)) {
+             int flags = bpfGetFdMapFlags(mMapFd);
+             if (flags < 0) Abort(errno, "bpfGetFdMapFlags fail: flags=%d", flags);
+             if (flags & BPF_F_WRONLY) Abort(0, "map is write-only (flags=0x%X)", flags);
 diff --git a/bpf/loader/NetBpfLoad.cpp b/bpf/loader/NetBpfLoad.cpp
 index 73869a74f85fe7ccdf57ec6fc89bcf3b590c1e4a..1f47ad7e121ee69b87355ee053a9ac87785a1cbd 100644
 --- a/bpf/loader/NetBpfLoad.cpp
@@ -138,3 +153,26 @@ index 7367ec5e979022760611afdf1d4a2512cf1ff94c..567f1817fdf0b3f0ecedbdf8cd4ec2ee
  
      unique_fd cg_fd(open(cg2_path, O_DIRECTORY | O_RDONLY | O_CLOEXEC));
      if (!cg_fd.ok()) return statusFromErrno(errno, "Opening cgroup dir failed");
+diff --git a/service/jni/com_android_server_connectivity_ClatCoordinator.cpp b/service/jni/com_android_server_connectivity_ClatCoordinator.cpp
+index 70991ebad37d4f196850d4d777b960a604f2c7b8..2c168bfe6926294709ea21f4d3c695df24f6856f 100644
+--- a/service/jni/com_android_server_connectivity_ClatCoordinator.cpp
++++ b/service/jni/com_android_server_connectivity_ClatCoordinator.cpp
+@@ -68,10 +68,14 @@ static void verifyPerms(const char * const path,
+     if (s.st_uid != uid) ALOGF("'%s' uid is %d != %d", path, s.st_uid, uid);
+     if (s.st_gid != gid) ALOGF("'%s' gid is %d != %d", path, s.st_gid, gid);
+ 
+-    char b[255] = {};
+-    int v = lgetxattr(path, "security.selinux", &b, sizeof(b));
+-    if (v < 0) ALOGF("lgetxattr '%s' errno=%d", path, errno);
+-    if (strncmp(ctxt, b, sizeof(b))) ALOGF("context of '%s' is '%s' != '%s'", path, b, ctxt);
++    // chroma: kernel 4.9 gives every bpffs file the mount's root label (fs_bpf): no per-path genfs
++    // labels, no relabelling. So no label check there; mode, uid, gid and opening are still checked.
++    if (bpf::isAtLeastKernelVersion(4, 14) || strncmp(path, "/sys/fs/bpf", 11)) {
++        char b[255] = {};
++        int v = lgetxattr(path, "security.selinux", &b, sizeof(b));
++        if (v < 0) ALOGF("lgetxattr '%s' errno=%d", path, errno);
++        if (strncmp(ctxt, b, sizeof(b))) ALOGF("context of '%s' is '%s' != '%s'", path, b, ctxt);
++    }
+ 
+     int fd = -1;
+ 

@@ -10,12 +10,15 @@ ifeq ($(CHROMA_ANDROID),16)
 # The vendor stays Android 9 (API 28), so the 16 system must not ask for more than 28.
 PRODUCT_SHIPPING_API_LEVEL := 28
 PRODUCT_SYSTEM_PROPERTIES += ro.chroma.android=16
+CHROMA_BOOTANIM := bootanimation-prism-16.zip
 # S1 (the first 16 image): the GSI, the SMC fan/thermal block, the boot animation and the OTA helper only. Prism and
 # the VAVA apps are behind CHROMA_S1_MINIMAL (default 1 on 16 until the apps are ported, plan task 11).
 CHROMA_S1_MINIMAL ?= 1
 # VAVA's GPU driver is /vendor/lib/egl/libGLES_mali.so. 13 fell back to any libGLES_*.so; 16 does not once
 # ro.board.platform (m7642) is set, and surfaceflinger aborts in a loop (starts 14-16). So name it.
 PRODUCT_SYSTEM_PROPERTIES += ro.hardware.egl=mali
+# chroma: no ART boot image, so system_server starts slowly; give the Watchdog and the app start timeouts 4x.
+PRODUCT_SYSTEM_PROPERTIES += ro.hw_timeout_multiplier=4
 # odsign as on our 13: no boot-time compile holding init (power lost at 58 s otherwise; see the rc).
 PRODUCT_COPY_FILES += device/chroma/prebuilt/chroma-a16-odsign.rc:$(TARGET_COPY_OUT_SYSTEM)/etc/init/chroma-a16-odsign.rc
 # Bring-up only: Android's error lines go to the kernel log, saved by the USB boot logger (see the rc).
@@ -23,6 +26,7 @@ PRODUCT_COPY_FILES += device/chroma/prebuilt/chroma-a16-logkmsg.rc:$(TARGET_COPY
 PRODUCT_COPY_FILES += device/chroma/prebuilt/chroma-a16-logkmsg.sh:$(TARGET_COPY_OUT_SYSTEM)/etc/chroma-a16-logkmsg.sh
 else
 PRODUCT_SYSTEM_PROPERTIES += ro.chroma.android=13
+CHROMA_BOOTANIM := bootanimation-prism-13.zip
 # 13 always ships the apps (the released 1.0 product is unchanged).
 CHROMA_S1_MINIMAL := 0
 endif
@@ -154,9 +158,9 @@ PRODUCT_COPY_FILES += \
 # VAVA's three bundled screensaver pictures (GFSettings assets/screen_saver, 17.6 MB): chroma-probe.sh seeds them once
 # into /sdcard/ScreenSaver (the folder Prism's screensaver picker lists), as GFSettings did at boot.
 # Source: prebuilt/vava9/screensaver (unzip -j GFSettings.apk 'assets/screen_saver/*'); target /product/media/screensaver.
-# bootanimation-prism.zip: our own Prism animation (a rounded glass prism fills with colour, a soft glow
+# bootanimation-prism-<Android version>.zip (its subtitle names the version): our own Prism animation (a rounded glass prism fills with colour, a soft glow
 # blooms, "PRISM" appears; then the colours turn slowly so the long first start does not look frozen);
-# made by: swift tools/make-prism-bootanim.swift
+# made by: swift tools/make-prism-bootanim.swift <Android version>
 PRODUCT_COPY_FILES += \
     device/chroma/prebuilt/app/com.smc.android.jar:$(TARGET_COPY_OUT_PRODUCT)/framework/com.smc.android.jar \
     device/chroma/prebuilt/chroma-probe.rc:$(TARGET_COPY_OUT_SYSTEM)/etc/init/chroma-probe.rc \
@@ -169,7 +173,7 @@ PRODUCT_COPY_FILES += \
     device/chroma/prebuilt/audio_policy_configuration.xml:$(TARGET_COPY_OUT_SYSTEM)/etc/chroma/audio_policy_configuration.xml \
     device/chroma/prebuilt/audio_policy_volumes.xml:$(TARGET_COPY_OUT_SYSTEM)/etc/chroma/audio_policy_volumes.xml \
     device/chroma/prebuilt/vava-Generic.kl:$(TARGET_COPY_OUT_SYSTEM)/etc/chroma/Generic.kl \
-    device/chroma/prebuilt/bootanimation-prism.zip:$(TARGET_COPY_OUT_SYSTEM)/media/bootanimation.zip \
+    device/chroma/prebuilt/$(CHROMA_BOOTANIM):$(TARGET_COPY_OUT_SYSTEM)/media/bootanimation.zip \
     device/chroma/prebuilt/vava9/ecloud/eeshare_settings.xml:$(TARGET_COPY_OUT_SYSTEM)/ecloud/eeshare_settings.xml \
     device/chroma/prebuilt/vava9/ecloud/ecloud.user.sn:$(TARGET_COPY_OUT_SYSTEM)/ecloud/ecloud.user.sn \
     device/chroma/prebuilt/vava9/ui/android_TV_select.ogg:$(TARGET_COPY_OUT_PRODUCT)/media/audio/ui/android_TV_select.ogg \

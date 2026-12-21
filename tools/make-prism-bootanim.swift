@@ -1,15 +1,15 @@
-// Prism boot animation (bootanimation.zip for our Android 13 image), drawn from the approved design
-// (Main.dc.html: 1280x720 canvas, here x 1.5 = 1920x1080) with macOS's own graphics (no extra software):
+// Prism boot animation (bootanimation.zip for our Android images, one per Android version: its subtitle names it), drawn from the approved design
+// (Main.dc.html: 1280x720 canvas, here x 1.5 = 1920x1080) with macOS's own graphics, plus cjpeg for the frames:
 //   part0 (once, 3.6 s): a rounded glass prism draws in at the centre, fills with colour from the bottom, a soft
 //          glow of colour blooms behind it, then "PRISM" (Inter 300) sharpens in and the subtitle fades in.
 //   part1 (loop, 3 s): the colours turn slowly inside the glass and the glow breathes, until Android has started.
-// Frames are 720x744 JPEG (quality .9) of the centre only, shown centred on a BG screen.
+// Frames are 720x744 JPEG (cjpeg, quality 95, full colour resolution, dithered) of the centre only, shown centred on a BG screen.
 // (Deliberately not a beam split into straight rays on black: that is a famous album cover.)
 // The font is Prism's own Inter (apps/Prism/res/font/inter.ttf, SIL OFL). The zip is stored
 // (bootanimation reads stored zips only), desc.txt first.
-// usage: swift tools/make-prism-bootanim.swift [OUT_ZIP]      (a few minutes: 198 frames, then the zip)
-//        swift tools/make-prism-bootanim.swift --preview DIR   (five stills, to look at)
-//        default OUT_ZIP: tools/aosp/device/chroma/prebuilt/bootanimation-prism.zip
+// usage: swift tools/make-prism-bootanim.swift ANDROID [OUT_ZIP]      (ANDROID: 13, 16...; a few minutes: 198 frames, then the zip)
+//        swift tools/make-prism-bootanim.swift ANDROID --preview DIR   (five stills, to look at)
+//        default OUT_ZIP: tools/aosp/device/chroma/prebuilt/bootanimation-prism-ANDROID.zip (chroma_tv_arm.mk picks it)
 import Foundation
 import CoreGraphics
 import CoreText
@@ -25,11 +25,18 @@ let LOOP = 3.0                                     // part1 length (s): one full
 let PART0_FRAMES = Int(INTRO * Double(FPS))        // 108
 let PART1_FRAMES = Int(LOOP * Double(FPS))         // 90
 let BG = "#050507"
+// The JPEGs are made by cjpeg (brew install jpeg-turbo) with colour at full resolution: macOS's own encoder halves it below
+// quality 1.0 (blocky glow, rough edges on the projector) and at 1.0 makes 5 times bigger files (53 MB).
+let CJPEG = ["/opt/homebrew/bin/cjpeg", "/usr/local/bin/cjpeg"].first { FileManager.default.isExecutableFile(atPath: $0) }
 
 let here = URL(fileURLWithPath: #filePath).deletingLastPathComponent()      // tools/
 let fontURL = here.appendingPathComponent("aosp/device/chroma/apps/Prism/res/font/inter.ttf")
-let outZip = CommandLine.arguments.count > 1 && CommandLine.arguments[1] != "--preview" ? URL(fileURLWithPath: CommandLine.arguments[1])
-    : here.appendingPathComponent("aosp/device/chroma/prebuilt/bootanimation-prism.zip")
+guard CommandLine.arguments.count > 1, let androidVersion = Int(CommandLine.arguments[1]) else {
+    print("usage: swift tools/make-prism-bootanim.swift ANDROID [OUT_ZIP | --preview DIR]   (ANDROID: 13, 16...)"); exit(2)
+}
+let args = Array(CommandLine.arguments.dropFirst(2))
+let outZip = !args.isEmpty && args[0] != "--preview" ? URL(fileURLWithPath: args[0])
+    : here.appendingPathComponent("aosp/device/chroma/prebuilt/bootanimation-prism-\(androidVersion).zip")
 
 // ---- progress bar: one line, redrawn in place, as wide as the terminal ----------------------------------
 func columns() -> Int {
@@ -137,8 +144,9 @@ func hueAngle(_ t: Double) -> CGFloat { CGFloat(2 * Double.pi * (t - 0.7) / LOOP
 
 /// Draws the scene at time t seconds since the animation started (part1 continues the same clock).
 func frame(_ t: Double) -> CGImage {
-    let ctx = CGContext(data: nil, width: W, height: H, bitsPerComponent: 8, bytesPerRow: 0, space: space,
-                        bitmapInfo: CGImageAlphaInfo.noneSkipLast.rawValue)!
+    // 16 bits per colour, brought down to 8 with a fine dither at the end: in 8 bits the dark glow shows bands
+    let ctx = CGContext(data: nil, width: W, height: H, bitsPerComponent: 16, bytesPerRow: W * 8, space: space,
+                        bitmapInfo: CGImageAlphaInfo.noneSkipLast.rawValue | CGBitmapInfo.byteOrder16Little.rawValue)!
     ctx.setFillColor(rgb(BG))
     ctx.fill(CGRect(x: 0, y: 0, width: W, height: H))
     ctx.translateBy(x: 0, y: CGFloat(H))           // design coordinates: y down, x 1.5
@@ -220,10 +228,34 @@ func frame(_ t: Double) -> CGImage {
     // subtitle 14 px under the word's line box (Inter's line height 1.2109 em)
     let sa = 0.55 * span(t, 2.6, 3.3, EASE)
     if sa > 0 {
-        text(ctx, "Android TV 13 for VAVA Chroma", subFont, 0.08 * 15 * S,
+        text(ctx, "Android TV \(androidVersion) for VAVA Chroma", subFont, 0.08 * 15 * S,
              baseline: 452 + 1.2109 * 44 + 14 + 0.96875 * 15, color: rgb("#C7C7CC", CGFloat(sa)), blur: 0)
     }
-    return ctx.makeImage()!
+    return dithered(ctx)
+}
+
+/// One fixed noise value per pixel and colour, -0.5..0.5 of an 8-bit step (fixed: nothing flickers between frames).
+let NOISE: [Float] = {
+    var x: UInt32 = 0x9E3779B9
+    return (0..<(W * H * 3)).map { _ in x ^= x << 13; x ^= x >> 17; x ^= x << 5; return Float(x) / Float(UInt32.max) - 0.5 }
+}()
+
+/// The 16-bit drawing as an 8-bit picture, dithered. The flat BG stays exact (it must match the screen around it).
+func dithered(_ ctx: CGContext) -> CGImage {
+    let src = ctx.data!.bindMemory(to: UInt16.self, capacity: W * H * 4)
+    let out = CGContext(data: nil, width: W, height: H, bitsPerComponent: 8, bytesPerRow: W * 4, space: space,
+                        bitmapInfo: CGImageAlphaInfo.noneSkipLast.rawValue)!
+    let dst = out.data!.bindMemory(to: UInt8.self, capacity: W * H * 4)
+    for i in 0..<(W * H) {
+        for c in 0..<3 {
+            let v = Float(src[i * 4 + c]) / 257
+            let whole = v.rounded()
+            let n = abs(v - whole) < 0.02 ? whole : (v + NOISE[i * 3 + c]).rounded()
+            dst[i * 4 + c] = UInt8(max(0, min(255, n)))
+        }
+        dst[i * 4 + 3] = 255
+    }
+    return out.makeImage()!
 }
 
 /// A line from a to b of which only the first `len` design px are drawn (an SVG dash revealing it).
@@ -259,19 +291,41 @@ func text(_ ctx: CGContext, _ s: String, _ font: CTFont, _ spacingPx: CGFloat, b
 
 /// JPEG frames: the soft glow makes PNGs huge (70 MB), JPEG keeps the zip small; bootanimation decodes both.
 func writePNG(_ img: CGImage, _ url: URL) {
-    let jpg = url.pathExtension == "jpg"
-    let d = CGImageDestinationCreateWithURL(url as CFURL, (jpg ? UTType.jpeg : UTType.png).identifier as CFString, 1, nil)!
-    CGImageDestinationAddImage(d, img, jpg ? [kCGImageDestinationLossyCompressionQuality: 0.9] as CFDictionary : nil)
+    if url.pathExtension == "jpg" { writeJPEG(img, url); return }
+    let d = CGImageDestinationCreateWithURL(url as CFURL, UTType.png.identifier as CFString, 1, nil)!
+    CGImageDestinationAddImage(d, img, nil)
     if !CGImageDestinationFinalize(d) { print("\ncannot write \(url.path)"); exit(1) }
+}
+func writeJPEG(_ img: CGImage, _ url: URL) {
+    guard let cjpeg = CJPEG else { print("\ncjpeg is missing: brew install jpeg-turbo"); exit(1) }
+    let px = img.dataProvider!.data! as Data
+    var ppm = Data("P6\n\(W) \(H)\n255\n".utf8)
+    ppm.reserveCapacity(ppm.count + W * H * 3)
+    px.withUnsafeBytes { (b: UnsafeRawBufferPointer) in
+        var rgb = [UInt8](repeating: 0, count: W * H * 3)
+        for i in 0..<(W * H) { for c in 0..<3 { rgb[i * 3 + c] = b[i * 4 + c] } }
+        ppm.append(contentsOf: rgb)
+    }
+    let tmp = url.deletingPathExtension().appendingPathExtension("ppm")
+    try! ppm.write(to: tmp)
+    let p = Process()
+    p.executableURL = URL(fileURLWithPath: cjpeg)
+    p.arguments = ["-quality", "95", "-sample", "1x1", "-optimize", "-outfile", url.path, tmp.path]
+    try! p.run()
+    p.waitUntilExit()
+    try? FileManager.default.removeItem(at: tmp)
+    if p.terminationStatus != 0 { print("\ncannot write \(url.path)"); exit(1) }
 }
 
 // ---- frames, desc.txt, stored zip ----------------------------------------------------------------------
 let fm = FileManager.default
-if CommandLine.arguments.count > 2 && CommandLine.arguments[1] == "--preview" {        // a few stills to look at
-    let dir = URL(fileURLWithPath: CommandLine.arguments[2])
+if args.count > 1 && args[0] == "--preview" {        // a few stills to look at
+    let dir = URL(fileURLWithPath: args[1])
     try! fm.createDirectory(at: dir, withIntermediateDirectories: true)
     for (name, t) in [("a-edge", 0.6), ("b-fill", 1.4), ("c-glow", 2.3), ("d-word", 3.5), ("e-loop", 4.6)] {
-        writePNG(frame(t), dir.appendingPathComponent(name + ".png"))
+        let f = frame(t)
+        writePNG(f, dir.appendingPathComponent(name + ".png"))
+        writePNG(f, dir.appendingPathComponent(name + ".jpg"))
     }
     exit(0)
 }

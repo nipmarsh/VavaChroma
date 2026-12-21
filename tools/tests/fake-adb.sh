@@ -72,7 +72,7 @@ case "$c" in
   "cmd package resolve-activity"*) echo "org.prism.projector/.VideoPlayerActivity";;
   "getenforce") echo Permissive;;
   "stat -c %s /system/media/bootanimation.zip"*)
-    echo "${FAKE_BOOTANIM_SIZE:-$(wc -c < "$(dirname "$0")/../aosp/device/chroma/prebuilt/bootanimation-prism.zip" | tr -d ' ')}";;
+    echo "${FAKE_BOOTANIM_SIZE:-$(wc -c < "$(dirname "$0")/../aosp/device/chroma/prebuilt/bootanimation-prism-13.zip" | tr -d ' ')}";;
   "am start -n org.prism.projector/.InputsHook --ei pick 7"|"am start -n org.prism.projector/.InputsHook --ei pick 7 --ez force true") echo 7 > "$D/lc"; echo livetv > "$D/top"; echo "Starting: Intent";;
   "input keyevent KEYCODE_MENU") [ -z "${FAKE_NOTOP:-}" ] && echo prism > "$D/top";;
   "input keyevent KEYCODE_BACK") echo livetv > "$D/top";;
