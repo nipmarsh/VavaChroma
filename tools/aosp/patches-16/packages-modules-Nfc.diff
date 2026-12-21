@@ -1,0 +1,26 @@
+diff --git a/NfcNci/Android.bp b/NfcNci/Android.bp
+index e25453b32e06a045a484cae3878118b12996cccc..6f4f49bb43c4d31da1bdc99fee6b4f938fc3332f 100644
+--- a/NfcNci/Android.bp
++++ b/NfcNci/Android.bp
+@@ -101,7 +101,7 @@ android_app {
+     min_sdk_version: "36",
+     updatable: true,
+     sdk_version: "module_current",
+-    certificate: "nfc",
++    certificate: "platform", // chroma: no nfc key; 13 signed NfcNci with platform
+     srcs: [
+         ":nfc-sources",
+         "shim_src/apex/**/*.java",
+diff --git a/NfcNci/NfcMigration/Android.bp b/NfcNci/NfcMigration/Android.bp
+index 3a238b794b5c33fa701f721fa477a7cc70afc68a..68798eb83071ae51140cab7b67cd993b9d67f48b 100644
+--- a/NfcNci/NfcMigration/Android.bp
++++ b/NfcNci/NfcMigration/Android.bp
+@@ -11,7 +11,7 @@ android_app {
+     min_sdk_version: "36",
+     updatable: true,
+     sdk_version: "system_current",
+-    certificate: "nfc",
++    certificate: "platform", // chroma: no nfc key; 13 signed NfcNci with platform
+     enabled: select(release_flag("RELEASE_NFC_MAINLINE_MODULE"), {
+         true: true,
+         default: false,
