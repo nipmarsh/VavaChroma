@@ -13,9 +13,49 @@ cd "$(dirname "$0")"
 PROJECTS=$CHROMA_PROJECTS
 PATCHES=$CHROMA_PATCH_DIR
 D="docker run --rm -i --platform linux/amd64 -v $CHROMA_DOCKER_VOLUME:/aosp $CHROMA_DOCKER_IMAGE"
+# The paths a patch file creates (a "diff --git a/X b/X" block followed by "new file mode"), one per line.
+created_paths() {
+    [ -f "$1" ] || return 0
+    awk '/^diff --git /{p=$4; sub(/^b\//,"",p); next} /^new file mode/{if(p!="")print p; p=""}' "$1"
+}
 if [ "${1:-}" = --export ]; then
+    work=$(mktemp -d "${TMPDIR:-/tmp}/export-patches.XXXXXX")
+    trap 'rm -rf "$work"' EXIT
+    bad=0
+    todo=
     for p in $PROJECTS; do
-        $D git -C /aosp/$p diff --binary --full-index > "$PATCHES/$(echo $p | tr / -).diff"
+        f=$PATCHES/$(echo $p | tr / -).diff
+        n=$(echo $p | tr / -)
+        created=$(created_paths "$f")
+        # files the current patch creates are untracked in the tree: mark them (intent-to-add) so the diff has them
+        marked=
+        if [ -n "$created" ]; then
+            marked=$($D git -C /aosp/$p ls-files --others --exclude-standard -- $created)
+            [ -z "$marked" ] || $D git -C /aosp/$p add -N -- $marked
+        fi
+        rc=0
+        $D git -C /aosp/$p diff --binary --full-index > "$work/$n.diff" || rc=$?
+        [ -z "$marked" ] || $D git -C /aosp/$p reset -q -- $marked
+        [ $rc = 0 ] || { echo "git diff failed in $p"; exit 1; }
+        if [ ! -s "$work/$n.diff" ]; then
+            if [ -s "$f" ]; then
+                echo "EXPORT CHANGED THE FILE LIST of $f: export is EMPTY, lost ${created:-everything}"
+                bad=1
+            fi
+            [ -e "$f" ] || { echo "nothing to save in $p"; continue; }
+        else
+            lost=$(created_paths "$work/$n.diff" | sort > "$work/new.txt"; printf '%s\n' $created | sort | comm -23 - "$work/new.txt")
+            if [ -n "$lost" ]; then
+                echo "EXPORT CHANGED THE FILE LIST of $f: lost $(echo $lost)"
+                bad=1
+            fi
+        fi
+        todo="$todo $p"
+    done
+    if [ $bad != 0 ]; then echo "nothing was saved"; exit 1; fi
+    for p in $todo; do
+        n=$(echo $p | tr / -)
+        mv "$work/$n.diff" "$PATCHES/$n.diff"
         echo "saved $p"
     done
     exit 0
@@ -46,6 +86,8 @@ if [ "${1:-}" = --revert ]; then
     done
     for e in $list; do
         $D git -C "/aosp/${e%%:*}" apply -R < "${e#*:}"
+        made=$(created_paths "${e#*:}")
+        [ -z "$made" ] || $D git -C "/aosp/${e%%:*}" reset -q -- $made
         echo "reverted: ${e%%:*}"
     done
     echo "REVERT DONE"
