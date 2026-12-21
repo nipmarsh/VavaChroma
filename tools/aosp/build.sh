@@ -36,7 +36,7 @@ for try in 1 2 3 4 5; do
         cd /aosp && source build/envsetup.sh >/dev/null && lunch $CHROMA_LUNCH_BASE-$VARIANT && WITH_TIDY=0 m -j$JOBS $GOAL'; then
         ok=1; break
     fi
-    $D "$CHROMA_DOCKER_IMAGE" grep -q -i -E "segmentation fault|signal: (bus error|illegal instruction)" /aosp/out/error.log \
+    $D "$CHROMA_DOCKER_IMAGE" grep -q -i -E "segmentation fault|segmentation violation|SIGSEGV|SIGBUS|SIGILL|signal: (bus error|illegal instruction)" /aosp/out/error.log \
         || { echo "BUILD FAILED (a real error, not a crash: not retrying)"; exit 1; }
     echo "=== build try $try crashed (segfault), retrying in 10 s ==="; sleep 10
 done
