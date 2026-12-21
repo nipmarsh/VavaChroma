@@ -19,6 +19,7 @@ enc() {  # $1 label, $2 out, rest: ffmpeg output options
   bar "$label" $FR; echo
 }
 enc "SDR BT.709" "$OUT/bars-sdr-bt709.mp4" -c:v libx264 -preset veryfast -pix_fmt yuv420p \
+  -x264-params "colorprim=bt709:transfer=bt709:colormatrix=bt709" \
   -color_primaries bt709 -color_trc bt709 -colorspace bt709
 enc "HDR BT.2020" "$OUT/bars-hdr10-bt2020.mkv" -c:v libx265 -preset ultrafast -pix_fmt yuv420p10le \
   -x265-params "log-level=error:hdr10=1:repeat-headers=1:colorprim=bt2020:transfer=smpte2084:colormatrix=bt2020nc:master-display=G(13250,34500)B(7500,3000)R(34000,16000)WP(15635,16450)L(10000000,1):max-cll=1000,400" \
