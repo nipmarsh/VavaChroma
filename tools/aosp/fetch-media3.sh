@@ -21,7 +21,7 @@ FIRST=0; [ -f SHA256SUMS ] || FIRST=1
 
 bar() {   # bar DONE LABEL
     local cols w f i b= t mb
-    cols=$(tput cols 2>/dev/null || echo 80)
+    cols=$({ tput cols 2>/dev/tty; } 2>/dev/null || echo 80)
     mb=$(cat ./*.aar ./*.jar ./*.part 2>/dev/null | wc -c | awk '{printf "%.1f", $1 / 1048576}')
     w=$((cols / 3)); [ $w -lt 10 ] && w=10; [ $w -gt 50 ] && w=50
     f=$(($1 * w / N))

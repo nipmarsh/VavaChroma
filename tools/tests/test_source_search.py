@@ -139,7 +139,7 @@ class Hook(unittest.TestCase):
         self.assertRegex(s, r'if \[ \$app = LiveTV \]; then\n\s+k=\$\(ls classes\*\.dex \| wc -l\); cp /tmp/compat/compat\.dex')
         self.assertIn('chroma-compat added as classes$((k+1)).dex (SourceLook)', s)
         # the docker script is one single-quoted string: no apostrophe may be added inside it
-        body = s[s.index("bash -c '") + 9:s.rindex("echo PATCH DONE'")]
+        body = s[s.index("bash -c '\n") + 9:s.rindex("echo PATCH DONE'")]     # not the one-line copy step before it
         self.assertNotIn("'", body)
 
 

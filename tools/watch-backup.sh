@@ -9,7 +9,7 @@ NAMES=("" "check the stick" "copy" "read back + compare" "finish")
 while :; do
     s=$("$ADB" -s "$SER" shell cat $F 2>&1 | tr -d '\r')
     set -- $s
-    c=$(tput cols 2>/dev/null || echo 80)
+    c=$({ tput cols 2>/dev/tty; } 2>/dev/null || echo 80)
     case $1 in
         STEP)
             p=$(( $3 * 100 / ($4 > 0 ? $4 : 1) )); w=$((c - 70)); [ $w -lt 10 ] && w=10; [ $w -gt 40 ] && w=40

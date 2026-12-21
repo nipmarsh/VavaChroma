@@ -28,7 +28,7 @@ esac
 
 bar() {   # bar DONE TOTAL LABEL  (bytes) -> one line, redrawn in place, fits the terminal
   local done=$1 total=$2 label=$3 cols pct w fill tail
-  cols=$(tput cols 2>/dev/null || echo 80)
+  cols=$({ tput cols 2>/dev/tty; } 2>/dev/null || echo 80)
   [ "$total" -gt 0 ] && pct=$((done * 100 / total)) || pct=100
   [ $pct -gt 100 ] && pct=100
   tail=$(printf ' %3d%%  %s / %s MB  %s' "$pct" "$(awk -v b="$done" 'BEGIN{printf "%.1f", b/1e6}')" \

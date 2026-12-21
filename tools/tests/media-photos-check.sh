@@ -55,7 +55,7 @@ done
 SUB=0
 bar() {   # bar LABEL: one line, redrawn in place, fits the terminal width (re-read every time)
     local cols w f i b= t pct
-    cols=$(tput cols 2>/dev/null || echo 80)
+    cols=$({ tput cols 2>/dev/tty; } 2>/dev/null || echo 80)
     pct=$(( (DONE * 100 + SUB) / UNITS )); [ $pct -gt 100 ] && pct=100
     w=$((cols / 4)); [ $w -lt 10 ] && w=10; [ $w -gt 40 ] && w=40
     f=$((pct * w / 100))
@@ -291,7 +291,7 @@ finish() {
     mask_ip "$O"
     if [ -s "$TAB" ]; then
         echo; echo "Results ($O/table.txt):"
-        column -t -s $'\t' "$TAB" | cut -c1-$(( $(tput cols 2>/dev/null || echo 200) - 1 ))
+        column -t -s $'\t' "$TAB" | cut -c1-$(( $({ tput cols 2>/dev/tty; } 2>/dev/null || echo 200) - 1 ))
         echo
         printf 'PASS %d  FAIL %d  SKIPPED %d  KNOWN-LIMIT %d  INFO %d\n' "$(grep -c '^PASS' "$TAB")" "$(grep -c '^FAIL' "$TAB")" \
             "$(grep -c '^SKIPPED' "$TAB")" "$(grep -c '^KNOWN-LIMIT' "$TAB")" "$(grep -c '^INFO' "$TAB")"

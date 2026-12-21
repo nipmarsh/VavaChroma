@@ -193,7 +193,7 @@ class PatchScriptQuoting(unittest.TestCase):
     def test_docker_script_has_no_stray_quote(self):
         """The docker step is one single-quoted bash -c script: an apostrophe inside it (even in a comment) ends it early."""
         src = open(os.path.join(ROOT, "tools/aosp/patch-vava-apks.sh")).read()
-        start = src.index("bash -c '") + len("bash -c '")
+        start = src.index("bash -c '\n") + len("bash -c '")     # the long script, not the one-line copy step before it
         body = src[start:src.rindex("'")]
         self.assertNotIn("'", body)
 

@@ -33,16 +33,8 @@ let CAP_W = 1920.0                                                              
 
 // ---- progress bar: one line, redrawn in place, as wide as the terminal ---------------------------------------
 func columns() -> Int {
-    let p = Process()
-    p.executableURL = URL(fileURLWithPath: "/usr/bin/tput")
-    p.arguments = ["cols"]
-    let pipe = Pipe()
-    p.standardOutput = pipe
-    p.standardError = FileHandle.nullDevice
-    try? p.run()
-    p.waitUntilExit()
-    let s = String(data: pipe.fileHandleForReading.readDataToEndOfFile(), encoding: .utf8) ?? ""
-    return Int(s.trimmingCharacters(in: .whitespacesAndNewlines)) ?? 80
+    var w = winsize()                              // asked from the terminal: tput without one always answers 80
+    return ioctl(1, TIOCGWINSZ, &w) == 0 && w.ws_col > 0 ? Int(w.ws_col) : 80
 }
 var cols = columns()
 func bar(_ done: Int, _ total: Int, _ label: String) {

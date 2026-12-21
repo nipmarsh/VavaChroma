@@ -26,7 +26,7 @@ bar() {
         el=$(( $(date +%s) - t0 ))
         if [ -n "$sf" ]; then cur=$(rt "stat -c %s $sf" 10); cur=${cur:-0}; pc=$(( cur * 100 / TOTAL ))
         else cur=""; pc=$(( el * 100 / est )); [ $pc -gt 99 ] && pc=99; fi
-        cols=$(tput cols 2>/dev/null || echo 80); w=$((cols/3)); [ $w -gt 40 ] && w=40; f=$((pc * w / 100))
+        cols=$({ tput cols 2>/dev/tty; } 2>/dev/null || echo 80); w=$((cols/3)); [ $w -gt 40 ] && w=40; f=$((pc * w / 100))
         local line; line=$(printf '[%s%s] %3d%%  %s%s  %d:%02d' "$(printf '%*s' $f '' | tr ' ' '#')" "$(printf '%*s' $((w-f)) '' | tr ' ' '.')" $pc "$label" "${cur:+  $((cur/1048576)) / $((TOTAL/1048576)) MB}" $((el/60)) $((el%60)))
         printf '\r\033[K%s' "${line:0:$((cols-1))}"
         sleep 3

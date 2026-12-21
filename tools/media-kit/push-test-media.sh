@@ -37,7 +37,7 @@ TARGETS="/sdcard"; [ -n "$USB" ] && TARGETS="$TARGETS /storage/$USB"
 total=0; while IFS='|' read -r f d; do total=$(( total + $(stat -f %z "$f") )); done < "$LIST"
 total=$(( total * $(echo $TARGETS | wc -w) )); done_b=0; nfail=0
 
-bar() { local cols w pct f txt; cols=$(tput cols 2>/dev/null || echo 80); pct=$(( total>0 ? done_b*100/total : 100 ))
+bar() { local cols w pct f txt; cols=$({ tput cols 2>/dev/tty; } 2>/dev/null || echo 80); pct=$(( total>0 ? done_b*100/total : 100 ))
   txt=$(printf ' %3d%%  %d / %d MB  %s' "$pct" $((done_b/1048576)) $((total/1048576)) "$1"); w=$(( cols - ${#txt} - 3 )); [ $w -lt 8 ] && w=8; f=$(( w*pct/100 ))
   printf '\r\033[K[%s%s]%s' "$(printf '%*s' $f '' | tr ' ' '#')" "$(printf '%*s' $((w-f)) '' | tr ' ' '.')" "$txt" | cut -c1-"$cols"; }
 

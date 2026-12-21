@@ -90,7 +90,7 @@ for f in "$R/docs/README-USB.txt" "$NOTICE"; do
 done
 
 bar() { # args: done label total
-    cols=$(tput cols 2>/dev/null || echo 80); w=$((cols / 3)); [ "$w" -gt 50 ] && w=50; [ "$w" -lt 10 ] && w=10
+    cols=$({ tput cols 2>/dev/tty; } 2>/dev/null || echo 80); w=$((cols / 3)); [ "$w" -gt 50 ] && w=50; [ "$w" -lt 10 ] && w=10
     p=0; [ "$3" -gt 0 ] && p=$(($1 * 100 / $3)); [ "$p" -gt 100 ] && p=100
     f=$((p * w / 100)); b=$(printf '%*s' "$f" '' | tr ' ' '#'); d=$(printf '%*s' $((w - f)) '' | tr ' ' '.')
     printf '\r\033[K%s' "$(printf '%s [%s%s] %3d%%  %d / %d MB' "$2" "$b" "$d" "$p" $(($1 / 1048576)) $(($3 / 1048576)) | cut -c1-$((cols - 1)))"

@@ -128,7 +128,7 @@ step() { # name, command...
   elif [ $rc != 99 ]; then FAIL=$((FAIL+1)); echo "FAILED: $name" >> "$LOG"; wipe "$name"; fi
 }
 bar() { local cols w pct f lbl txt
-  cols=$(tput cols 2>/dev/null || echo 80); pct=$(( DONE*100/NSTEP ))
+  cols=$({ tput cols 2>/dev/tty; } 2>/dev/null || echo 80); pct=$(( DONE*100/NSTEP ))
   txt=$(printf ' %3d%%  %d/%d files  %s' "$pct" "$DONE" "$NSTEP" "$1"); w=$(( cols - ${#txt} - 3 )); [ $w -lt 8 ] && w=8
   f=$(( w*DONE/NSTEP ))
   printf '\r\033[K[%s%s]%s' "$(printf '%*s' $f '' | tr ' ' '#')" "$(printf '%*s' $((w-f)) '' | tr ' ' '.')" "$txt" | cut -c1-"$cols"; }

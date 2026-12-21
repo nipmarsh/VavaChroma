@@ -39,7 +39,10 @@ chroma_space_report() {
 
 chroma_line() {
     local cols w f i b= t
-    cols=$(tput cols 2>/dev/null || echo 80)
+    # From the terminal itself: "$(tput cols 2>/dev/null)" sees no terminal and always answers 80, so in a narrower
+    # tab every redraw wrapped and left a line behind (2026-12-22).
+    cols=$( { stty size < /dev/tty; } 2>/dev/null | cut -d' ' -f2)
+    [ "${cols:-0}" -gt 0 ] || cols=${COLUMNS:-80}
     w=$((cols / 3)); [ $w -lt 10 ] && w=10; [ $w -gt 50 ] && w=50
     [ "$1" -gt 100 ] && set -- 100 "$2"
     f=$(($1 * w / 100))

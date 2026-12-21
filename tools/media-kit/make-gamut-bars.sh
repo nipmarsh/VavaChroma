@@ -7,7 +7,7 @@ set -e -o pipefail
 OUT=${1:-/Volumes/Data/chroma-gsi/test-media}
 FR=250   # 10 s at 25 fps
 bar() {  # $1 label, $2 frame
-  local c=$(tput cols 2>/dev/null || echo 80); local w=$((c - 40)); [ $w -lt 10 ] && w=10
+  local c=$({ tput cols 2>/dev/tty; } 2>/dev/null || echo 80); local w=$((c - 40)); [ $w -lt 10 ] && w=10
   local p=$(( $2 * 100 / FR )); [ $p -gt 100 ] && p=100; local f=$(( p * w / 100 ))
   printf '\r\033[K%-14s [%s%s] %3d%%  %d / %d frames' "$1" "$(printf '%*s' $f '' | tr ' ' '#')" \
     "$(printf '%*s' $((w - f)) '' | tr ' ' '.')" $p $2 $FR

@@ -113,7 +113,7 @@ mb() { local n=$(( $1 / 1048576 )) s=""; while [ $n -ge 1000 ]; do s=$(printf ',
 bar() {
     [ -t 2 ] || return 0
     local d=$1 t=$2 amount=$3 label=$4 cols pct w fill line
-    cols=$(tput cols 2>/dev/null || echo 80)
+    cols=$({ tput cols 2>/dev/tty; } 2>/dev/null || echo 80)
     if [ "$t" -gt 0 ]; then pct=$((d * 100 / t)); else pct=0; fi
     [ $pct -gt 100 ] && pct=100
     w=$((cols - ${#amount} - ${#label} - 10)); [ $w -gt 40 ] && w=40; [ $w -lt 10 ] && w=10

@@ -1618,7 +1618,7 @@ class PowerPatch(unittest.TestCase):
         self.assertIn("keyCode == mChromaWakeKey", hunk)
         self.assertNotIn("keyCode ==", wake, "no key is let through")
         self.assertIn("private int mChromaWakeKey = KeyEvent.KEYCODE_UNKNOWN;", pwm)
-        self.assertEqual(len(re.findall(r"mChromaWakeKey = ", pwm)), 3)    # field, wake, cleared on the up
+        self.assertEqual(len(re.findall(r"mChromaWakeKey = ", pwm)), 4)    # field, wake, cleared on the up, CEC warning's key
         check = read(os.path.join(ROOT, "tools", "projector-check.sh"))
         self.assertIn("picture back on by key", pwm)
         for k in ("KEYCODE_POWER", "KEYCODE_DPAD_CENTER"):

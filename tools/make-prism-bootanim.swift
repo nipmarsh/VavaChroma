@@ -40,16 +40,8 @@ let outZip = !args.isEmpty && args[0] != "--preview" ? URL(fileURLWithPath: args
 
 // ---- progress bar: one line, redrawn in place, as wide as the terminal ----------------------------------
 func columns() -> Int {
-    let p = Process()
-    p.executableURL = URL(fileURLWithPath: "/usr/bin/tput")
-    p.arguments = ["cols"]
-    let pipe = Pipe()
-    p.standardOutput = pipe
-    p.standardError = FileHandle.nullDevice
-    try? p.run()
-    p.waitUntilExit()
-    let s = String(data: pipe.fileHandleForReading.readDataToEndOfFile(), encoding: .utf8) ?? ""
-    return Int(s.trimmingCharacters(in: .whitespacesAndNewlines)) ?? 80
+    var w = winsize()                              // asked from the terminal: tput without one always answers 80
+    return ioctl(1, TIOCGWINSZ, &w) == 0 && w.ws_col > 0 ? Int(w.ws_col) : 80
 }
 func bar(_ done: Int, _ total: Int, _ label: String) {
     let pct = total == 0 ? 100 : done * 100 / total

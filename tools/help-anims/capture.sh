@@ -16,7 +16,7 @@ P=org.prism.projector
 S() { timeout 20 $A shell "$@"; }
 line() {
     local cols w f k b= t
-    cols=$(tput cols 2>/dev/null || echo 80)
+    cols=$({ tput cols 2>/dev/tty; } 2>/dev/null || echo 80)
     w=$((cols / 3)); [ $w -lt 10 ] && w=10; [ $w -gt 50 ] && w=50
     f=$(($1 * w / 100))
     for ((k = 0; k < w; k++)); do [ $k -lt $f ] && b="$b#" || b="$b."; done

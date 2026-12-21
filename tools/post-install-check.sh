@@ -63,7 +63,7 @@ rec() {   # rec STATUS "name" "detail"
 IDX=0; TOTAL=1
 bar() {
     local cols pct w fill line
-    cols=$(tput cols 2>/dev/null || echo 80); [ "$cols" -ge 30 ] 2>/dev/null || cols=80
+    cols=$({ tput cols 2>/dev/tty; } 2>/dev/null || echo 80); [ "$cols" -ge 30 ] 2>/dev/null || cols=80
     pct=$((IDX * 100 / TOTAL)); w=20; fill=$((pct * w / 100))
     line=$(printf '[%s%s] %3d%%  check %d/%d %s' "$(printf '%*s' "$fill" '' | tr ' ' '#')" "$(printf '%*s' $((w - fill)) '' | tr ' ' '.')" \
         "$pct" "$IDX" "$TOTAL" "$1")
