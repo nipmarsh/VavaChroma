@@ -223,7 +223,8 @@ static void heartbeat(int fd)
    heartbeat, and the previous start's log, into chroma-logs/ on the USB stick (FAT, first partition), once a second
    for USB_SECONDS, so a start that dies before the network leaves its log where a computer can read it. Writes
    nothing to the eMMC. No stick within 10 s: logged, the start goes on. */
-#define USB_SECONDS 200
+#define USB_SECONDS 200   /* polled every 0.1 s: a start that dies within a second still leaves its last lines */
+#define HBPREV "/cache/chroma-heartbeat.prev.log"
 static void copy_new(int from, int to, off_t *at)
 {
     char b[8192];
@@ -281,6 +282,16 @@ static void usb_start(void)
     int rlog = open(LOG, O_RDONLY | O_CLOEXEC), rhb = open(HBLOG, O_RDONLY | O_CLOEXEC);
     int rprev = open(PREV, O_RDONLY | O_CLOEXEC);
     int wlog = usb_file(dir, boot, "boot"), whb = usb_file(dir, boot, "heartbeat");
+    int rhbprev = open(HBPREV, O_RDONLY | O_CLOEXEC);
+    if (rhbprev >= 0) {   /* the previous start's heartbeat: how long it really lived */
+        int w = usb_file(dir, boot, "prev-heartbeat");
+        off_t at = 0;
+        if (w >= 0) {
+            copy_new(rhbprev, w, &at);
+            close(w);
+        }
+        close(rhbprev);
+    }
     if (rprev >= 0) {
         int wprev = usb_file(dir, boot, "prev");
         off_t at = 0;
@@ -299,12 +310,12 @@ static void usb_start(void)
             close(oom);
         }
         off_t al = 0, ah = 0;
-        for (int s = 0; s < USB_SECONDS; s++) {
+        for (int s = 0; s < USB_SECONDS * 10; s++) {
             if (rlog >= 0 && wlog >= 0)
                 copy_new(rlog, wlog, &al);
             if (rhb >= 0 && whb >= 0)
                 copy_new(rhb, whb, &ah);
-            sleep(1);
+            usleep(100000);
         }
         if (wlog >= 0) close(wlog);
         if (whb >= 0) close(whb);
@@ -348,6 +359,9 @@ int main(int argc, char **argv)
         if (logfd >= 0) {
             const char m[] = "== chroma-starter: kernel log from this boot ==\n";
             if (write(logfd, m, sizeof m - 1) < 0) {}
+#ifdef USB_LOG
+            rename(HBLOG, HBPREV);
+#endif
             int hb = open(HBLOG, O_WRONLY | O_CREAT | O_TRUNC | O_CLOEXEC, 0600);
             if (hb >= 0) {
                 if (fork() == 0)
