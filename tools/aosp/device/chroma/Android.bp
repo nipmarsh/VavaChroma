@@ -284,19 +284,28 @@ cc_prebuilt_library_shared {
 
 // OTA root helper (static 32-bit ARM, built on the Mac by tools/ota/build-chroma-ota.sh) -> /system/bin/chroma-ota.
 // An ELF file may not go through PRODUCT_COPY_FILES (the build refuses it), so it is a prebuilt binary module.
-cc_prebuilt_binary {
-    name: "chroma-ota",
-    srcs: ["prebuilt/chroma-ota"],
-    compile_multilib: "32",
-    check_elf_files: false,
-    strip: { none: true },
+// One module, two builds: 13 installs prebuilt/chroma-ota (unchanged), 16 prebuilt/chroma-ota-a16 (CHROMA_ANDROID=16
+// build: erase16.* only, never erase.req, which the 16 starter ignores). Two modules can't do it: Soong writes an
+// install rule for every module, so two to /system/bin/chroma-ota clash. chroma_tv_arm.mk sets chroma.a16 on 16 only;
+// soong_config (not select(), which 13's Soong lacks) works on both.
+soong_config_module_type {
+    name: "chroma_ota_prebuilt_binary",
+    module_type: "cc_prebuilt_binary",
+    config_namespace: "chroma",
+    bool_variables: ["a16"],
+    properties: ["srcs"],
 }
-// The Android 16 build of the same helper (build-chroma-ota.sh with CHROMA_ANDROID=16: erase16.* only, never erase.req,
-// which the 16 starter ignores). Same install name, /system/bin/chroma-ota; chroma_tv_arm.mk installs one of the two.
-cc_prebuilt_binary {
-    name: "chroma-ota-a16",
-    stem: "chroma-ota",
-    srcs: ["prebuilt/chroma-ota-a16"],
+
+chroma_ota_prebuilt_binary {
+    name: "chroma-ota",
+    soong_config_variables: {
+        a16: {
+            srcs: ["prebuilt/chroma-ota-a16"],
+            conditions_default: {
+                srcs: ["prebuilt/chroma-ota"],
+            },
+        },
+    },
     compile_multilib: "32",
     check_elf_files: false,
     strip: { none: true },

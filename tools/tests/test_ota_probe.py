@@ -303,7 +303,9 @@ class RcAndImage(unittest.TestCase):
         self.assertRegex(mk, r"(?m)^PRODUCT_PACKAGES \+= chroma-ota$")
         self.assertNotIn("prebuilt/chroma-ota:", mk)   # an ELF in PRODUCT_COPY_FILES fails the build
         bp = text(os.path.join(DEV, "Android.bp"))
-        self.assertRegex(bp, r'cc_prebuilt_binary \{\n    name: "chroma-ota",\n    srcs: \["prebuilt/chroma-ota"\],')
+        # one module; 13 takes the default (prebuilt/chroma-ota), 16 the a16 build (tools/tests/test_ota_helper_select.py)
+        self.assertRegex(bp, r'chroma_ota_prebuilt_binary \{\n    name: "chroma-ota",\n[^}]*conditions_default: \{\n'
+                             r'\s*srcs: \["prebuilt/chroma-ota"\],')
         for src, dst in (("chroma-ota.rc", "etc/init/chroma-ota.rc"),
                          ("ota-pub.bin", "etc/chroma/ota-pub.bin"), ("ota-rollback.bin", "etc/chroma/ota-rollback.bin")):
             self.assertIn("device/chroma/prebuilt/%s:$(TARGET_COPY_OUT_SYSTEM)/%s" % (src, dst), mk)

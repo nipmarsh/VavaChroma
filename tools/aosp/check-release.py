@@ -594,8 +594,12 @@ def ota_guards(root):
     if not any(re.match(r'^\s*PRODUCT_PACKAGES\s*\+=\s*chroma-ota\s*$', l) for l in mk):
         return False, 'chroma_tv_arm.mk does not install the chroma-ota module'
     bp = need(root, os.path.join(os.path.dirname(MK), 'Android.bp'))
-    if not re.search(r'cc_prebuilt_binary\s*\{\s*name:\s*"chroma-ota",\s*srcs:\s*\["prebuilt/chroma-ota"\]', bp):
-        return False, 'Android.bp has no cc_prebuilt_binary chroma-ota from prebuilt/chroma-ota'
+    # One chroma-ota module (soong_config chroma.a16 picks the 16 build); a 13 release takes the default, prebuilt/chroma-ota.
+    if not (re.search(r'soong_config_module_type\s*\{\s*name:\s*"chroma_ota_prebuilt_binary",\s*'
+                      r'module_type:\s*"cc_prebuilt_binary"', bp)
+            and re.search(r'chroma_ota_prebuilt_binary\s*\{\s*name:\s*"chroma-ota",[^}]*?conditions_default:\s*\{\s*'
+                          r'srcs:\s*\["prebuilt/chroma-ota"\]', bp)):
+        return False, 'Android.bp has no chroma-ota prebuilt binary from prebuilt/chroma-ota'
     for src_f, dst in (('chroma-ota.rc', '$(TARGET_COPY_OUT_SYSTEM)/etc/init/chroma-ota.rc'),
                        ('ota-pub.bin', '$(TARGET_COPY_OUT_SYSTEM)/etc/chroma/ota-pub.bin'),
                        ('ota-rollback.bin', '$(TARGET_COPY_OUT_SYSTEM)/etc/chroma/ota-rollback.bin')):
