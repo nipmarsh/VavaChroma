@@ -19,11 +19,15 @@ LOCAL_OVERRIDES_MODULES := \
     CompanionDeviceManager \
     DynamicSystemInstallationService \
     com.android.apex.cts.shim.v1_prebuilt \
-    com.android.apex.cts.shim.v1_with_prebuilts.flattened \
     cameraserver \
     com.android.neuralnetworks \
     TvProvision \
     privapp_whitelist_com.android.tv.provision
+# com.android.apex.cts.shim.v1_with_prebuilts.flattened: 13 only. Android 14 dropped flattened APEXes, so 16 has no
+#   such module (not in tools/aosp/module-names-16.txt); CHROMA_ANDROID comes from build.sh's docker environment.
+ifneq ($(CHROMA_ANDROID),16)
+LOCAL_OVERRIDES_MODULES += com.android.apex.cts.shim.v1_with_prebuilts.flattened
+endif
 # NetworkStack: the device runs NetworkStackNext (priv-app/NetworkStackNext, process network_stack;
 #   TetheringNext needs it); the older NetworkStack.apk next to it is never used.
 # ManagedProvisioning: work-profile / device-owner setup; no app on the projector starts it.
