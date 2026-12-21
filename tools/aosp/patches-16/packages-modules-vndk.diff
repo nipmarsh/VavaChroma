@@ -1,0 +1,17 @@
+diff --git a/apex/Android.bp b/apex/Android.bp
+index baf8d19ec088a6aaa456ac43e4aefba9c3dc6580..00958ba3974d4f67006de6360e7eae458a555777 100644
+--- a/apex/Android.bp
++++ b/apex/Android.bp
+@@ -63,3 +63,12 @@ apex_vndk {
+     vndk_version: "31",
+     system_ext_specific: true,
+ }
++
++// chroma: VAVA Chroma vendor is Android 9 (VNDK 28). Android 16 dropped the v28 APEX; prebuilts/vndk/v28
++// comes from android-13.0.0_r84 (local manifest chroma-vndk28.xml).
++apex_vndk {
++    name: "com.android.vndk.v28",
++    defaults: ["vndk-apex-defaults"],
++    vndk_version: "28",
++    system_ext_specific: true,
++}
