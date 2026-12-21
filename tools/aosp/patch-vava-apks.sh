@@ -42,6 +42,10 @@ chroma_need_release
 cd "$(dirname "$0")"
 DIR=$CHROMA_VENDOR
 [ -f "$DIR/GFSettings.apk.orig" ] || [ -f "$DIR/GFSettings.apk" ] || { echo "VAVA files missing in $DIR: run tools/aosp/extract-vava.sh first" >&2; exit 1; }
+# The smali build below reads the product makefile: give it this checkout's device/chroma (as build.sh does),
+# not the one a build of the other Android left in the tree (Android 16 run 9 failed on a stale 13 copy).
+COPYFILE_DISABLE=1 tar --no-xattrs -C device -cf - chroma 2>/dev/null | docker run --rm -i --platform linux/amd64 \
+    -v "$CHROMA_DOCKER_VOLUME":/aosp "$CHROMA_DOCKER_IMAGE" bash -c 'rm -rf /aosp/device/chroma && tar -m -C /aosp/device -xf -'
 docker run --rm --platform linux/amd64 -v "$CHROMA_DOCKER_VOLUME":/aosp -v "$DIR":/apks -v "$PWD":/tools:ro -v "$PWD/compat":/compat:ro \
     -e JOBS="$CHROMA_JOBS" $CHROMA_DOCKER_ENV "$CHROMA_DOCKER_IMAGE" bash -c '
 set -e
