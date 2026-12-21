@@ -20,6 +20,22 @@ index a8e7708c30256a3744f9f86d550069d3553576db..22e17c3031685f29c51b26bd5ed8e439
          "-DREBOOT_BOOTLOADER_ON_PANIC=0",
          "-DWORLD_WRITABLE_KMSG=0",
          "-DDUMP_ON_UMOUNT_FAILURE=0",
+diff --git a/libprocessgroup/setup/cgroup_map_write.cpp b/libprocessgroup/setup/cgroup_map_write.cpp
+index 899b4e9524727256ff213e795c49e63bbeae005f..399e4abb9a5a85e58374c9007868468a325b7024 100644
+--- a/libprocessgroup/setup/cgroup_map_write.cpp
++++ b/libprocessgroup/setup/cgroup_map_write.cpp
+@@ -291,8 +291,9 @@ bool CgroupSetup() {
+         }
+ 
+         if (!SetupCgroup(descriptor)) {
+-            LOG(ERROR) << "Failed to setup " << name << " cgroup";
+-            return false;
++            // chroma: VAVA kernel 4.9 has no blkio/cpuset/memcg; warn and go on as Android 13 did, so the v2 system/apps groups below still exist.
++            LOG(WARNING) << "Failed to setup " << name << " cgroup";
++            continue;
+         }
+     }
+ 
 diff --git a/rootdir/create_root_structure.mk b/rootdir/create_root_structure.mk
 index 14b0fd104c3970de5e21b8134b820164390e3ace..29c231fe848ce042e58938ec0b511735843787d2 100644
 --- a/rootdir/create_root_structure.mk
