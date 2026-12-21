@@ -13,6 +13,9 @@ PRODUCT_SYSTEM_PROPERTIES += ro.chroma.android=16
 # S1 (the first 16 image): the GSI, the SMC fan/thermal block, the boot animation and the OTA helper only. Prism and
 # the VAVA apps are behind CHROMA_S1_MINIMAL (default 1 on 16 until the apps are ported, plan task 11).
 CHROMA_S1_MINIMAL ?= 1
+# VAVA's GPU driver is /vendor/lib/egl/libGLES_mali.so. 13 fell back to any libGLES_*.so; 16 does not once
+# ro.board.platform (m7642) is set, and surfaceflinger aborts in a loop (starts 14-16). So name it.
+PRODUCT_SYSTEM_PROPERTIES += ro.hardware.egl=mali
 # odsign as on our 13: no boot-time compile holding init (power lost at 58 s otherwise; see the rc).
 PRODUCT_COPY_FILES += device/chroma/prebuilt/chroma-a16-odsign.rc:$(TARGET_COPY_OUT_SYSTEM)/etc/init/chroma-a16-odsign.rc
 # Bring-up only: Android's error lines go to the kernel log, saved by the USB boot logger (see the rc).
