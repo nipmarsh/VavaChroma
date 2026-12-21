@@ -23,9 +23,15 @@ case "${CHROMA_ANDROID:-13}" in
     16) A16=-DCHROMA_ANDROID=16 ;;
     *) echo "CHROMA_ANDROID must be 13 or 16 (it is '$CHROMA_ANDROID')" >&2; exit 1 ;;
 esac
+# CHROMA_USB_LOG=1 (test boots only, never a release): -DUSB_LOG, the start also copies its logs to the USB stick.
+case "${CHROMA_USB_LOG:-0}" in
+    0) USBLOG= ;;
+    1) USBLOG=-DUSB_LOG ;;
+    *) echo "CHROMA_USB_LOG must be 0 or 1" >&2; exit 1 ;;
+esac
 T=$(mktemp -d "${TMPDIR:-/tmp}/bootrel.XXXXXX")
 trap 'rm -rf "$T"' EXIT
-zig cc -target arm-linux-musleabi -static -Os -DHB_SECONDS=180 $A16 -o "$T/init" "$HERE/starter.c" "$HERE/erase.c" \
+zig cc -target arm-linux-musleabi -static -Os -DHB_SECONDS=180 $A16 $USBLOG -o "$T/init" "$HERE/starter.c" "$HERE/erase.c" \
     "$HERE/../ota/tweetnacl.c"
 python3 "$HERE/mkboot.py" "$STOCK" "$T/init" "$OUT"
 if command -v sha256sum >/dev/null 2>&1; then sha256sum "$OUT"; else shasum -a 256 "$OUT"; fi

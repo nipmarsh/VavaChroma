@@ -93,6 +93,12 @@ def main():
     boot = BOOT_RELEASE if release else BOOT_A16 if sys_a == '16' else BOOT
     if relboot:
         boot = BOOT_RELEASE
+    if os.environ.get('CHROMA_BOOT'):   # test sticks only: another logger boot (e.g. boot-a16-usblog.img)
+        if release or relboot:
+            print('CHROMA_BOOT is for test sticks, not with --release or --release-boot')
+            return 1
+        boot = os.environ['CHROMA_BOOT']
+        out += '-' + os.path.basename(boot).replace('.img', '')
     if not os.path.isfile(boot):
         print('no %s' % boot)
         return 1

@@ -218,6 +218,109 @@ static void heartbeat(int fd)
     _exit(0);
 }
 
+#ifdef USB_LOG
+/* Test builds only (-DUSB_LOG, build-boot-release.sh with CHROMA_USB_LOG=1): copies this start's kernel log and
+   heartbeat, and the previous start's log, into chroma-logs/ on the USB stick (FAT, first partition), once a second
+   for USB_SECONDS, so a start that dies before the network leaves its log where a computer can read it. Writes
+   nothing to the eMMC. No stick within 10 s: logged, the start goes on. */
+#define USB_SECONDS 200
+static void copy_new(int from, int to, off_t *at)
+{
+    char b[8192];
+    ssize_t n;
+    int wrote = 0;
+    while ((n = pread(from, b, sizeof b, *at)) > 0) {
+        if (write(to, b, n) != n)
+            return;
+        *at += n;
+        wrote = 1;
+    }
+    if (wrote)
+        fdatasync(to);
+}
+
+static int usb_file(int dir, int boot, const char *what)
+{
+    char name[64];
+    snprintf(name, sizeof name, "a16-%03d-%s.log", boot, what);
+    return openat(dir, name, O_WRONLY | O_CREAT | O_TRUNC | O_CLOEXEC, 0644);
+}
+
+static void usb_start(void)
+{
+    static const char *devs[] = {"/dev/sda1", "/dev/sdb1", "/dev/sda", "/dev/sdb"};
+    int mounted = 0;
+    mkdir("/usb", 0755);
+    for (int i = 0; i < 100 && !mounted; i++) {   /* up to 10 s for the stick to show up */
+        for (unsigned d = 0; d < sizeof devs / sizeof *devs && !mounted; d++)
+            if (access(devs[d], F_OK) == 0 && mount(devs[d], "/usb", "vfat", MS_NOATIME | MS_NOSUID | MS_NODEV, NULL) == 0) {
+                mounted = 1;
+                say("usb log: %s mounted", devs[d]);
+            }
+        if (!mounted)
+            usleep(100000);
+    }
+    if (!mounted) {
+        say("usb log: no FAT stick found in 10 s");
+        return;
+    }
+    mkdir("/usb/chroma-logs", 0755);
+    int dir = open("/usb/chroma-logs", O_RDONLY | O_DIRECTORY | O_CLOEXEC);
+    if (dir < 0) {
+        say("usb log: no chroma-logs folder (errno %d)", errno);
+        umount2("/usb", 0);
+        return;
+    }
+    int boot = 1;   /* the first free number: a16-NNN-boot.log */
+    for (; boot < 999; boot++) {
+        char name[64];
+        snprintf(name, sizeof name, "a16-%03d-boot.log", boot);
+        if (faccessat(dir, name, F_OK, 0))
+            break;
+    }
+    int rlog = open(LOG, O_RDONLY | O_CLOEXEC), rhb = open(HBLOG, O_RDONLY | O_CLOEXEC);
+    int rprev = open(PREV, O_RDONLY | O_CLOEXEC);
+    int wlog = usb_file(dir, boot, "boot"), whb = usb_file(dir, boot, "heartbeat");
+    if (rprev >= 0) {
+        int wprev = usb_file(dir, boot, "prev");
+        off_t at = 0;
+        if (wprev >= 0) {
+            copy_new(rprev, wprev, &at);
+            close(wprev);
+        }
+        close(rprev);
+    }
+    fsync(dir);
+    say("usb log: writing chroma-logs/a16-%03d-*.log", boot);
+    if (fork() == 0) {
+        int oom = open("/proc/self/oom_score_adj", O_WRONLY | O_CLOEXEC);
+        if (oom >= 0) {
+            if (write(oom, "-1000", 5) < 0) {}
+            close(oom);
+        }
+        off_t al = 0, ah = 0;
+        for (int s = 0; s < USB_SECONDS; s++) {
+            if (rlog >= 0 && wlog >= 0)
+                copy_new(rlog, wlog, &al);
+            if (rhb >= 0 && whb >= 0)
+                copy_new(rhb, whb, &ah);
+            sleep(1);
+        }
+        if (wlog >= 0) close(wlog);
+        if (whb >= 0) close(whb);
+        fsync(dir);
+        _exit(0);
+    }
+    /* parent: the child keeps the files (and so the stick's mount) open */
+    if (rlog >= 0) close(rlog);
+    if (rhb >= 0) close(rhb);
+    if (wlog >= 0) close(wlog);
+    if (whb >= 0) close(whb);
+    close(dir);
+    umount2("/usb", MNT_DETACH);
+}
+#endif
+
 int main(int argc, char **argv)
 {
     (void)argc;
@@ -263,6 +366,9 @@ int main(int argc, char **argv)
             /* parent: the child keeps the file (and so the cache mount) open */
             close(logfd);
             logfd = -1;
+#ifdef USB_LOG
+            usb_start();
+#endif
         }
         umount2("/cache", MNT_DETACH);
     } else {
