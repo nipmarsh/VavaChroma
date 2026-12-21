@@ -301,6 +301,36 @@ static void usb_start(void)
         }
         close(rprev);
     }
+    /* the kernel's own last messages of the previous start (ramoops in RAM, kept over a warm restart): what a
+       panic or a watchdog restart printed after our logger could no longer run */
+    mkdir("/sys", 0555);
+    if (mount("sysfs", "/sys", "sysfs", 0, NULL) == 0) {
+        if (mount("pstore", "/sys/fs/pstore", "pstore", 0, NULL) == 0) {
+            DIR *ps = opendir("/sys/fs/pstore");
+            struct dirent *e;
+            int n = 0;
+            while (ps && (e = readdir(ps))) {
+                if (e->d_name[0] == '.')
+                    continue;
+                char from[300], what[96];
+                snprintf(from, sizeof from, "/sys/fs/pstore/%s", e->d_name);
+                snprintf(what, sizeof what, "pstore-%.80s", e->d_name);
+                int r = open(from, O_RDONLY | O_CLOEXEC), w = usb_file(dir, boot, what);
+                off_t at = 0;
+                if (r >= 0 && w >= 0)
+                    copy_new(r, w, &at);
+                if (r >= 0) close(r);
+                if (w >= 0) close(w);
+                n++;
+            }
+            if (ps) closedir(ps);
+            say("usb log: %d pstore file(s) copied", n);
+            umount2("/sys/fs/pstore", 0);
+        } else {
+            say("usb log: pstore mount failed (errno %d)", errno);
+        }
+        umount2("/sys", 0);
+    }
     fsync(dir);
     say("usb log: writing chroma-logs/a16-%03d-*.log", boot);
     if (fork() == 0) {
