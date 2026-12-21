@@ -1,5 +1,5 @@
 diff --git a/core/board_config.mk b/core/board_config.mk
-index 86ac3fe..9b7c680 100644
+index 86ac3fe9dd2937a0d879710589ae133381bfec23..9b7c680d14bfbca08d9f873c2e805bef619de4ce 100644
 --- a/core/board_config.mk
 +++ b/core/board_config.mk
 @@ -200,9 +200,8 @@ _board_strip_readonly_list += $(_build_broken_var_list) \

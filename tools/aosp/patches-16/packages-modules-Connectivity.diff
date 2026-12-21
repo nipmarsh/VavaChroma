@@ -1,5 +1,5 @@
 diff --git a/bpf/loader/NetBpfLoad.cpp b/bpf/loader/NetBpfLoad.cpp
-index 73869a7..1f47ad7 100644
+index 73869a74f85fe7ccdf57ec6fc89bcf3b590c1e4a..1f47ad7e121ee69b87355ee053a9ac87785a1cbd 100644
 --- a/bpf/loader/NetBpfLoad.cpp
 +++ b/bpf/loader/NetBpfLoad.cpp
 @@ -787,10 +787,10 @@ static int pinMap(const borrowed_fd& fd, const struct bpf_map_def& mapDef) {
@@ -104,7 +104,7 @@ index 73869a7..1f47ad7 100644
          errno = 0;
          uint32_t progId = bpfGetNextProgId(0);  // expect 0 with errno == ENOENT
 diff --git a/bpf/netd/BpfHandler.cpp b/bpf/netd/BpfHandler.cpp
-index 7367ec5..567f181 100644
+index 7367ec5e979022760611afdf1d4a2512cf1ff94c..567f1817fdf0b3f0ecedbdf8cd4ec2eeef0912bc 100644
 --- a/bpf/netd/BpfHandler.cpp
 +++ b/bpf/netd/BpfHandler.cpp
 @@ -86,25 +86,17 @@ static Status initPrograms(const char* cg2_path) {

@@ -1,5 +1,5 @@
 diff --git a/Android.bp b/Android.bp
-index 7c667c8..ebd55ac 100644
+index 7c667c8d58998885acd97a8d6a67b6c3d1955f82..ebd55ac0f44a108a20b711cef9ad4e8a5a91ad5a 100644
 --- a/Android.bp
 +++ b/Android.bp
 @@ -109,6 +109,7 @@ phony {
@@ -59,7 +59,7 @@ index 7c667c8..ebd55ac 100644
          "plat_30.0.cil",
          "plat_31.0.cil",
 diff --git a/compat/Android.bp b/compat/Android.bp
-index be895d9..4ec8255 100644
+index be895d9b0728005904431e484776d923fe179735..4ec8255e78d309ff6b5688ad0501a19f97ee305a 100644
 --- a/compat/Android.bp
 +++ b/compat/Android.bp
 @@ -23,6 +23,14 @@ package {
@@ -174,7 +174,7 @@ index be895d9..4ec8255 100644
      srcs: [":29.0.board.compat.cil{.system_ext_private}"],
 diff --git a/private/compat/28.0/28.0.cil b/private/compat/28.0/28.0.cil
 new file mode 100644
-index 0000000..d05bf01
+index 0000000000000000000000000000000000000000..d05bf0139fc29d3e55edf3762f1a161f7651470c
 --- /dev/null
 +++ b/private/compat/28.0/28.0.cil
 @@ -0,0 +1,1751 @@
@@ -1931,7 +1931,7 @@ index 0000000..d05bf01
 +(typeattributeset zygote_socket_28_0 (zygote_socket))
 diff --git a/private/compat/28.0/28.0.compat.cil b/private/compat/28.0/28.0.compat.cil
 new file mode 100644
-index 0000000..f352c70
+index 0000000000000000000000000000000000000000..f352c70da6aae8d99921a779f92e5bcbdb0078c3
 --- /dev/null
 +++ b/private/compat/28.0/28.0.compat.cil
 @@ -0,0 +1,38 @@
@@ -1974,7 +1974,7 @@ index 0000000..f352c70
 +(allow vendor_init debugfs_file_type (file (create getattr open read write setattr relabelfrom unlink map)))
 +(allow vendor_init debugfs_fs_type (file (open read setattr map)))
 diff --git a/private/file_contexts b/private/file_contexts
-index bc79eeb..595bf48 100644
+index bc79eebf79c83eb8bb7dd4f28243d5e4ece8f92b..595bf483fb5f640bb520c60b141df03d90a62003 100644
 --- a/private/file_contexts
 +++ b/private/file_contexts
 @@ -58,6 +58,7 @@
@@ -1986,7 +1986,7 @@ index bc79eeb..595bf48 100644
  /apex/(\.(bootstrap|default)-)?apex-info-list.xml u:object_r:apex_info_file:s0
  
 diff --git a/private/genfs_contexts b/private/genfs_contexts
-index e25bb9b..54e4db3 100644
+index e25bb9b312b8a5dede580f6fbc19b9bba77bdfaf..54e4db3554d58c202557816c78218df0e22c393e 100644
 --- a/private/genfs_contexts
 +++ b/private/genfs_contexts
 @@ -9,7 +9,7 @@ genfscon proc /buddyinfo u:object_r:proc_buddyinfo:s0

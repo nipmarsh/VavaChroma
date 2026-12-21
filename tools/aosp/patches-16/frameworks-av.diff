@@ -1,7 +1,8 @@
 diff --git a/media/libaudiohal/Android.bp b/media/libaudiohal/Android.bp
+index 09f4282c0568df455c5aae10fa90c1bf297b46a3..b5e9d366ce86f213a1515d334fae1f41d53c673e 100644
 --- a/media/libaudiohal/Android.bp
 +++ b/media/libaudiohal/Android.bp
-@@ -23,6 +23,8 @@
+@@ -23,6 +23,8 @@ cc_library_shared {
      ],
  
      required: [
@@ -11,9 +12,10 @@ diff --git a/media/libaudiohal/Android.bp b/media/libaudiohal/Android.bp
          "libaudiohal@7.0",
          "libaudiohal@7.1",
 diff --git a/media/libaudiohal/FactoryHal.cpp b/media/libaudiohal/FactoryHal.cpp
+index 2c30693a6147aa6fdb31a6edf032fe4d22ff981a..c84e331d2462d6040704590d4b1ae00f3927fc15 100644
 --- a/media/libaudiohal/FactoryHal.cpp
 +++ b/media/libaudiohal/FactoryHal.cpp
-@@ -50,11 +50,13 @@
+@@ -50,11 +50,13 @@ using InterfaceName = std::pair<std::string, std::string>;
   * This list need to keep sync with AudioHalVersionInfo.VERSIONS in
   * media/java/android/media/AudioHalVersionInfo.java.
   */
@@ -29,9 +31,10 @@ diff --git a/media/libaudiohal/FactoryHal.cpp b/media/libaudiohal/FactoryHal.cpp
  
  static const std::map<AudioHalVersionInfo::Type, InterfaceName> sDevicesHALInterfaces = {
 diff --git a/media/libaudiohal/impl/Android.bp b/media/libaudiohal/impl/Android.bp
+index 00f3929bffaf219b5ac938b69b7b33181313cd6a..f80c030f2850d9faa269639a6538500099414a17 100644
 --- a/media/libaudiohal/impl/Android.bp
 +++ b/media/libaudiohal/impl/Android.bp
-@@ -108,6 +108,35 @@
+@@ -108,6 +108,35 @@ cc_library_shared {
      ],
  }
  

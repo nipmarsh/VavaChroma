@@ -1,5 +1,5 @@
 diff --git a/init/Android.bp b/init/Android.bp
-index a8e7708..22e17c3 100644
+index a8e7708c30256a3744f9f86d550069d3553576db..22e17c3031685f29c51b26bd5ed8e439fca8cc90 100644
 --- a/init/Android.bp
 +++ b/init/Android.bp
 @@ -120,7 +120,7 @@ libinit_cc_defaults {
@@ -21,7 +21,7 @@ index a8e7708..22e17c3 100644
          "-DWORLD_WRITABLE_KMSG=0",
          "-DDUMP_ON_UMOUNT_FAILURE=0",
 diff --git a/rootdir/create_root_structure.mk b/rootdir/create_root_structure.mk
-index 14b0fd1..a42ba2d 100644
+index 14b0fd104c3970de5e21b8134b820164390e3ace..a42ba2d35725d2f514ac0f71f3f7a31759141ea6 100644
 --- a/rootdir/create_root_structure.mk
 +++ b/rootdir/create_root_structure.mk
 @@ -28,7 +28,7 @@ endif

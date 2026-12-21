@@ -1,5 +1,5 @@
 diff --git a/cc/tidy.go b/cc/tidy.go
-index bf273e9..1dbfb38 100644
+index bf273e986e989092135f6af68eb45441b5c3e0c7..1dbfb3820e5a2071f09fb78988582ce4c2993e84 100644
 --- a/cc/tidy.go
 +++ b/cc/tidy.go
 @@ -72,6 +72,11 @@ func (tidy *tidyFeature) flags(ctx ModuleContext, flags Flags) Flags {

@@ -1,7 +1,8 @@
 diff --git a/media/java/android/media/AudioHalVersionInfo.java b/media/java/android/media/AudioHalVersionInfo.java
+index 3e456a65c2e42a2a5093bcb4b407fa15130b3f9a..93749a2069060d0429cd726e72a2fa2d28084651 100644
 --- a/media/java/android/media/AudioHalVersionInfo.java
 +++ b/media/java/android/media/AudioHalVersionInfo.java
-@@ -84,7 +84,8 @@
+@@ -84,7 +84,8 @@ public final class AudioHalVersionInfo implements Parcelable, Comparable<AudioHa
       * there is a change to supported versions.
       */
      public static final @NonNull List<AudioHalVersionInfo> VERSIONS =
