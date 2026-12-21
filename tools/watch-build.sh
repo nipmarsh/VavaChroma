@@ -14,7 +14,10 @@ while [ ! -f "$LOG" ]; do sleep 1; done
 START=$(stat -f %B "$LOG")
 gated=-60   # the free disk space is checked once a minute: a full disk stops the build container
 while :; do
-    clean=$(tr '\r' '\n' < "$LOG" 2>/dev/null | sed 's/\x1b\[[0-9;]*[a-zA-Z]//g')
+    # Only the current try counts: build.sh retries after a Rosetta segfault ("=== build try N crashed"),
+    # and the FAILED: lines of a crashed try must not end the watch (2026-12-21: bar froze at 4% for hours).
+    clean=$(tr '\r' '\n' < "$LOG" 2>/dev/null | sed 's/\x1b\[[0-9;]*[a-zA-Z]//g' \
+        | awk '/^=== build try [0-9]+ crashed/ { n = 0; next } { l[n++] = $0 } END { for (i = 0; i < n; i++) print l[i] }')
     last=$(printf '%s\n' "$clean" | grep -aE '^\[ *[0-9]+% [0-9]+/[0-9]+\]' | tail -1)
     if printf '%s\n' "$clean" | grep -aq 'BUILD DONE'; then
         chroma_line 100 "BUILD DONE"; printf '\033[?25h\n'
