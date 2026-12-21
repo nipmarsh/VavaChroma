@@ -342,6 +342,35 @@ class SpaceGate(unittest.TestCase):
             if job.poll() is None:
                 job.kill()
 
+    def test_watch_build_goes_on_after_a_crash_that_is_retried(self):
+        # the FAILED: line comes seconds before "build try 1 crashed": the bar must still be there for try 2
+        self.fake("df", BSD_DF.replace("@KB@", str(100 * KB_PER_GB)))
+        log = os.path.join(self.tmp.name, "build.log")
+        with open(log, "w") as f:
+            f.write("== re-pack skipped\n[ 97% 42/43] finishing\nFAILED: out/x\nSegmentation fault\n")
+        job = subprocess.Popen(["bash", "-c",
+            "/bin/sleep 4; printf '=== build try 1 crashed (segfault), retrying in 10 s ===\nStarting ninja...\n"
+            "[ 50%%%% 5/10 1h2m3s remaining] step\n' >> '%s'; /bin/sleep 4; echo 'BUILD DONE' >> '%s'; /bin/sleep 3" % (log, log)])
+        try:
+            r = self.run_script(["bash", "tools/watch-build.sh", log, str(job.pid)])
+            self.assertNotIn("BUILD FAILED", r.stdout)
+            self.assertIn("Compiling 5/10", r.stdout)
+            self.assertIn("BUILD DONE", r.stdout)
+        finally:
+            job.kill()
+            job.wait()
+
+    def test_watch_build_reports_a_real_failure_when_the_job_ends(self):
+        self.fake("df", BSD_DF.replace("@KB@", str(100 * KB_PER_GB)))
+        log = os.path.join(self.tmp.name, "build.log")
+        with open(log, "w") as f:
+            f.write("== re-pack skipped\n[ 10% 1/10] step\nFAILED: out/x\nerror: broken\n")
+        job = subprocess.Popen(["bash", "-c", "/bin/sleep 1"])
+        job.wait()
+        r = self.run_script(["bash", "tools/watch-build.sh", log, str(job.pid)])
+        self.assertIn("BUILD FAILED", r.stdout)
+        self.assertIn("error: broken", r.stdout)
+
 
 if __name__ == "__main__":
     unittest.main()
