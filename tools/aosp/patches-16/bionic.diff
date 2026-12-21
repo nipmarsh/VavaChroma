@@ -1,0 +1,48 @@
+diff --git a/libc/upstream-openbsd/android/include/arc4random.h b/libc/upstream-openbsd/android/include/arc4random.h
+index 1940398..5630d37 100644
+--- a/libc/upstream-openbsd/android/include/arc4random.h
++++ b/libc/upstream-openbsd/android/include/arc4random.h
+@@ -18,6 +18,7 @@
+  * OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
+  */
+ 
++#include <errno.h>  // chroma: errno for the EINVAL fallback below
+ #include <pthread.h>
+ #include <sys/mman.h>
+ #include <sys/prctl.h>
+@@ -41,8 +42,22 @@ static inline void _getentropy_fail(void) {
+   async_safe_fatal("getentropy failed: %m");
+ }
+ 
++// chroma: VAVA's kernel 4.9 has no MADV_WIPEONFORK (Linux 4.14+): madvise fails with EINVAL and every process,
++// init included, aborted at its first arc4random (kernel panic "Attempted to kill init" on the first Android 16
++// start). There the state is wiped by pid instead, as OpenBSD's arc4random_linux.h does; 4.14+ kernels are unchanged.
++static int _rs_need_pid_check;
++static pid_t _rs_pid;
++
+ static inline void _rs_forkdetect(void) {
+-  // Not needed thanks to the MADV_WIPEONFORK below.
++  // Not needed thanks to the MADV_WIPEONFORK below (except on kernels without it: chroma).
++  if (_rs_need_pid_check && rs != NULL) {
++    pid_t pid = getpid();
++    if (pid != _rs_pid) {
++      _rs_pid = pid;
++      memset(rs, 0, sizeof(*rs));
++      memset(rsx, 0, sizeof(*rsx));
++    }
++  }
+ }
+ 
+ static inline int _rs_allocate(struct _rs** rsp, struct _rsx** rsxp) {
+@@ -61,7 +76,10 @@ static inline int _rs_allocate(struct _rs** rsp, struct _rsx** rsxp) {
+ 
+   // Equivalent to OpenBSD's minherit(MAP_INHERIT_ZERO).
+   if (madvise(p, size, MADV_WIPEONFORK) == -1) {
+-    async_safe_fatal("arc4random data MADV_WIPEONFORK failed: %m");
++    // chroma: EINVAL on kernels older than 4.14 (VAVA's 4.9): fork detection by pid, see _rs_forkdetect.
++    if (errno != EINVAL) async_safe_fatal("arc4random data MADV_WIPEONFORK failed: %m");
++    _rs_need_pid_check = 1;
++    _rs_pid = getpid();
+   }
+ 
+   // Give the allocation a name to make tombstones more intelligible.
