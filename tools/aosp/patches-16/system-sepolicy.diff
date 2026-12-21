@@ -174,10 +174,10 @@ index be895d9..4ec8255 100644
      srcs: [":29.0.board.compat.cil{.system_ext_private}"],
 diff --git a/private/compat/28.0/28.0.cil b/private/compat/28.0/28.0.cil
 new file mode 100644
-index 0000000..7a60625
+index 0000000..d05bf01
 --- /dev/null
 +++ b/private/compat/28.0/28.0.cil
-@@ -0,0 +1,1746 @@
+@@ -0,0 +1,1751 @@
 +;; chroma: Android 13 (android-13.0.0_r84) 28.0 mapping, restored for VAVA's Android 9 vendor. It maps 28.0
 +;; types to 29.0's; combine_maps chains it through plat_29.0.cil up to the current policy.
 +;; attributes removed from current policy
@@ -186,6 +186,11 @@ index 0000000..7a60625
 +(typeattribute hal_wifi_offload_server)
 +
 +;; types removed from current policy
++;; chroma: removed after Android 13; no newer map in the chain declares them, so declare them here
++(type otapreopt_chroot_exec)
++(type otapreopt_slot)
++(type otapreopt_slot_exec)
++(type postinstall_dexopt)
 +(type alarm_device)
 +(type audio_seq_device)
 +(type audio_timer_device)
@@ -1981,7 +1986,7 @@ index bc79eeb..595bf48 100644
  /apex/(\.(bootstrap|default)-)?apex-info-list.xml u:object_r:apex_info_file:s0
  
 diff --git a/private/genfs_contexts b/private/genfs_contexts
-index e25bb9b..028bde2 100644
+index e25bb9b..54e4db3 100644
 --- a/private/genfs_contexts
 +++ b/private/genfs_contexts
 @@ -9,7 +9,7 @@ genfscon proc /buddyinfo u:object_r:proc_buddyinfo:s0
@@ -2002,3 +2007,12 @@ index e25bb9b..028bde2 100644
  genfscon proc /softirqs u:object_r:proc_timer:s0
  genfscon proc /stat u:object_r:proc_stat:s0
  genfscon proc /swaps u:object_r:proc_swaps:s0
+@@ -124,7 +124,7 @@ genfscon cgroup2 / u:object_r:cgroup_v2:s0
+ # sysfs labels can be set by userspace.
+ genfscon sysfs / u:object_r:sysfs:s0
+ genfscon sysfs /bus/thunderbolt/devices           u:object_r:sysfs_thunderbolt:s0
+-genfscon sysfs /bus/usb/devices                   u:object_r:sysfs_usb:s0
++# chroma: clashes with the Android 9 vendor (sysfs_bus_usb_devices): genfscon sysfs /bus/usb/devices                   u:object_r:sysfs_usb:s0
+ genfscon sysfs /devices/cs_etm                    u:object_r:sysfs_devices_cs_etm:s0
+ genfscon sysfs /devices/system/cpu u:object_r:sysfs_devices_system_cpu:s0
+ genfscon sysfs /class/android_usb                 u:object_r:sysfs_android_usb:s0
