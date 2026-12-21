@@ -1,0 +1,15 @@
+# Android 16 only (chroma_tv_arm.mk, CHROMA_ANDROID=16): odsign as on our Android 13.
+# 16's GSI sets ro.apex.updatable=true, so odsign compiles the boot classpath (odrefresh, ~40 s on the projector)
+# while init.rc's post-fs-data waits for odsign.key.done and zygote-start for odsign.verification.done. Everything
+# after post-fs-data waits too, VAVA's vendor post-fs-data setup and class main included (dtv-svc starts the TV
+# firmware). Every such 16 start lost power at 58.2-58.65 s (starts 5-12, 2026-12-21). Our 13 has no
+# ro.apex.updatable: odsign exits in 23 ms (key.done waited 23 ms), class main runs by 24.5 s, and it starts fine.
+# So: both props are set before post-fs-data, and odsign is stopped as soon as it runs. Without
+# odsign.verification.success zygote does not use /data artifacts (AndroidRuntime -Xdeny-art-apex-data-files),
+# which is where 13 is too; apps are compiled later as on 13 (pm.dexopt.first-boot=verify).
+on late-fs
+    setprop odsign.key.done 1
+    setprop odsign.verification.done 1
+
+on property:init.svc.odsign=running
+    stop odsign
