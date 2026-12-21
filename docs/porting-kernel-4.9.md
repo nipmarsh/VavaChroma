@@ -8,6 +8,8 @@ Fixed facts: kernel 4.9.118 arm64 (config: `tools/aosp/kernel/vava-4.9.118.confi
 (API/VNDK 28, HIDL HALs), SELinux permissive. No kernel source, 32 closed drivers locked to 4.9.118: Android adapts,
 the kernel doesn't. VAVA's kernel itself is unpatched.
 
+Contents: gaps (two tables), notes per entry, the kernel itself, adding an entry, build machine, checklist for the next version.
+
 Status: **device** = seen working on the projector; **built** = in the image, not proven there; **todo** = known, not done.
 
 ## Kernel 4.9 gaps
@@ -39,6 +41,69 @@ Status: **device** = seen working on the projector; **built** = in the image, no
 | V9 | Bluetooth controller that follows the spec | MediaTek's refuses the LE event mask, has no LE privacy mode and sends stray answers: Bluetooth restarts in a loop, the remote drops | `packages-modules-Bluetooth.diff` | not ported | **todo**, before the remote is tested |
 | V10 | `/dev/mik/NAME` device names | On 16 the nodes are `/dev/mik!NAME`: `chroma-probe.rc`'s chown and links do nothing | works | none | **todo** |
 | V11 | `__aeabi_uidiv@LIBC` for `AIPQService` | Cannot link, exits 1 | fails too | none | same as 13, left alone |
+
+## Notes per entry
+
+*Log* is the text to search for when the same gap comes back in a new version. Start numbers refer to
+`docs/superpowers/plans/notes/2026-12-a16-s1-log.md`.
+
+**K1 arc4random.** Log: `MADV_WIPEONFORK failed: Invalid argument`, then `Attempted to kill init`. Found on start 3; the
+dirty vendor partition seen first was only a result of the panics. Watch: any new use of a 4.14+ `madvise` flag in bionic.
+
+**K2 cgroups.** Log: `Failed to mount controller blkio`, then `bootstrap-apexd-failed`. Found on start 4. Watch:
+`libprocessgroup` moves often, and a later version may require cgroup v2 controllers that 4.9 does not have.
+
+**K3-K5 network bpf.** Log: `NetBpfLoad`; a good start ends with `done, transferring control`. Found by reading the source
+before the first build, which is why it never cost an install. With HASH instead of LPM_TRIE, lookups match exact keys only,
+so check VPN and local-network rules. `open('/proc/sys/net/core/bpf_jit_enable') -> No such file` is expected.
+
+**K6 GPU statistics.** Log: `libgpuwork.so ... abortOnMismatch`, `Error when loading /system/etc/bpf/gpuWork.bpf`. If it
+blocks the start: make `GpuWork::initialize` return when its map is missing.
+
+**K7 CONNMARK.** Log: `Extension CONNMARK is not supported`. The kernel option is on, so first compare the iptables
+extension revision, and check whether 13 logs the same (our 13 reference log has no logcat).
+
+**K8 /metadata.** Log: `aconfigd ... /metadata/aconfig/maps`. Android then falls back to built-in flag values. Watch: later
+versions may make this storage mandatory.
+
+**V1 GPU driver.** Log: `couldn't find an OpenGL ES implementation`. Found on start 16, after three installs, because the
+kernel log does not show Android's errors. The rule in 16 (`libEGL/Loader.cpp`): once a name is set and its file is missing,
+the `libGLES_*.so` search is skipped. Watch: Vulkan uses the same kind of name (`vulkan.m7642.so`, which does exist).
+
+**V2 power cut at 58 s.** Log: nothing at all, the log just ends at 58.2-58.65 s and pstore is empty. Cost starts 5 to 12.
+Found by comparing with a good Android 13 start. That VAVA's TV firmware is what keeps the power on is inferred, not proven:
+starts survive when it runs by ~25 s. Watch: anything new that holds `post-fs-data` or `zygote-start`.
+
+**V3 VNDK 28.** Log: `CANNOT LINK EXECUTABLE` for `/vendor/bin/hw/*`. The snapshot comes from tag `android-13.0.0_r84`; keep
+that tag reachable.
+
+**V4 audio 4.0.** Restored from 13's source. Watch: each version drops another audio HAL client.
+
+**V9 Bluetooth.** Three separate fixes on 13: refused event mask accepted, stray answers dropped, privacy mode only when the
+controller lists it. On 16 `controller.cc` is now `controller_impl.cc`.
+
+**V10 mik nodes.** Harmless so far: VAVA's ueventd rule already gives the nodes mode 0666.
+
+**V11 AIPQService.** VAVA's library asks for the symbol under version `LIBC`; bionic exports it as `LIBC_PRIVATE`, on 13 too.
+
+## The kernel itself
+
+No patch is applied: we ship VAVA's binary. If VAVA ever provides the source (GPL request), these are the wanted changes:
+
+- `CONFIG_BLK_CGROUP`, `CONFIG_CPUSETS`, `CONFIG_MEMCG` (K2), `CONFIG_BPF_JIT` (K5), tracing for bpf programs (K6).
+- Backports: `MADV_WIPEONFORK` (K1), LPM_TRIE (K4), security fixes from the later 4.9 releases.
+- Also ask for `vmlinux`: it was built with debug info, but the shipped image only has function names.
+
+An option that changes a structure used by the 32 closed drivers changes their checksums (`CONFIG_MODVERSIONS`) and they
+stop loading; the cgroup options are likely ones. Change one option at a time and check every driver still loads.
+
+## Adding an entry
+
+1. Take the next K (kernel) or V (vendor driver) number; never reuse one.
+2. Fill the row: what Android expects, what breaks, 13, this version, status.
+3. Add a note: log signature, how it was found, what to watch.
+4. If it worked before without a patch, say so: that is the kind that gets lost.
+5. For a new Android version, add a column to both tables and set its patch folder in the test.
 
 ## Build machine only (not the kernel)
 
