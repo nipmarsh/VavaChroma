@@ -1,5 +1,5 @@
 diff --git a/bpf/loader/NetBpfLoad.cpp b/bpf/loader/NetBpfLoad.cpp
-index 73869a7..a8a7cd2 100644
+index 73869a7..1f47ad7 100644
 --- a/bpf/loader/NetBpfLoad.cpp
 +++ b/bpf/loader/NetBpfLoad.cpp
 @@ -787,10 +787,10 @@ static int pinMap(const borrowed_fd& fd, const struct bpf_map_def& mapDef) {
@@ -32,7 +32,7 @@ index 73869a7..a8a7cd2 100644
      // No sanitization is required.
      return type;
  }
-@@ -1611,25 +1619,9 @@ static int doLoad(char** argv, char * const envp[]) {
+@@ -1611,32 +1619,12 @@ static int doLoad(char** argv, char * const envp[]) {
          return 3;
      }
  
@@ -41,7 +41,10 @@ index 73869a7..a8a7cd2 100644
 -        ALOGE("Android U requires kernel 4.14.");
 -        return 4;
 -    }
--
++    // chroma: VAVA Chroma kernel 4.9.118 (no upgrade possible), see docs/superpowers/specs/2026-12-20-android-16-port-design.md
++    // The U (4.14), V (4.19) and 25Q2 (5.4) kernel minimums are removed (the kernel version is
++    // already in the "NetBpfLoad ... kver:" line above).
+ 
 -    // V bumps the kernel requirement up to 4.19
 -    // see also: //system/netd/tests/kernel_test.cpp TestKernel419
 -    if (isAtLeastV && !isAtLeastKernelVersion(4, 19)) {
@@ -55,13 +58,19 @@ index 73869a7..a8a7cd2 100644
 -        ALOGE("Android 25Q2 requires kernel 5.4.");
 -        return 6;
 -    }
+-
+-    // 25Q4 bumps the kernel requirement up to 5.10
+-    // see also: //system/netd/tests/kernel_test.cpp TestKernel510
+-    if (isAtLeast25Q4 && !isAtLeastKernelVersion(5, 10)) {
+-        ALOGE("Android 25Q4 requires kernel 5.10.");
+-        return 7;
+-    }
 +    // chroma: VAVA Chroma kernel 4.9.118 (no upgrade possible), see docs/superpowers/specs/2026-12-20-android-16-port-design.md
-+    // The U (4.14), V (4.19) and 25Q2 (5.4) kernel minimums are removed (the kernel version is
-+    // already in the "NetBpfLoad ... kver:" line above).
++    // The 25Q4 (5.10) kernel minimum is removed too, so a later 16 QPR platform does not boot-loop.
  
-     // 25Q4 bumps the kernel requirement up to 5.10
-     // see also: //system/netd/tests/kernel_test.cpp TestKernel510
-@@ -1795,12 +1787,19 @@ static int doLoad(char** argv, char * const envp[]) {
+     // Technically already required by U, but only enforce on V+
+     // see also: //system/netd/tests/kernel_test.cpp TestKernel64Bit
+@@ -1795,12 +1783,19 @@ static int doLoad(char** argv, char * const envp[]) {
          //  kernel does not have CONFIG_BPF_JIT=y)
          // BPF_JIT is required by R VINTF (which means 4.14/4.19/5.4 kernels),
          // but 4.14/4.19 were released with P & Q, and only 5.4 is new in R+.
@@ -83,7 +92,7 @@ index 73869a7..a8a7cd2 100644
      }
  
      // Create all the pin subdirectories
-@@ -1820,7 +1819,9 @@ static int doLoad(char** argv, char * const envp[]) {
+@@ -1820,7 +1815,9 @@ static int doLoad(char** argv, char * const envp[]) {
          if (!createDir("/sys/fs/bpf/loader")) return 31;
      }
  

@@ -56,6 +56,15 @@ class KernelMinimumsRemoved(unittest.TestCase):
         self.assertIn("LPM_TRIE", all_added)
         self.assertRegex(all_added, r"BPF_MAP_TYPE_LPM_TRIE[^\n]*!isAtLeastKernelVersion\(4, 14\)")
 
+    def test_25q4_minimum_removed(self):
+        # A later 16 QPR platform (36.1 = 25Q4) would otherwise refuse anything under 5.10.
+        removed = "\n".join(lines(self.files[LOADER], "-"))
+        added = "\n".join(lines(self.files[LOADER], "+"))
+        self.assertIn("if (isAtLeast25Q4 && !isAtLeastKernelVersion(5, 10)) {", removed)
+        self.assertIn("return 7;", removed)
+        self.assertNotIn("return 7;", added)
+        self.assertNotIn("isAtLeast25Q4", added)
+
     def test_get_next_prog_id_only_on_4_14(self):
         hunks = self.files[LOADER]
         hit = [h for h in hunks if "bpfGetNextProgId" in h]
