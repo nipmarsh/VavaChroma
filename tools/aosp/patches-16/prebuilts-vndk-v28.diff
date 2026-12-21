@@ -546,6 +546,554 @@ index 5543e5d057a2402eb589d1a1505b74a7dd68a613..538633af749ba01403b7a40b59f3072f
      arch: {
          arm: {
              srcs: ["arch-arm-armv7-a-neon/shared/vndk-sp/libz.so"],
+diff --git a/arm/binder32/Android.bp b/arm/binder32/Android.bp
+index 0c67f563e286eab9fddf640551289df0459f39f2..708c821bd0e9bc1b8cecc5da3eb653096ee38a70 100644
+--- a/arm/binder32/Android.bp
++++ b/arm/binder32/Android.bp
+@@ -1834,7 +1834,6 @@ vndk_prebuilt_shared {
+     vndk: {
+         enabled: true,
+     },
+-    notice: ":vndk-v28-libaudioroute.so-notice",
+     arch: {
+         arm: {
+             srcs: ["arch-arm-armv7-a-neon/shared/vndk-core/libaudioroute.so"],
+@@ -1903,7 +1902,6 @@ vndk_prebuilt_shared {
+     vndk: {
+         enabled: true,
+     },
+-    notice: ":vndk-v28-libcap.so-notice",
+     arch: {
+         arm: {
+             srcs: ["arch-arm-armv7-a-neon/shared/vndk-core/libcap.so"],
+@@ -1938,7 +1936,6 @@ vndk_prebuilt_shared {
+     vndk: {
+         enabled: true,
+     },
+-    notice: ":vndk-v28-libcrypto.so-notice",
+     arch: {
+         arm: {
+             srcs: ["arch-arm-armv7-a-neon/shared/vndk-core/libcrypto.so"],
+@@ -1973,7 +1970,6 @@ vndk_prebuilt_shared {
+     vndk: {
+         enabled: true,
+     },
+-    notice: ":vndk-v28-libcurl.so-notice",
+     arch: {
+         arm: {
+             srcs: ["arch-arm-armv7-a-neon/shared/vndk-core/libcurl.so"],
+@@ -2025,7 +2021,6 @@ vndk_prebuilt_shared {
+     vndk: {
+         enabled: true,
+     },
+-    notice: ":vndk-v28-libevent.so-notice",
+     arch: {
+         arm: {
+             srcs: ["arch-arm-armv7-a-neon/shared/vndk-core/libevent.so"],
+@@ -2043,7 +2038,6 @@ vndk_prebuilt_shared {
+     vndk: {
+         enabled: true,
+     },
+-    notice: ":vndk-v28-libexif.so-notice",
+     arch: {
+         arm: {
+             srcs: ["arch-arm-armv7-a-neon/shared/vndk-core/libexif.so"],
+@@ -2130,7 +2124,6 @@ vndk_prebuilt_shared {
+     vndk: {
+         enabled: true,
+     },
+-    notice: ":vndk-v28-libhardware_legacy.so-notice",
+     arch: {
+         arm: {
+             srcs: ["arch-arm-armv7-a-neon/shared/vndk-core/libhardware_legacy.so"],
+@@ -2182,7 +2175,6 @@ vndk_prebuilt_shared {
+     vndk: {
+         enabled: true,
+     },
+-    notice: ":vndk-v28-libjpeg.so-notice",
+     arch: {
+         arm: {
+             srcs: ["arch-arm-armv7-a-neon/shared/vndk-core/libjpeg.so"],
+@@ -2200,7 +2192,6 @@ vndk_prebuilt_shared {
+     vndk: {
+         enabled: true,
+     },
+-    notice: ":vndk-v28-libkeymaster_messages.so-notice",
+     arch: {
+         arm: {
+             srcs: ["arch-arm-armv7-a-neon/shared/vndk-core/libkeymaster_messages.so"],
+@@ -2218,7 +2209,6 @@ vndk_prebuilt_shared {
+     vndk: {
+         enabled: true,
+     },
+-    notice: ":vndk-v28-libkeymaster_portable.so-notice",
+     arch: {
+         arm: {
+             srcs: ["arch-arm-armv7-a-neon/shared/vndk-core/libkeymaster_portable.so"],
+@@ -2236,7 +2226,6 @@ vndk_prebuilt_shared {
+     vndk: {
+         enabled: true,
+     },
+-    notice: ":vndk-v28-libldacBT_abr.so-notice",
+     arch: {
+         arm: {
+             srcs: ["arch-arm-armv7-a-neon/shared/vndk-core/libldacBT_abr.so"],
+@@ -2254,7 +2243,6 @@ vndk_prebuilt_shared {
+     vndk: {
+         enabled: true,
+     },
+-    notice: ":vndk-v28-libldacBT_enc.so-notice",
+     arch: {
+         arm: {
+             srcs: ["arch-arm-armv7-a-neon/shared/vndk-core/libldacBT_enc.so"],
+@@ -2272,7 +2260,6 @@ vndk_prebuilt_shared {
+     vndk: {
+         enabled: true,
+     },
+-    notice: ":vndk-v28-liblz4.so-notice",
+     arch: {
+         arm: {
+             srcs: ["arch-arm-armv7-a-neon/shared/vndk-core/liblz4.so"],
+@@ -2290,7 +2277,6 @@ vndk_prebuilt_shared {
+     vndk: {
+         enabled: true,
+     },
+-    notice: ":vndk-v28-libmedia_helper.so-notice",
+     arch: {
+         arm: {
+             srcs: ["arch-arm-armv7-a-neon/shared/vndk-core/libmedia_helper.so"],
+@@ -2308,7 +2294,6 @@ vndk_prebuilt_shared {
+     vndk: {
+         enabled: true,
+     },
+-    notice: ":vndk-v28-libmedia_omx.so-notice",
+     arch: {
+         arm: {
+             srcs: ["arch-arm-armv7-a-neon/shared/vndk-core/libmedia_omx.so"],
+@@ -2343,7 +2328,6 @@ vndk_prebuilt_shared {
+     vndk: {
+         enabled: true,
+     },
+-    notice: ":vndk-v28-libminijail.so-notice",
+     arch: {
+         arm: {
+             srcs: ["arch-arm-armv7-a-neon/shared/vndk-core/libminijail.so"],
+@@ -2378,7 +2362,6 @@ vndk_prebuilt_shared {
+     vndk: {
+         enabled: true,
+     },
+-    notice: ":vndk-v28-libnetutils.so-notice",
+     arch: {
+         arm: {
+             srcs: ["arch-arm-armv7-a-neon/shared/vndk-core/libnetutils.so"],
+@@ -2396,7 +2379,6 @@ vndk_prebuilt_shared {
+     vndk: {
+         enabled: true,
+     },
+-    notice: ":vndk-v28-libnl.so-notice",
+     arch: {
+         arm: {
+             srcs: ["arch-arm-armv7-a-neon/shared/vndk-core/libnl.so"],
+@@ -2414,7 +2396,6 @@ vndk_prebuilt_shared {
+     vndk: {
+         enabled: true,
+     },
+-    notice: ":vndk-v28-libopus.so-notice",
+     arch: {
+         arm: {
+             srcs: ["arch-arm-armv7-a-neon/shared/vndk-core/libopus.so"],
+@@ -2432,7 +2413,6 @@ vndk_prebuilt_shared {
+     vndk: {
+         enabled: true,
+     },
+-    notice: ":vndk-v28-libpagemap.so-notice",
+     arch: {
+         arm: {
+             srcs: ["arch-arm-armv7-a-neon/shared/vndk-core/libpagemap.so"],
+@@ -2450,7 +2430,6 @@ vndk_prebuilt_shared {
+     vndk: {
+         enabled: true,
+     },
+-    notice: ":vndk-v28-libpcre2.so-notice",
+     arch: {
+         arm: {
+             srcs: ["arch-arm-armv7-a-neon/shared/vndk-core/libpcre2.so"],
+@@ -2468,7 +2447,6 @@ vndk_prebuilt_shared {
+     vndk: {
+         enabled: true,
+     },
+-    notice: ":vndk-v28-libpiex.so-notice",
+     arch: {
+         arm: {
+             srcs: ["arch-arm-armv7-a-neon/shared/vndk-core/libpiex.so"],
+@@ -2503,7 +2481,6 @@ vndk_prebuilt_shared {
+     vndk: {
+         enabled: true,
+     },
+-    notice: ":vndk-v28-libpower.so-notice",
+     arch: {
+         arm: {
+             srcs: ["arch-arm-armv7-a-neon/shared/vndk-core/libpower.so"],
+@@ -2538,7 +2515,6 @@ vndk_prebuilt_shared {
+     vndk: {
+         enabled: true,
+     },
+-    notice: ":vndk-v28-libprotobuf-cpp-full.so-notice",
+     arch: {
+         arm: {
+             srcs: ["arch-arm-armv7-a-neon/shared/vndk-core/libprotobuf-cpp-full.so"],
+@@ -2556,7 +2532,6 @@ vndk_prebuilt_shared {
+     vndk: {
+         enabled: true,
+     },
+-    notice: ":vndk-v28-libprotobuf-cpp-lite.so-notice",
+     arch: {
+         arm: {
+             srcs: ["arch-arm-armv7-a-neon/shared/vndk-core/libprotobuf-cpp-lite.so"],
+@@ -2574,7 +2549,6 @@ vndk_prebuilt_shared {
+     vndk: {
+         enabled: true,
+     },
+-    notice: ":vndk-v28-libpuresoftkeymasterdevice.so-notice",
+     arch: {
+         arm: {
+             srcs: ["arch-arm-armv7-a-neon/shared/vndk-core/libpuresoftkeymasterdevice.so"],
+@@ -2626,7 +2600,6 @@ vndk_prebuilt_shared {
+     vndk: {
+         enabled: true,
+     },
+-    notice: ":vndk-v28-libsoftkeymasterdevice.so-notice",
+     arch: {
+         arm: {
+             srcs: ["arch-arm-armv7-a-neon/shared/vndk-core/libsoftkeymasterdevice.so"],
+@@ -2644,7 +2617,6 @@ vndk_prebuilt_shared {
+     vndk: {
+         enabled: true,
+     },
+-    notice: ":vndk-v28-libspeexresampler.so-notice",
+     arch: {
+         arm: {
+             srcs: ["arch-arm-armv7-a-neon/shared/vndk-core/libspeexresampler.so"],
+@@ -2662,7 +2634,6 @@ vndk_prebuilt_shared {
+     vndk: {
+         enabled: true,
+     },
+-    notice: ":vndk-v28-libsqlite.so-notice",
+     arch: {
+         arm: {
+             srcs: ["arch-arm-armv7-a-neon/shared/vndk-core/libsqlite.so"],
+@@ -2680,7 +2651,6 @@ vndk_prebuilt_shared {
+     vndk: {
+         enabled: true,
+     },
+-    notice: ":vndk-v28-libssl.so-notice",
+     arch: {
+         arm: {
+             srcs: ["arch-arm-armv7-a-neon/shared/vndk-core/libssl.so"],
+@@ -2698,7 +2668,6 @@ vndk_prebuilt_shared {
+     vndk: {
+         enabled: true,
+     },
+-    notice: ":vndk-v28-libstagefright_amrnb_common.so-notice",
+     arch: {
+         arm: {
+             srcs: ["arch-arm-armv7-a-neon/shared/vndk-core/libstagefright_amrnb_common.so"],
+@@ -2733,7 +2702,6 @@ vndk_prebuilt_shared {
+     vndk: {
+         enabled: true,
+     },
+-    notice: ":vndk-v28-libstagefright_enc_common.so-notice",
+     arch: {
+         arm: {
+             srcs: ["arch-arm-armv7-a-neon/shared/vndk-core/libstagefright_enc_common.so"],
+@@ -2751,7 +2719,6 @@ vndk_prebuilt_shared {
+     vndk: {
+         enabled: true,
+     },
+-    notice: ":vndk-v28-libstagefright_flacdec.so-notice",
+     arch: {
+         arm: {
+             srcs: ["arch-arm-armv7-a-neon/shared/vndk-core/libstagefright_flacdec.so"],
+@@ -2769,7 +2736,6 @@ vndk_prebuilt_shared {
+     vndk: {
+         enabled: true,
+     },
+-    notice: ":vndk-v28-libstagefright_foundation.so-notice",
+     arch: {
+         arm: {
+             srcs: ["arch-arm-armv7-a-neon/shared/vndk-core/libstagefright_foundation.so"],
+@@ -2787,7 +2753,6 @@ vndk_prebuilt_shared {
+     vndk: {
+         enabled: true,
+     },
+-    notice: ":vndk-v28-libstagefright_omx.so-notice",
+     arch: {
+         arm: {
+             srcs: ["arch-arm-armv7-a-neon/shared/vndk-core/libstagefright_omx.so"],
+@@ -2805,7 +2770,6 @@ vndk_prebuilt_shared {
+     vndk: {
+         enabled: true,
+     },
+-    notice: ":vndk-v28-libstagefright_omx_utils.so-notice",
+     arch: {
+         arm: {
+             srcs: ["arch-arm-armv7-a-neon/shared/vndk-core/libstagefright_omx_utils.so"],
+@@ -2823,7 +2787,6 @@ vndk_prebuilt_shared {
+     vndk: {
+         enabled: true,
+     },
+-    notice: ":vndk-v28-libstagefright_soft_aacdec.so-notice",
+     arch: {
+         arm: {
+             srcs: ["arch-arm-armv7-a-neon/shared/vndk-core/libstagefright_soft_aacdec.so"],
+@@ -2841,7 +2804,6 @@ vndk_prebuilt_shared {
+     vndk: {
+         enabled: true,
+     },
+-    notice: ":vndk-v28-libstagefright_soft_aacenc.so-notice",
+     arch: {
+         arm: {
+             srcs: ["arch-arm-armv7-a-neon/shared/vndk-core/libstagefright_soft_aacenc.so"],
+@@ -2859,7 +2821,6 @@ vndk_prebuilt_shared {
+     vndk: {
+         enabled: true,
+     },
+-    notice: ":vndk-v28-libstagefright_soft_amrdec.so-notice",
+     arch: {
+         arm: {
+             srcs: ["arch-arm-armv7-a-neon/shared/vndk-core/libstagefright_soft_amrdec.so"],
+@@ -2877,7 +2838,6 @@ vndk_prebuilt_shared {
+     vndk: {
+         enabled: true,
+     },
+-    notice: ":vndk-v28-libstagefright_soft_amrnbenc.so-notice",
+     arch: {
+         arm: {
+             srcs: ["arch-arm-armv7-a-neon/shared/vndk-core/libstagefright_soft_amrnbenc.so"],
+@@ -2895,7 +2855,6 @@ vndk_prebuilt_shared {
+     vndk: {
+         enabled: true,
+     },
+-    notice: ":vndk-v28-libstagefright_soft_amrwbenc.so-notice",
+     arch: {
+         arm: {
+             srcs: ["arch-arm-armv7-a-neon/shared/vndk-core/libstagefright_soft_amrwbenc.so"],
+@@ -2947,7 +2906,6 @@ vndk_prebuilt_shared {
+     vndk: {
+         enabled: true,
+     },
+-    notice: ":vndk-v28-libstagefright_soft_flacdec.so-notice",
+     arch: {
+         arm: {
+             srcs: ["arch-arm-armv7-a-neon/shared/vndk-core/libstagefright_soft_flacdec.so"],
+@@ -2965,7 +2923,6 @@ vndk_prebuilt_shared {
+     vndk: {
+         enabled: true,
+     },
+-    notice: ":vndk-v28-libstagefright_soft_flacenc.so-notice",
+     arch: {
+         arm: {
+             srcs: ["arch-arm-armv7-a-neon/shared/vndk-core/libstagefright_soft_flacenc.so"],
+@@ -2983,7 +2940,6 @@ vndk_prebuilt_shared {
+     vndk: {
+         enabled: true,
+     },
+-    notice: ":vndk-v28-libstagefright_soft_g711dec.so-notice",
+     arch: {
+         arm: {
+             srcs: ["arch-arm-armv7-a-neon/shared/vndk-core/libstagefright_soft_g711dec.so"],
+@@ -3001,7 +2957,6 @@ vndk_prebuilt_shared {
+     vndk: {
+         enabled: true,
+     },
+-    notice: ":vndk-v28-libstagefright_soft_gsmdec.so-notice",
+     arch: {
+         arm: {
+             srcs: ["arch-arm-armv7-a-neon/shared/vndk-core/libstagefright_soft_gsmdec.so"],
+@@ -3036,7 +2991,6 @@ vndk_prebuilt_shared {
+     vndk: {
+         enabled: true,
+     },
+-    notice: ":vndk-v28-libstagefright_soft_mp3dec.so-notice",
+     arch: {
+         arm: {
+             srcs: ["arch-arm-armv7-a-neon/shared/vndk-core/libstagefright_soft_mp3dec.so"],
+@@ -3071,7 +3025,6 @@ vndk_prebuilt_shared {
+     vndk: {
+         enabled: true,
+     },
+-    notice: ":vndk-v28-libstagefright_soft_mpeg4dec.so-notice",
+     arch: {
+         arm: {
+             srcs: ["arch-arm-armv7-a-neon/shared/vndk-core/libstagefright_soft_mpeg4dec.so"],
+@@ -3089,7 +3042,6 @@ vndk_prebuilt_shared {
+     vndk: {
+         enabled: true,
+     },
+-    notice: ":vndk-v28-libstagefright_soft_mpeg4enc.so-notice",
+     arch: {
+         arm: {
+             srcs: ["arch-arm-armv7-a-neon/shared/vndk-core/libstagefright_soft_mpeg4enc.so"],
+@@ -3124,7 +3076,6 @@ vndk_prebuilt_shared {
+     vndk: {
+         enabled: true,
+     },
+-    notice: ":vndk-v28-libstagefright_soft_rawdec.so-notice",
+     arch: {
+         arm: {
+             srcs: ["arch-arm-armv7-a-neon/shared/vndk-core/libstagefright_soft_rawdec.so"],
+@@ -3142,7 +3093,6 @@ vndk_prebuilt_shared {
+     vndk: {
+         enabled: true,
+     },
+-    notice: ":vndk-v28-libstagefright_soft_vorbisdec.so-notice",
+     arch: {
+         arm: {
+             srcs: ["arch-arm-armv7-a-neon/shared/vndk-core/libstagefright_soft_vorbisdec.so"],
+@@ -3160,7 +3110,6 @@ vndk_prebuilt_shared {
+     vndk: {
+         enabled: true,
+     },
+-    notice: ":vndk-v28-libstagefright_soft_vpxdec.so-notice",
+     arch: {
+         arm: {
+             srcs: ["arch-arm-armv7-a-neon/shared/vndk-core/libstagefright_soft_vpxdec.so"],
+@@ -3178,7 +3127,6 @@ vndk_prebuilt_shared {
+     vndk: {
+         enabled: true,
+     },
+-    notice: ":vndk-v28-libstagefright_soft_vpxenc.so-notice",
+     arch: {
+         arm: {
+             srcs: ["arch-arm-armv7-a-neon/shared/vndk-core/libstagefright_soft_vpxenc.so"],
+@@ -3247,7 +3195,6 @@ vndk_prebuilt_shared {
+     vndk: {
+         enabled: true,
+     },
+-    notice: ":vndk-v28-libtinyalsa.so-notice",
+     arch: {
+         arm: {
+             srcs: ["arch-arm-armv7-a-neon/shared/vndk-core/libtinyalsa.so"],
+@@ -3265,7 +3212,6 @@ vndk_prebuilt_shared {
+     vndk: {
+         enabled: true,
+     },
+-    notice: ":vndk-v28-libtinyxml2.so-notice",
+     arch: {
+         arm: {
+             srcs: ["arch-arm-armv7-a-neon/shared/vndk-core/libtinyxml2.so"],
+@@ -3283,7 +3229,6 @@ vndk_prebuilt_shared {
+     vndk: {
+         enabled: true,
+     },
+-    notice: ":vndk-v28-libui.so-notice",
+     arch: {
+         arm: {
+             srcs: ["arch-arm-armv7-a-neon/shared/vndk-core/libui.so"],
+@@ -3352,7 +3297,6 @@ vndk_prebuilt_shared {
+     vndk: {
+         enabled: true,
+     },
+-    notice: ":vndk-v28-libvorbisidec.so-notice",
+     arch: {
+         arm: {
+             srcs: ["arch-arm-armv7-a-neon/shared/vndk-core/libvorbisidec.so"],
+@@ -3387,7 +3331,6 @@ vndk_prebuilt_shared {
+     vndk: {
+         enabled: true,
+     },
+-    notice: ":vndk-v28-libxml2.so-notice",
+     arch: {
+         arm: {
+             srcs: ["arch-arm-armv7-a-neon/shared/vndk-core/libxml2.so"],
+@@ -3712,7 +3655,6 @@ vndk_prebuilt_shared {
+         support_system_process: true,
+         private: true,
+     },
+-    notice: ":vndk-v28-libblas.so-notice",
+     arch: {
+         arm: {
+             srcs: ["arch-arm-armv7-a-neon/shared/vndk-sp/libblas.so"],
+@@ -3731,7 +3673,6 @@ vndk_prebuilt_shared {
+         enabled: true,
+         support_system_process: true,
+     },
+-    notice: ":vndk-v28-libc++.so-notice",
+     arch: {
+         arm: {
+             srcs: ["arch-arm-armv7-a-neon/shared/vndk-sp/libc++.so"],
+@@ -3751,7 +3692,6 @@ vndk_prebuilt_shared {
+         support_system_process: true,
+         private: true,
+     },
+-    notice: ":vndk-v28-libcompiler_rt.so-notice",
+     arch: {
+         arm: {
+             srcs: ["arch-arm-armv7-a-neon/shared/vndk-sp/libcompiler_rt.so"],
+@@ -3770,7 +3710,6 @@ vndk_prebuilt_shared {
+         enabled: true,
+         support_system_process: true,
+     },
+-    notice: ":vndk-v28-libcutils.so-notice",
+     arch: {
+         arm: {
+             srcs: ["arch-arm-armv7-a-neon/shared/vndk-sp/libcutils.so"],
+@@ -3789,7 +3728,6 @@ vndk_prebuilt_shared {
+         enabled: true,
+         support_system_process: true,
+     },
+-    notice: ":vndk-v28-libhardware.so-notice",
+     arch: {
+         arm: {
+             srcs: ["arch-arm-armv7-a-neon/shared/vndk-sp/libhardware.so"],
+@@ -3862,7 +3800,6 @@ vndk_prebuilt_shared {
+         enabled: true,
+         support_system_process: true,
+     },
+-    notice: ":vndk-v28-libhwbinder.so-notice",
+     arch: {
+         arm: {
+             srcs: ["arch-arm-armv7-a-neon/shared/vndk-sp/libhwbinder.so"],
+@@ -3881,7 +3818,6 @@ vndk_prebuilt_shared {
+         enabled: true,
+         support_system_process: true,
+     },
+-    notice: ":vndk-v28-libhwbinder_noltopgo.so-notice",
+     arch: {
+         arm: {
+             srcs: ["arch-arm-armv7-a-neon/shared/vndk-sp/libhwbinder_noltopgo.so"],
+@@ -3937,7 +3873,6 @@ vndk_prebuilt_shared {
+         support_system_process: true,
+         private: true,
+     },
+-    notice: ":vndk-v28-libunwind.so-notice",
+     arch: {
+         arm: {
+             srcs: ["arch-arm-armv7-a-neon/shared/vndk-sp/libunwind.so"],
+@@ -3974,7 +3909,6 @@ vndk_prebuilt_shared {
+         enabled: true,
+         support_system_process: true,
+     },
+-    notice: ":vndk-v28-libutils.so-notice",
+     arch: {
+         arm: {
+             srcs: ["arch-arm-armv7-a-neon/shared/vndk-sp/libutils.so"],
+@@ -3993,7 +3927,6 @@ vndk_prebuilt_shared {
+         enabled: true,
+         support_system_process: true,
+     },
+-    notice: ":vndk-v28-libutilscallstack.so-notice",
+     arch: {
+         arm: {
+             srcs: ["arch-arm-armv7-a-neon/shared/vndk-sp/libutilscallstack.so"],
+@@ -4012,7 +3945,6 @@ vndk_prebuilt_shared {
+         enabled: true,
+         support_system_process: true,
+     },
+-    notice: ":vndk-v28-libz.so-notice",
+     arch: {
+         arm: {
+             srcs: ["arch-arm-armv7-a-neon/shared/vndk-sp/libz.so"],
 diff --git a/arm64/Android.bp b/arm64/Android.bp
 index 0ceadc40cda0490a0329088c458d3d2844d269f8..8e8e3415f985f3ee9b33a955052b17a85cafea2c 100644
 --- a/arm64/Android.bp
@@ -1635,6 +2183,554 @@ index 826752794306b30ed42bbc2eec9c093bfc6babbd..4591e8c336d169b76a1c397b2fc64aa1
          x86: {
              srcs: ["arch-x86-x86/shared/vndk-sp/libutilscallstack.so"],
 @@ -3782,7 +3715,6 @@ vndk_prebuilt_shared {
+         enabled: true,
+         support_system_process: true,
+     },
+-    notice: ":vndk-v28-libz.so-notice",
+     arch: {
+         x86: {
+             srcs: ["arch-x86-x86/shared/vndk-sp/libz.so"],
+diff --git a/x86/binder32/Android.bp b/x86/binder32/Android.bp
+index 8622abefdb2406ae99c05095248e88a328ed5a6e..2d5fd8032fe007c07256e9f246a3f1ea894110df 100644
+--- a/x86/binder32/Android.bp
++++ b/x86/binder32/Android.bp
+@@ -1834,7 +1834,6 @@ vndk_prebuilt_shared {
+     vndk: {
+         enabled: true,
+     },
+-    notice: ":vndk-v28-libaudioroute.so-notice",
+     arch: {
+         x86: {
+             srcs: ["arch-x86-x86/shared/vndk-core/libaudioroute.so"],
+@@ -1903,7 +1902,6 @@ vndk_prebuilt_shared {
+     vndk: {
+         enabled: true,
+     },
+-    notice: ":vndk-v28-libcap.so-notice",
+     arch: {
+         x86: {
+             srcs: ["arch-x86-x86/shared/vndk-core/libcap.so"],
+@@ -1938,7 +1936,6 @@ vndk_prebuilt_shared {
+     vndk: {
+         enabled: true,
+     },
+-    notice: ":vndk-v28-libcrypto.so-notice",
+     arch: {
+         x86: {
+             srcs: ["arch-x86-x86/shared/vndk-core/libcrypto.so"],
+@@ -1973,7 +1970,6 @@ vndk_prebuilt_shared {
+     vndk: {
+         enabled: true,
+     },
+-    notice: ":vndk-v28-libcurl.so-notice",
+     arch: {
+         x86: {
+             srcs: ["arch-x86-x86/shared/vndk-core/libcurl.so"],
+@@ -2025,7 +2021,6 @@ vndk_prebuilt_shared {
+     vndk: {
+         enabled: true,
+     },
+-    notice: ":vndk-v28-libevent.so-notice",
+     arch: {
+         x86: {
+             srcs: ["arch-x86-x86/shared/vndk-core/libevent.so"],
+@@ -2043,7 +2038,6 @@ vndk_prebuilt_shared {
+     vndk: {
+         enabled: true,
+     },
+-    notice: ":vndk-v28-libexif.so-notice",
+     arch: {
+         x86: {
+             srcs: ["arch-x86-x86/shared/vndk-core/libexif.so"],
+@@ -2130,7 +2124,6 @@ vndk_prebuilt_shared {
+     vndk: {
+         enabled: true,
+     },
+-    notice: ":vndk-v28-libhardware_legacy.so-notice",
+     arch: {
+         x86: {
+             srcs: ["arch-x86-x86/shared/vndk-core/libhardware_legacy.so"],
+@@ -2182,7 +2175,6 @@ vndk_prebuilt_shared {
+     vndk: {
+         enabled: true,
+     },
+-    notice: ":vndk-v28-libjpeg.so-notice",
+     arch: {
+         x86: {
+             srcs: ["arch-x86-x86/shared/vndk-core/libjpeg.so"],
+@@ -2200,7 +2192,6 @@ vndk_prebuilt_shared {
+     vndk: {
+         enabled: true,
+     },
+-    notice: ":vndk-v28-libkeymaster_messages.so-notice",
+     arch: {
+         x86: {
+             srcs: ["arch-x86-x86/shared/vndk-core/libkeymaster_messages.so"],
+@@ -2218,7 +2209,6 @@ vndk_prebuilt_shared {
+     vndk: {
+         enabled: true,
+     },
+-    notice: ":vndk-v28-libkeymaster_portable.so-notice",
+     arch: {
+         x86: {
+             srcs: ["arch-x86-x86/shared/vndk-core/libkeymaster_portable.so"],
+@@ -2236,7 +2226,6 @@ vndk_prebuilt_shared {
+     vndk: {
+         enabled: true,
+     },
+-    notice: ":vndk-v28-libldacBT_abr.so-notice",
+     arch: {
+         x86: {
+             srcs: ["arch-x86-x86/shared/vndk-core/libldacBT_abr.so"],
+@@ -2254,7 +2243,6 @@ vndk_prebuilt_shared {
+     vndk: {
+         enabled: true,
+     },
+-    notice: ":vndk-v28-libldacBT_enc.so-notice",
+     arch: {
+         x86: {
+             srcs: ["arch-x86-x86/shared/vndk-core/libldacBT_enc.so"],
+@@ -2272,7 +2260,6 @@ vndk_prebuilt_shared {
+     vndk: {
+         enabled: true,
+     },
+-    notice: ":vndk-v28-liblz4.so-notice",
+     arch: {
+         x86: {
+             srcs: ["arch-x86-x86/shared/vndk-core/liblz4.so"],
+@@ -2290,7 +2277,6 @@ vndk_prebuilt_shared {
+     vndk: {
+         enabled: true,
+     },
+-    notice: ":vndk-v28-libmedia_helper.so-notice",
+     arch: {
+         x86: {
+             srcs: ["arch-x86-x86/shared/vndk-core/libmedia_helper.so"],
+@@ -2308,7 +2294,6 @@ vndk_prebuilt_shared {
+     vndk: {
+         enabled: true,
+     },
+-    notice: ":vndk-v28-libmedia_omx.so-notice",
+     arch: {
+         x86: {
+             srcs: ["arch-x86-x86/shared/vndk-core/libmedia_omx.so"],
+@@ -2343,7 +2328,6 @@ vndk_prebuilt_shared {
+     vndk: {
+         enabled: true,
+     },
+-    notice: ":vndk-v28-libminijail.so-notice",
+     arch: {
+         x86: {
+             srcs: ["arch-x86-x86/shared/vndk-core/libminijail.so"],
+@@ -2378,7 +2362,6 @@ vndk_prebuilt_shared {
+     vndk: {
+         enabled: true,
+     },
+-    notice: ":vndk-v28-libnetutils.so-notice",
+     arch: {
+         x86: {
+             srcs: ["arch-x86-x86/shared/vndk-core/libnetutils.so"],
+@@ -2396,7 +2379,6 @@ vndk_prebuilt_shared {
+     vndk: {
+         enabled: true,
+     },
+-    notice: ":vndk-v28-libnl.so-notice",
+     arch: {
+         x86: {
+             srcs: ["arch-x86-x86/shared/vndk-core/libnl.so"],
+@@ -2414,7 +2396,6 @@ vndk_prebuilt_shared {
+     vndk: {
+         enabled: true,
+     },
+-    notice: ":vndk-v28-libopus.so-notice",
+     arch: {
+         x86: {
+             srcs: ["arch-x86-x86/shared/vndk-core/libopus.so"],
+@@ -2432,7 +2413,6 @@ vndk_prebuilt_shared {
+     vndk: {
+         enabled: true,
+     },
+-    notice: ":vndk-v28-libpagemap.so-notice",
+     arch: {
+         x86: {
+             srcs: ["arch-x86-x86/shared/vndk-core/libpagemap.so"],
+@@ -2450,7 +2430,6 @@ vndk_prebuilt_shared {
+     vndk: {
+         enabled: true,
+     },
+-    notice: ":vndk-v28-libpcre2.so-notice",
+     arch: {
+         x86: {
+             srcs: ["arch-x86-x86/shared/vndk-core/libpcre2.so"],
+@@ -2468,7 +2447,6 @@ vndk_prebuilt_shared {
+     vndk: {
+         enabled: true,
+     },
+-    notice: ":vndk-v28-libpiex.so-notice",
+     arch: {
+         x86: {
+             srcs: ["arch-x86-x86/shared/vndk-core/libpiex.so"],
+@@ -2503,7 +2481,6 @@ vndk_prebuilt_shared {
+     vndk: {
+         enabled: true,
+     },
+-    notice: ":vndk-v28-libpower.so-notice",
+     arch: {
+         x86: {
+             srcs: ["arch-x86-x86/shared/vndk-core/libpower.so"],
+@@ -2538,7 +2515,6 @@ vndk_prebuilt_shared {
+     vndk: {
+         enabled: true,
+     },
+-    notice: ":vndk-v28-libprotobuf-cpp-full.so-notice",
+     arch: {
+         x86: {
+             srcs: ["arch-x86-x86/shared/vndk-core/libprotobuf-cpp-full.so"],
+@@ -2556,7 +2532,6 @@ vndk_prebuilt_shared {
+     vndk: {
+         enabled: true,
+     },
+-    notice: ":vndk-v28-libprotobuf-cpp-lite.so-notice",
+     arch: {
+         x86: {
+             srcs: ["arch-x86-x86/shared/vndk-core/libprotobuf-cpp-lite.so"],
+@@ -2574,7 +2549,6 @@ vndk_prebuilt_shared {
+     vndk: {
+         enabled: true,
+     },
+-    notice: ":vndk-v28-libpuresoftkeymasterdevice.so-notice",
+     arch: {
+         x86: {
+             srcs: ["arch-x86-x86/shared/vndk-core/libpuresoftkeymasterdevice.so"],
+@@ -2626,7 +2600,6 @@ vndk_prebuilt_shared {
+     vndk: {
+         enabled: true,
+     },
+-    notice: ":vndk-v28-libsoftkeymasterdevice.so-notice",
+     arch: {
+         x86: {
+             srcs: ["arch-x86-x86/shared/vndk-core/libsoftkeymasterdevice.so"],
+@@ -2644,7 +2617,6 @@ vndk_prebuilt_shared {
+     vndk: {
+         enabled: true,
+     },
+-    notice: ":vndk-v28-libspeexresampler.so-notice",
+     arch: {
+         x86: {
+             srcs: ["arch-x86-x86/shared/vndk-core/libspeexresampler.so"],
+@@ -2662,7 +2634,6 @@ vndk_prebuilt_shared {
+     vndk: {
+         enabled: true,
+     },
+-    notice: ":vndk-v28-libsqlite.so-notice",
+     arch: {
+         x86: {
+             srcs: ["arch-x86-x86/shared/vndk-core/libsqlite.so"],
+@@ -2680,7 +2651,6 @@ vndk_prebuilt_shared {
+     vndk: {
+         enabled: true,
+     },
+-    notice: ":vndk-v28-libssl.so-notice",
+     arch: {
+         x86: {
+             srcs: ["arch-x86-x86/shared/vndk-core/libssl.so"],
+@@ -2698,7 +2668,6 @@ vndk_prebuilt_shared {
+     vndk: {
+         enabled: true,
+     },
+-    notice: ":vndk-v28-libstagefright_amrnb_common.so-notice",
+     arch: {
+         x86: {
+             srcs: ["arch-x86-x86/shared/vndk-core/libstagefright_amrnb_common.so"],
+@@ -2733,7 +2702,6 @@ vndk_prebuilt_shared {
+     vndk: {
+         enabled: true,
+     },
+-    notice: ":vndk-v28-libstagefright_enc_common.so-notice",
+     arch: {
+         x86: {
+             srcs: ["arch-x86-x86/shared/vndk-core/libstagefright_enc_common.so"],
+@@ -2751,7 +2719,6 @@ vndk_prebuilt_shared {
+     vndk: {
+         enabled: true,
+     },
+-    notice: ":vndk-v28-libstagefright_flacdec.so-notice",
+     arch: {
+         x86: {
+             srcs: ["arch-x86-x86/shared/vndk-core/libstagefright_flacdec.so"],
+@@ -2769,7 +2736,6 @@ vndk_prebuilt_shared {
+     vndk: {
+         enabled: true,
+     },
+-    notice: ":vndk-v28-libstagefright_foundation.so-notice",
+     arch: {
+         x86: {
+             srcs: ["arch-x86-x86/shared/vndk-core/libstagefright_foundation.so"],
+@@ -2787,7 +2753,6 @@ vndk_prebuilt_shared {
+     vndk: {
+         enabled: true,
+     },
+-    notice: ":vndk-v28-libstagefright_omx.so-notice",
+     arch: {
+         x86: {
+             srcs: ["arch-x86-x86/shared/vndk-core/libstagefright_omx.so"],
+@@ -2805,7 +2770,6 @@ vndk_prebuilt_shared {
+     vndk: {
+         enabled: true,
+     },
+-    notice: ":vndk-v28-libstagefright_omx_utils.so-notice",
+     arch: {
+         x86: {
+             srcs: ["arch-x86-x86/shared/vndk-core/libstagefright_omx_utils.so"],
+@@ -2823,7 +2787,6 @@ vndk_prebuilt_shared {
+     vndk: {
+         enabled: true,
+     },
+-    notice: ":vndk-v28-libstagefright_soft_aacdec.so-notice",
+     arch: {
+         x86: {
+             srcs: ["arch-x86-x86/shared/vndk-core/libstagefright_soft_aacdec.so"],
+@@ -2841,7 +2804,6 @@ vndk_prebuilt_shared {
+     vndk: {
+         enabled: true,
+     },
+-    notice: ":vndk-v28-libstagefright_soft_aacenc.so-notice",
+     arch: {
+         x86: {
+             srcs: ["arch-x86-x86/shared/vndk-core/libstagefright_soft_aacenc.so"],
+@@ -2859,7 +2821,6 @@ vndk_prebuilt_shared {
+     vndk: {
+         enabled: true,
+     },
+-    notice: ":vndk-v28-libstagefright_soft_amrdec.so-notice",
+     arch: {
+         x86: {
+             srcs: ["arch-x86-x86/shared/vndk-core/libstagefright_soft_amrdec.so"],
+@@ -2877,7 +2838,6 @@ vndk_prebuilt_shared {
+     vndk: {
+         enabled: true,
+     },
+-    notice: ":vndk-v28-libstagefright_soft_amrnbenc.so-notice",
+     arch: {
+         x86: {
+             srcs: ["arch-x86-x86/shared/vndk-core/libstagefright_soft_amrnbenc.so"],
+@@ -2895,7 +2855,6 @@ vndk_prebuilt_shared {
+     vndk: {
+         enabled: true,
+     },
+-    notice: ":vndk-v28-libstagefright_soft_amrwbenc.so-notice",
+     arch: {
+         x86: {
+             srcs: ["arch-x86-x86/shared/vndk-core/libstagefright_soft_amrwbenc.so"],
+@@ -2947,7 +2906,6 @@ vndk_prebuilt_shared {
+     vndk: {
+         enabled: true,
+     },
+-    notice: ":vndk-v28-libstagefright_soft_flacdec.so-notice",
+     arch: {
+         x86: {
+             srcs: ["arch-x86-x86/shared/vndk-core/libstagefright_soft_flacdec.so"],
+@@ -2965,7 +2923,6 @@ vndk_prebuilt_shared {
+     vndk: {
+         enabled: true,
+     },
+-    notice: ":vndk-v28-libstagefright_soft_flacenc.so-notice",
+     arch: {
+         x86: {
+             srcs: ["arch-x86-x86/shared/vndk-core/libstagefright_soft_flacenc.so"],
+@@ -2983,7 +2940,6 @@ vndk_prebuilt_shared {
+     vndk: {
+         enabled: true,
+     },
+-    notice: ":vndk-v28-libstagefright_soft_g711dec.so-notice",
+     arch: {
+         x86: {
+             srcs: ["arch-x86-x86/shared/vndk-core/libstagefright_soft_g711dec.so"],
+@@ -3001,7 +2957,6 @@ vndk_prebuilt_shared {
+     vndk: {
+         enabled: true,
+     },
+-    notice: ":vndk-v28-libstagefright_soft_gsmdec.so-notice",
+     arch: {
+         x86: {
+             srcs: ["arch-x86-x86/shared/vndk-core/libstagefright_soft_gsmdec.so"],
+@@ -3036,7 +2991,6 @@ vndk_prebuilt_shared {
+     vndk: {
+         enabled: true,
+     },
+-    notice: ":vndk-v28-libstagefright_soft_mp3dec.so-notice",
+     arch: {
+         x86: {
+             srcs: ["arch-x86-x86/shared/vndk-core/libstagefright_soft_mp3dec.so"],
+@@ -3071,7 +3025,6 @@ vndk_prebuilt_shared {
+     vndk: {
+         enabled: true,
+     },
+-    notice: ":vndk-v28-libstagefright_soft_mpeg4dec.so-notice",
+     arch: {
+         x86: {
+             srcs: ["arch-x86-x86/shared/vndk-core/libstagefright_soft_mpeg4dec.so"],
+@@ -3089,7 +3042,6 @@ vndk_prebuilt_shared {
+     vndk: {
+         enabled: true,
+     },
+-    notice: ":vndk-v28-libstagefright_soft_mpeg4enc.so-notice",
+     arch: {
+         x86: {
+             srcs: ["arch-x86-x86/shared/vndk-core/libstagefright_soft_mpeg4enc.so"],
+@@ -3124,7 +3076,6 @@ vndk_prebuilt_shared {
+     vndk: {
+         enabled: true,
+     },
+-    notice: ":vndk-v28-libstagefright_soft_rawdec.so-notice",
+     arch: {
+         x86: {
+             srcs: ["arch-x86-x86/shared/vndk-core/libstagefright_soft_rawdec.so"],
+@@ -3142,7 +3093,6 @@ vndk_prebuilt_shared {
+     vndk: {
+         enabled: true,
+     },
+-    notice: ":vndk-v28-libstagefright_soft_vorbisdec.so-notice",
+     arch: {
+         x86: {
+             srcs: ["arch-x86-x86/shared/vndk-core/libstagefright_soft_vorbisdec.so"],
+@@ -3160,7 +3110,6 @@ vndk_prebuilt_shared {
+     vndk: {
+         enabled: true,
+     },
+-    notice: ":vndk-v28-libstagefright_soft_vpxdec.so-notice",
+     arch: {
+         x86: {
+             srcs: ["arch-x86-x86/shared/vndk-core/libstagefright_soft_vpxdec.so"],
+@@ -3178,7 +3127,6 @@ vndk_prebuilt_shared {
+     vndk: {
+         enabled: true,
+     },
+-    notice: ":vndk-v28-libstagefright_soft_vpxenc.so-notice",
+     arch: {
+         x86: {
+             srcs: ["arch-x86-x86/shared/vndk-core/libstagefright_soft_vpxenc.so"],
+@@ -3247,7 +3195,6 @@ vndk_prebuilt_shared {
+     vndk: {
+         enabled: true,
+     },
+-    notice: ":vndk-v28-libtinyalsa.so-notice",
+     arch: {
+         x86: {
+             srcs: ["arch-x86-x86/shared/vndk-core/libtinyalsa.so"],
+@@ -3265,7 +3212,6 @@ vndk_prebuilt_shared {
+     vndk: {
+         enabled: true,
+     },
+-    notice: ":vndk-v28-libtinyxml2.so-notice",
+     arch: {
+         x86: {
+             srcs: ["arch-x86-x86/shared/vndk-core/libtinyxml2.so"],
+@@ -3283,7 +3229,6 @@ vndk_prebuilt_shared {
+     vndk: {
+         enabled: true,
+     },
+-    notice: ":vndk-v28-libui.so-notice",
+     arch: {
+         x86: {
+             srcs: ["arch-x86-x86/shared/vndk-core/libui.so"],
+@@ -3352,7 +3297,6 @@ vndk_prebuilt_shared {
+     vndk: {
+         enabled: true,
+     },
+-    notice: ":vndk-v28-libvorbisidec.so-notice",
+     arch: {
+         x86: {
+             srcs: ["arch-x86-x86/shared/vndk-core/libvorbisidec.so"],
+@@ -3387,7 +3331,6 @@ vndk_prebuilt_shared {
+     vndk: {
+         enabled: true,
+     },
+-    notice: ":vndk-v28-libxml2.so-notice",
+     arch: {
+         x86: {
+             srcs: ["arch-x86-x86/shared/vndk-core/libxml2.so"],
+@@ -3712,7 +3655,6 @@ vndk_prebuilt_shared {
+         support_system_process: true,
+         private: true,
+     },
+-    notice: ":vndk-v28-libblas.so-notice",
+     arch: {
+         x86: {
+             srcs: ["arch-x86-x86/shared/vndk-sp/libblas.so"],
+@@ -3731,7 +3673,6 @@ vndk_prebuilt_shared {
+         enabled: true,
+         support_system_process: true,
+     },
+-    notice: ":vndk-v28-libc++.so-notice",
+     arch: {
+         x86: {
+             srcs: ["arch-x86-x86/shared/vndk-sp/libc++.so"],
+@@ -3751,7 +3692,6 @@ vndk_prebuilt_shared {
+         support_system_process: true,
+         private: true,
+     },
+-    notice: ":vndk-v28-libcompiler_rt.so-notice",
+     arch: {
+         x86: {
+             srcs: ["arch-x86-x86/shared/vndk-sp/libcompiler_rt.so"],
+@@ -3770,7 +3710,6 @@ vndk_prebuilt_shared {
+         enabled: true,
+         support_system_process: true,
+     },
+-    notice: ":vndk-v28-libcutils.so-notice",
+     arch: {
+         x86: {
+             srcs: ["arch-x86-x86/shared/vndk-sp/libcutils.so"],
+@@ -3789,7 +3728,6 @@ vndk_prebuilt_shared {
+         enabled: true,
+         support_system_process: true,
+     },
+-    notice: ":vndk-v28-libhardware.so-notice",
+     arch: {
+         x86: {
+             srcs: ["arch-x86-x86/shared/vndk-sp/libhardware.so"],
+@@ -3862,7 +3800,6 @@ vndk_prebuilt_shared {
+         enabled: true,
+         support_system_process: true,
+     },
+-    notice: ":vndk-v28-libhwbinder.so-notice",
+     arch: {
+         x86: {
+             srcs: ["arch-x86-x86/shared/vndk-sp/libhwbinder.so"],
+@@ -3881,7 +3818,6 @@ vndk_prebuilt_shared {
+         enabled: true,
+         support_system_process: true,
+     },
+-    notice: ":vndk-v28-libhwbinder_noltopgo.so-notice",
+     arch: {
+         x86: {
+             srcs: ["arch-x86-x86/shared/vndk-sp/libhwbinder_noltopgo.so"],
+@@ -3937,7 +3873,6 @@ vndk_prebuilt_shared {
+         support_system_process: true,
+         private: true,
+     },
+-    notice: ":vndk-v28-libunwind.so-notice",
+     arch: {
+         x86: {
+             srcs: ["arch-x86-x86/shared/vndk-sp/libunwind.so"],
+@@ -3974,7 +3909,6 @@ vndk_prebuilt_shared {
+         enabled: true,
+         support_system_process: true,
+     },
+-    notice: ":vndk-v28-libutils.so-notice",
+     arch: {
+         x86: {
+             srcs: ["arch-x86-x86/shared/vndk-sp/libutils.so"],
+@@ -3993,7 +3927,6 @@ vndk_prebuilt_shared {
+         enabled: true,
+         support_system_process: true,
+     },
+-    notice: ":vndk-v28-libutilscallstack.so-notice",
+     arch: {
+         x86: {
+             srcs: ["arch-x86-x86/shared/vndk-sp/libutilscallstack.so"],
+@@ -4012,7 +3945,6 @@ vndk_prebuilt_shared {
          enabled: true,
          support_system_process: true,
      },
