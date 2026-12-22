@@ -29,6 +29,9 @@ android_app {
     resource_dirs: ["res"],
     manifest: "AndroidManifest.xml",
     platform_apis: true,
+    // As in the 1.0 release. The default is the tree's own level (36 on Android 16), where the system no longer calls
+    // onBackPressed() (23 classes override it), draws windows edge to edge and limits dataSync services.
+    target_sdk_version: "33",
     certificate: "platform",
     privileged: true,
     static_libs: [

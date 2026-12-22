@@ -7,9 +7,15 @@ import android.bluetooth.BluetoothCodecConfig;
 import android.bluetooth.BluetoothCodecStatus;
 import android.bluetooth.BluetoothDevice;
 import android.bluetooth.BluetoothHeadset;
+import android.bluetooth.BluetoothHeadsetClient;
 import android.bluetooth.BluetoothHearingAid;
+import android.bluetooth.BluetoothHidHost;
+import android.bluetooth.BluetoothMap;
+import android.bluetooth.BluetoothMapClient;
 import android.bluetooth.BluetoothPbap;
+import android.bluetooth.BluetoothPbapClient;
 import android.bluetooth.BluetoothProfile;
+import android.bluetooth.BluetoothSap;
 import android.bluetooth.BluetoothStatusCodes;
 import android.content.Context;
 
@@ -132,25 +138,64 @@ public final class Bt {
         return false;
     }
 
-    /** Priorities and connection policies share their values (100 on, 0 off, -1 unknown). */
-    public static boolean setPriority(BluetoothHeadset h, BluetoothDevice d, int priority) {
-        return h.setConnectionPolicy(d, priority > BluetoothProfile.CONNECTION_POLICY_ALLOWED
-                ? BluetoothProfile.CONNECTION_POLICY_ALLOWED : priority);
-    }
+    // Priorities and connection policies share their values (100 on, 0 off, -1 unknown). Android 16 dropped the
+    // priority names on every profile.
+    private static int policy(int priority) { return Math.min(priority, BluetoothProfile.CONNECTION_POLICY_ALLOWED); }
+
+    public static int getPriority(BluetoothHeadset p, BluetoothDevice d) { return p.getConnectionPolicy(d); }
+    public static boolean setPriority(BluetoothHeadset p, BluetoothDevice d, int v) { return p.setConnectionPolicy(d, policy(v)); }
+    public static int getPriority(BluetoothA2dp p, BluetoothDevice d) { return p.getConnectionPolicy(d); }
+    public static boolean setPriority(BluetoothA2dp p, BluetoothDevice d, int v) { return p.setConnectionPolicy(d, policy(v)); }
+    public static int getPriority(BluetoothA2dpSink p, BluetoothDevice d) { return p.getConnectionPolicy(d); }
+    public static boolean setPriority(BluetoothA2dpSink p, BluetoothDevice d, int v) { return p.setConnectionPolicy(d, policy(v)); }
+    public static int getPriority(BluetoothHeadsetClient p, BluetoothDevice d) { return p.getConnectionPolicy(d); }
+    public static boolean setPriority(BluetoothHeadsetClient p, BluetoothDevice d, int v) { return p.setConnectionPolicy(d, policy(v)); }
+    public static int getPriority(BluetoothHearingAid p, BluetoothDevice d) { return p.getConnectionPolicy(d); }
+    public static boolean setPriority(BluetoothHearingAid p, BluetoothDevice d, int v) { return p.setConnectionPolicy(d, policy(v)); }
+    public static int getPriority(BluetoothHidHost p, BluetoothDevice d) { return p.getConnectionPolicy(d); }
+    public static boolean setPriority(BluetoothHidHost p, BluetoothDevice d, int v) { return p.setConnectionPolicy(d, policy(v)); }
+    public static int getPriority(BluetoothMap p, BluetoothDevice d) { return p.getConnectionPolicy(d); }
+    public static boolean setPriority(BluetoothMap p, BluetoothDevice d, int v) { return p.setConnectionPolicy(d, policy(v)); }
+    public static int getPriority(BluetoothMapClient p, BluetoothDevice d) { return p.getConnectionPolicy(d); }
+    public static boolean setPriority(BluetoothMapClient p, BluetoothDevice d, int v) { return p.setConnectionPolicy(d, policy(v)); }
+    public static int getPriority(BluetoothPbapClient p, BluetoothDevice d) { return p.getConnectionPolicy(d); }
+    public static boolean setPriority(BluetoothPbapClient p, BluetoothDevice d, int v) { return p.setConnectionPolicy(d, policy(v)); }
+    public static int getPriority(BluetoothSap p, BluetoothDevice d) { return p.getConnectionPolicy(d); }
+    public static boolean setPriority(BluetoothSap p, BluetoothDevice d, int v) { return p.setConnectionPolicy(d, policy(v)); }
 
     // BluetoothHearingAid
     public static int getVolume(BluetoothHearingAid h) { return 0; }
 
-    // BluetoothPbap: Android 9 had its own listener interface and constructor.
+    // BluetoothPbap: Android 9 had its own listener interface and constructor. Android 13's constructor takes the
+    // listener and binds by itself; Android 16's takes none, and getProfileProxy hands the bound proxy to the listener.
     public static BluetoothPbap newPbap(Object unused, Context c, final PbapListener l) {
-        return new BluetoothPbap(c, new BluetoothProfile.ServiceListener() {
+        BluetoothProfile.ServiceListener s = new BluetoothProfile.ServiceListener() {
             @Override public void onServiceConnected(int profile, BluetoothProfile proxy) {
                 if (l != null) l.onServiceConnected((BluetoothPbap) proxy);
             }
             @Override public void onServiceDisconnected(int profile) {
                 if (l != null) l.onServiceDisconnected();
             }
-        }, BluetoothAdapter.getDefaultAdapter());
+        };
+        BluetoothAdapter a = BluetoothAdapter.getDefaultAdapter();
+        try {
+            try {
+                return BluetoothPbap.class.getConstructor(Context.class, BluetoothProfile.ServiceListener.class,
+                        BluetoothAdapter.class).newInstance(c, s, a);
+            } catch (NoSuchMethodException e) {   // Android 16
+                BluetoothPbap p = BluetoothPbap.class.getConstructor(Context.class, BluetoothAdapter.class)
+                        .newInstance(c, a);
+                a.getProfileProxy(c, s, BluetoothProfile.PBAP);
+                return p;
+            }
+        } catch (ReflectiveOperationException e) {
+            throw new IllegalStateException("BluetoothPbap", e);
+        }
+    }
+
+    /** BluetoothPbap.close(), gone in Android 16. */
+    public static void closePbap(BluetoothPbap p) {
+        BluetoothAdapter.getDefaultAdapter().closeProfileProxy(BluetoothProfile.PBAP, p);
     }
 
     public static boolean isConnected(BluetoothPbap p, BluetoothDevice d) {

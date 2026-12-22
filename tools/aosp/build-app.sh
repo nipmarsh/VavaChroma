@@ -29,7 +29,7 @@ $D -e JOBS="$CHROMA_JOBS" $CHROMA_DOCKER_ENV -e M="$M" -e SMALI="$SMALI" "$CHROM
   if [ "$SMALI" = 1 ]; then
     j=$(find out/soong/.intermediates/device/chroma/apps -path "*$M/android_common/javac/$M.jar" | head -1); echo "JAR: $j"
     rm -rf /aosp/out/chroma-aidl-dex /aosp/out/chroma-aidl-smali && mkdir -p /aosp/out/chroma-aidl-dex
-    out/host/linux-x86/bin/d8 --no-desugaring --output /aosp/out/chroma-aidl-dex $j 2>&1 && out/host/linux-x86/bin/baksmali disassemble /aosp/out/chroma-aidl-dex/classes.dex -o /aosp/out/chroma-aidl-smali 2>&1 && echo "SMALI READY"
+    out/host/linux-x86/bin/d8 --no-desugaring --output /aosp/out/chroma-aidl-dex $j 2>&1 && { BS=out/host/linux-x86/bin/baksmali; [ -x $BS ] || BS=out/host/linux-x86/bin/smali-baksmali; $BS disassemble /aosp/out/chroma-aidl-dex/classes.dex -o /aosp/out/chroma-aidl-smali 2>&1; } && echo "SMALI READY"
   else
     f=$(find out/target/product/generic -name $M.apk | head -1); echo "APK: $f"; [ -n "$f" ] && cat $f > /aosp/out/$M-test.apk
   fi' \

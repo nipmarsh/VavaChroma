@@ -41,6 +41,11 @@ chroma_docker
 chroma_need_release
 cd "$(dirname "$0")"
 DIR=$CHROMA_VENDOR
+# The patched apps differ between 13 and 16 (resource numbers, compat layer), and this script writes them in place.
+if [ "$CHROMA_ANDROID" = 16 ] && [ "$DIR" = "$CHROMA_REPO/tools/aosp/device/chroma/prebuilt/vava9" ]; then
+    echo "Android 16: this would overwrite Android 13's patched apps. Set CHROMA_VENDOR to a copy (under your home folder: docker sees no other disk)." >&2
+    exit 1
+fi
 [ -f "$DIR/GFSettings.apk.orig" ] || [ -f "$DIR/GFSettings.apk" ] || { echo "VAVA files missing in $DIR: run tools/aosp/extract-vava.sh first" >&2; exit 1; }
 # The smali build below reads the product makefile: give it this checkout's device/chroma (as build.sh does),
 # not the one a build of the other Android left in the tree (Android 16 run 9 failed on a stale 13 copy).
@@ -50,11 +55,16 @@ docker run --rm --platform linux/amd64 -v "$CHROMA_DOCKER_VOLUME":/aosp -v "$DIR
     -e JOBS="$CHROMA_JOBS" $CHROMA_DOCKER_ENV "$CHROMA_DOCKER_IMAGE" bash -c '
 set -e
 B=/aosp/out/host/linux-x86/bin
-export PATH=/aosp/prebuilts/jdk/jdk11/linux-x86/bin:$PATH   # java for smali/baksmali (lunch set it before)
-if [ ! -x $B/baksmali ] || [ ! -x $B/smali ]; then
-    echo "== building smali and baksmali"
+# java for smali/baksmali (lunch set it before): jdk11 on 13, jdk21 on 16
+J=/aosp/prebuilts/jdk/jdk11; [ -d $J ] || J=/aosp/prebuilts/jdk/jdk21
+export PATH=$J/linux-x86/bin:$PATH
+# 13 has external/smali (modules smali, baksmali); 16 has external/google-smali 3.0.7 (android-smali, smali-baksmali)
+SMALI=smali; BAKSMALI=baksmali
+[ "$CHROMA_ANDROID" != 16 ] || { SMALI=android-smali; BAKSMALI=smali-baksmali; }
+if [ ! -x $B/$BAKSMALI ] || [ ! -x $B/$SMALI ]; then
+    echo "== building $SMALI and $BAKSMALI"
     cd /aosp && source build/envsetup.sh >/dev/null && lunch $CHROMA_LUNCH_BASE-userdebug >/dev/null
-    WITH_TIDY=0 m -j$JOBS smali baksmali
+    WITH_TIDY=0 m -j$JOBS $SMALI $BAKSMALI
 fi
 IDMAP=(
   0x1040122=0x104022d  # string/config_defaultAccessibilityService
@@ -80,6 +90,31 @@ IDMAP=(
   0x112004d=0x1110125  # bool/config_dreamsEnabledByDefault
   0x1120095=0x1110000  # bool/config_sendPackageName
 )
+IDMAP16=(   # the same names in the Android 16 image (aapt2 dump of framework-res.apk, system-a16-s1i)
+  0x1040122=0x1040231  # string/config_defaultAccessibilityService
+  0x104012f=0x104026c  # string/config_deviceProvisioningPackage
+  0x104013b=0x104001f  # string/config_feedbackIntentExtraKey
+  0x104013c=0x1040020  # string/config_feedbackIntentNameKey
+  0x1040146=0x104001d  # string/config_helpIntentExtraKey
+  0x1040147=0x104001e  # string/config_helpIntentNameKey
+  0x1040148=0x104001b  # string/config_helpPackageNameKey
+  0x1040149=0x104001c  # string/config_helpPackageNameValue
+  0x10406fa=0x1040b30  # string/zen_mode_forever
+  0x107002c=0x107008b  # array/config_hideWhenDisabled_packageNames
+  0x1070033=0x10700a0  # array/config_mobile_hotspot_provision_app
+  0x1080335=0x1080411  # drawable/ic_corp_badge
+  0x1080336=0x1080412  # drawable/ic_corp_badge_case
+  0x108033f=0x108041b  # drawable/ic_corp_user_badge
+  0x1080807=0x1080a2b  # drawable/sym_app_on_sd_unavailable_icon
+  0x10e0025=0x10e0058  # integer/config_criticalBatteryWarningLevel
+  0x10e0096=0x10e015c  # integer/config_storageManagerDaystoRetainDefault
+  0x10e00db=0x10e0188  # integer/default_data_warning_level_mb
+  0x112004b=0x1110160  # bool/config_dreamsActivatedOnDockByDefault
+  0x112004c=0x1110162  # bool/config_dreamsActivatedOnSleepByDefault
+  0x112004d=0x1110164  # bool/config_dreamsEnabledByDefault
+  0x1120095=0x1110000  # bool/config_sendPackageName
+)
+[ "$CHROMA_ANDROID" != 16 ] || IDMAP=("${IDMAP16[@]}")
 SEDIDS=(); IDPAT=
 for m in "${IDMAP[@]}"; do
     SEDIDS+=(-e "s/\\b${m%%=*}\\b/${m#*=}/g"); IDPAT="$IDPAT|${m%%=*}"
@@ -95,13 +130,13 @@ for app in GFSettings GFBootWizard AutoPair AVS MtkNetworkMonitorService Project
     unzip -oq $orig "classes*.dex"
     n=0
     for d in classes*.dex; do
-        $B/baksmali d $d -o s_$d
+        $B/$BAKSMALI d $d -o s_$d
         files=
         if [ $app = EAirPlay ]; then
             # Close the mirroring screen when a current Mac stops sharing (see fix-eairplay-teardown.py).
             [ -f s_$d/if.smali ] || continue
             python3 /tools/fix-eairplay-teardown.py s_$d
-            $B/smali a s_$d -o $d --api 28
+            $B/$SMALI a s_$d -o $d --api 28
             zip -q work.apk $d
             n=$((n+1))
             continue
@@ -114,7 +149,7 @@ for app in GFSettings GFBootWizard AutoPair AVS MtkNetworkMonitorService Project
             [ -f $f ] || continue
             grep -q "const-string v41, \"com.appo.launcher6\"" $f || { echo "Launcher: list slot not found"; exit 1; }
             sed -i "s/const-string v41, \"com.appo.launcher6\"/const-string v41, \"org.chroma.vavamenu\"/" $f
-            $B/smali a s_$d -o $d --api 28
+            $B/$SMALI a s_$d -o $d --api 28
             zip -q work.apk $d
             n=$((n+1)); echo "$app: VavaMenu left out of its app list ($d)"
             continue
@@ -130,7 +165,7 @@ for app in GFSettings GFBootWizard AutoPair AVS MtkNetworkMonitorService Project
             s=$(python3 /compat/hook-source-search.py s_$d) || exit 1
             srchook=$((${srchook:-0} | s))
             [ $h != 0 ] || [ $s != 0 ] || continue
-            $B/smali a s_$d -o $d --api 28
+            $B/$SMALI a s_$d -o $d --api 28
             zip -q work.apk $d
             n=$((n+1)); echo "$app: VIEW_INPUTS no longer pinned to LiveTV, USB entry opens Prism Files, MENU panel opens Prism, mask $h, source search screens in the Prism look, mask $s ($d)"
             continue
@@ -147,7 +182,7 @@ for app in GFSettings GFBootWizard AutoPair AVS MtkNetworkMonitorService Project
             # HDMI2.0, Aspect ratio and CEC rows of the panel to MtkTvConfig and the CEC service (compat/hook-hdmi-bridge.py).
             hdmihook=1; echo "$app: PoweronService starts the HDMI panel bridge ($d)"
             if ! grep -rqF "\"com.appo.launcher6.ui.activities.MainActivity\"" s_$d; then   # not assembled below
-                $B/smali a s_$d -o $d --api 28; zip -q work.apk $d; n=$((n+1)); continue
+                $B/$SMALI a s_$d -o $d --api 28; zip -q work.apk $d; n=$((n+1)); continue
             fi
         fi
         if [ $app = ProjectorSettings ]; then
@@ -156,11 +191,11 @@ for app in GFSettings GFBootWizard AutoPair AVS MtkNetworkMonitorService Project
             # A failed start (Prism disabled or broken) opens TV Settings instead of a crash loop (compat/hook-home-stub.py).
             f=$(grep -rlF "\"com.appo.launcher6.ui.activities.MainActivity\"" s_$d | grep "/HomeActivity.smali$" || true)
             if [ -z "$f" ]; then
-                [ "$e" = 1 ] && { $B/smali a s_$d -o $d --api 28; zip -q work.apk $d; n=$((n+1)); }
+                [ "$e" = 1 ] && { $B/$SMALI a s_$d -o $d --api 28; zip -q work.apk $d; n=$((n+1)); }
                 continue
             fi
             [ "$(python3 /compat/hook-home-stub.py s_$d)" = 1 ] || { echo "ProjectorSettings: home stub not patched"; exit 1; }
-            $B/smali a s_$d -o $d --api 28
+            $B/$SMALI a s_$d -o $d --api 28
             zip -q work.apk $d
             n=$((n+1)); echo "$app: home stub now opens org.prism.projector/.HomeForwarder, TV Settings if that fails ($d)"
             continue
@@ -202,7 +237,7 @@ for app in GFSettings GFBootWizard AutoPair AVS MtkNetworkMonitorService Project
             files="$files $f"
         fi
         [ -z "$files" ] && [ "$c" = 0 ] && continue
-        $B/smali a s_$d -o $d --api 28
+        $B/$SMALI a s_$d -o $d --api 28
         zip -q work.apk $d
         n=$((n+1)); echo "$app: $d: $c classes now use chroma-compat, $(echo $files | wc -w) resource id fixes"
     done

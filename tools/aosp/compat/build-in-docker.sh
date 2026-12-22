@@ -3,17 +3,29 @@
 # It compiles against Android 13's full framework jars (hidden members included: VAVA's apps are
 # platform apps, allowed to call them), so it needs one earlier build of the tree.
 set -e
-export PATH=/aosp/prebuilts/jdk/jdk11/linux-x86/bin:$PATH
+J=/aosp/prebuilts/jdk/jdk11; [ -d $J ] || J=/aosp/prebuilts/jdk/jdk21   # 13, 16
+export PATH=$J/linux-x86/bin:$PATH
 I=/aosp/out/soong/.intermediates
+M=$I/packages/modules
+if [ "$CHROMA_ANDROID" = 16 ]; then
+    JARS="$I/frameworks/base/framework-minus-apex/android_common/combined/framework.jar
+          $M/Bluetooth/framework/framework-bluetooth.impl/android_common_apex36/combined/framework-bluetooth.jar
+          $M/Wifi/framework/framework-wifi.impl/android_common_apex31/combined/framework-wifi.jar
+          $M/Connectivity/framework/framework-connectivity.impl/android_common_apex31/combined/framework-connectivity.jar"
+    SDK=36
+else
+    JARS="$I/frameworks/base/framework-minus-apex/android_common/combined/framework-minus-apex.jar
+          $M/Bluetooth/framework/framework-bluetooth/android_common_apex33/combined/framework-bluetooth.jar
+          $M/Wifi/framework/framework-wifi/android_common_apex30/combined/framework-wifi.jar
+          $M/Connectivity/framework/framework-connectivity/android_common_apex30/combined/framework-connectivity.jar"
+    SDK=33
+fi
 CP=
-for j in frameworks/base/framework-minus-apex/android_common/combined/framework-minus-apex.jar \
-         packages/modules/Bluetooth/framework/framework-bluetooth/android_common_apex33/combined/framework-bluetooth.jar \
-         packages/modules/Wifi/framework/framework-wifi/android_common_apex30/combined/framework-wifi.jar \
-         packages/modules/Connectivity/framework/framework-connectivity/android_common_apex30/combined/framework-connectivity.jar; do
-    [ -f $I/$j ] || { echo "compat: $I/$j missing: build the tree once first" >&2; exit 1; }
-    CP=$CP:$I/$j
+for j in $JARS; do
+    [ -f $j ] || { echo "compat: $j missing: build the tree once first" >&2; exit 1; }
+    CP=$CP:$j
 done
-CP=${CP#:}:/aosp/prebuilts/sdk/33/public/android.jar
+CP=${CP#:}:/aosp/prebuilts/sdk/$SDK/public/android.jar
 rm -rf /tmp/compat && mkdir -p /tmp/compat/classes /tmp/compat/dex
 # compat/stubs: stand-ins for VAVA app classes the layer calls (present in the app): compiled
 # against, never put in the dex

@@ -36,6 +36,29 @@ M Landroid/bluetooth/BluetoothPbap;->isConnected(Landroid/bluetooth/BluetoothDev
 = Landroid/bluetooth/BluetoothUuid;->ObexObjectPush:                         Lorg/chroma/compat/BtUuid;->ObexObjectPush:
 = Landroid/bluetooth/BluetoothUuid;->isUuidPresent(                          Lorg/chroma/compat/BtUuid;->isUuidPresent(
 
+# Android 16 removed getPriority/setPriority (connection policies, same values) and BluetoothPbap.close(); the
+# replacements exist on 13 too, so these rules serve both.
+M Landroid/bluetooth/BluetoothHeadset;->getPriority(Landroid/bluetooth/BluetoothDevice;)I  Lorg/chroma/compat/Bt;->getPriority
+M Landroid/bluetooth/BluetoothA2dp;->getPriority(Landroid/bluetooth/BluetoothDevice;)I  Lorg/chroma/compat/Bt;->getPriority
+M Landroid/bluetooth/BluetoothA2dp;->setPriority(Landroid/bluetooth/BluetoothDevice;I)Z  Lorg/chroma/compat/Bt;->setPriority
+M Landroid/bluetooth/BluetoothA2dpSink;->getPriority(Landroid/bluetooth/BluetoothDevice;)I  Lorg/chroma/compat/Bt;->getPriority
+M Landroid/bluetooth/BluetoothA2dpSink;->setPriority(Landroid/bluetooth/BluetoothDevice;I)Z  Lorg/chroma/compat/Bt;->setPriority
+M Landroid/bluetooth/BluetoothHeadsetClient;->getPriority(Landroid/bluetooth/BluetoothDevice;)I  Lorg/chroma/compat/Bt;->getPriority
+M Landroid/bluetooth/BluetoothHeadsetClient;->setPriority(Landroid/bluetooth/BluetoothDevice;I)Z  Lorg/chroma/compat/Bt;->setPriority
+M Landroid/bluetooth/BluetoothHearingAid;->getPriority(Landroid/bluetooth/BluetoothDevice;)I  Lorg/chroma/compat/Bt;->getPriority
+M Landroid/bluetooth/BluetoothHearingAid;->setPriority(Landroid/bluetooth/BluetoothDevice;I)Z  Lorg/chroma/compat/Bt;->setPriority
+M Landroid/bluetooth/BluetoothHidHost;->getPriority(Landroid/bluetooth/BluetoothDevice;)I  Lorg/chroma/compat/Bt;->getPriority
+M Landroid/bluetooth/BluetoothHidHost;->setPriority(Landroid/bluetooth/BluetoothDevice;I)Z  Lorg/chroma/compat/Bt;->setPriority
+M Landroid/bluetooth/BluetoothMap;->getPriority(Landroid/bluetooth/BluetoothDevice;)I  Lorg/chroma/compat/Bt;->getPriority
+M Landroid/bluetooth/BluetoothMap;->setPriority(Landroid/bluetooth/BluetoothDevice;I)Z  Lorg/chroma/compat/Bt;->setPriority
+M Landroid/bluetooth/BluetoothMapClient;->getPriority(Landroid/bluetooth/BluetoothDevice;)I  Lorg/chroma/compat/Bt;->getPriority
+M Landroid/bluetooth/BluetoothMapClient;->setPriority(Landroid/bluetooth/BluetoothDevice;I)Z  Lorg/chroma/compat/Bt;->setPriority
+M Landroid/bluetooth/BluetoothPbapClient;->getPriority(Landroid/bluetooth/BluetoothDevice;)I  Lorg/chroma/compat/Bt;->getPriority
+M Landroid/bluetooth/BluetoothPbapClient;->setPriority(Landroid/bluetooth/BluetoothDevice;I)Z  Lorg/chroma/compat/Bt;->setPriority
+M Landroid/bluetooth/BluetoothSap;->getPriority(Landroid/bluetooth/BluetoothDevice;)I  Lorg/chroma/compat/Bt;->getPriority
+M Landroid/bluetooth/BluetoothSap;->setPriority(Landroid/bluetooth/BluetoothDevice;I)Z  Lorg/chroma/compat/Bt;->setPriority
+M Landroid/bluetooth/BluetoothPbap;->close()V  Lorg/chroma/compat/Bt;->closePbap
+
 # --- Wi-Fi
 F Landroid/net/wifi/ScanResult;->isCarrierAp:Z                               Lorg/chroma/compat/Wifi;->isCarrierAp
 F Landroid/net/wifi/ScanResult;->carrierApEapType:I                          Lorg/chroma/compat/Wifi;->carrierApEapType

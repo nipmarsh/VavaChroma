@@ -5,8 +5,8 @@
 V=${1:?version name}
 mkdir -p "$CHROMA_LOGS"; LOG=$CHROMA_LOGS/build-$V.log
 cd "$(dirname "$0")/aosp" || exit 1
-# Android 16 S1 (CHROMA_S1_MINIMAL, default 1 on 16) ships no VAVA apps, and 16 has no smali/baksmali
-# (external/smali was removed): skip the re-pack. The app port (plan task 11) must bring smali back first.
+# Android 16 S1 (CHROMA_S1_MINIMAL, default 1 on 16) ships no VAVA apps, so the re-pack is
+# skipped. It works on 16 (android-smali, smali-baksmali), but only into a copy of the VAVA apps (CHROMA_VENDOR).
 if [ "$CHROMA_ANDROID" = 16 ] && [ "${CHROMA_S1_MINIMAL:-1}" = 1 ]; then
     (echo "== Android 16 S1: no VAVA apps, re-pack skipped" && ./build.sh) > "$LOG" 2>&1 &
 else
