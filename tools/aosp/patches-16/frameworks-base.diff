@@ -1,3 +1,68 @@
+diff --git a/core/java/android/view/ViewRootImpl.java b/core/java/android/view/ViewRootImpl.java
+index fa1c190eb4e2bd80dbc19109d8ef800011c78a3d..1565a9eb961c8af11bc7eef403b4c86bbadd8fa1 100644
+--- a/core/java/android/view/ViewRootImpl.java
++++ b/core/java/android/view/ViewRootImpl.java
+@@ -528,6 +528,7 @@ public final class ViewRootImpl implements ViewParent,
+ 
+     /** lazily-initialized in getAudioManager() */
+     private boolean mFastScrollSoundEffectsEnabled = false;
++    private int mSoundEffectCount;   // chroma: calls of playSoundEffect, see playKeyToneIfFocusMoved
+ 
+     /**
+      * Signals that compatibility booleans have been initialized according to
+@@ -8254,6 +8255,29 @@ public final class ViewRootImpl implements ViewParent,
+             return false;
+         }
+ 
++        // chroma: the focus direction of an arrow key press, 0 for every other key
++        private int keyToneDirection(KeyEvent event) {
++            if (event.getAction() != KeyEvent.ACTION_DOWN) return 0;
++            switch (event.getKeyCode()) {
++                case KeyEvent.KEYCODE_DPAD_LEFT: return View.FOCUS_LEFT;
++                case KeyEvent.KEYCODE_DPAD_RIGHT: return View.FOCUS_RIGHT;
++                case KeyEvent.KEYCODE_DPAD_UP: return View.FOCUS_UP;
++                case KeyEvent.KEYCODE_DPAD_DOWN: return View.FOCUS_DOWN;
++                default: return 0;
++            }
++        }
++
++        /**
++         * chroma: performFocusNavigation plays the tone when the framework moves the focus; this plays it when the app
++         * moved it. Nothing selected (video, HDMI) stays silent. The window may be gone after the key.
++         */
++        private void playKeyToneIfFocusMoved(View before, int direction, boolean repeat) {
++            final View now = mView != null && mAdded ? mView.findFocus() : null;
++            if (now != null && now != before && now.isSoundEffectsEnabled()) {
++                playSoundEffect(SoundEffectConstants.getConstantForFocusDirection(direction, repeat));
++            }
++        }
++
+         private int processKeyEvent(QueuedInputEvent q) {
+             final KeyEvent event = (KeyEvent)q.mEvent;
+ 
+@@ -8262,7 +8286,14 @@ public final class ViewRootImpl implements ViewParent,
+             }
+ 
+             // Deliver the key to the view hierarchy.
++            // chroma: the key tone is system wide, also for apps that move the focus themselves
++            final int toneDirection = keyToneDirection(event);
++            final View toneFocus = toneDirection != 0 ? mView.findFocus() : null;
++            final int toneCount = mSoundEffectCount;
+             if (mView.dispatchKeyEvent(event)) {
++                if (toneDirection != 0 && toneCount == mSoundEffectCount) {
++                    playKeyToneIfFocusMoved(toneFocus, toneDirection, event.getRepeatCount() > 0);
++                }
+                 return FINISH_HANDLED;
+             }
+ 
+@@ -9963,6 +9994,7 @@ public final class ViewRootImpl implements ViewParent,
+      */
+     @Override
+     public void playSoundEffect(@SoundEffectConstants.SoundEffect int effectId) {
++        mSoundEffectCount++;   // chroma: a tone was asked for
+         if ((mDisplay.getFlags() & Display.FLAG_TOUCH_FEEDBACK_DISABLED) != 0) {
+             return;
+         }
 diff --git a/core/java/com/android/internal/os/RuntimeInit.java b/core/java/com/android/internal/os/RuntimeInit.java
 index 6cabd504af67636da8a90d9527754ab465de6976..f8463541223e6dd7d1035201d3777381fcae85e7 100644
 --- a/core/java/com/android/internal/os/RuntimeInit.java
