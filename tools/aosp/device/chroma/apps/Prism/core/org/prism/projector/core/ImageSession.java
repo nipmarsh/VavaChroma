@@ -220,21 +220,22 @@ public final class ImageSession {
         setTv(ImageValues.CLR_TEMP, global(ImageValues.NEW_CLR_TEMP, 2), "write-on-open: VAVA AdvanceFragment");
     }
 
-    /** Dynamic contrast switch state: TvConfig vid_luma != 0. */
-    public boolean dynamicContrast() {
-        return tvOr(ImageValues.LUMA, 0) != 0;
+    /** The contrast shown: index into {@link ImageValues#CONTRASTS}, -1 for another pair or when unreadable. */
+    public int contrast() {
+        return ImageValues.contrastIndex(tvOr(ImageValues.LUMA, -1), tvOr(ImageValues.LOCAL_CONTRAST, -1));
     }
 
-    /** The switch turned on or off. */
-    public void setDynamicContrast(boolean on) {
-        if (on) {
-            putGlobal(ImageValues.DYNAMIC_CONTRAST, 1, "dynamic contrast");
-            setTv(ImageValues.LUMA, 2, "dynamic contrast");
-            setTv(ImageValues.MAXVIVID, 0, "dynamic contrast");
-        } else {
-            putGlobal(ImageValues.DYNAMIC_CONTRAST, 0, "dynamic contrast");
-            setTv(ImageValues.LUMA, 0, "dynamic contrast");
-        }
+    public boolean chooseContrast(int index) {
+        return putContrast(index, "contrast");
+    }
+
+    private boolean putContrast(int index, String why) {
+        int[] c = ImageValues.CONTRASTS[index];
+        putGlobal(ImageValues.DYNAMIC_CONTRAST, c[0] == 0 ? 0 : 1, why);
+        boolean ok = setTv(ImageValues.LUMA, c[0], why);
+        ok &= setTv(ImageValues.LOCAL_CONTRAST, c[1], why);
+        if (c[0] != 0) ok &= setTv(ImageValues.MAXVIVID, 0, why);
+        return ok;
     }
 
     /** MEMC level shown (VAVA reads it from the display ini; here TvConfig vid_mjc_effect), -1 when unreadable. */
@@ -290,8 +291,7 @@ public final class ImageSession {
     /** resetAdvance (Advanced > Reset, and Image > Reset). The display-ini save of MEMC is not done (factory data). */
     public void resetAdvance() {
         setTv(ImageValues.MJC, 2, "reset");
-        putGlobal(ImageValues.DYNAMIC_CONTRAST, 1, "reset");
-        setTv(ImageValues.LUMA, 2, "reset");
+        putContrast(ImageValues.CONTRAST_STANDARD, "reset");
         putGlobal(ImageValues.NEW_CLR_TEMP, 2, "reset");
         setTv(ImageValues.GAIN_R, 0, "reset");
         setTv(ImageValues.GAIN_G, 0, "reset");
@@ -425,7 +425,7 @@ public final class ImageSession {
         StringBuilder s = new StringBuilder("image");
         String[] tvKeys = {ImageValues.PICTURE_MODE, ImageValues.BRIGHTNESS, ImageValues.CONTRAST, ImageValues.SATURATION,
             ImageValues.HUE, ImageValues.SHARPNESS, ImageValues.CLR_TEMP, ImageValues.GAIN_R, ImageValues.GAIN_G,
-            ImageValues.GAIN_B, ImageValues.LUMA, ImageValues.MJC};
+            ImageValues.GAIN_B, ImageValues.LUMA, ImageValues.LOCAL_CONTRAST, ImageValues.MJC};
         for (String k : tvKeys) s.append(" tv.").append(k.replace("g_video__", "")).append('=').append(tv(k));
         String[] gKeys = {ImageValues.BRIGHTNESS, ImageValues.CONTRAST, ImageValues.SATURATION, ImageValues.HUE,
             ImageValues.SHARPNESS, ImageValues.GAIN_R, ImageValues.GAIN_G, ImageValues.GAIN_B, ImageValues.NEW_CLR_TEMP,

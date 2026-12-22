@@ -15,6 +15,7 @@ public final class ImageValues {
     public static final String PICTURE_MODE = "g_video__picture_mode";
     public static final String CLR_TEMP = "g_video__clr_temp";
     public static final String LUMA = "g_video__vid_luma";
+    public static final String LOCAL_CONTRAST = "g_video__vid_local_contrast";
     public static final String MAXVIVID = "g_video__vid_maxvivid";
     /** MEMC level. VAVA's MtkTvFApiDisplay.setMfcLevel ends with setConfigValue(this key, level). */
     public static final String MJC = "g_video__vid_mjc_effect";
@@ -104,6 +105,19 @@ public final class ImageValues {
         return i >= 0 ? i : 0;
     }
 
+    /**
+     * Contrast (user 2026-12-22, replaces VAVA's on/off switch): {vid_luma, vid_local_contrast} of Standard (VAVA's),
+     * Dynamic, Local and Strong Local. Left out on purpose: none (0, 0) and strong dynamic (3), which hides dark scenes.
+     */
+    public static final int[][] CONTRASTS = {{2, 2}, {2, 0}, {0, 2}, {0, 3}};
+    public static final int CONTRAST_STANDARD = 0;
+
+    /** Index into CONTRASTS, or -1 for another pair. */
+    public static int contrastIndex(int luma, int local) {
+        for (int i = 0; i < CONTRASTS.length; i++) if (CONTRASTS[i][0] == luma && CONTRASTS[i][1] == local) return i;
+        return -1;
+    }
+
     /** VAVA's getMPC: index into MEMC_LEVELS, or -1 (VAVA shows nothing for other values). */
     public static int memcIndex(int v) {
         return indexOf(MEMC_LEVELS, v);
@@ -129,6 +143,7 @@ public final class ImageValues {
     /** TvConfig keys Prism reads. */
     public static boolean tvReadable(String key) {
         return key != null && (PICTURE_MODE.equals(key) || CLR_TEMP.equals(key) || LUMA.equals(key) || MAXVIVID.equals(key)
+                || LOCAL_CONTRAST.equals(key)
                 || MJC.equals(key) || param(key) != null || HDR.equals(key) || EDID.equals(key)
                 || PICTURE_FORMAT.equals(key) || DOLBY_SOUND.equals(key) || DOLBY_SURROUND.equals(key)
                 || DTS_VIRTUAL_X.equals(key) || MSTAR_SURROUND.equals(key) || SCREEN_MODE.equals(key) || VID_3D.equals(key) || VID_3D_LR.equals(key));
@@ -154,6 +169,7 @@ public final class ImageValues {
             case PICTURE_MODE: return indexOf(MODES, v) >= 0;
             case CLR_TEMP: return v >= 0 && v <= 3;
             case LUMA: return v == 0 || v == 2;
+            case LOCAL_CONTRAST: return v == 0 || v == 2 || v == 3;               // CONTRASTS
             case MAXVIVID: return v == 0;
             case MJC: return indexOf(MEMC_LEVELS, v) >= 0;
             case GAIN_R: case GAIN_G: case GAIN_B: return v == 0;

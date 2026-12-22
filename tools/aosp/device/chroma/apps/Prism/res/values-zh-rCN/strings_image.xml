@@ -35,9 +35,11 @@
     <string name="image_opt_customized">自定义</string>  <!-- str_option_customized -->
     <string name="image_advanced_title">高级设置</string>  <!-- str_advance -->
     <string name="image_memc">运动画面补偿MEMC</string>  <!-- str_menu_memc -->
-    <string name="image_dynamic_contrast">动态对比度</string>  <!-- str_menu_dynamic_contrast -->
+    <string name="image_contrast_effect">对比度效果</string>
+    <string name="image_contrast_dynamic">动态</string>
+    <string name="image_contrast_local">局部</string>
+    <string name="image_contrast_local_strong">局部(强)</string>
     <string name="image_color_temperature">色温</string>  <!-- str_menu_color_temperature -->
-    <string name="image_desc_dynamic_contrast">开启后，自动调节图像对比度。</string>  <!-- str_des_dynamic_contrast -->
     <string name="image_desc_color_temperature">屏幕光源颜色\n标准：常规\n冷色：画面偏蓝\n暖色：画面偏红</string>  <!-- str_des_color_temperature -->
     <string name="image_opt_close">关闭</string>  <!-- str_option_close -->
     <string name="image_opt_resolution">清晰</string>  <!-- str_option_resolution -->
