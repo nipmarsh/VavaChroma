@@ -20,12 +20,23 @@ $A push "$IMG" /data/local/tmp/chroma-system.img
 echo "2/3 Checking the copy on the projector..."
 DEV=$($A shell "sha1sum /data/local/tmp/chroma-system.img" | cut -d' ' -f1)
 [ "$DEV" = "$SUM" ] || { echo "COPY_MISMATCH: stopping, nothing written"; exit 1; }
-echo "3/3 Stopping Android and writing $P (about 30 s)..."
+echo "3/3 Stopping Android and writing $P..."
 # Once dd has overwritten the partition, the running Android has lost its own /system: no new program can
 # start (not even a shell). So: dd, then adb itself writes the restart trigger, and what was written is
 # checked from the new Android once it is up.
-$A shell "stop; sync; dd if=/data/local/tmp/chroma-system.img of=$P bs=4194304 conv=fsync; echo dd_exit=\$?" 2>&1 | tee /dev/stderr | grep -q "dd_exit=0" \
-    || { echo "WRITE_FAILED: dd did not finish. Don't restart: run this script again."; exit 1; }
+# The progress comes from the partition's own write counter, read with shell builtins only (no program can start
+# then: the 1 s pause is a read on an empty pipe).
+OUT="${TMPDIR:-/tmp}/chroma-dd.$$"
+$A shell "stop; sync; F=/data/local/tmp/tick; rm -f \$F; mkfifo \$F; exec 3<>\$F; T=/sys/class/block/${P##*/}/stat; read -r a b c d e f g0 r < \$T
+dd if=/data/local/tmp/chroma-system.img of=$P bs=4194304 conv=fsync & p=\$!
+while kill -0 \$p 2>/dev/null; do read -r a b c d e f g r < \$T; print \"W \$((g-g0))\"; read -t 1 -u3 x; done; wait \$p; print \"dd_exit=\$?\"" 2>&1 | tr -d '\r' | tee "$OUT" | while read -r w v; do
+    [ "$w" = W ] || continue
+    c=$({ tput cols 2>/dev/tty; } 2>/dev/null); c=${c:-60}; m=$((v / 2048)); t=$((N / 1048576)); [ $m -gt $t ] && m=$t
+    q=$((c - 32)); [ $q -lt 5 ] && q=5; f=$((q * m / t))
+    printf '\r\033[K[%s%s] %3d%%  %d / %d MB' "$(printf '%*s' $f '' | tr ' ' '#')" "$(printf '%*s' $((q - f)) '' | tr ' ' '.')" $((m * 100 / t)) $m $t
+done; echo
+grep -q "dd_exit=0" "$OUT" || { grep -v "^W" "$OUT"; echo "WRITE_FAILED: dd did not finish. Don't restart: run this script again."; exit 1; }
+rm -f "$OUT"
 echo "Restarting the projector..."
 B="${TMPDIR:-/tmp}/chroma-b"; printf b > "$B"
 $A push "$B" /proc/sysrq-trigger >/dev/null 2>&1 || true; rm -f "$B"
