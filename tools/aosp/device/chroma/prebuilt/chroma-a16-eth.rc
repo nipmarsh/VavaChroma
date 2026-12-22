@@ -1,0 +1,10 @@
+# Android 16 bring-up only (chroma_tv_arm.mk, CHROMA_ANDROID=16): a fixed address on the network cable from the start,
+# so network ADB (chroma-probe.sh starts adbd) answers while system_server restarts in a loop and Android itself brings
+# no network up. Open root ADB on the home network: never in a release. Remove once Android 16 boots.
+service chroma_a16_eth /system/bin/sh /system/etc/chroma-a16-eth.sh
+    user root
+    group root net_admin
+    seclabel u:r:shell:s0
+
+on post-fs-data
+    start chroma_a16_eth

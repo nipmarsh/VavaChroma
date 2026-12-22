@@ -23,7 +23,7 @@ Status: **device** = seen working on the projector; **built** = in the image, no
 | K5 | `CONFIG_BPF_JIT`, `bpf_jit_kallsyms` (4.13) | Not in the kernel: the writes fail | not needed | same diff: writes skipped | device (start 15) |
 | K6 | Tracepoint bpf programs (gpuMem, gpuWork, timeInState, fuseMedia) | No `CONFIG_FTRACE`: refused, and 16's loader then pins no map of that file. `gpuservice` aborts every ~31 s; the start is not blocked | maps pinned before the programs load (from memory, not checked) | `frameworks-native.diff` (`GpuWork.cpp`) | built (s1k) |
 | K7 | iptables CONNMARK rules (netd's strict controller) | False warning: iptables 1.8.11 first asks for revision 2, the kernel has 1 and uses it. The rules are installed | older iptables, silent (from memory) | none needed (a log-only fix is drafted) | harmless |
-| K8 | `/metadata` for aconfig storage | No such partition: the package parser reads every flag as off and drops all entries behind one, so `RANGING` has no definition and system_server stops in `AppOpService` (start 18) | no aconfig in 13 | a tmpfs on `/metadata/aconfig`: `chroma-a16-aconfig.rc`, `system-core.diff` (the folder) | built (s1m) |
+| K8 | `/metadata` for aconfig storage | No such partition: the package parser reads every flag as off and drops all entries behind one, so `RANGING` has no definition and system_server stops in `AppOpService` (start 18) | no aconfig in 13 | a tmpfs on `/metadata/aconfig`: `chroma-a16-aconfig.rc`, `system-core.diff` (the folder) | works (start 19) |
 | K9 | EROFS APEXes, `LOOP_CONFIGURE` | Not in 4.9 | ext4 | keep APEXes ext4; apexd falls back by itself | device |
 | K10 | Per-path SELinux labels on bpffs | 4.9 gives every file there `fs_bpf`: `ClatCoordinator`'s label check aborts `system_server` when the network code loads | no such check | `packages-modules-Connectivity.diff`: label check skipped on bpffs below 4.14 | built (s1k) |
 | K11 | System code assumes kernel 5.4 or newer without asking (`isAtLeastKernelVersion` is always true outside the APEXes) | 4.9 cannot answer the map questions (4.13): opening any bpf map aborts the process | asked the running kernel (from memory) | same diff (`BpfMap.h`: ask the running kernel), `system-memory-libmeminfo.diff` (missing GPU map: `dumpsys meminfo` would abort `system_server`) | built (s1k) |
@@ -48,6 +48,7 @@ Status: **device** = seen working on the projector; **built** = in the image, no
 | V13 | Remote-microphone HAL that survives a restart of `audioserver` | `audio.blehid` crashes (`write_cmd_start`) when it is opened a second time without a remote; the audio HAL then restarts and works | not checked | none | seen, start 17; only after Android itself restarted |
 | V14 | `NetworkStackNext` in the image | Not a driver gap: our `Android.mk` removed `NetworkStack` because 13 had both. 16 only has that one: no DHCP, no network, no ADB | `NetworkStackNext` | `Android.mk`: removed on 13 only | built (s1k) |
 | V15 | A quick start of `system_server` | No ART boot image: about 10 s just to reach `HintManagerService`. Android's Watchdog kills it after 60 s | 115 s to `boot_completed`, never killed | `ro.hw_timeout_multiplier=4` in `chroma_tv_arm.mk` | built (s1k), a precaution |
+| V16 | Audio types Android does not know (`audio/mpeg-L1`, `audio/x-ms-wma`, `audio/dts`..., 17 in VAVA's `media_codecs.xml`) | 16's new C++ `AudioCapabilities` computes `size() - 1` on an empty list: mediaserver aborts, then system_server, which builds the list itself (start 19) | the Java code handles it | `frameworks-av.diff` (`AudioCapabilities.cpp`): signed arithmetic | built (s1n) |
 
 ## Notes per entry
 
@@ -112,6 +113,9 @@ each system service asks for, before the first install.
 
 **V13 remote microphone.** Log: `libhbgdecode.so (write_cmd_start+22)`. Every crash came within a second of `zygote` restarting,
 never on a first start: look for what restarted Android.
+
+**V16 codec list.** Log: `ubsan: sub-overflow`, `AudioCapabilities::getDefaultFormat`, mediaserver. VAVA's codec files were run through 16's
+code on the Mac: 51 of 249 cases aborted before the fix, 0 after. Do the same for the next version before the first install.
 
 ## The kernel itself
 

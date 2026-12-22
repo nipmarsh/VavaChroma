@@ -70,3 +70,27 @@ index 00f3929bffaf219b5ac938b69b7b33181313cd6a..f80c030f2850d9faa269639a65385000
  cc_library_static {
      name: "libaudiohal.effect@7.0",
      defaults: [
+diff --git a/media/libmedia/AudioCapabilities.cpp b/media/libmedia/AudioCapabilities.cpp
+index eba4f322044f5649be7cb6b2036894c83d4cb9bc..1996dcb794f02af378452f62c8023afb65c3ead0 100644
+--- a/media/libmedia/AudioCapabilities.cpp
++++ b/media/libmedia/AudioCapabilities.cpp
+@@ -41,7 +41,8 @@ const std::vector<Range<int32_t>>&
+ 
+ int32_t AudioCapabilities::getMaxInputChannelCount() const {
+     int32_t overallMax = 0;
+-    for (int i = mInputChannelRanges.size() - 1; i >= 0; i--) {
++    // chroma: (int) first: an audio type Android does not know (audio/mpeg-L1) has no ranges, size_t 0 - 1 aborts
++    for (int i = (int)mInputChannelRanges.size() - 1; i >= 0; i--) {
+         int32_t lmax = mInputChannelRanges[i].upper();
+         if (lmax > overallMax) {
+             overallMax = lmax;
+@@ -52,7 +53,8 @@ int32_t AudioCapabilities::getMaxInputChannelCount() const {
+ 
+ int32_t AudioCapabilities::getMinInputChannelCount() const {
+     int32_t overallMin = MAX_INPUT_CHANNEL_COUNT;
+-    for (int i = mInputChannelRanges.size() - 1; i >= 0; i--) {
++    // chroma: (int) first, as above
++    for (int i = (int)mInputChannelRanges.size() - 1; i >= 0; i--) {
+         int32_t lmin = mInputChannelRanges[i].lower();
+         if (lmin < overallMin) {
+             overallMin = lmin;
