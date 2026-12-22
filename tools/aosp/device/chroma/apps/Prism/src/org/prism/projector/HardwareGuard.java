@@ -1497,13 +1497,12 @@ public final class HardwareGuard {
     }
 
     // -------------------------------------------------------------------------------------------------------------
-    // Keystone around a 3D change: the projection engine drops its shape when 3D goes on or off. The values read stay
-    // the same (or, once, went to zeros), so reading proves nothing: the setting is read before the change, put back
-    // whenever it reads differently, and always sent again once the light is back (seen with the user 2026-12-23).
-    // The sequence is VAVA's: STARTUP, SET, SAVE, TERMINATE. A keystone request of a screen ends this first.
+    // Keystone around a 3D change: the projection engine leaves its keystone at zeros when 3D goes on or off (seen
+    // 2026-12-22). The setting is read before the change and, for KEYSTONE_CHECKS s after it, put back (SET, SAVE)
+    // whenever it reads differently. A keystone request of a screen ends this first.
     // -------------------------------------------------------------------------------------------------------------
     static final long KEYSTONE_CHECK_MS = 1000, KEYSTONE_HOLD_WAIT_MS = 2000;
-    static final int KEYSTONE_CHECKS = 16;     // s; the light is back 12.6 s after the change, the last check always sends
+    static final int KEYSTONE_CHECKS = 12;     // the engine reloads its shape for about 6 s after the change
     private int[] keystoneHeld;                // worker thread only: the setting to keep, null when none is
     private int keystoneChecks;                // worker thread only
     private final Runnable keystoneKeeper = this::keepKeystone;
@@ -1531,9 +1530,8 @@ public final class HardwareGuard {
     /** Puts the held keystone back when it reads differently, again in a second until the checks are used up. Worker. */
     private void keepKeystone() {
         if (keystoneHeld == null) return;
-        boolean last = --keystoneChecks <= 0;
-        restoreHeldKeystone(last);
-        if (!last) worker.postDelayed(keystoneKeeper, KEYSTONE_CHECK_MS);
+        restoreHeldKeystone();
+        if (--keystoneChecks > 0) worker.postDelayed(keystoneKeeper, KEYSTONE_CHECK_MS);
         else keystoneHeld = null;
     }
 
@@ -1541,20 +1539,16 @@ public final class HardwareGuard {
     private void endKeystoneHold() {
         if (keystoneHeld == null) return;
         worker.removeCallbacks(keystoneKeeper);
-        restoreHeldKeystone(false);      // the screen sends the whole setting itself when it opens and leaves
+        restoreHeldKeystone();
         keystoneHeld = null;
     }
 
-    private void restoreHeldKeystone(boolean always) {
+    private void restoreHeldKeystone() {
         KeystoneResult r = readKeystone();
-        if (!always && (!r.ok || KeystoneSession.sameCoordinates(r.read, keystoneHeld))) return;
+        if (!r.ok || KeystoneSession.sameCoordinates(r.read, keystoneHeld)) return;
         lastKeystoneRead = keystoneHeld.clone();       // read before the 3D change: never refused as "not the value read"
-        if (!setKeystone(KeystoneSession.STARTUP, -1, keystoneHeld, "3d change").ok) return;
+        if (!setKeystone(KeystoneSession.SET, -1, keystoneHeld, "3d change").ok) return;
         SystemClock.sleep(KeystoneSession.SAVE_DELAY_MS);
-        if (setKeystone(KeystoneSession.SET, -1, keystoneHeld, "3d change").ok) {
-            SystemClock.sleep(KeystoneSession.SAVE_DELAY_MS);
-            setKeystone(KeystoneSession.SAVE, -1, keystoneHeld, "3d change");
-        }
-        setKeystone(KeystoneSession.TERMINATE, -1, keystoneHeld, "3d change");      // also after a failed SET
+        setKeystone(KeystoneSession.SAVE, -1, keystoneHeld, "3d change");
     }
 }
