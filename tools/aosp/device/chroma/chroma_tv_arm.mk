@@ -10,6 +10,9 @@ ifeq ($(CHROMA_ANDROID),16)
 # The vendor stays Android 9 (API 28), so the 16 system must not ask for more than 28.
 PRODUCT_SHIPPING_API_LEVEL := 28
 PRODUCT_SYSTEM_PROPERTIES += ro.chroma.android=16
+# No "This app was built for an older version of Android" message (apps under target SDK 28: Aptoide TV, VAVA's
+# mirroring apps). Android's own switch, read each time an app opens.
+PRODUCT_SYSTEM_PROPERTIES += debug.wm.disable_deprecated_target_sdk_dialog=true
 CHROMA_BOOTANIM := bootanimation-prism-16.zip
 # S1 (the first 16 image): the GSI, the SMC fan/thermal block, the boot animation and the OTA helper only. Prism and
 # the VAVA apps are behind CHROMA_S1_MINIMAL (default 1 on 16 until the apps are ported, plan task 11).

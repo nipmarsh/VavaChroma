@@ -54,3 +54,30 @@ index 4ad758a97427455351fc2b9dd9d01260c76cbb44..00170dc08c2fb9f0e545c821f00504c5
      return true;
  }
  
+diff --git a/services/inputflinger/PointerChoreographer.cpp b/services/inputflinger/PointerChoreographer.cpp
+index 6276cf73a0b6e424b5966edab35d798b284d1759..f44d25bff11ed62c8b68d6f1709baf35011475e5 100644
+--- a/services/inputflinger/PointerChoreographer.cpp
++++ b/services/inputflinger/PointerChoreographer.cpp
+@@ -731,8 +731,8 @@ PointerChoreographer::PointerDisplayChange PointerChoreographer::updatePointerCo
+             const ui::LogicalDisplayId displayId =
+                     getTargetMouseDisplayLocked(info.getAssociatedDisplayId());
+             mouseDisplaysToKeep.insert(displayId);
+-            // For mice, show the cursor immediately when the device is first connected or
+-            // when it moves to a new display.
++            // chroma: not shown when a mouse connects, only once it moves (as on 13): VAVA's remote announces a mouse,
++            // so the arrow appeared each time the remote woke up and reconnected.
+             auto [mousePointerIt, isNewMousePointer] =
+                     mMousePointersByDisplay.try_emplace(displayId,
+                                                         getMouseControllerConstructor(displayId));
+@@ -740,10 +740,7 @@ PointerChoreographer::PointerDisplayChange PointerChoreographer::updatePointerCo
+                 onControllerAddedOrRemovedLocked();
+             }
+ 
+-            mMouseDevices.emplace(info.getId());
+-            if ((!isKnownMouse || isNewMousePointer) && canUnfadeOnDisplay(displayId)) {
+-                mousePointerIt->second->unfade(PointerControllerInterface::Transition::IMMEDIATE);
+-            }
++            mMouseDevices.emplace(info.getId());   // chroma: no unfade() here, see above
+         }
+         if (isFromSource(sources, AINPUT_SOURCE_TOUCHSCREEN) && mShowTouchesEnabled &&
+             info.getAssociatedDisplayId().isValid()) {
