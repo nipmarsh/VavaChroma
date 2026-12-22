@@ -57,6 +57,7 @@ Status: **device** = seen working on the projector; **built** = in the image, no
 | V21 | Key tone in every app (user 2026-12-22) | Android plays it only when it moves the focus itself; Prism's Home and other screens that move it were silent (13 too) | same rule, not patched | `frameworks-base.diff` (`ViewRootImpl.java`): an arrow key whose app moved the focus without a sound plays the tone; no selection (video, HDMI) stays silent | device (s3c): all four arrows play it on Home, a key that selects nothing does not |
 | V22 | No mouse arrow from the remote | VAVA's remote announces a mouse (REL_X/Y, BTN_MOUSE); 16 shows the arrow as soon as a mouse connects, so each time the remote wakes up (user, s3c) | arrow only once a mouse moves | `frameworks-native.diff` (`PointerChoreographer.cpp`): not shown on connection | not built yet |
 | V23 | No "built for an older version of Android" message | 16 warns for every app under target SDK 28 (Aptoide TV 27, VAVA's mirroring apps; user, s3c) | limit was 23 | `chroma_tv_arm.mk`: Android's own switch `debug.wm.disable_deprecated_target_sdk_dialog=true` | set live; not built yet |
+| V24 | Start hangs on the animation, no temperatures | our `am startservice` ran before Android starts apps: the failed start takes the activity lock and waits for the power manager, whose `systemReady()` waits for the activity lock (s3d, once in 3 network installs) | not seen | `chroma-smc.sh`: waits for SystemUI, the first app Android starts | not built yet |
 
 ## Notes per entry
 

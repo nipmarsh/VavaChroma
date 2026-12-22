@@ -84,7 +84,9 @@ i=0
 until service check SmcService | grep -q ": found"; do
   i=$((i+1)); [ $i -gt 150 ] && { log "SmcService still missing after 300 s"; pm enable $M >> $L 2>&1
                    am startservice --user 0 -n $M >> $L 2>&1; log "MonitorService started without SmcService"; exit 1; }
-  service check activity | grep -q ": found" && am startservice --user 0 -n $P/.service.SmcService >> $L 2>&1
+  # Not before Android starts apps (SystemUI is the first; after 60 s without it, try anyway). Earlier the call always
+  # fails, and on 16 its clean-up can deadlock with the power manager's start: no start, no temperatures (2026-12-22).
+  { [ -n "$(pidof com.android.systemui)" ] || [ $i -gt 30 ]; } && am startservice --user 0 -n $P/.service.SmcService >> $L 2>&1
   sleep 2
 done
 log "SmcService found (try $i)"
