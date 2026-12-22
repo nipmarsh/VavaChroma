@@ -21,12 +21,13 @@ Status: **device** = seen working on the projector; **built** = in the image, no
 | K3 | Kernel 4.14 / 4.19 / 5.4 / 5.10 minimums in NetBpfLoad and netd | Loader exits, boot loop | no such minimums | `packages-modules-Connectivity.diff`: minimums removed | device (start 15: `netd.o` loads) |
 | K4 | LPM_TRIE bpf maps | Missing | not needed | same diff: HASH below 4.14 | built |
 | K5 | `CONFIG_BPF_JIT`, `bpf_jit_kallsyms` (4.13) | Not in the kernel: the writes fail | not needed | same diff: writes skipped | device (start 15) |
-| K6 | Tracepoint bpf programs (gpuMem, gpuWork, timeInState, fuseMedia) | No `CONFIG_FTRACE`: refused, and 16's loader then pins no map of that file. `gpuservice` aborts every ~31 s; the start is not blocked | maps pinned before the programs load (from memory, not checked) | `frameworks-native.diff` (`GpuWork.cpp`) | not built yet |
+| K6 | Tracepoint bpf programs (gpuMem, gpuWork, timeInState, fuseMedia) | No `CONFIG_FTRACE`: refused, and 16's loader then pins no map of that file. `gpuservice` aborts every ~31 s; the start is not blocked | maps pinned before the programs load (from memory, not checked) | `frameworks-native.diff` (`GpuWork.cpp`) | built (s1k) |
 | K7 | iptables CONNMARK rules (netd's strict controller) | False warning: iptables 1.8.11 first asks for revision 2, the kernel has 1 and uses it. The rules are installed | older iptables, silent (from memory) | none needed (a log-only fix is drafted) | harmless |
 | K8 | `/metadata` for aconfig storage | No such partition: flags fall back to built-in values, except that Java libraries built with `mode: "exported"` read **false** for every flag | no aconfig in 13 | none yet; drafted: a tmpfs on `/metadata/aconfig` | **todo**, after 16 boots |
 | K9 | EROFS APEXes, `LOOP_CONFIGURE` | Not in 4.9 | ext4 | keep APEXes ext4; apexd falls back by itself | device |
-| K10 | Per-path SELinux labels on bpffs | 4.9 gives every file there `fs_bpf`: `ClatCoordinator`'s label check aborts `system_server` when the network code loads | no such check | `packages-modules-Connectivity.diff`: label check skipped on bpffs below 4.14 | not built yet |
-| K11 | System code assumes kernel 5.4 or newer without asking (`isAtLeastKernelVersion` is always true outside the APEXes) | 4.9 cannot answer the map questions (4.13): opening any bpf map aborts the process | asked the running kernel (from memory) | same diff (`BpfMap.h`: ask the running kernel), `system-memory-libmeminfo.diff` (missing GPU map: `dumpsys meminfo` would abort `system_server`) | not built yet |
+| K10 | Per-path SELinux labels on bpffs | 4.9 gives every file there `fs_bpf`: `ClatCoordinator`'s label check aborts `system_server` when the network code loads | no such check | `packages-modules-Connectivity.diff`: label check skipped on bpffs below 4.14 | built (s1k) |
+| K11 | System code assumes kernel 5.4 or newer without asking (`isAtLeastKernelVersion` is always true outside the APEXes) | 4.9 cannot answer the map questions (4.13): opening any bpf map aborts the process | asked the running kernel (from memory) | same diff (`BpfMap.h`: ask the running kernel), `system-memory-libmeminfo.diff` (missing GPU map: `dumpsys meminfo` would abort `system_server`) | built (s1k) |
+| K12 | `epoll_pwait2` (5.11) when a window waits for a free picture buffer | Answers ENOSYS at once: the wait spins at full speed (4646 log lines on start 17), heat and a slow start | not used (from memory) | `frameworks-native.diff` (`BLASTBufferQueue.cpp`): `epoll_wait` instead | not built yet |
 
 ## Android 9 driver (vendor) gaps
 
@@ -40,13 +41,13 @@ Status: **device** = seen working on the projector; **built** = in the image, no
 | V6 | Enforcing SELinux in user builds | VAVA boots permissive | `system-core.diff` | `system-core.diff` | built |
 | V7 | `/factory` mount point | VAVA's factory HAL needs it | `system-core.diff` | `system-core.diff` (`create_root_structure.mk`) | built |
 | V8 | hwservicemanager, installed only up to API 34 | Every VAVA HAL is HIDL | present | `PRODUCT_SHIPPING_API_LEVEL := 28` | device |
-| V9 | Bluetooth controller that follows the spec | MediaTek's refuses the LE event mask, has no LE privacy mode and sends stray answers: Bluetooth restarts in a loop, the remote drops | `packages-modules-Bluetooth.diff` | `packages-modules-Bluetooth.diff` | not built yet |
+| V9 | Bluetooth controller that follows the spec | MediaTek's refuses the LE event mask, has no LE privacy mode and sends stray answers: Bluetooth restarts in a loop, the remote drops | `packages-modules-Bluetooth.diff` | `packages-modules-Bluetooth.diff` | built (s1k) |
 | V10 | `/dev/mik/NAME` device names | The nodes are `/dev/mik!NAME` (sysfs name): `chroma-probe.rc` waits 5 s for nothing at each start and its 0660 never applies | same fault on 13 | none yet; drafted in two steps | **todo**, 13 and 16 |
 | V11 | `__aeabi_uidiv@LIBC` for `AIPQService` | Cannot link, exits 1 | fails too | none | same as 13, left alone |
-| V12 | An AIDL power HAL (`IPower`) | None. 16's `HintManagerService` leaves `mSupportInfo` null and uses it: `system_server` crashes in a loop, stuck on the start animation | service did not need it | `frameworks-base.diff` (`HintManagerService.java`) | not built yet |
+| V12 | An AIDL power HAL (`IPower`) | None. 16's `HintManagerService` leaves `mSupportInfo` null and uses it: `system_server` crashes in a loop, stuck on the start animation | service did not need it | `frameworks-base.diff` (`HintManagerService.java`) | built (s1k) |
 | V13 | Remote-microphone HAL that survives a restart of `audioserver` | `audio.blehid` crashes (`write_cmd_start`) when it is opened a second time without a remote; the audio HAL then restarts and works | not checked | none | seen, start 17; only after Android itself restarted |
-| V14 | `NetworkStackNext` in the image | Not a driver gap: our `Android.mk` removed `NetworkStack` because 13 had both. 16 only has that one: no DHCP, no network, no ADB | `NetworkStackNext` | `Android.mk`: removed on 13 only | not built yet |
-| V15 | A quick start of `system_server` | No ART boot image: about 10 s just to reach `HintManagerService`. Android's Watchdog kills it after 60 s | 115 s to `boot_completed`, never killed | `ro.hw_timeout_multiplier=4` in `chroma_tv_arm.mk` | precaution, not seen |
+| V14 | `NetworkStackNext` in the image | Not a driver gap: our `Android.mk` removed `NetworkStack` because 13 had both. 16 only has that one: no DHCP, no network, no ADB | `NetworkStackNext` | `Android.mk`: removed on 13 only | built (s1k) |
+| V15 | A quick start of `system_server` | No ART boot image: about 10 s just to reach `HintManagerService`. Android's Watchdog kills it after 60 s | 115 s to `boot_completed`, never killed | `ro.hw_timeout_multiplier=4` in `chroma_tv_arm.mk` | built (s1k), a precaution |
 
 ## Notes per entry
 
@@ -77,6 +78,9 @@ Found by reading the source before it was hit.
 
 **K11 assumed kernel version.** Log: `bpfGetFdMapFlags fail`, `abortOnMismatch`. Watch: every new use of `isAtLeastKernelVersion`,
 `BpfMap` or `BpfMapRO` in system code.
+
+**K12 newer system calls.** Log: `errno=38`, `Function not implemented`. Search each new version for calls newer than 4.9 without
+a fallback (`epoll_pwait2`, `close_range`, `pidfd_*`, `statx`, `process_m*`). Checked on 16: `installd` and `spawn` are fine.
 
 **V1 GPU driver.** Log: `couldn't find an OpenGL ES implementation`. Found on start 16, after three installs, because the
 kernel log does not show Android's errors. The rule in 16 (`libEGL/Loader.cpp`): once a name is set and its file is missing,

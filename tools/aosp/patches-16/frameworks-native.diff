@@ -1,3 +1,36 @@
+diff --git a/libs/gui/BLASTBufferQueue.cpp b/libs/gui/BLASTBufferQueue.cpp
+index 05fbc148d2c99287b4914a7fea2025491fdbb303..2b95d531adb43cfae8817cd3025e174776ac659d 100644
+--- a/libs/gui/BLASTBufferQueue.cpp
++++ b/libs/gui/BLASTBufferQueue.cpp
+@@ -30,6 +30,8 @@
+ #include <gui/BufferQueueProducer.h>
+ #include <sys/epoll.h>
+ #include <sys/eventfd.h>
++#include <algorithm>   // chroma: std::min, numeric_limits in readBlocking()
++#include <limits>
+ 
+ #include <gui/FrameRateUtils.h>
+ #include <gui/GLConsumer.h>
+@@ -1471,6 +1473,19 @@ status_t BufferReleaseReader::readBlocking(ReleaseCallbackId& outId, sp<Fence>&
+                                   timespec ? &(*timespec) : nullptr, nullptr /*sigmask*/);
+     } while (eventCount == -1 && errno == EINTR);
+ 
++    // chroma: kernel 4.9 has no epoll_pwait2 (5.11); without this the wait returns at once and spins
++    if (eventCount == -1 && errno == ENOSYS) {
++        int timeoutMs = -1;
++        if (timespec) {
++            const int64_t ms = static_cast<int64_t>(timespec->tv_sec) * 1000 +
++                    (timespec->tv_nsec + 999999) / 1000000;
++            timeoutMs = static_cast<int>(std::min<int64_t>(ms, std::numeric_limits<int>::max()));
++        }
++        do {
++            eventCount = epoll_wait(mEpollFd.get(), &event, 1 /*maxevents*/, timeoutMs);
++        } while (eventCount == -1 && errno == EINTR);
++    }
++
+     if (eventCount == -1) {
+         ALOGE("epoll_wait error while waiting for buffer release. errno=%d message='%s'", errno,
+               strerror(errno));
 diff --git a/services/gpuservice/gpuwork/GpuWork.cpp b/services/gpuservice/gpuwork/GpuWork.cpp
 index 4ad758a97427455351fc2b9dd9d01260c76cbb44..00170dc08c2fb9f0e545c821f00504c5ce4632c8 100644
 --- a/services/gpuservice/gpuwork/GpuWork.cpp
