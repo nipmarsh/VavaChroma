@@ -23,6 +23,8 @@ PRODUCT_SYSTEM_PROPERTIES += ro.hw_timeout_multiplier=4
 PRODUCT_COPY_FILES += device/chroma/prebuilt/chroma-a16-odsign.rc:$(TARGET_COPY_OUT_SYSTEM)/etc/init/chroma-a16-odsign.rc
 # chroma: aconfig flag files in a tmpfs, there is no metadata partition (see the rc). Without it 16 does not start (K8).
 PRODUCT_COPY_FILES += device/chroma/prebuilt/chroma-a16-aconfig.rc:$(TARGET_COPY_OUT_SYSTEM)/etc/init/chroma-a16-aconfig.rc
+# Real-time time for the CPU groups (K13: Bluetooth, audio; see the rc).
+PRODUCT_COPY_FILES += device/chroma/prebuilt/chroma-a16-rtgroups.rc:$(TARGET_COPY_OUT_SYSTEM)/etc/init/chroma-a16-rtgroups.rc
 # Bring-up only: Android's error lines go to the kernel log, saved by the USB boot logger (see the rc).
 PRODUCT_COPY_FILES += device/chroma/prebuilt/chroma-a16-logkmsg.rc:$(TARGET_COPY_OUT_SYSTEM)/etc/init/chroma-a16-logkmsg.rc
 PRODUCT_COPY_FILES += device/chroma/prebuilt/chroma-a16-logkmsg.sh:$(TARGET_COPY_OUT_SYSTEM)/etc/chroma-a16-logkmsg.sh

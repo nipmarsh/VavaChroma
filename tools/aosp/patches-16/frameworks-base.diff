@@ -77,6 +77,21 @@ index e6dec70b52eb30fda3276735aae5a5a96037f257..546095afbcd85875d453d0fbe9d2afe5
                  // Process the new values.
                  processValuesLocked(false);
                  mConditionVariable.open();
+diff --git a/services/core/java/com/android/server/compat/PlatformCompat.java b/services/core/java/com/android/server/compat/PlatformCompat.java
+index 8ed1b537bf7ef25a41d16f8173ad6641429efeb2..9a5c4f943bce0e458fce8136e057a809158a01eb 100644
+--- a/services/core/java/com/android/server/compat/PlatformCompat.java
++++ b/services/core/java/com/android/server/compat/PlatformCompat.java
+@@ -517,7 +517,9 @@ public class PlatformCompat extends IPlatformCompat.Stub {
+ 
+         // b/282922910 - we don't want apps sharing system uid and targeting
+         // older target sdk to impact all system uid apps
+-        if (Flags.systemUidTargetSystemSdk() && !mIsWear &&
++        // chroma: never, as on watches and on 13: VAVA's system uid apps target 28. As 36 the fan/thermal service crashes
++        // (RECEIVER_EXPORTED), and nothing controls the temperature.
++        if (false && Flags.systemUidTargetSystemSdk() && !mIsWear &&
+                 uid == Process.SYSTEM_UID && appInfo != null) {
+             appInfo.targetSdkVersion = mBuildClassifier.platformTargetSdk();
+         }
 diff --git a/services/core/java/com/android/server/hdmi/HdmiCecController.java b/services/core/java/com/android/server/hdmi/HdmiCecController.java
 index 8e88cd7bea23be3ac9e5875d48ee310c822142d8..cd4d376f040813c32f2b9406a822b88bddb1270f 100644
 --- a/services/core/java/com/android/server/hdmi/HdmiCecController.java

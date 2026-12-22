@@ -1,0 +1,12 @@
+# Android 16 (chroma_tv_arm.mk, CHROMA_ANDROID=16): the kernel has CONFIG_RT_GROUP_SCHED, Google's do not. A new CPU
+# group gets no real-time time at all, and 16 puts every process in one: sched_setscheduler(SCHED_FIFO) fails,
+# Bluetooth aborts at each start and the audio fast threads stay normal (s1n). Their sum must stay under the
+# kernel's own 950000. init.rc makes the groups in "on init"; camera-daemon gets nothing (no camera).
+on post-fs
+    write /dev/cpuctl/foreground/cpu.rt_runtime_us 400000
+    write /dev/cpuctl/top-app/cpu.rt_runtime_us 200000
+    write /dev/cpuctl/rt/cpu.rt_runtime_us 100000
+    write /dev/cpuctl/system/cpu.rt_runtime_us 50000
+    write /dev/cpuctl/foreground_window/cpu.rt_runtime_us 50000
+    write /dev/cpuctl/background/cpu.rt_runtime_us 50000
+    write /dev/cpuctl/system-background/cpu.rt_runtime_us 50000
