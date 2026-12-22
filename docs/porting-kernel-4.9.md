@@ -27,7 +27,7 @@ Status: **device** = seen working on the projector; **built** = in the image, no
 | K9 | EROFS APEXes, `LOOP_CONFIGURE` | Not in 4.9 | ext4 | keep APEXes ext4; apexd falls back by itself | device |
 | K10 | Per-path SELinux labels on bpffs | 4.9 gives every file there `fs_bpf`: `ClatCoordinator`'s label check aborts `system_server` when the network code loads | no such check | `packages-modules-Connectivity.diff`: label check skipped on bpffs below 4.14 | built (s1k) |
 | K11 | System code assumes kernel 5.4 or newer without asking (`isAtLeastKernelVersion` is always true outside the APEXes) | 4.9 cannot answer the map questions (4.13): opening any bpf map aborts the process | asked the running kernel (from memory) | same diff (`BpfMap.h`: ask the running kernel), `system-memory-libmeminfo.diff` (missing GPU map: `dumpsys meminfo` would abort `system_server`) | built (s1k) |
-| K12 | `epoll_pwait2` (5.11) when a window waits for a free picture buffer | Answers ENOSYS at once: the wait spins at full speed (4646 log lines on start 17), heat and a slow start | not used (from memory) | `frameworks-native.diff` (`BLASTBufferQueue.cpp`): `epoll_wait` instead | not built yet |
+| K12 | `epoll_pwait2` (5.11) when a window waits for a free picture buffer | Answers ENOSYS at once: the wait spins at full speed (4646 log lines on start 17), heat and a slow start | not used (from memory) | `frameworks-native.diff` (`BLASTBufferQueue.cpp`): `epoll_wait` instead | built (s1l) |
 
 ## Android 9 driver (vendor) gaps
 
