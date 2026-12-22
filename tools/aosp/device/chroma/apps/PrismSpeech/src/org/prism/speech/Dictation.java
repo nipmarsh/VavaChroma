@@ -42,6 +42,10 @@ final class Dictation {
     private static final int SPEECH_PEAK = 1500;
     private static final long START_TIMEOUT_MS = 20000;   // time to find the mic key
     private static final long MAX_MS = 60000;
+    /** Recorded after the mic key is released: the last sound is still on its way from the remote ("météo" came out as "mais"). */
+    private static final long TAIL_MS = 500;
+    /** Silence given to the engine after the last word. With 0.5 s, 7 of 10 single words gave no text; with 1.5 s, none. */
+    private static final int END_SILENCE = RATE * 3 / 2;
     private static final short[] END = new short[0];
 
     private static final ExecutorService ENGINE = Executors.newSingleThreadExecutor(r -> new Thread(r, "speech-engine"));
@@ -127,8 +131,14 @@ final class Dictation {
     }
 
     private void listen(AudioRecord r) {
-        long start = SystemClock.elapsedRealtime(), lastSpeech = 0;
-        while (!mStop) {
+        long start = SystemClock.elapsedRealtime(), lastSpeech = 0, stopped = 0;
+        int loudest = 0;
+        while (!mCancelled) {
+            if (mStop) {
+                long now = SystemClock.elapsedRealtime();
+                if (stopped == 0) stopped = now;
+                if (now - stopped >= TAIL_MS) break;
+            }
             short[] b = new short[CHUNK];
             int n = r.read(b, 0, CHUNK);
             if (n < 0) {
@@ -141,6 +151,7 @@ final class Dictation {
             mSound.add(b);
             int peak = 0;
             for (short v : b) peak = Math.max(peak, Math.abs(v));
+            loudest = Math.max(loudest, peak);
             long now = SystemClock.elapsedRealtime();
             if (peak > SPEECH_PEAK) {
                 if (lastSpeech == 0 && !mCancelled) mListener.onSpeechStart();
@@ -150,6 +161,8 @@ final class Dictation {
             if (lastSpeech != 0 && now - lastSpeech > mSilenceMs || now - start > MAX_MS) break;
             if (lastSpeech == 0 && now - start > Math.max(START_TIMEOUT_MS, mSilenceMs)) break;
         }
+        Log.i(TAG, "listened " + (SystemClock.elapsedRealtime() - start) + " ms, key released at "
+                + (stopped == 0 ? "-" : String.valueOf(stopped - start)) + ", loudest " + loudest);
         if (lastSpeech == 0) mFailure = Failure.SILENCE;
         if (!mCancelled) mListener.onSpeechEnd();
     }
@@ -172,8 +185,7 @@ final class Dictation {
             } else if (stream == 0) {
                 mListener.onFailure(loaded ? Failure.ENGINE : Failure.NO_LANGUAGE);
             } else {
-                // half a second of silence: the engine needs some sound after the last word to finish it
-                SpeechEngine.feed(sRecognizer, stream, new short[RATE / 2], RATE / 2, true);
+                SpeechEngine.feed(sRecognizer, stream, new short[END_SILENCE], END_SILENCE, true);
                 String t = text(stream);
                 if (mCancelled) return;
                 if (t.isEmpty()) mListener.onFailure(Failure.NOTHING_UNDERSTOOD);
