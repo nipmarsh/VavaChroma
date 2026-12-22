@@ -1104,6 +1104,12 @@ class ImageRules(unittest.TestCase):
         self.assertLess(body.index("ImageValues.tvWriteAllowed("), body.index("setVideoInfoValue_native"))
         self.assertLess(body.index("!holdKeystone()"), body.index("setVideoInfoValue_native"), "keystone read first")
         self.assertRegex(body, r"finally\s*\{\s*if\s*\(threeD\)\s*worker\.postDelayed\(keystoneKeeper", "checked after")
+        keep = code[code.index("private void keepKeystone("):code.index("private void endKeystoneHold(")]
+        self.assertRegex(keep, r"last = --keystoneChecks <= 0;\s*restoreHeldKeystone\(last\)", "always sent at the end")
+        self.assertGreaterEqual(int(re.search(r"KEYSTONE_CHECKS = (\d+)", code).group(1)), 14, "after the light is back (12.6 s)")
+        back = code[code.index("private void restoreHeldKeystone("):]
+        order = [back.index("KeystoneSession." + m + ", -1, keystoneHeld") for m in ("STARTUP", "SET", "SAVE", "TERMINATE")]
+        self.assertEqual(order, sorted(order), "VAVA's sequence")
         v = code_of(os.path.join(CORE, "ImageValues.java"))
         self.assertIn("VID_3D.equals(key) ? 6 : VID_3D_LR.equals(key) ? 8 : -1", v)
 
