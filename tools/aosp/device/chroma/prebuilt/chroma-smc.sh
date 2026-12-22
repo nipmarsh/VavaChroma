@@ -22,6 +22,10 @@ i=0; until service check package | grep -q ": found"; do i=$((i+1)); [ $i -gt 15
 # more; turning on a component that is already on sends nothing).
 i=0; until service check window | grep -q ": found"; do i=$((i+1)); [ $i -gt 150 ] && { log "no window manager"; pm enable $M >> $L 2>&1; exit 1; }; sleep 2; done
 sleep 2
+# Nor before the power manager's own start is over: until then a package change (or a failed service start) and the
+# power manager wait for each other's lock and Android 16 hangs on the animation, without temperatures (2026-12-22,
+# twice). The dump needs the power manager's lock, so mSystemReady=true in it means that step is done.
+i=0; until dumpsys -t 5 power 2>/dev/null | grep -q "mSystemReady=true"; do i=$((i+1)); [ $i -gt 60 ] && { log "power manager not ready"; break; }; sleep 1; done
 # init starts this script again in the same boot when the boot animation restarts (after a system_server crash).
 # Once SmcService is up or the boot is complete, MonitorService is not turned off again; it is turned on instead,
 # in case an earlier run was cut short while it was off.

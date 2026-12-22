@@ -862,10 +862,30 @@ index fb9074805110c1d30f22a85ced0096998f794112..7fb5212cb082d8919499c603f2062c61
          // So it is better not to bind keyguard here.
          mKeyguardDelegate.onSystemReady();
 diff --git a/services/core/java/com/android/server/power/PowerManagerService.java b/services/core/java/com/android/server/power/PowerManagerService.java
-index 3eab1b1c6c66f5a137f5a9606ecdf5b391413f60..463719e34056b79c11b6a50ea6de0c10585ead97 100644
+index 3eab1b1c6c66f5a137f5a9606ecdf5b391413f60..2333689510008ea3b51b86abd8ca648ea2743338 100644
 --- a/services/core/java/com/android/server/power/PowerManagerService.java
 +++ b/services/core/java/com/android/server/power/PowerManagerService.java
-@@ -3522,6 +3522,12 @@ public final class PowerManagerService extends SystemService
+@@ -1467,7 +1467,7 @@ public final class PowerManagerService extends SystemService
+                 // Shouldn't happen since in-process.
+             }
+ 
+-            mLowPowerStandbyController.systemReady();
++            // chroma: mLowPowerStandbyController.systemReady() was here, see below the block
+ 
+             // Go.
+             readConfigurationLocked();
+@@ -1485,6 +1485,10 @@ public final class PowerManagerService extends SystemService
+             updatePowerStateLocked();
+         }
+ 
++        // chroma: after the block above, not in it. It registers a receiver (activity manager lock) and must not hold
++        // mLock then: a package change at that moment holds the activity lock and waits for mLock, and Android hangs.
++        mLowPowerStandbyController.systemReady();
++
+         final ContentResolver resolver = mContext.getContentResolver();
+         mConstants.start(resolver);
+ 
+@@ -3522,6 +3526,12 @@ public final class PowerManagerService extends SystemService
                  Slog.d(TAG, "updateWakefulnessLocked: Bed time for group "
                          + powerGroup.getGroupId());
              }
@@ -878,7 +898,7 @@ index 3eab1b1c6c66f5a137f5a9606ecdf5b391413f60..463719e34056b79c11b6a50ea6de0c10
              if (isAttentiveTimeoutExpired(powerGroup, time)) {
                  if (DEBUG) {
                      Slog.i(TAG, "Going to sleep now due to long user inactivity");
-@@ -3540,6 +3546,25 @@ public final class PowerManagerService extends SystemService
+@@ -3540,6 +3550,25 @@ public final class PowerManagerService extends SystemService
          return changed;
      }
  
@@ -904,7 +924,7 @@ index 3eab1b1c6c66f5a137f5a9606ecdf5b391413f60..463719e34056b79c11b6a50ea6de0c10
      /**
       * Returns true if the device should automatically nap and start dreaming when the user
       * activity timeout has expired and it's bedtime.
-@@ -3749,7 +3774,19 @@ public final class PowerManagerService extends SystemService
+@@ -3749,7 +3778,19 @@ public final class PowerManagerService extends SystemService
                  }
  
                  // Dream has ended or will be stopped.  Update the power state.
@@ -925,7 +945,7 @@ index 3eab1b1c6c66f5a137f5a9606ecdf5b391413f60..463719e34056b79c11b6a50ea6de0c10
                      if (isAttentiveTimeoutExpired(powerGroup, now)) {
                          sleepPowerGroupLocked(powerGroup, now,
                                  PowerManager.GO_TO_SLEEP_REASON_TIMEOUT, Process.SYSTEM_UID);
-@@ -7568,6 +7605,29 @@ public final class PowerManagerService extends SystemService
+@@ -7568,6 +7609,29 @@ public final class PowerManagerService extends SystemService
          mContext.enforceCallingOrSelfPermission(android.Manifest.permission.DEVICE_POWER,
                  /* message= */ null);
  

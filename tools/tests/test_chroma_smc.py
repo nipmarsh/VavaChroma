@@ -102,6 +102,12 @@ exit 0
 FAKE_SLEEP = r"""#!/bin/sh
 echo "sleep $1" >> "$FAKE_LOG"
 """
+FAKE_DUMPSYS = r"""#!/bin/sh
+case "$*" in *power*) ;; *) exit 0;; esac
+n=$(cat "$FAKE_DIR/count.power" 2>/dev/null || echo 0); n=$((n+1)); echo $n > "$FAKE_DIR/count.power"
+if [ "$FAKE_AFTER_power" != never ] && [ $n -ge "${FAKE_AFTER_power:-1}" ]; then r=true; else r=false; fi
+echo "power ready $r" >> "$FAKE_LOG"; echo "  mSystemReady=$r"
+"""
 FAKE_AM = r"""#!/bin/sh
 echo "am $*" >> "$FAKE_LOG"
 """
@@ -135,7 +141,8 @@ def run_start(after, booted="", smc=False):
     that check on}; returns (exit code, events in order, smc.log lines)."""
     with tempfile.TemporaryDirectory() as d:
         for name, body in (("service", FAKE_SERVICE), ("pm", FAKE_PM_EVENTS), ("getprop", FAKE_GETPROP_BOOT),
-                           ("sleep", FAKE_SLEEP), ("am", FAKE_AM), ("settings", FAKE_SETTINGS_NULL)):
+                           ("sleep", FAKE_SLEEP), ("am", FAKE_AM), ("dumpsys", FAKE_DUMPSYS),
+                           ("settings", FAKE_SETTINGS_NULL)):
             p = os.path.join(d, name)
             with open(p, "w") as f:
                 f.write(body)
@@ -169,6 +176,17 @@ class StartOrder(unittest.TestCase):
         settle = [e for e in ev[found:dis] if e.startswith("sleep ")]
         self.assertTrue(settle and 1 <= int(settle[-1].split()[1]) <= 2, ev[found:dis])
         self.assertNotIn("pm", " ".join(e.split()[0] for e in ev[:found]))   # no pm call of any kind before
+
+    def test_disable_waits_for_the_power_manager(self):
+        """A package change during the power manager's own start hangs Android 16 (twice on 2026-12-22)."""
+        _, ev, _ = run_start({"package": 1, "window": 1, "power": 4})
+        self.assertEqual(ev.count("power ready false"), 3)
+        first = min(i for i, e in enumerate(ev) if e.startswith(("pm ", "am ")))
+        self.assertLess(ev.index("power ready true"), first)
+
+    def test_power_manager_wait_is_bounded(self):
+        _, ev, _ = run_start({"package": 1, "window": 1, "power": "never"})
+        self.assertLess(ev.count("power ready false"), 70)
 
     def test_package_manager_still_waited_for(self):
         code, ev, _ = run_start({"package": 3, "window": 1})
