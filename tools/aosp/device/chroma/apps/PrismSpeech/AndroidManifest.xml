@@ -3,6 +3,9 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android" package="org.prism.speech">
     <uses-sdk android:minSdkVersion="33" android:targetSdkVersion="33" />
     <uses-permission android:name="android.permission.RECORD_AUDIO" />
+    <!-- RecognitionService checks the microphone permission of whoever asks (the TV keyboard, any app). Without this,
+         Android hides that app from us, the check fails and dictation is refused. -->
+    <uses-permission android:name="android.permission.QUERY_ALL_PACKAGES" />
     <!-- persistent: the language takes seconds to load, so it is loaded after startup and kept -->
     <application android:name=".SpeechApp" android:label="Prism Speech" android:persistent="true"
         android:allowBackup="false">
