@@ -151,4 +151,14 @@ public class ImageValuesTest {
         assertFalse("another key's write does not count", ImageValues.tvRestoreAllowed(ImageValues.BRIGHTNESS, 50, 50, written));
         assertFalse(ImageValues.tvRestoreAllowed(ImageValues.BRIGHTNESS, 50, 50, null));
     }
+
+    @Test
+    public void dolbySoundCanOnlyBeSwitchedOn() {
+        for (String k : new String[] {ImageValues.DOLBY_SOUND, ImageValues.DOLBY_SURROUND}) {
+            assertTrue(ImageValues.tvReadable(k));
+            assertTrue(ImageValues.tvWriteAllowed(k, 1, 0));
+            assertFalse(ImageValues.tvWriteAllowed(k, 0, 1));
+            assertFalse(ImageValues.tvWriteAllowed(k, 2, 0));
+        }
+    }
 }

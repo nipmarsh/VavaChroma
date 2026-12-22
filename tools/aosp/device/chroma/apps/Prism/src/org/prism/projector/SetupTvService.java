@@ -20,6 +20,8 @@ import org.prism.projector.core.ImageValues;
  */
 public class SetupTvService extends Service {
     static final String ACTION_SYNC_OFF = "org.prism.projector.action.SETUP_SYNC_OFF";
+    /** Every start of the projector ({@link TimerBootReceiver}): Dolby sound on, written only when it is not. */
+    static final String ACTION_DOLBY_ON = "org.prism.projector.action.DOLBY_ON";
 
     private ExecutorService worker;
 
@@ -37,6 +39,14 @@ public class SetupTvService extends Service {
 
     @Override
     public int onStartCommand(Intent intent, int flags, final int startId) {
+        if (intent != null && ACTION_DOLBY_ON.equals(intent.getAction())) {
+            worker.execute(() -> {
+                dolbyOn(ImageValues.DOLBY_SOUND);
+                dolbyOn(ImageValues.DOLBY_SURROUND);
+                stopSelf(startId);
+            });
+            return START_NOT_STICKY;
+        }
         if (intent == null || !ACTION_SYNC_OFF.equals(intent.getAction())) {
             stopSelf(startId);
             return START_NOT_STICKY;
@@ -52,6 +62,17 @@ public class SetupTvService extends Service {
             stopSelf(startId);
         });
         return START_NOT_STICKY;
+    }
+
+    private void dolbyOn(String key) {
+        try {
+            HardwareGuard g = HardwareGuard.get(this);
+            Integer was = g.tvConfigGet(key);
+            boolean ok = was != null && (was == 1 || g.tvConfigSet(key, 1, false));
+            Log.i(HardwareGuard.TAG, "dolby sound " + key + " was=" + was + " ok=" + ok);
+        } catch (Throwable t) {
+            Log.w(HardwareGuard.TAG, "dolby sound " + key + " failed: " + t);
+        }
     }
 
     @Override
