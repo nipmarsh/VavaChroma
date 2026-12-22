@@ -1,0 +1,10 @@
+# chroma: Android 16 only (chroma_tv_arm.mk, CHROMA_ANDROID=16): a place for the aconfig flag files.
+# VAVA has no metadata partition and / is read-only, so aconfigd cannot write /metadata/aconfig. The package
+# parser then drops every manifest entry behind a flag (permission RANGING) and system_server stops in AppOpService
+# (start 18, 2026-12-22); Java code built with mode "exported" (flags read across a module border) reads false for every flag, also for
+# those that are on in this release. A tmpfs is enough: aconfigd fills it at each start from /system/etc/aconfig and
+# the APEXes. Only this folder: the rest of /metadata must not look persistent to vold and apexd.
+# "on fs" runs before aconfigd.rc's "on post-fs".
+on fs
+    mount tmpfs tmpfs /metadata/aconfig nodev noexec nosuid mode=0775,uid=0,gid=1000
+    restorecon /metadata/aconfig

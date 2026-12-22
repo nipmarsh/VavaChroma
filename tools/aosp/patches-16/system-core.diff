@@ -37,18 +37,19 @@ index 899b4e9524727256ff213e795c49e63bbeae005f..399e4abb9a5a85e58374c9007868468a
      }
  
 diff --git a/rootdir/create_root_structure.mk b/rootdir/create_root_structure.mk
-index 14b0fd104c3970de5e21b8134b820164390e3ace..29c231fe848ce042e58938ec0b511735843787d2 100644
+index 14b0fd104c3970de5e21b8134b820164390e3ace..17c96baeef994bd3f5998c84faaab9a245e81b81 100644
 --- a/rootdir/create_root_structure.mk
 +++ b/rootdir/create_root_structure.mk
-@@ -26,9 +26,10 @@ endif
+@@ -26,9 +26,11 @@ endif
  # because init.rc is conditionally included.
  #
  # create some directories (some are mount points) and symlinks
 +# chroma: 'factory' added: VAVA's factory partition mounts here (its factory HAL answers only when /factory/bin/factory_svc exists)
++# chroma: 'metadata/aconfig' added: no metadata partition, so chroma-a16-aconfig.rc mounts a tmpfs here for the flag files
  LOCAL_POST_INSTALL_CMD := mkdir -p $(addprefix $(TARGET_ROOT_OUT)/, \
      dev proc sys system data data_mirror odm oem config storage mnt apex bootstrap-apex debug_ramdisk \
 -    linkerconfig second_stage_resources postinstall tmp $(BOARD_ROOT_EXTRA_FOLDERS)); \
-+    linkerconfig second_stage_resources postinstall tmp factory $(BOARD_ROOT_EXTRA_FOLDERS)); \
++    linkerconfig second_stage_resources postinstall tmp factory metadata/aconfig $(BOARD_ROOT_EXTRA_FOLDERS)); \
      ln -sf /system/bin $(TARGET_ROOT_OUT)/bin; \
      ln -sf /system/etc $(TARGET_ROOT_OUT)/etc; \
      ln -sfn /sys/kernel/debug $(TARGET_ROOT_OUT)/d; \

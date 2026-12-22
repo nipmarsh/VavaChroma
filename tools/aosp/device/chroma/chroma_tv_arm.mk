@@ -21,6 +21,8 @@ PRODUCT_SYSTEM_PROPERTIES += ro.hardware.egl=mali
 PRODUCT_SYSTEM_PROPERTIES += ro.hw_timeout_multiplier=4
 # odsign as on our 13: no boot-time compile holding init (power lost at 58 s otherwise; see the rc).
 PRODUCT_COPY_FILES += device/chroma/prebuilt/chroma-a16-odsign.rc:$(TARGET_COPY_OUT_SYSTEM)/etc/init/chroma-a16-odsign.rc
+# chroma: aconfig flag files in a tmpfs, there is no metadata partition (see the rc). Without it 16 does not start (K8).
+PRODUCT_COPY_FILES += device/chroma/prebuilt/chroma-a16-aconfig.rc:$(TARGET_COPY_OUT_SYSTEM)/etc/init/chroma-a16-aconfig.rc
 # Bring-up only: Android's error lines go to the kernel log, saved by the USB boot logger (see the rc).
 PRODUCT_COPY_FILES += device/chroma/prebuilt/chroma-a16-logkmsg.rc:$(TARGET_COPY_OUT_SYSTEM)/etc/init/chroma-a16-logkmsg.rc
 PRODUCT_COPY_FILES += device/chroma/prebuilt/chroma-a16-logkmsg.sh:$(TARGET_COPY_OUT_SYSTEM)/etc/chroma-a16-logkmsg.sh

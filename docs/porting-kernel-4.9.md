@@ -23,11 +23,11 @@ Status: **device** = seen working on the projector; **built** = in the image, no
 | K5 | `CONFIG_BPF_JIT`, `bpf_jit_kallsyms` (4.13) | Not in the kernel: the writes fail | not needed | same diff: writes skipped | device (start 15) |
 | K6 | Tracepoint bpf programs (gpuMem, gpuWork, timeInState, fuseMedia) | No `CONFIG_FTRACE`: refused, and 16's loader then pins no map of that file. `gpuservice` aborts every ~31 s; the start is not blocked | maps pinned before the programs load (from memory, not checked) | `frameworks-native.diff` (`GpuWork.cpp`) | built (s1k) |
 | K7 | iptables CONNMARK rules (netd's strict controller) | False warning: iptables 1.8.11 first asks for revision 2, the kernel has 1 and uses it. The rules are installed | older iptables, silent (from memory) | none needed (a log-only fix is drafted) | harmless |
-| K8 | `/metadata` for aconfig storage | No such partition: flags fall back to built-in values, except that Java libraries built with `mode: "exported"` read **false** for every flag | no aconfig in 13 | none yet; drafted: a tmpfs on `/metadata/aconfig` | **todo**, after 16 boots |
+| K8 | `/metadata` for aconfig storage | No such partition: the package parser reads every flag as off and drops all entries behind one, so `RANGING` has no definition and system_server stops in `AppOpService` (start 18) | no aconfig in 13 | a tmpfs on `/metadata/aconfig`: `chroma-a16-aconfig.rc`, `system-core.diff` (the folder) | built (s1m) |
 | K9 | EROFS APEXes, `LOOP_CONFIGURE` | Not in 4.9 | ext4 | keep APEXes ext4; apexd falls back by itself | device |
 | K10 | Per-path SELinux labels on bpffs | 4.9 gives every file there `fs_bpf`: `ClatCoordinator`'s label check aborts `system_server` when the network code loads | no such check | `packages-modules-Connectivity.diff`: label check skipped on bpffs below 4.14 | built (s1k) |
 | K11 | System code assumes kernel 5.4 or newer without asking (`isAtLeastKernelVersion` is always true outside the APEXes) | 4.9 cannot answer the map questions (4.13): opening any bpf map aborts the process | asked the running kernel (from memory) | same diff (`BpfMap.h`: ask the running kernel), `system-memory-libmeminfo.diff` (missing GPU map: `dumpsys meminfo` would abort `system_server`) | built (s1k) |
-| K12 | `epoll_pwait2` (5.11) when a window waits for a free picture buffer | Answers ENOSYS at once: the wait spins at full speed (4646 log lines on start 17), heat and a slow start | not used (from memory) | `frameworks-native.diff` (`BLASTBufferQueue.cpp`): `epoll_wait` instead | built (s1l) |
+| K12 | `epoll_pwait2` (5.11) when a window waits for a free picture buffer | Answers ENOSYS at once: the wait spins at full speed (4646 log lines on start 17), heat and a slow start | not used (from memory) | `frameworks-native.diff` (`BLASTBufferQueue.cpp`): `epoll_wait` instead | works (start 18) |
 
 ## Android 9 driver (vendor) gaps
 
@@ -70,8 +70,8 @@ blocks the start: make `GpuWork::initialize` return when its map is missing.
 **K7 CONNMARK.** Log: `Extension CONNMARK is not supported`. The kernel option is on, so first compare the iptables
 extension revision, and check whether 13 logs the same (our 13 reference log has no logcat).
 
-**K8 /metadata.** Log: `aconfigd ... /metadata/aconfig/maps`. Android then falls back to built-in flag values. Watch: later
-versions may make this storage mandatory.
+**K8 /metadata.** Log: `aconfigd ... /metadata/aconfig/maps`, `AconfigFlags: Failed to load aconfig package`. Needed for the start:
+Android's own code has built-in flag values, the package parser does not. First judged as log noise only, which was wrong.
 
 **K10 bpffs labels.** Log: `jniClatCoordinator: context of '/sys/fs/bpf/...'`. Permissive SELinux does not help, it compares text.
 Found by reading the source before it was hit.
