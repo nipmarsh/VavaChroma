@@ -34,7 +34,7 @@
 # ProjectorSettings' factory screen (.MainActivity) and its ShutDownActivity, TempWarningActivity and
 # IrDetectBroadcastActivity get android:permission=HARDWARE_TEST in the manifest: only
 # the system uid and platform-signed apps can open them (compat/hook-factory-lock.py).
-# Works from the untouched copy (*.apk.orig); run before build.sh.
+# Works from the untouched copy (*.apk.orig); run before build.sh. CHROMA_PATCH_APPS="LiveTV" redoes only that app.
 set -e
 . "$(dirname "$0")/../config.sh"
 chroma_docker
@@ -52,7 +52,7 @@ fi
 COPYFILE_DISABLE=1 tar --no-xattrs -C device -cf - chroma 2>/dev/null | docker run --rm -i --platform linux/amd64 \
     -v "$CHROMA_DOCKER_VOLUME":/aosp "$CHROMA_DOCKER_IMAGE" bash -c 'rm -rf /aosp/device/chroma && tar -m -C /aosp/device -xf -'
 docker run --rm --platform linux/amd64 -v "$CHROMA_DOCKER_VOLUME":/aosp -v "$DIR":/apks -v "$PWD":/tools:ro -v "$PWD/compat":/compat:ro \
-    -e JOBS="$CHROMA_JOBS" $CHROMA_DOCKER_ENV "$CHROMA_DOCKER_IMAGE" bash -c '
+    -e JOBS="$CHROMA_JOBS" -e CHROMA_PATCH_APPS="${CHROMA_PATCH_APPS:-}" $CHROMA_DOCKER_ENV "$CHROMA_DOCKER_IMAGE" bash -c '
 set -e
 B=/aosp/out/host/linux-x86/bin
 # java for smali/baksmali (lunch set it before): jdk11 on 13, jdk21 on 16
@@ -122,7 +122,7 @@ done
 IDPAT="\\b(${IDPAT#|})\\b"
 bash /compat/build-in-docker.sh   # -> /tmp/compat/compat.dex
 COMPAT_APPS=" GFSettings GFBootWizard AutoPair AVS MtkNetworkMonitorService "
-for app in GFSettings GFBootWizard AutoPair AVS MtkNetworkMonitorService ProjectorSettings EAirPlay Launcher LiveTV; do
+for app in ${CHROMA_PATCH_APPS:-GFSettings GFBootWizard AutoPair AVS MtkNetworkMonitorService ProjectorSettings EAirPlay Launcher LiveTV}; do
     apk=/apks/$app.apk; orig=/apks/$app.apk.orig
     [ -f $orig ] || cp $apk $orig
     w=/tmp/patch/$app; mkdir -p $w; cd $w
@@ -164,10 +164,12 @@ for app in GFSettings GFBootWizard AutoPair AVS MtkNetworkMonitorService Project
             # source search screens (searching 1, timeout 2) drawn in the Prism look (compat/hook-source-search.py)
             s=$(python3 /compat/hook-source-search.py s_$d) || exit 1
             srchook=$((${srchook:-0} | s))
-            [ $h != 0 ] || [ $s != 0 ] || continue
+            # bare HDMI ports have no device info, as on 13 (compat/rules-tv.txt, Tv.java)
+            t=$(python3 /compat/rewrite.py /compat/rules-tv.txt s_$d | cut -d" " -f2); tvrules=$((${tvrules:-0} + t))
+            [ $h != 0 ] || [ $s != 0 ] || [ $t != 0 ] || continue
             $B/$SMALI a s_$d -o $d --api 28
             zip -q work.apk $d
-            n=$((n+1)); echo "$app: VIEW_INPUTS no longer pinned to LiveTV, USB entry opens Prism Files, MENU panel opens Prism, mask $h, source search screens in the Prism look, mask $s ($d)"
+            n=$((n+1)); echo "$app: VIEW_INPUTS no longer pinned to LiveTV, USB entry opens Prism Files, MENU panel opens Prism, mask $h, source search screens in the Prism look, mask $s, $t classes with the 13 HDMI port rule ($d)"
             continue
         fi
         e=0
@@ -248,6 +250,7 @@ for app in GFSettings GFBootWizard AutoPair AVS MtkNetworkMonitorService Project
     [ $app != AVS ] || [ "$avshook" = 31 ] || { echo "AVS: accessibility wipe, update check or card page release hooks not found ($avshook)"; exit 1; }
     [ $app != LiveTV ] || [ "$ltvhook" = 31 ] || { echo "LiveTV: source key, TV menu source entry, USB entry, MENU panel screens or MENU opens the Prism HDMI menu not found ($ltvhook)"; exit 1; }
     [ $app != LiveTV ] || [ "$srchook" = 3 ] || { echo "LiveTV: source search screens not found ($srchook)"; exit 1; }
+    [ $app != LiveTV ] || [ "${tvrules:-0}" -gt 0 ] || { echo "LiveTV: no getHdmiDeviceInfo call found (rules-tv.txt)"; exit 1; }
     if [ $app = LiveTV ]; then
         k=$(ls classes*.dex | wc -l); cp /tmp/compat/compat.dex classes$((k+1)).dex
         zip -q work.apk classes$((k+1)).dex

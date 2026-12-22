@@ -1,0 +1,4 @@
+# chroma-compat for VAVA's TV app (LiveTV) only; format in rewrite.py, applied by patch-vava-apks.sh.
+# Android 16 gives the bare HDMI ports an HdmiDeviceInfo too (null up to 13): the app took each port for a connected
+# device and crashed on its missing parent (HdmiInput.preInit), so no HDMI input opened.
+M Landroid/media/tv/TvInputInfo;->getHdmiDeviceInfo()Landroid/hardware/hdmi/HdmiDeviceInfo;  Lorg/chroma/compat/Tv;->getHdmiDeviceInfo
