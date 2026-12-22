@@ -3,6 +3,11 @@
 <resources>
     <string name="audio_title">صوت</string>  <!-- str_menu_audio -->
     <string name="audio_mode">وضع الصوت</string>  <!-- str_menu_audio_mode -->
+    <string name="audio_surround">الصوت المحيطي</string>
+    <string name="audio_surround_none">بدون تأثير</string>
+    <string name="audio_surround_dolby">Dolby</string>
+    <string name="audio_surround_dts">DTS Virtual:X</string>
+    <string name="audio_surround_mstar">MStar Surround</string>
     <string name="audio_device">جهاز الإخراج</string>  <!-- str_menu_output_device -->
     <string name="audio_output_mode">وضع الخرج</string>  <!-- str_menu_audio_output_mode -->
     <string name="audio_sync">مزامنة الصوت-الفيديو</string>  <!-- str_menu_audio_video_sync -->

@@ -20,8 +20,8 @@ public class AudioSessionTest {
 
     @Test
     public void rowsHideOutputModeExceptForSpdifAndArc() {
-        List<Integer> four = Arrays.asList(AudioSession.MODE, AudioSession.DEVICE, AudioSession.SYNC, AudioSession.RESET);
-        List<Integer> five = Arrays.asList(AudioSession.MODE, AudioSession.DEVICE, AudioSession.OUTPUT_MODE,
+        List<Integer> four = Arrays.asList(AudioSession.MODE, AudioSession.SURROUND, AudioSession.DEVICE, AudioSession.SYNC, AudioSession.RESET);
+        List<Integer> five = Arrays.asList(AudioSession.MODE, AudioSession.SURROUND, AudioSession.DEVICE, AudioSession.OUTPUT_MODE,
                 AudioSession.SYNC, AudioSession.RESET);
         assertEquals(four, AudioSession.rows(0));
         assertEquals(five, AudioSession.rows(1));
@@ -33,12 +33,13 @@ public class AudioSessionTest {
     @Test
     public void descriptionsFollowVavasPositionQuirk() {
         assertEquals(AudioSession.MODE, AudioSession.descriptionAt(0, false));
-        assertEquals(AudioSession.DEVICE, AudioSession.descriptionAt(1, true));
-        assertEquals(AudioSession.SYNC, AudioSession.descriptionAt(2, false));               // Sync at 2
-        assertEquals(AudioSession.NO_DESCRIPTION, AudioSession.descriptionAt(2, true));      // Output Mode: none
-        assertEquals(AudioSession.NO_DESCRIPTION, AudioSession.descriptionAt(3, true));      // Sync at 3: none
-        assertEquals(AudioSession.NO_DESCRIPTION, AudioSession.descriptionAt(3, false));     // Reset
-        assertEquals(AudioSession.NO_DESCRIPTION, AudioSession.descriptionAt(4, true));      // Reset
+        assertEquals(AudioSession.DEVICE, AudioSession.descriptionAt(2, true));
+        assertEquals(AudioSession.SYNC, AudioSession.descriptionAt(3, false));               // Sync at 3
+        assertEquals(AudioSession.NO_DESCRIPTION, AudioSession.descriptionAt(1, false));     // Prism's Surround Sound
+        assertEquals(AudioSession.NO_DESCRIPTION, AudioSession.descriptionAt(3, true));      // Output Mode: none
+        assertEquals(AudioSession.NO_DESCRIPTION, AudioSession.descriptionAt(4, true));      // Sync at 4: none
+        assertEquals(AudioSession.NO_DESCRIPTION, AudioSession.descriptionAt(4, false));     // Reset
+        assertEquals(AudioSession.NO_DESCRIPTION, AudioSession.descriptionAt(5, true));      // Reset
     }
 
     @Test
@@ -60,10 +61,10 @@ public class AudioSessionTest {
 
     @Test
     public void resetIsVavasDefaultsAndUndoesOnce() {
-        assertArrayEquals(new int[] {1, 0, 0}, AudioSession.resetValues());
+        assertArrayEquals(new int[] {1, 0, 0, 3}, AudioSession.resetValues());
         AudioSession s = new AudioSession();
         assertNull(s.undoReset());
-        AudioSession.Values v = new AudioSession.Values(4, 2, 7, 4);
+        AudioSession.Values v = new AudioSession.Values(4, 2, 7, 4, 1);
         s.open(v);
         s.resetting();
         assertEquals(v, s.undoReset());

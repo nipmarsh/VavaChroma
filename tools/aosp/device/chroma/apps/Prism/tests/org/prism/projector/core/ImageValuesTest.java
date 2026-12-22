@@ -153,11 +153,11 @@ public class ImageValuesTest {
     }
 
     @Test
-    public void dolbySoundCanOnlyBeSwitchedOn() {
-        for (String k : new String[] {ImageValues.DOLBY_SOUND, ImageValues.DOLBY_SURROUND}) {
+    public void soundEffectsAreOnlyOnOrOff() {
+        for (String k : SurroundSession.tvKeys(SurroundSession.NONE)) {
             assertTrue(ImageValues.tvReadable(k));
             assertTrue(ImageValues.tvWriteAllowed(k, 1, 0));
-            assertFalse(ImageValues.tvWriteAllowed(k, 0, 1));
+            assertTrue(ImageValues.tvWriteAllowed(k, 0, 1));
             assertFalse(ImageValues.tvWriteAllowed(k, 2, 0));
         }
     }

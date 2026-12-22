@@ -34,6 +34,7 @@ import org.prism.projector.core.AudioOutputModeSession;
 import org.prism.projector.core.AudioSession;
 import org.prism.projector.core.AudioSyncSession;
 import org.prism.projector.core.AudioValueSession;
+import org.prism.projector.core.SurroundSession;
 
 /**
  * VAVA's Audio menu (GFSettings SoundFragment) as a right side panel over the live picture: Audio Mode, Output
@@ -56,6 +57,9 @@ public class AudioActivity extends Activity implements HardwareGuard.Listener {
         R.string.audio_mode_news, R.string.audio_mode_sports, R.string.audio_mode_music};
     static final int[] DEVICE_LABELS = {R.string.audio_device_built_in, R.string.audio_device_spdif,
         R.string.audio_device_arc, R.string.audio_device_headphone};
+
+    static final int[] SURROUND_LABELS = {R.string.audio_surround_none, R.string.audio_surround_dolby,
+        R.string.audio_surround_dts, R.string.audio_surround_mstar};    // tile = SurroundSession value
 
     private HardwareGuard guard;
     private Ui.Panel panel;
@@ -135,9 +139,10 @@ public class AudioActivity extends Activity implements HardwareGuard.Listener {
             int sync = readInt(cr, AudioSyncSession.KEY, AudioSyncSession.DEFAULT);
             int sys = readInt(cr, AudioDeviceSession.SYSTEM_AUDIO, U);
             int arc = readInt(cr, AudioDeviceSession.ARC, U);
+            int surround = SurroundSession.effect(readInt(cr, SurroundSession.KEY, SurroundSession.DEFAULT));
             int spdif = guard.audioReadSpdif();
             openFix(spdif);
-            AudioSession.Values v = new AudioSession.Values(style, device, sync, spdif);
+            AudioSession.Values v = new AudioSession.Values(style, device, sync, spdif, surround);
             Log.i(TAG, "status audio " + v + " hdmiSystemAudio=" + sys + " hdmiArc=" + arc);
             main().post(() -> {
                 loading = false;
@@ -213,6 +218,7 @@ public class AudioActivity extends Activity implements HardwareGuard.Listener {
     private static int label(int row) {
         switch (row) {
             case AudioSession.MODE: return R.string.audio_mode;
+            case AudioSession.SURROUND: return R.string.audio_surround;
             case AudioSession.DEVICE: return R.string.audio_device;
             case AudioSession.OUTPUT_MODE: return R.string.audio_output_mode;
             case AudioSession.SYNC: return R.string.audio_sync;
@@ -231,6 +237,7 @@ public class AudioActivity extends Activity implements HardwareGuard.Listener {
     private String valueText(int row, AudioSession.Values v) {
         switch (row) {
             case AudioSession.MODE: return getString(MODE_LABELS[AudioModeSession.labelTile(v.style)]);
+            case AudioSession.SURROUND: return getString(SURROUND_LABELS[v.surround]);
             case AudioSession.DEVICE: return getString(DEVICE_LABELS[AudioDeviceSession.labelIndex(v.device)]);
             case AudioSession.OUTPUT_MODE:
                 if (v.spdif == U) return "";
@@ -287,6 +294,9 @@ public class AudioActivity extends Activity implements HardwareGuard.Listener {
         switch (row) {
             case AudioSession.MODE:
                 i = new Intent(this, AudioOptionsActivity.class).putExtra(AudioOptionsActivity.WHICH, AudioOptionsActivity.MODE);
+                break;
+            case AudioSession.SURROUND:
+                i = new Intent(this, AudioOptionsActivity.class).putExtra(AudioOptionsActivity.WHICH, AudioOptionsActivity.SURROUND);
                 break;
             case AudioSession.DEVICE:
                 i = new Intent(this, AudioOptionsActivity.class).putExtra(AudioOptionsActivity.WHICH, AudioOptionsActivity.DEVICE);
@@ -412,6 +422,8 @@ public class AudioActivity extends Activity implements HardwareGuard.Listener {
             put(cr, AudioModeSession.KEY, r[0]);
             put(cr, AudioDeviceSession.KEY, r[1]);
             put(cr, AudioSyncSession.KEY, r[2]);
+            put(cr, SurroundSession.KEY, r[3]);
+            SetupTvService.applySurround(app);
             runDevice(app, AudioDeviceSession.steps(AudioDeviceSession.BUILT_IN), guard);
             Log.i(TAG, "audio reset done");
             main().post(() -> {
@@ -444,6 +456,8 @@ public class AudioActivity extends Activity implements HardwareGuard.Listener {
                 ContentResolver cr = app.getContentResolver();
                 put(cr, AudioModeSession.KEY, back.style);
                 put(cr, AudioSyncSession.KEY, back.sync);
+                put(cr, SurroundSession.KEY, back.surround);
+                SetupTvService.applySurround(app);
                 if (AudioDeviceSession.labelIndex(back.device) == back.device) {
                     runDevice(app, AudioDeviceSession.okSteps(back.device), guard);
                 } else {

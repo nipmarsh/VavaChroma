@@ -1,6 +1,7 @@
 package org.prism.projector;
 
 import android.app.Service;
+import android.content.Context;
 import android.content.Intent;
 import android.os.IBinder;
 import android.util.Log;
@@ -9,6 +10,7 @@ import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
 import org.prism.projector.core.ImageValues;
+import org.prism.projector.core.SurroundSession;
 
 /**
  * Runs in the {@code :image} process, the one that may load MediaTek's TV library. The first setup's Complete starts it
@@ -20,8 +22,9 @@ import org.prism.projector.core.ImageValues;
  */
 public class SetupTvService extends Service {
     static final String ACTION_SYNC_OFF = "org.prism.projector.action.SETUP_SYNC_OFF";
-    /** Every start of the projector ({@link TimerBootReceiver}): Dolby sound on, written only when it is not. */
-    static final String ACTION_DOLBY_ON = "org.prism.projector.action.DOLBY_ON";
+    /** Every start of the projector ({@link TimerBootReceiver}) and a change in the Audio menu: writes the stored
+     *  Surround Sound choice ({@link SurroundSession}) where the TV library has another. */
+    private static final String ACTION_SURROUND = "org.prism.projector.action.SURROUND";
 
     private ExecutorService worker;
 
@@ -39,10 +42,9 @@ public class SetupTvService extends Service {
 
     @Override
     public int onStartCommand(Intent intent, int flags, final int startId) {
-        if (intent != null && ACTION_DOLBY_ON.equals(intent.getAction())) {
+        if (intent != null && ACTION_SURROUND.equals(intent.getAction())) {
             worker.execute(() -> {
-                dolbyOn(ImageValues.DOLBY_SOUND);
-                dolbyOn(ImageValues.DOLBY_SURROUND);
+                surround();
                 stopSelf(startId);
             });
             return START_NOT_STICKY;
@@ -64,15 +66,25 @@ public class SetupTvService extends Service {
         return START_NOT_STICKY;
     }
 
-    private void dolbyOn(String key) {
+    static void applySurround(Context c) {
         try {
-            HardwareGuard g = HardwareGuard.get(this);
-            Integer was = g.tvConfigGet(key);
-            boolean ok = was != null && (was == 1 || g.tvConfigSet(key, 1, false));
-            Log.i(HardwareGuard.TAG, "dolby sound " + key + " was=" + was + " ok=" + ok);
-        } catch (Throwable t) {
-            Log.w(HardwareGuard.TAG, "dolby sound " + key + " failed: " + t);
+            c.startService(new Intent(c, SetupTvService.class).setAction(ACTION_SURROUND));
+        } catch (RuntimeException e) {
+            Log.w(HardwareGuard.TAG, "surround sound not applied: " + e);
         }
+    }
+
+    private void surround() {
+        int effect = SurroundSession.effect(
+                AudioActivity.readInt(getContentResolver(), SurroundSession.KEY, SurroundSession.DEFAULT));
+        HardwareGuard g = HardwareGuard.get(this);
+        boolean ok = true;
+        for (String key : SurroundSession.tvKeys(effect)) {
+            int v = SurroundSession.tvValue(key, effect);
+            Integer was = g.tvConfigGet(key);
+            ok &= was != null && (was == v || g.tvConfigSet(key, v, false));
+        }
+        Log.i(HardwareGuard.TAG, "surround sound effect=" + effect + " ok=" + ok);
     }
 
     @Override

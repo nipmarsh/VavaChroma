@@ -12,6 +12,7 @@ import android.view.View;
 import org.prism.projector.core.AudioDeviceSession;
 import org.prism.projector.core.AudioModeSession;
 import org.prism.projector.core.AudioValueSession;
+import org.prism.projector.core.SurroundSession;
 
 /**
  * VAVA's Audio Mode (SoundModelFragment) and Output Device (OutPutDeviceFragment) bottom bars. The check and the
@@ -28,7 +29,7 @@ import org.prism.projector.core.AudioValueSession;
  */
 public class AudioOptionsActivity extends Activity implements HardwareGuard.Listener {
     static final String WHICH = "org.prism.projector.audio.which";
-    static final int MODE = 0, DEVICE = 1;
+    static final int MODE = 0, DEVICE = 1, SURROUND = 2;
     private static final String TAG = HardwareGuard.TAG;
     private static final int U = AudioValueSession.UNREAD;
 
@@ -52,6 +53,10 @@ public class AudioOptionsActivity extends Activity implements HardwareGuard.List
             session = new AudioModeSession();
             values = AudioModeSession.values();
             labels = AudioActivity.MODE_LABELS;
+        } else if (which == SURROUND) {
+            session = new SurroundSession();
+            values = SurroundSession.values();
+            labels = AudioActivity.SURROUND_LABELS;
         } else {
             session = new AudioDeviceSession();
             values = new int[] {0, 1, 2, 3};
@@ -73,15 +78,16 @@ public class AudioOptionsActivity extends Activity implements HardwareGuard.List
     private static int whichOf(Intent i) {
         if (AudioActivity.viaHook(i, "AudioDeviceHook")) return DEVICE;
         if (AudioActivity.viaHook(i, "AudioModeHook")) return MODE;
-        return i.getIntExtra(WHICH, MODE) == DEVICE ? DEVICE : MODE;
+        int w = i.getIntExtra(WHICH, MODE);
+        return w == DEVICE || w == SURROUND ? w : MODE;
     }
 
     private String key() {
-        return which == MODE ? AudioModeSession.KEY : AudioDeviceSession.KEY;
+        return which == MODE ? AudioModeSession.KEY : which == SURROUND ? SurroundSession.KEY : AudioDeviceSession.KEY;
     }
 
     private boolean isHook(Intent i) {
-        return AudioActivity.viaHook(i, which == MODE ? "AudioModeHook" : "AudioDeviceHook");
+        return which != SURROUND && AudioActivity.viaHook(i, which == MODE ? "AudioModeHook" : "AudioDeviceHook");
     }
 
     @Override
@@ -113,7 +119,9 @@ public class AudioOptionsActivity extends Activity implements HardwareGuard.List
 
     private void load() {
         final ContentResolver cr = getContentResolver();
-        final int def = which == MODE ? AudioModeSession.DEFAULT : AudioDeviceSession.DEFAULT;
+        final int def = which == MODE ? AudioModeSession.DEFAULT
+                : which == SURROUND ? SurroundSession.DEFAULT : AudioDeviceSession.DEFAULT;
+        if (which == SURROUND) SetupTvService.applySurround(this);      // loads the TV library before the first choice
         AudioActivity.worker().post(() -> {
             int v = AudioActivity.readInt(cr, key(), def);
             int sys = AudioActivity.readInt(cr, AudioDeviceSession.SYSTEM_AUDIO, U);
@@ -127,7 +135,7 @@ public class AudioOptionsActivity extends Activity implements HardwareGuard.List
                 int tile = tileOf(v);
                 showCheck(tile);
                 if (tile >= 0) tiles[tile].view.requestFocus();
-                Log.i(TAG, "audio " + (which == MODE ? "mode" : "device") + " screen opened, " + key() + "=" + v
+                Log.i(TAG, "audio " + (which == MODE ? "mode" : which == SURROUND ? "surround" : "device") + " screen opened, " + key() + "=" + v
                         + (which == DEVICE ? " hdmiSystemAudio=" + sys + " hdmiArc=" + arc : ""));
                 Intent i = pending;
                 pending = null;
@@ -159,8 +167,9 @@ public class AudioOptionsActivity extends Activity implements HardwareGuard.List
         final Context app = getApplicationContext();
         final int sys = openSystemAudio, arc = openArc;
         AudioActivity.worker().post(() -> {
-            if (which == MODE) {
-                AudioActivity.put(app.getContentResolver(), AudioModeSession.KEY, v);
+            if (which != DEVICE) {
+                AudioActivity.put(app.getContentResolver(), key(), v);
+                if (which == SURROUND) SetupTvService.applySurround(app);
             } else if (AudioDeviceSession.labelIndex(v) == v) {
                 Log.i(TAG, "audio device " + v + ": VAVA's setDeviceStateLocked");
                 AudioActivity.runDevice(app, AudioDeviceSession.okSteps(v), guard);

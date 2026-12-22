@@ -120,15 +120,18 @@ public final class ImageValues {
         return null;
     }
 
-    /** Dolby sound processing and its virtual surround for the speakers: VAVA leaves both off, Prism has them on. */
+    /** The sound chip's effects, on or off ({@link SurroundSession}); VAVA leaves them all off. */
     public static final String DOLBY_SOUND = "g_audio__dolby_audio_processing";
     public static final String DOLBY_SURROUND = "g_audio__dolby_surround_virtualizer";
+    public static final String DTS_VIRTUAL_X = "g_audio__dts_virtual_x";
+    public static final String MSTAR_SURROUND = "g_audio__aud_surround";
 
     /** TvConfig keys Prism reads. */
     public static boolean tvReadable(String key) {
         return key != null && (PICTURE_MODE.equals(key) || CLR_TEMP.equals(key) || LUMA.equals(key) || MAXVIVID.equals(key)
                 || MJC.equals(key) || param(key) != null || HDR.equals(key) || EDID.equals(key)
-                || PICTURE_FORMAT.equals(key) || DOLBY_SOUND.equals(key) || DOLBY_SURROUND.equals(key) || SCREEN_MODE.equals(key) || VID_3D.equals(key) || VID_3D_LR.equals(key));
+                || PICTURE_FORMAT.equals(key) || DOLBY_SOUND.equals(key) || DOLBY_SURROUND.equals(key)
+                || DTS_VIRTUAL_X.equals(key) || MSTAR_SURROUND.equals(key) || SCREEN_MODE.equals(key) || VID_3D.equals(key) || VID_3D_LR.equals(key));
     }
 
     /**
@@ -155,7 +158,8 @@ public final class ImageValues {
             case MJC: return indexOf(MEMC_LEVELS, v) >= 0;
             case GAIN_R: case GAIN_G: case GAIN_B: return v == 0;
             case TIME_SYNC: return v == 0;
-            case DOLBY_SOUND: case DOLBY_SURROUND: return v == 1;                 // always on, never off
+            case DOLBY_SOUND: case DOLBY_SURROUND: case DTS_VIRTUAL_X: case MSTAR_SURROUND:   // SurroundSession
+                return v == 0 || v == 1;
             default: return false;
         }
     }

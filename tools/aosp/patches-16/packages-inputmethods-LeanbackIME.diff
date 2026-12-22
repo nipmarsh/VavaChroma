@@ -17,10 +17,10 @@ index 65564f03593ed78a8fcd02fbc6d635bb08474b80..6b2b27a37b98e2cb4e95dc4dc40d81b4
          android:directBootAware="true" >
          <service android:name="com.android.inputmethod.leanback.service.LeanbackImeService"
 diff --git a/src/com/android/inputmethod/leanback/LeanbackKeyboardContainer.java b/src/com/android/inputmethod/leanback/LeanbackKeyboardContainer.java
-index 124fdf362bd78bf96bafc6292da76bf9130d0f97..9d0a9c4c2abec2f541cfc3b666f6f906c6f4cad4 100644
+index 124fdf362bd78bf96bafc6292da76bf9130d0f97..48bcbc344e309a2aebc9266ab94eb8446da32f85 100644
 --- a/src/com/android/inputmethod/leanback/LeanbackKeyboardContainer.java
 +++ b/src/com/android/inputmethod/leanback/LeanbackKeyboardContainer.java
-@@ -618,6 +618,24 @@ public class LeanbackKeyboardContainer {
+@@ -618,9 +618,27 @@ public class LeanbackKeyboardContainer {
  
      }
  
@@ -28,8 +28,7 @@ index 124fdf362bd78bf96bafc6292da76bf9130d0f97..9d0a9c4c2abec2f541cfc3b666f6f906
 +    private boolean mMicKeyHeld;
 +
 +    public boolean startDictation() {
-+        if (!mVoiceEnabled || mVoiceKeyDismissesEnabled
-+                || !SpeechRecognizer.isRecognitionAvailable(mContext)) {
++        if (!mVoiceEnabled || !SpeechRecognizer.isRecognitionAvailable(mContext)) {
 +            return false;
 +        }
 +        mMicKeyHeld = true;
@@ -44,7 +43,12 @@ index 124fdf362bd78bf96bafc6292da76bf9130d0f97..9d0a9c4c2abec2f541cfc3b666f6f906
 +
      public void startVoiceRecording() {
          if (mVoiceEnabled) {
-             if (mVoiceKeyDismissesEnabled) {
+-            if (mVoiceKeyDismissesEnabled) {
++            // chroma: TV search screens ask the voice key to close the keyboard; the held mic key dictates there too
++            if (mVoiceKeyDismissesEnabled && !mMicKeyHeld) {
+                 if (DEBUG) Log.v(TAG, "Voice Dismiss");
+                 mDismissListener.onDismiss(true);
+             } else {
 @@ -822,7 +840,9 @@ public class LeanbackKeyboardContainer {
                      case EditorInfo.TYPE_TEXT_VARIATION_VISIBLE_PASSWORD:
                      case EditorInfo.TYPE_TEXT_VARIATION_PERSON_NAME:

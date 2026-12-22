@@ -40,7 +40,7 @@ final class Dictation {
     private static final int THREADS = 3;
     /** Loudest sample of a 0.1 s chunk that counts as speech (the remote: silence < 700, speech > 6000). */
     private static final int SPEECH_PEAK = 1500;
-    private static final long START_TIMEOUT_MS = 6000;
+    private static final long START_TIMEOUT_MS = 20000;   // time to find the mic key
     private static final long MAX_MS = 60000;
     private static final short[] END = new short[0];
 

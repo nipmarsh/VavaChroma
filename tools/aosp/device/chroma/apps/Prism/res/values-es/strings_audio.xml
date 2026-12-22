@@ -3,6 +3,11 @@
 <resources>
     <string name="audio_title">Audio</string>  <!-- str_menu_audio -->
     <string name="audio_mode">Modo de audio</string>  <!-- str_menu_audio_mode -->
+    <string name="audio_surround">Sonido envolvente</string>
+    <string name="audio_surround_none">Sin efecto</string>
+    <string name="audio_surround_dolby">Dolby</string>
+    <string name="audio_surround_dts">DTS Virtual:X</string>
+    <string name="audio_surround_mstar">Surround MStar</string>
     <string name="audio_device">Dispositivo de salida</string>  <!-- str_menu_output_device -->
     <string name="audio_output_mode">Modo de salida</string>  <!-- str_menu_audio_output_mode -->
     <string name="audio_sync">Sincronización de audio y vídeo</string>  <!-- str_menu_audio_video_sync -->

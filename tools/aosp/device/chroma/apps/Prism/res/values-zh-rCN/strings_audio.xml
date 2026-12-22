@@ -3,6 +3,11 @@
 <resources>
     <string name="audio_title">声音</string>  <!-- str_menu_audio -->
     <string name="audio_mode">声音模式</string>  <!-- str_menu_audio_mode -->
+    <string name="audio_surround">环绕声</string>
+    <string name="audio_surround_none">无效果</string>
+    <string name="audio_surround_dolby">Dolby</string>
+    <string name="audio_surround_dts">DTS Virtual:X</string>
+    <string name="audio_surround_mstar">MStar 环绕声</string>
     <string name="audio_device">输出设备</string>  <!-- str_menu_output_device -->
     <string name="audio_output_mode">输出模式</string>  <!-- str_menu_audio_output_mode -->
     <string name="audio_sync">音画同步</string>  <!-- str_menu_audio_video_sync -->

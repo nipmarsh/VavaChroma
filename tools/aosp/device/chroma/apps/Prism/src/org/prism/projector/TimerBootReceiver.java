@@ -47,11 +47,7 @@ public class TimerBootReceiver extends BroadcastReceiver {
         } catch (RuntimeException e) {
             Log.w(HardwareGuard.TAG, "light restore at boot: " + e);
         }
-        try {
-            c.startService(new android.content.Intent(c, SetupTvService.class).setAction(SetupTvService.ACTION_DOLBY_ON));
-        } catch (RuntimeException e) {
-            Log.w(HardwareGuard.TAG, "dolby sound at boot: " + e);
-        }
+        SetupTvService.applySurround(c);
         try {
             OtaResultNoticeJob.schedule(c, 0);
         } catch (RuntimeException e) {

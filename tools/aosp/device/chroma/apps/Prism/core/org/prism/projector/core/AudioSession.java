@@ -5,8 +5,8 @@ import java.util.Collections;
 import java.util.List;
 
 /**
- * The Audio menu (VAVA SoundFragment) and its Reset (ConfirmWindow "SOUND"). Rows in VAVA's order: Audio Mode,
- * Output Device, Output Mode (only for SPDIF and HDMI ARC), Audio-video Sync, Reset. Each time the menu is shown it
+ * The Audio menu (VAVA SoundFragment) and its Reset (ConfirmWindow "SOUND"). Rows in VAVA's order, with Prism's Surround Sound
+ * ({@link SurroundSession}) after the first: Audio Mode, Surround Sound, Output Device, Output Mode (only for SPDIF and HDMI ARC), Audio-video Sync, Reset. Each time the menu is shown it
  * reads sound_style, sound_output_device, sound_audio_video_sync and g_audio__spdif, and applies VAVA's open fix of
  * g_audio__spdif ({@link AudioOutputModeSession#openFix}); it writes nothing else on open or Back.
  *
@@ -16,15 +16,16 @@ import java.util.List;
  * touch g_audio__spdif on reset; neither do we.
  */
 public final class AudioSession {
-    public static final int MODE = 0, DEVICE = 1, OUTPUT_MODE = 2, SYNC = 3, RESET = 4;
+    public static final int MODE = 0, DEVICE = 1, OUTPUT_MODE = 2, SYNC = 3, RESET = 4, SURROUND = 5;
     /** No description for this row. */
     public static final int NO_DESCRIPTION = -1;
 
     /** The values the menu read (raw, as stored); {@code spdif} is {@link AudioValueSession#UNREAD} when unreadable. */
     public static final class Values {
-        public final int style, device, sync, spdif;
+        public final int style, device, sync, spdif, surround;
 
-        public Values(int style, int device, int sync, int spdif) {
+        public Values(int style, int device, int sync, int spdif, int surround) {
+            this.surround = surround;
             this.style = style;
             this.device = device;
             this.sync = sync;
@@ -34,7 +35,8 @@ public final class AudioSession {
         @Override
         public String toString() {
             return "style=" + style + " device=" + device + " sync=" + sync + " spdif="
-                    + (spdif == AudioValueSession.UNREAD ? "unreadable" : String.valueOf(spdif));
+                    + (spdif == AudioValueSession.UNREAD ? "unreadable" : String.valueOf(spdif))
+                    + " surround=" + surround;
         }
     }
 
@@ -54,6 +56,7 @@ public final class AudioSession {
     public static List<Integer> rows(int device) {
         List<Integer> r = new ArrayList<>();
         r.add(MODE);
+        r.add(SURROUND);
         r.add(DEVICE);
         if (AudioDeviceSession.showsOutputMode(device)) r.add(OUTPUT_MODE);
         r.add(SYNC);
@@ -63,14 +66,14 @@ public final class AudioSession {
 
     /**
      * The description shown for the focused row at {@code index} (SoundFragment.onChildFocusChange works on the
-     * position, not the row): 0 Audio Mode's, 1 Output Device's, 2 the sync description only when the Output Mode
+     * position, not the row; Prism's own Surround Sound row at 1 has none): 0 Audio Mode's, 2 Output Device's, 3 the sync description only when the Output Mode
      * row is not shown; no description otherwise (so Audio-video Sync has none when Output Mode is shown, Reset never).
      * Returns MODE, DEVICE, SYNC or {@link #NO_DESCRIPTION}.
      */
     public static int descriptionAt(int index, boolean outputModeShown) {
         if (index == 0) return MODE;
-        if (index == 1) return DEVICE;
-        if (index == 2 && !outputModeShown) return SYNC;
+        if (index == 2) return DEVICE;
+        if (index == 3 && !outputModeShown) return SYNC;
         return NO_DESCRIPTION;
     }
 
@@ -101,9 +104,10 @@ public final class AudioSession {
         return -1;
     }
 
-    /** VAVA's resetSound values: {sound_style, sound_output_device, sound_audio_video_sync}. */
+    /** VAVA's resetSound values {sound_style, sound_output_device, sound_audio_video_sync}, then Prism's surround. */
     public static int[] resetValues() {
-        return new int[] {AudioModeSession.DEFAULT, AudioDeviceSession.DEFAULT, AudioSyncSession.DEFAULT};
+        return new int[] {AudioModeSession.DEFAULT, AudioDeviceSession.DEFAULT, AudioSyncSession.DEFAULT,
+            SurroundSession.DEFAULT};
     }
 
     /** A reset is about to replace the values read on open: remember them for the undo. */
