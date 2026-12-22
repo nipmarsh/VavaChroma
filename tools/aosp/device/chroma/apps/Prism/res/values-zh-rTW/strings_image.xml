@@ -39,6 +39,7 @@
     <string name="image_contrast_dynamic">動態</string>
     <string name="image_contrast_local">局部</string>
     <string name="image_contrast_local_strong">局部(強)</string>
+    <string name="image_contrast_both">動態 + 局部(強)</string>
     <string name="image_color_temperature">色溫</string>  <!-- str_menu_color_temperature -->
     <string name="image_desc_color_temperature">螢幕光源顏色 \n標準：常規\n冷色：畫面偏藍\n暖色：畫面偏紅</string>  <!-- str_des_color_temperature -->
     <string name="image_opt_close">關閉</string>  <!-- str_option_close -->

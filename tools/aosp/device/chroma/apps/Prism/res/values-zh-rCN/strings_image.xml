@@ -39,6 +39,7 @@
     <string name="image_contrast_dynamic">动态</string>
     <string name="image_contrast_local">局部</string>
     <string name="image_contrast_local_strong">局部(强)</string>
+    <string name="image_contrast_both">动态 + 局部(强)</string>
     <string name="image_color_temperature">色温</string>  <!-- str_menu_color_temperature -->
     <string name="image_desc_color_temperature">屏幕光源颜色\n标准：常规\n冷色：画面偏蓝\n暖色：画面偏红</string>  <!-- str_des_color_temperature -->
     <string name="image_opt_close">关闭</string>  <!-- str_option_close -->

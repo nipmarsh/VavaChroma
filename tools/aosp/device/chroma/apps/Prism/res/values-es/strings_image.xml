@@ -39,6 +39,7 @@
     <string name="image_contrast_dynamic">Dinámico</string>
     <string name="image_contrast_local">Local</string>
     <string name="image_contrast_local_strong">Local fuerte</string>
+    <string name="image_contrast_both">Dinámico + local fuerte</string>
     <string name="image_color_temperature">Temperatura del color</string>  <!-- str_menu_color_temperature -->
     <string name="image_desc_color_temperature">Color de la fuente de luz de la pantalla\nEstándar: normal\nColor frío: azulado\nColor cálido: rojizo</string>  <!-- str_des_color_temperature -->
     <string name="image_opt_close">Desactivado</string>  <!-- str_option_close; VAVA's literal "close" / fr "Francés" replaced by Off (2026-12-18) -->

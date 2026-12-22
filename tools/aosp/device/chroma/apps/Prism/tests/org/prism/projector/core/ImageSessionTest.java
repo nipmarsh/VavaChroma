@@ -225,7 +225,7 @@ public class ImageSessionTest {
     @Test
     public void contrastChoices() {
         assertEquals(-1, s.contrast());                          // 1/2: not one of ours
-        int[][] pairs = {{2, 2}, {2, 0}, {0, 2}, {0, 3}};
+        int[][] pairs = {{2, 2}, {2, 0}, {0, 2}, {0, 3}, {2, 3}};
         for (int i = 0; i < pairs.length; i++) {
             assertTrue(s.chooseContrast(i));
             assertEquals(pairs[i][0], (int) tv.get(ImageValues.LUMA));

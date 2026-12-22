@@ -39,6 +39,7 @@
     <string name="image_contrast_dynamic">Dynamique</string>
     <string name="image_contrast_local">Local</string>
     <string name="image_contrast_local_strong">Local fort</string>
+    <string name="image_contrast_both">Dynamique + local fort</string>
     <string name="image_color_temperature">Température de couleur</string>  <!-- str_menu_color_temperature -->
     <string name="image_desc_color_temperature">Couleur de la source lumineuse \nStandard: Normale\nCouleur froide: Bleuâtre\nCouleur chaude: Rougeâtre</string>  <!-- str_des_color_temperature -->
     <string name="image_opt_close">Désactivé</string>  <!-- str_option_close; VAVA's literal "close" / fr "Francés" replaced by Off (2026-12-18) -->
