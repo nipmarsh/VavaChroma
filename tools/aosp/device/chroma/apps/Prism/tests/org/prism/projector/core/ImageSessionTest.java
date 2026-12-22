@@ -529,6 +529,16 @@ public class ImageSessionTest {
         assertNull(global.get(ImageValues.THREE_D_GLOBAL));
     }
 
+    @Test public void onlyThe3dKeysUseVideoInfo() {
+        assertEquals(6, ImageValues.videoInfoType(ImageValues.VID_3D));
+        assertEquals(8, ImageValues.videoInfoType(ImageValues.VID_3D_LR));
+        for (String k : new String[] {ImageValues.PICTURE_MODE, ImageValues.LUMA, ImageValues.MJC, ImageValues.HDR, null})
+            assertEquals(-1, ImageValues.videoInfoType(k));
+        assertEquals(0, ImageValues.videoInfoShown(ImageValues.VID_3D, 1));     // automatic = VAVA's Off
+        assertEquals(4, ImageValues.videoInfoShown(ImageValues.VID_3D, 4));
+        assertEquals(1, ImageValues.videoInfoShown(ImageValues.VID_3D_LR, 1));  // the switch: on stays on
+    }
+
     @Test public void choose3dEveryChoiceMapsBothTables() {
         for (int i = 0; i < 5; i++) {
             tv.put(ImageValues.VID_3D, 0);

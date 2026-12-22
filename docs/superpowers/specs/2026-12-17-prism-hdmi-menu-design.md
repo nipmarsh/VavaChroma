@@ -253,7 +253,7 @@ split picture) until it is restored by hand with the printed commands (or the 3D
 
 1. **Rows on AV:** **Decided by the user 2026-12-17: hide HDMI 2.0 and CEC Function on AV** (not my pick, which was all 11 everywhere). Row rules and tests above are updated.
 2. **MENU while the panel is open:** **Decided by the user 2026-12-17: closes it** (my pick).
-3. **3D / 3D Sync writes:** **Decided by the user 2026-12-17: through the TvConfig keys `g_video__vid_3d_mode` / `g_video__vid_3d_lr_switch`** that LiveTV's own MTK menu uses (my pick); no new JNI door.
+3. **3D / 3D Sync writes:** **Decided by the user 2026-12-17: through the TvConfig keys `g_video__vid_3d_mode` / `g_video__vid_3d_lr_switch`** that LiveTV's own MTK menu uses (my pick); no new JNI door. **Changed 2026-12-22 with the user:** the projector refuses 3D there (code -3), so these two keys go through VAVA's `setVideoInfoValue` (6 and 8) inside `HardwareGuard`, which also keeps the keystone (a 3D change erases it).
 4. **HDMI 2.0 and Aspect ratio:** **Decided by the user 2026-12-17: make them really work through TvConfig** (my pick; VAVA's never did).
 5. **Panel title:** **Decided by the user 2026-12-17: input name with the CEC device name** (my pick).
 6. **Mockup** `build/prism-hdmi-menu/01-hdmi-menu.png`: **approved by the user 2026-12-17** (11 rows, VAVA order).

@@ -5,7 +5,7 @@ package com.mediatek.twoworlds.tv;
  * library VAVA's GFSettings loads through MediaTek's TVNative). The library exports its JNI functions by name
  * ({@code Java_com_mediatek_twoworlds_tv_TVNative_getConfigValue_1native} and {@code ..._setConfigValue_1native},
  * checked with nm on the vendor image), so this class keeps MediaTek's package and class name and declares only
- * those two functions. No MediaTek code is copied; VAVA's call shape is {@code getConfigValue_native(-1, key)}
+ * those two functions, and the video info pair VAVA's HDMI menu uses for 3D (MtkTvAVMode.get/setVideoInfoValue). No MediaTek code is copied; VAVA's call shape is {@code getConfigValue_native(-1, key)}
  * and {@code setConfigValue_native(-1, key, value, 3)}.
  *
  * <p>Only HardwareGuard may use this class (tools/tests/test_smc_interface.py). The library is loaded on the
@@ -48,4 +48,10 @@ public final class TVNative {
 
     /** MtkTvConfig.setConfigValue: VAVA passes -1 and flags 3. */
     public static native int setConfigValue_native(int which, String key, int value, int flags);
+
+    /** MtkTvAVMode.getVideoInfoValue: only 6 (3D mode) and 8 (3D left/right switch) are used. */
+    public static native int getVideoInfoValue_native(int type);
+
+    /** MtkTvAVMode.setVideoInfoValue, VAVA's 3D call: only 6 and 8 are used. */
+    public static native int setVideoInfoValue_native(int type, int value);
 }

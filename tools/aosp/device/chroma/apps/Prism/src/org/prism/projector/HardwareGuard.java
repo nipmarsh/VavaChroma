@@ -804,6 +804,7 @@ public final class HardwareGuard {
      */
     public void keystoneAsync(KeystoneSession.Write w, Consumer<KeystoneResult> done) {
         worker.post(() -> {
+            endKeystoneHold();
             KeystoneResult r;
             if (w.mode == KeystoneSession.READ) r = readKeystone();
             else if (w.mode == KeystoneSession.RESET) r = resetKeystone();
@@ -836,6 +837,7 @@ public final class HardwareGuard {
      */
     public void resetProjectorLikeVavaAsync(java.util.function.BiConsumer<KeystoneResult, WriteResult> done) {
         worker.post(() -> {
+            endKeystoneHold();
             KeystoneResult k = resetKeystoneLikeVava();
             WriteResult w = k.ok ? setProjectionMode(0) : null;
             main.post(() -> done.accept(k, w));
@@ -1436,7 +1438,9 @@ public final class HardwareGuard {
         }
         if (tvConfigOpen() != null) return null;
         try {
-            int v = TVNative.getConfigValue_native(-1, key);
+            int type = ImageValues.videoInfoType(key);
+            int v = type >= 0 ? ImageValues.videoInfoShown(key, TVNative.getVideoInfoValue_native(type))
+                    : TVNative.getConfigValue_native(-1, key);
             ImageValues.tvRecordRead(tvRead, key, v);
             tvLast.put(key, v);
             return v;
@@ -1467,11 +1471,18 @@ public final class HardwareGuard {
             return false;
         }
         if (tvConfigOpen() != null) return false;
+        boolean threeD = ImageValues.VID_3D.equals(key);
+        if (threeD && !holdKeystone()) {
+            Log.w(TAG, "tvconfig write " + key + "=" + value + " refused: the keystone cannot be read, and a 3D change erases it");
+            return false;
+        }
         // Recorded before the call: a forward write that throws half-way may still have changed the value, so its
         // undo must stay possible.
         if (!restore) ImageValues.tvRecordWrite(tvWritten, key);
         try {
-            int r = TVNative.setConfigValue_native(-1, key, value, 3);
+            int type = ImageValues.videoInfoType(key);
+            int r = type >= 0 ? TVNative.setVideoInfoValue_native(type, value)
+                    : TVNative.setConfigValue_native(-1, key, value, 3);
             Log.i(TAG, "tvconfig set " + key + "=" + value + " code=" + r + (restore ? " (restore)" : ""));
             // The cache follows the write, so a later check against "the value last read" uses what is set now. The
             // first-read table (tvRead, the undo rule) is left alone: only a real read may enter it.
@@ -1480,6 +1491,64 @@ public final class HardwareGuard {
         } catch (Throwable t) {
             Log.w(TAG, "tvconfig write " + key + "=" + value + " failed: " + t);
             return false;
+        } finally {
+            if (threeD) worker.postDelayed(keystoneKeeper, KEYSTONE_CHECK_MS);
         }
+    }
+
+    // -------------------------------------------------------------------------------------------------------------
+    // Keystone around a 3D change: the projection engine leaves its keystone at zeros when 3D goes on or off (seen
+    // 2026-12-22). The setting is read before the change and, for KEYSTONE_CHECKS s after it, put back (SET, SAVE)
+    // whenever it reads differently. A keystone request of a screen ends this first.
+    // -------------------------------------------------------------------------------------------------------------
+    static final long KEYSTONE_CHECK_MS = 1000, KEYSTONE_HOLD_WAIT_MS = 2000;
+    static final int KEYSTONE_CHECKS = 12;     // the engine reloads its shape for about 6 s after the change
+    private int[] keystoneHeld;                // worker thread only: the setting to keep, null when none is
+    private int keystoneChecks;                // worker thread only
+    private final Runnable keystoneKeeper = this::keepKeystone;
+
+    /** Reads the keystone to keep on the worker and waits for it; false when it cannot be read in time. */
+    private boolean holdKeystone() {
+        if (Looper.myLooper() == worker.getLooper()) return false;
+        java.util.concurrent.atomic.AtomicBoolean held = new java.util.concurrent.atomic.AtomicBoolean();
+        java.util.concurrent.CountDownLatch done = new java.util.concurrent.CountDownLatch(1);
+        worker.post(() -> {
+            worker.removeCallbacks(keystoneKeeper);
+            if (keystoneHeld == null) keystoneHeld = readKeystone().read;      // a change right after another keeps the first
+            keystoneChecks = KEYSTONE_CHECKS;
+            held.set(keystoneHeld != null);
+            done.countDown();
+        });
+        try {
+            return done.await(KEYSTONE_HOLD_WAIT_MS, java.util.concurrent.TimeUnit.MILLISECONDS) && held.get();
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+            return false;
+        }
+    }
+
+    /** Puts the held keystone back when it reads differently, again in a second until the checks are used up. Worker. */
+    private void keepKeystone() {
+        if (keystoneHeld == null) return;
+        restoreHeldKeystone();
+        if (--keystoneChecks > 0) worker.postDelayed(keystoneKeeper, KEYSTONE_CHECK_MS);
+        else keystoneHeld = null;
+    }
+
+    /** A screen is about to use the keystone: the held one goes back now and is no longer kept. Worker thread. */
+    private void endKeystoneHold() {
+        if (keystoneHeld == null) return;
+        worker.removeCallbacks(keystoneKeeper);
+        restoreHeldKeystone();
+        keystoneHeld = null;
+    }
+
+    private void restoreHeldKeystone() {
+        KeystoneResult r = readKeystone();
+        if (!r.ok || KeystoneSession.sameCoordinates(r.read, keystoneHeld)) return;
+        lastKeystoneRead = keystoneHeld.clone();       // read before the 3D change: never refused as "not the value read"
+        if (!setKeystone(KeystoneSession.SET, -1, keystoneHeld, "3d change").ok) return;
+        SystemClock.sleep(KeystoneSession.SAVE_DELAY_MS);
+        setKeystone(KeystoneSession.SAVE, -1, keystoneHeld, "3d change");
     }
 }

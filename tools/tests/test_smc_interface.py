@@ -1026,12 +1026,13 @@ class ImageRules(unittest.TestCase):
                and re.search(r"\bTVNative\b" if f in stubs else r"com\.mediatek|\bTVNative\b", code_of(f))]
         self.assertEqual(bad, [], "only HardwareGuard.java may use TVNative")
 
-    def test_tvnative_declares_two_natives_and_loads_lazily(self):
+    def test_tvnative_declares_its_natives_and_loads_lazily(self):
         f = [f for f in src_files() if os.path.basename(f) == "TVNative.java"]
         self.assertEqual(len(f), 1)
         code = code_of(f[0])
         natives = re.findall(r"\bnative\s+\w+\s+(\w+)\s*\(", code)
-        self.assertEqual(sorted(natives), ["getConfigValue_native", "setConfigValue_native"])
+        self.assertEqual(sorted(natives), ["getConfigValue_native", "getVideoInfoValue_native", "setConfigValue_native",
+                                           "setVideoInfoValue_native"])
         self.assertNotRegex(code, r"\bstatic\s*\{", "no static initializer: the library loads on the first use only")
 
     def test_tvnative_signatures_match_vava(self):
@@ -1094,6 +1095,17 @@ class ImageRules(unittest.TestCase):
         act = [f for f in src_files() if os.path.basename(f) == "ImageActivity.java"][0]
         a = code_of(act)
         self.assertLess(a.index("tvConfigNewSession()"), a.index("new ImageSession("), "a new guard session per ImageSession")
+
+    def test_3d_goes_through_vavas_call_and_keeps_the_keystone(self):
+        """TvConfig refuses 3D on the device; VAVA's setVideoInfoValue(6 / 8) works but zeroes the keystone (2026-12-22)."""
+        code = code_of([f for f in src_files() if os.path.basename(f) == "HardwareGuard.java"][0])
+        self.assertEqual(len(re.findall(r"setVideoInfoValue_native\s*\(", code)), 1, "one video info write call")
+        body = code[code.index("boolean tvConfigSet("):code.index("boolean holdKeystone(")]
+        self.assertLess(body.index("ImageValues.tvWriteAllowed("), body.index("setVideoInfoValue_native"))
+        self.assertLess(body.index("!holdKeystone()"), body.index("setVideoInfoValue_native"), "keystone read first")
+        self.assertRegex(body, r"finally\s*\{\s*if\s*\(threeD\)\s*worker\.postDelayed\(keystoneKeeper", "checked after")
+        v = code_of(os.path.join(CORE, "ImageValues.java"))
+        self.assertIn("VID_3D.equals(key) ? 6 : VID_3D_LR.equals(key) ? 8 : -1", v)
 
     def test_values_match_vava(self):
         if not os.path.isdir(PIC):

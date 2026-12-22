@@ -165,6 +165,19 @@ public final class ImageValues {
     }
 
     /**
+     * The two 3D keys do not go through TvConfig (it refuses them on the device: code -3, only Off in range) but through
+     * VAVA's own call, MtkTvAVMode.get/setVideoInfoValue: 6 = 3D mode, 8 = 3D left/right switch. -1 = a TvConfig key.
+     */
+    public static int videoInfoType(String key) {
+        return VID_3D.equals(key) ? 6 : VID_3D_LR.equals(key) ? 8 : -1;
+    }
+
+    /** A video info value as VAVA's lists know it: 3D mode 1 (automatic, a flat picture; what it is after a start) is Off. */
+    public static int videoInfoShown(String key, int v) {
+        return VID_3D.equals(key) && v == 1 ? 0 : v;
+    }
+
+    /**
      * Keeps a TvConfig read in a session's first-read table: only the FIRST read of each key counts (the value the
      * screen found when it opened), a later read never replaces it. HardwareGuard keeps one table per Image session.
      */

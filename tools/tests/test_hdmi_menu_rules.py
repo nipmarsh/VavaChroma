@@ -158,7 +158,9 @@ class HdmiMenuRules(unittest.TestCase):
             for n in files:
                 if n.endswith(".java") and os.path.join(d, n) != stub:
                     code = code_of(os.path.join(d, n))
-                    self.assertNotIn("setVideoInfoValue", code, n)
+                    # 3D only (user 2026-12-22: TvConfig refuses it): the guard's one checked call and its declaration
+                    if n not in ("HardwareGuard.java", "TVNative.java"):
+                        self.assertNotIn("setVideoInfoValue", code, n)
                     self.assertNotIn("MtkTvAVMode", code, n)
 
     def test_ui_draws_only(self):
