@@ -7,15 +7,16 @@ package org.prism.projector.core;
  */
 public final class SurroundSession extends AudioValueSession {
     public static final String KEY = "prism_surround_sound";
-    public static final int NONE = 0, DOLBY = 1, DTS = 2, MSTAR = 3;
+    public static final int NONE = 0, DOLBY = 1, MSTAR = 2;
+    private static final int NEVER = -1;      // DTS Virtual:X: tried and not wanted (user 2026-12-22), only switched off
     public static final int DEFAULT = MSTAR;
 
     private static final String[] TV_KEYS = {ImageValues.DOLBY_SOUND, ImageValues.DOLBY_SURROUND,
         ImageValues.DTS_VIRTUAL_X, ImageValues.MSTAR_SURROUND};
-    private static final int[] EFFECT_OF_KEY = {DOLBY, DOLBY, DTS, MSTAR};
+    private static final int[] EFFECT_OF_KEY = {DOLBY, DOLBY, NEVER, MSTAR};
 
     public static int[] values() {
-        return new int[] {NONE, DOLBY, DTS, MSTAR};
+        return new int[] {NONE, DOLBY, MSTAR};
     }
 
     /** {@code stored}, or the default when it is not one of ours. */

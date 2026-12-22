@@ -6,7 +6,6 @@
     <string name="audio_surround">Surround-Sound</string>
     <string name="audio_surround_none">Kein Effekt</string>
     <string name="audio_surround_dolby">Dolby</string>
-    <string name="audio_surround_dts">DTS Virtual:X</string>
     <string name="audio_surround_mstar">MStar Surround</string>
     <string name="audio_device">Ausgabegerät</string>  <!-- str_menu_output_device -->
     <string name="audio_output_mode">Output Mode</string>  <!-- str_menu_audio_output_mode -->

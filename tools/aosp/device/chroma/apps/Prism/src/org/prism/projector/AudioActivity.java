@@ -59,7 +59,7 @@ public class AudioActivity extends Activity implements HardwareGuard.Listener {
         R.string.audio_device_arc, R.string.audio_device_headphone};
 
     static final int[] SURROUND_LABELS = {R.string.audio_surround_none, R.string.audio_surround_dolby,
-        R.string.audio_surround_dts, R.string.audio_surround_mstar};    // tile = SurroundSession value
+        R.string.audio_surround_mstar};    // tile = SurroundSession value
 
     private HardwareGuard guard;
     private Ui.Panel panel;

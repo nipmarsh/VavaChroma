@@ -6,7 +6,6 @@
     <string name="audio_surround">サラウンド</string>
     <string name="audio_surround_none">効果なし</string>
     <string name="audio_surround_dolby">Dolby</string>
-    <string name="audio_surround_dts">DTS Virtual:X</string>
     <string name="audio_surround_mstar">MStar サラウンド</string>
     <string name="audio_device">出力先</string>  <!-- str_menu_output_device -->
     <string name="audio_output_mode">出力モード</string>  <!-- str_menu_audio_output_mode -->

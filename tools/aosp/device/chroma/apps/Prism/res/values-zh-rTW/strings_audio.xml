@@ -6,7 +6,6 @@
     <string name="audio_surround">環繞聲</string>
     <string name="audio_surround_none">無效果</string>
     <string name="audio_surround_dolby">Dolby</string>
-    <string name="audio_surround_dts">DTS Virtual:X</string>
     <string name="audio_surround_mstar">MStar 環繞聲</string>
     <string name="audio_device">輸出裝置</string>  <!-- str_menu_output_device -->
     <string name="audio_output_mode">輸出模式</string>  <!-- str_menu_audio_output_mode -->

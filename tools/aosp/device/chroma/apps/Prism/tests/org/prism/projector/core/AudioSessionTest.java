@@ -61,7 +61,7 @@ public class AudioSessionTest {
 
     @Test
     public void resetIsVavasDefaultsAndUndoesOnce() {
-        assertArrayEquals(new int[] {1, 0, 0, 3}, AudioSession.resetValues());
+        assertArrayEquals(new int[] {1, 0, 0, 2}, AudioSession.resetValues());
         AudioSession s = new AudioSession();
         assertNull(s.undoReset());
         AudioSession.Values v = new AudioSession.Values(4, 2, 7, 4, 1);
