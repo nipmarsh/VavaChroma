@@ -142,6 +142,24 @@ index e6dec70b52eb30fda3276735aae5a5a96037f257..546095afbcd85875d453d0fbe9d2afe5
                  // Process the new values.
                  processValuesLocked(false);
                  mConditionVariable.open();
+diff --git a/services/core/java/com/android/server/audio/AudioService.java b/services/core/java/com/android/server/audio/AudioService.java
+index e97c1149cd764dbf31fc5c18ee45448f0d1ffa04..56ae3e1c46b1ad0710680cbd26f667dea2fec9e5 100644
+--- a/services/core/java/com/android/server/audio/AudioService.java
++++ b/services/core/java/com/android/server/audio/AudioService.java
+@@ -10627,7 +10627,12 @@ public class AudioService extends IAudioService.Stub
+                             // 0
+                             mVolumeGroupState.mute(
+                                     forceMuteState ? mIsMuted :
+-                                            (groupIndex == 0 && !isCallStream(mStreamType))
++                                            // chroma: a stream that follows another one (key tone, 7 steps for
++                                            // the 100 of the music) can round to 0; that is no mute, and as one it
++                                            // was never undone when the volume came back up
++                                            (groupIndex == 0 && !isCallStream(mStreamType)
++                                                    && sStreamVolumeAlias.get(mStreamType)
++                                                            == mStreamType)
+                                                     || mIsMuted);
+                         }
+                     }
 diff --git a/services/core/java/com/android/server/compat/PlatformCompat.java b/services/core/java/com/android/server/compat/PlatformCompat.java
 index 8ed1b537bf7ef25a41d16f8173ad6641429efeb2..9a5c4f943bce0e458fce8136e057a809158a01eb 100644
 --- a/services/core/java/com/android/server/compat/PlatformCompat.java
