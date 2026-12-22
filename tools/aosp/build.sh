@@ -24,6 +24,15 @@ D="docker run --rm --platform linux/amd64 -v $CHROMA_DOCKER_VOLUME:/aosp"
 # is still newer than its build output (ninja compares mtimes; stale Prism.apk in v6b).
 COPYFILE_DISABLE=1 tar --no-xattrs -C device -cf - chroma 2>/dev/null | $D -i "$CHROMA_DOCKER_IMAGE" \
     bash -c 'rm -rf /aosp/device/chroma && tar -m -C /aosp/device -xf -'
+# Android 16 with the apps: VAVA's apps re-packed for 16 live outside the repo (13's stay in prebuilt/vava9).
+if [ "$CHROMA_ANDROID" = 16 ] && [ "${CHROMA_S1_MINIMAL:-1}" != 1 ]; then
+    A16=${CHROMA_VAVA16:-$HOME/chroma-work/vava16}
+    for a in GFSettings AutoPair AVS MtkNetworkMonitorService ProjectorSettings EAirPlay LiveTV; do
+        [ -s "$A16/$a.apk" ] || { echo "BUILD FAILED: $A16/$a.apk missing (re-pack VAVA's apps for 16 first)"; exit 1; }
+    done
+    (cd "$A16" && COPYFILE_DISABLE=1 tar --no-xattrs -cf - $(ls *.apk)) | $D -i "$CHROMA_DOCKER_IMAGE" tar -m -C /aosp/device/chroma/prebuilt/vava9 -xf -
+    echo "VAVA apps for Android 16 taken from $A16"
+fi
 # The source tree must hold exactly our patches: on 2026-12-20 two changes in patches/ had never reached the tree
 # (no image had them, one a safety rule). --check passes only when every hunk is there.
 bash ./apply-patches.sh --check || { echo "BUILD FAILED: the source tree differs from $CHROMA_PATCH_DIR (run tools/aosp/apply-patches.sh)"; exit 1; }
