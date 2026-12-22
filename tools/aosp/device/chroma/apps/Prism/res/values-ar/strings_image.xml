@@ -38,8 +38,6 @@
     <string name="image_contrast_effect">تأثير التباين</string>
     <string name="image_contrast_dynamic">ديناميكي</string>
     <string name="image_contrast_local">موضعي</string>
-    <string name="image_contrast_local_strong">موضعي قوي</string>
-    <string name="image_contrast_both">ديناميكي + موضعي قوي</string>
     <string name="image_color_temperature">درجة حرارة اللون</string>  <!-- str_menu_color_temperature -->
     <string name="image_desc_color_temperature">لون مصدر ضوء الشاشة\nقياسي: عادي</string>  <!-- str_des_color_temperature -->
     <string name="image_opt_close">إيقاف</string>  <!-- str_option_close; VAVA's literal "close" / fr "Francés" replaced by Off (2026-12-18) -->

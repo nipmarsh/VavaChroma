@@ -38,8 +38,6 @@
     <string name="image_contrast_effect">Contrast Effect</string>
     <string name="image_contrast_dynamic">Dynamic</string>
     <string name="image_contrast_local">Local</string>
-    <string name="image_contrast_local_strong">Strong Local</string>
-    <string name="image_contrast_both">Dynamic + Strong Local</string>
     <string name="image_color_temperature">Color temperature</string>  <!-- str_menu_color_temperature -->
     <string name="image_desc_color_temperature">Screen light source color\nStandard: Regular\nCool color: Bluish\nWarm color: Reddish</string>  <!-- str_des_color_temperature -->
     <string name="image_opt_close">Off</string>  <!-- str_option_close; VAVA's literal "close" / fr "Francés" replaced by Off (2026-12-18) -->

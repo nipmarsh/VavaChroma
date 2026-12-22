@@ -38,8 +38,6 @@
     <string name="image_contrast_effect">コントラスト効果</string>
     <string name="image_contrast_dynamic">ダイナミック</string>
     <string name="image_contrast_local">ローカル</string>
-    <string name="image_contrast_local_strong">ローカル(強)</string>
-    <string name="image_contrast_both">ダイナミック + ローカル(強)</string>
     <string name="image_color_temperature">色温度</string>  <!-- str_menu_color_temperature -->
     <string name="image_desc_color_temperature">画面の光源色\n標準：通常\n寒色：青み\n暖色：赤み</string>  <!-- str_des_color_temperature -->
     <string name="image_opt_close">オフ</string>  <!-- str_option_close -->

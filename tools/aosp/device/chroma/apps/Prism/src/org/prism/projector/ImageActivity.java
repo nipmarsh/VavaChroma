@@ -89,8 +89,7 @@ public class ImageActivity extends Activity implements HardwareGuard.Listener {
     private static final int[] MODE_LABELS = {R.string.image_opt_standard, R.string.image_opt_film, R.string.image_opt_tv,
         R.string.image_opt_pe, R.string.image_opt_game, R.string.image_opt_pc, R.string.image_opt_customized};
     private static final int[] CONTRAST_LABELS = {R.string.image_opt_standard, R.string.image_contrast_dynamic,
-        R.string.image_contrast_local, R.string.image_contrast_local_strong,
-        R.string.image_contrast_both};
+        R.string.image_contrast_local};
     private static final int[] MEMC_LABELS = {R.string.image_opt_close, R.string.image_opt_resolution,
         R.string.image_opt_standard, R.string.image_opt_smooth};
     private static final int[] CT_LABELS = {R.string.image_opt_standard, R.string.image_opt_cool, R.string.image_opt_warm,
@@ -700,7 +699,7 @@ public class ImageActivity extends Activity implements HardwareGuard.Listener {
             session.openMemc();         // VAVA's write-on-open: the level again (logged)
         } else if (which == BAR_CONTRAST) {
             labels = CONTRAST_LABELS;
-            values = new int[] {0, 1, 2, 3, 4};    // index into ImageValues.CONTRASTS
+            values = new int[] {0, 1, 2};    // index into ImageValues.CONTRASTS
             current = session.contrast();
         } else {
             labels = CT_LABELS;

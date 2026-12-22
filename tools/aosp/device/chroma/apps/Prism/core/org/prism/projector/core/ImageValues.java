@@ -106,10 +106,11 @@ public final class ImageValues {
     }
 
     /**
-     * Contrast (user 2026-12-22, replaces VAVA's on/off switch): {vid_luma, vid_local_contrast} of Standard (VAVA's),
-     * Dynamic, Local, Strong Local and Dynamic + Strong Local. Left out on purpose: none (0, 0) and strong dynamic (3), which hides dark scenes.
+     * Contrast (user 2026-12-22, replaces VAVA's on/off switch): {vid_luma, vid_local_contrast} of Standard (VAVA's,
+     * the default), Dynamic and Local. Left out on purpose: none (0, 0), strong dynamic (3: hides dark scenes) and local 2
+     * or 3 as separate choices (hardly any difference).
      */
-    public static final int[][] CONTRASTS = {{2, 2}, {2, 0}, {0, 2}, {0, 3}, {2, 3}};
+    public static final int[][] CONTRASTS = {{2, 2}, {2, 0}, {0, 3}};
     public static final int CONTRAST_STANDARD = 0;
 
     /** Index into CONTRASTS, or -1 for another pair. */

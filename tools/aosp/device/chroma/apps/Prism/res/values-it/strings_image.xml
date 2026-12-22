@@ -38,8 +38,6 @@
     <string name="image_contrast_effect">Effetto contrasto</string>
     <string name="image_contrast_dynamic">Dinamico</string>
     <string name="image_contrast_local">Locale</string>
-    <string name="image_contrast_local_strong">Locale forte</string>
-    <string name="image_contrast_both">Dinamico + locale forte</string>
     <string name="image_color_temperature">Temperatura colore</string>  <!-- str_menu_color_temperature -->
     <string name="image_desc_color_temperature">Colore sorgente luminosa dello schermo\nStandard: Regolare\nColore freddo: Bluastro\nColore caldo: Rossastro</string>  <!-- str_des_color_temperature -->
     <string name="image_opt_close">Disattivato</string>  <!-- str_option_close; VAVA's literal "close" / fr "Francés" replaced by Off (2026-12-18) -->
