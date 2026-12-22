@@ -49,6 +49,8 @@ on post-fs
     # VAVA's key map from Android 9: the remote's mic key opens the assistant (Android 13's map makes it
     # Search, which VAVA turns into a volume change), its back key is Back, and its mute key is F12.
     mount none /system/etc/chroma/Generic.kl /system/usr/keylayout/Generic.kl bind
+    # Android 16's TV files add their own table in /product, which wins (remote's Alexa key = mute). Not there on 13.
+    mount none /system/etc/chroma/Generic.kl /product/usr/keylayout/Generic.kl bind
     write /proc/boottime "misystem start"
     start console
     start optee
