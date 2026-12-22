@@ -106,6 +106,9 @@ public class MusicService extends Service {
     private AudioFocusRequest focus;
     private MediaSession session;
     private PlayerEngine engine;
+    /** Position kept while the engine is let go (yieldDecoder), -1 otherwise. */
+    private long heldAt = -1;
+    private static MusicService live;   // main thread
     private MusicQueue queue;
     private boolean prepared;
     private boolean wantPlay;
@@ -151,6 +154,7 @@ public class MusicService extends Service {
 
     @Override public void onCreate() {
         super.onCreate();
+        live = this;
         prefs = getSharedPreferences(VideoPlayerActivity.PREFS, MODE_PRIVATE);
         audio = getSystemService(AudioManager.class);
         state.mode = savedMode();
@@ -219,6 +223,7 @@ public class MusicService extends Service {
     }
 
     @Override public void onDestroy() {
+        if (live == this) live = null;
         handler.removeCallbacksAndMessages(null);
         generation++;
         listGeneration++;
@@ -258,7 +263,7 @@ public class MusicService extends Service {
         ensureStarted();
         if (engine == null) {
             wantPlay = true;
-            openCurrent();
+            openCurrent(Math.max(0, heldAt));
             return;
         }
         if (!requestFocus()) {
@@ -276,6 +281,26 @@ public class MusicService extends Service {
         engine.pause();
         abandonFocus();
         playingChanged();
+    }
+
+    /**
+     * The projector has one Dolby decoder and a paused song keeps it, so a film with Dolby sound would fail: pause
+     * and let the player go, keep the position; Play opens the song there again.
+     */
+    private void yieldDecoder() {
+        pause();
+        if (engine == null) return;
+        heldAt = position();
+        if (prepared) state.duration = engine.duration();
+        handler.removeCallbacks(playedCheck);
+        releaseEngine();
+        Log.i(TAG, "media music decoder let go at " + heldAt);
+        publishState();
+    }
+
+    /** The video player calls this before it opens a film (same process, main thread). */
+    static void yieldToVideo() {
+        if (live != null) live.yieldDecoder();
     }
 
     void toggle() {
@@ -309,6 +334,11 @@ public class MusicService extends Service {
     }
 
     void seek(long ms) {
+        if (engine == null && heldAt >= 0) {
+            heldAt = Math.max(0, state.duration > 0 ? Math.min(ms, state.duration) : ms);
+            publishState();
+            return;
+        }
         if (engine == null || !prepared) return;
         long d = engine.duration();
         long to = Math.max(0, d > 0 ? Math.min(ms, d) : ms);
@@ -317,7 +347,7 @@ public class MusicService extends Service {
     }
 
     long position() {
-        return engine != null && prepared ? engine.position() : 0;
+        return engine != null && prepared ? engine.position() : Math.max(0, heldAt);
     }
 
     /** VAVA's loop button: ALL, ONE, SHUFFLE; kept in prefs. */
@@ -348,6 +378,7 @@ public class MusicService extends Service {
         listGeneration++;
         started = false;
         wantPlay = false;
+        heldAt = -1;
         releaseEngine();
         abandonFocus();
         noisy(false);
@@ -367,6 +398,11 @@ public class MusicService extends Service {
     // -----------------------------------------------------------------------------------------------------------
 
     private void openCurrent() {
+        openCurrent(0);
+    }
+
+    private void openCurrent(long at) {
+        heldAt = -1;
         int i = queue.current();
         if (i < 0 || i >= state.list.size()) {
             stopMusic();
@@ -389,7 +425,7 @@ public class MusicService extends Service {
             Log.i(TAG, "media music focus refused");
             wantPlay = false;
         }
-        engine.open(uri, 0);
+        engine.open(uri, at);
         if (wantPlay) engine.play();
         Log.i(TAG, "media music open " + (i + 1) + "/" + state.list.size());
         publishMetadata();
@@ -597,7 +633,8 @@ public class MusicService extends Service {
 
     private void publishState() {
         int s;
-        if (engine == null) s = queue == null ? PlaybackState.STATE_NONE : PlaybackState.STATE_STOPPED;
+        if (engine == null && heldAt >= 0) s = PlaybackState.STATE_PAUSED;
+        else if (engine == null) s = queue == null ? PlaybackState.STATE_NONE : PlaybackState.STATE_STOPPED;
         else if (!prepared) s = wantPlay ? PlaybackState.STATE_BUFFERING : PlaybackState.STATE_PAUSED;
         else s = wantPlay ? PlaybackState.STATE_PLAYING : PlaybackState.STATE_PAUSED;
         session.setPlaybackState(new PlaybackState.Builder().setActions(actions())
@@ -708,7 +745,7 @@ public class MusicService extends Service {
         switch (change) {
             case AudioManager.AUDIOFOCUS_LOSS:
                 // Video (or another player) took the sound: pause; Play asks for focus again.
-                pause();
+                yieldDecoder();
                 break;
             case AudioManager.AUDIOFOCUS_LOSS_TRANSIENT:
             case AudioManager.AUDIOFOCUS_LOSS_TRANSIENT_CAN_DUCK:

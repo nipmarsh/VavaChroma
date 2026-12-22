@@ -452,6 +452,7 @@ public final class VideoPlayerActivity extends Activity implements PlayerEngine.
         Log.i(TAG, "media open " + (index + 1) + "/" + items.size() + " " + current + " start=" + resumeAt
                 + " loop=" + loop);
         findSubtitleFiles(current);
+        MusicService.yieldToVideo();
         engine.open(current, resumeAt);
         engine.play();
         wantPlay = true; // a reused Media3 player keeps its play-when-ready from the previous file
