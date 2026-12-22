@@ -1,0 +1,147 @@
+diff --git a/AndroidManifest.xml b/AndroidManifest.xml
+index 65564f03593ed78a8fcd02fbc6d635bb08474b80..6b2b27a37b98e2cb4e95dc4dc40d81b4150bb48f 100644
+--- a/AndroidManifest.xml
++++ b/AndroidManifest.xml
+@@ -24,6 +24,13 @@
+     <uses-sdk android:minSdkVersion="16"
+          android:targetSdkVersion="33"/>
+ 
++    <!-- chroma: lets SpeechRecognizer.isRecognitionAvailable() see the speech service -->
++    <queries>
++        <intent>
++            <action android:name="android.speech.RecognitionService"/>
++        </intent>
++    </queries>
++
+     <application android:label="@string/ime_name"
+         android:directBootAware="true" >
+         <service android:name="com.android.inputmethod.leanback.service.LeanbackImeService"
+diff --git a/src/com/android/inputmethod/leanback/LeanbackKeyboardContainer.java b/src/com/android/inputmethod/leanback/LeanbackKeyboardContainer.java
+index 124fdf362bd78bf96bafc6292da76bf9130d0f97..9d0a9c4c2abec2f541cfc3b666f6f906c6f4cad4 100644
+--- a/src/com/android/inputmethod/leanback/LeanbackKeyboardContainer.java
++++ b/src/com/android/inputmethod/leanback/LeanbackKeyboardContainer.java
+@@ -618,6 +618,24 @@ public class LeanbackKeyboardContainer {
+ 
+     }
+ 
++    // chroma: dictation started by the remote's mic key: it ends when the key is released, not at a pause.
++    private boolean mMicKeyHeld;
++
++    public boolean startDictation() {
++        if (!mVoiceEnabled || mVoiceKeyDismissesEnabled
++                || !SpeechRecognizer.isRecognitionAvailable(mContext)) {
++            return false;
++        }
++        mMicKeyHeld = true;
++        startVoiceRecording();
++        return true;
++    }
++
++    public void stopDictation() {
++        mMicKeyHeld = false;
++        mSpeechRecognizer.stopListening();
++    }
++
+     public void startVoiceRecording() {
+         if (mVoiceEnabled) {
+             if (mVoiceKeyDismissesEnabled) {
+@@ -822,7 +840,9 @@ public class LeanbackKeyboardContainer {
+                     case EditorInfo.TYPE_TEXT_VARIATION_VISIBLE_PASSWORD:
+                     case EditorInfo.TYPE_TEXT_VARIATION_PERSON_NAME:
+                         mSuggestionsEnabled = false;
+-                        mVoiceEnabled = false;
++                        // chroma: names can be dictated too, passwords never
++                        mVoiceEnabled = LeanbackUtils.getInputTypeVariation(attribute)
++                                == EditorInfo.TYPE_TEXT_VARIATION_PERSON_NAME;
+                         mInitialMainKeyboard = mAbcKeyboard;
+                         break;
+                     case EditorInfo.TYPE_TEXT_VARIATION_EMAIL_ADDRESS:
+@@ -831,7 +851,9 @@ public class LeanbackKeyboardContainer {
+                     case EditorInfo.TYPE_TEXT_VARIATION_WEB_EMAIL_ADDRESS:
+                         mSuggestionsEnabled = true;
+                         mAutoEnterSpaceEnabled = false;
+-                        mVoiceEnabled = false;
++                        // chroma: the text fields of web pages too, not e-mail and web addresses
++                        mVoiceEnabled = LeanbackUtils.getInputTypeVariation(attribute)
++                                == EditorInfo.TYPE_TEXT_VARIATION_WEB_EDIT_TEXT;
+                         mInitialMainKeyboard = mAbcKeyboard;
+                         break;
+                 }
+@@ -1444,6 +1466,10 @@ public class LeanbackKeyboardContainer {
+         mRecognizerIntent.putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL,
+                 RecognizerIntent.LANGUAGE_MODEL_FREE_FORM);
+         mRecognizerIntent.putExtra(RecognizerIntent.EXTRA_PARTIAL_RESULTS, true);
++        if (mMicKeyHeld) {   // chroma
++            mRecognizerIntent.putExtra(
++                    RecognizerIntent.EXTRA_SPEECH_INPUT_COMPLETE_SILENCE_LENGTH_MILLIS, 60000);
++        }
+         mSpeechRecognizer.setRecognitionListener(new RecognitionListener() {
+             float peakRmsLevel = 0;
+             int rmsCounter = 0;
+diff --git a/src/com/android/inputmethod/leanback/LeanbackKeyboardController.java b/src/com/android/inputmethod/leanback/LeanbackKeyboardController.java
+index 93fc80d2680ce8f231e613818a43bcb189348a13..185e5a07340bdc8843f4dd9b93ec04675dce0b7b 100644
+--- a/src/com/android/inputmethod/leanback/LeanbackKeyboardController.java
++++ b/src/com/android/inputmethod/leanback/LeanbackKeyboardController.java
+@@ -275,6 +275,16 @@ public class LeanbackKeyboardController implements LeanbackKeyboardContainer.Voi
+         return false;
+     }
+ 
++    // chroma: the mic key is held; false if this field or the system has no dictation.
++    public boolean startDictation() {
++        return mContainer != null && mContainer.startDictation();
++    }
++
++    // chroma: the mic key is released.
++    public void stopDictation() {
++        if (mContainer != null) mContainer.stopDictation();
++    }
++
+     public boolean onKeyDown(int keyCode, KeyEvent event) {
+         mDownFocus.set(mContainer.getCurrFocus());
+         // this will handle other events, e.g. hardware keyboard
+diff --git a/src/com/android/inputmethod/leanback/service/LeanbackImeService.java b/src/com/android/inputmethod/leanback/service/LeanbackImeService.java
+index ab286b2eb2e1c11c8b8cb439a08145353122c6c4..2847f3bc948bb65e416c5bdc9a192b4edd343c0c 100644
+--- a/src/com/android/inputmethod/leanback/service/LeanbackImeService.java
++++ b/src/com/android/inputmethod/leanback/service/LeanbackImeService.java
+@@ -187,8 +187,28 @@ public class LeanbackImeService extends InputMethodService {
+         return false;
+     }
+ 
++    // chroma: the remote's mic key (F12), sent here by PhoneWindowManager while this keyboard is open: dictation while
++    // it is held; fields without dictation (passwords) and a missing speech service leave it to Alexa.
++    private boolean mMicToAlexa;
++    private boolean mMicDown;
++
++    private void micKey(boolean down) {
++        if (down) mMicToAlexa = !mKeyboardController.startDictation();
++        if (mMicToAlexa) {
++            sendBroadcast(new Intent("com.zeasn.avscore.action.KEY_VOICE")
++                    .putExtra("operation", down ? "VOICE_START" : "VOICE_STOP"));
++        } else if (!down) {
++            mKeyboardController.stopDictation();
++        }
++    }
++
+     @Override
+     public boolean onKeyUp(int keyCode, KeyEvent event) {
++        if (keyCode == KeyEvent.KEYCODE_F12 && mMicDown) {   // chroma
++            mMicDown = false;
++            micKey(false);
++            return true;
++        }
+         if (isInputViewShown()
+                 && mKeyboardController.onKeyUp(keyCode, event)) {
+             return true;
+@@ -198,6 +218,12 @@ public class LeanbackImeService extends InputMethodService {
+ 
+     @Override
+     public boolean onKeyDown(int keyCode, KeyEvent event) {
++        // chroma: with the keyboard closed Alexa has the key already
++        if (keyCode == KeyEvent.KEYCODE_F12 && (mMicDown || isInputViewShown())) {
++            if (!mMicDown) micKey(true);
++            mMicDown = true;
++            return true;
++        }
+         if (isInputViewShown()
+                 && mKeyboardController.onKeyDown(keyCode, event)) {
+             return true;

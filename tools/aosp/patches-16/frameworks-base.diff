@@ -384,7 +384,7 @@ index 3f0c0e1aead4eaa0d3fe71aa28e64ea7833b1c1c..85cf3e944007a848d90e34b9e230465c
      @Override
      public final List<ResolveInfo> queryIntentActivitiesInternal(Intent intent, String resolvedType,
 diff --git a/services/core/java/com/android/server/policy/PhoneWindowManager.java b/services/core/java/com/android/server/policy/PhoneWindowManager.java
-index fb9074805110c1d30f22a85ced0096998f794112..93e1d90914d1129116c773e2a88311f3fae3e814 100644
+index fb9074805110c1d30f22a85ced0096998f794112..9189b687365eff0f9f8b93169e928f0948ec8961 100644
 --- a/services/core/java/com/android/server/policy/PhoneWindowManager.java
 +++ b/services/core/java/com/android/server/policy/PhoneWindowManager.java
 @@ -2107,7 +2107,14 @@ public class PhoneWindowManager implements WindowManagerPolicy {
@@ -412,7 +412,7 @@ index fb9074805110c1d30f22a85ced0096998f794112..93e1d90914d1129116c773e2a88311f3
  
          mShortPressOnWindowBehavior = SHORT_PRESS_WINDOW_NOTHING;
          if (mPackageManager.hasSystemFeature(FEATURE_PICTURE_IN_PICTURE)) {
-@@ -4073,6 +4082,262 @@ public class PhoneWindowManager implements WindowManagerPolicy {
+@@ -4073,6 +4082,273 @@ public class PhoneWindowManager implements WindowManagerPolicy {
                  Settings.Global.DEVICE_DEMO_MODE, 0) == 1;
      }
  
@@ -545,6 +545,17 @@ index fb9074805110c1d30f22a85ced0096998f794112..93e1d90914d1129116c773e2a88311f3
 +        }, 20000);
 +    }
 +
++    /** Chroma: the mic key press under way goes to the on-screen keyboard. */
++    private boolean mChromaMicToKeyboard;
++
++    /** Chroma: Android's TV keyboard is on screen (another keyboard does not know the mic key). */
++    private boolean chromaDictationKeyboardOpen() {
++        final String ime = Settings.Secure.getStringForUser(mContext.getContentResolver(),
++                Settings.Secure.DEFAULT_INPUT_METHOD, UserHandle.USER_CURRENT);
++        return ime != null && ime.startsWith("com.android.inputmethod.leanback/")
++                && mWindowManagerInternal.getInputMethodWindowVisibleHeight(DEFAULT_DISPLAY) > 0;
++    }
++
 +    /** Chroma: VAVA remote settings/source keys; false for a real keyboard, so typing still works. */
 +    private boolean chromaVavaKey(KeyEvent event, boolean down) {
 +        if (!down || event.getRepeatCount() != 0) {
@@ -675,7 +686,7 @@ index fb9074805110c1d30f22a85ced0096998f794112..93e1d90914d1129116c773e2a88311f3
      private void startActivityAsUser(Intent intent, UserHandle handle) {
          startActivityAsUser(intent, handle, INVALID_DISPLAY);
      }
-@@ -4423,6 +4688,22 @@ public class PhoneWindowManager implements WindowManagerPolicy {
+@@ -4423,6 +4699,22 @@ public class PhoneWindowManager implements WindowManagerPolicy {
          }
  
          final boolean interactive = (policyFlags & FLAG_INTERACTIVE) != 0;
@@ -698,7 +709,7 @@ index fb9074805110c1d30f22a85ced0096998f794112..93e1d90914d1129116c773e2a88311f3
          final boolean canceled = event.isCanceled();
          final int displayId = event.getDisplayId();
          final boolean isInjected = (policyFlags & WindowManagerPolicy.FLAG_INJECTED) != 0;
-@@ -4515,9 +4796,16 @@ public class PhoneWindowManager implements WindowManagerPolicy {
+@@ -4515,9 +4807,16 @@ public class PhoneWindowManager implements WindowManagerPolicy {
          final boolean isDefaultDisplayOn = Display.isOnState(mDefaultDisplay.getState());
          final boolean isDefaultDisplayAwake = mDefaultDisplayPolicy.isAwake();
          final boolean interactiveAndAwake = interactive && isDefaultDisplayAwake;
@@ -715,7 +726,7 @@ index fb9074805110c1d30f22a85ced0096998f794112..93e1d90914d1129116c773e2a88311f3
          } else {
              if ((event.getFlags() & KeyEvent.FLAG_FALLBACK) == 0) {
                  handleKeyGesture(event, interactiveAndAwake, isDefaultDisplayOn);
-@@ -4533,11 +4821,62 @@ public class PhoneWindowManager implements WindowManagerPolicy {
+@@ -4533,11 +4832,62 @@ public class PhoneWindowManager implements WindowManagerPolicy {
                  && event.getRepeatCount() == 0;
  
          // Handle special keys.
@@ -778,7 +789,7 @@ index fb9074805110c1d30f22a85ced0096998f794112..93e1d90914d1129116c773e2a88311f3
                      // There may have other embedded activities on the same Task. Try to move the
                      // focus before processing the back event.
                      mWindowManagerInternal.moveFocusToAdjacentEmbeddedActivityIfNeeded();
-@@ -4683,6 +5022,16 @@ public class PhoneWindowManager implements WindowManagerPolicy {
+@@ -4683,6 +5033,16 @@ public class PhoneWindowManager implements WindowManagerPolicy {
                  // Any activity on the power button stops the accessibility shortcut
                  result &= ~ACTION_PASS_TO_USER;
                  isWakeKey = false; // wake-up will be handled separately
@@ -795,14 +806,19 @@ index fb9074805110c1d30f22a85ced0096998f794112..93e1d90914d1129116c773e2a88311f3
                  if (down) {
                      interceptPowerKeyDown(event, interactiveAndAwake, isKeyGestureTriggered);
                  } else {
-@@ -4825,6 +5174,27 @@ public class PhoneWindowManager implements WindowManagerPolicy {
+@@ -4825,6 +5185,32 @@ public class PhoneWindowManager implements WindowManagerPolicy {
                  result &= ~ACTION_PASS_TO_USER;
                  break;
              }
 +            // Chroma: the VAVA remote's mic key (F12 in VAVA's key map) starts the built-in Alexa
 +            // while held, with the same message VAVA's Android 9 system sent.
++            // Chroma: while the on-screen keyboard is open the key goes to it instead: dictation (the keyboard passes it
++            // on to Alexa where there is none).
 +            case KeyEvent.KEYCODE_F12: {
-+                if (event.getRepeatCount() == 0) {
++                if (event.getRepeatCount() == 0 && down) {
++                    mChromaMicToKeyboard = chromaDictationKeyboardOpen();
++                }
++                if (event.getRepeatCount() == 0 && !mChromaMicToKeyboard) {
 +                    Intent voice = new Intent("com.zeasn.avscore.action.KEY_VOICE");
 +                    voice.putExtra("operation", down ? "VOICE_START" : "VOICE_STOP");
 +                    mContext.sendBroadcastAsUser(voice, UserHandle.ALL);
@@ -823,7 +839,7 @@ index fb9074805110c1d30f22a85ced0096998f794112..93e1d90914d1129116c773e2a88311f3
              case KeyEvent.KEYCODE_WINDOW: {
                  if (mShortPressOnWindowBehavior == SHORT_PRESS_WINDOW_PICTURE_IN_PICTURE) {
                      if (mPictureInPictureVisible) {
-@@ -5942,6 +6312,11 @@ public class PhoneWindowManager implements WindowManagerPolicy {
+@@ -5942,6 +6328,11 @@ public class PhoneWindowManager implements WindowManagerPolicy {
      /** {@inheritDoc} */
      @Override
      public void systemReady() {

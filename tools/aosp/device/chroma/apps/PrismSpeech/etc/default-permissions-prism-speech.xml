@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The microphone for the speech service and for the on-screen keyboard that asks it for text (first boot of a fresh
+     /data, or after a build fingerprint change). -->
+<exceptions>
+    <exception package="org.prism.speech">
+        <permission name="android.permission.RECORD_AUDIO" fixed="false" />
+    </exception>
+    <exception package="com.android.inputmethod.leanback">
+        <permission name="android.permission.RECORD_AUDIO" fixed="false" />
+    </exception>
+</exceptions>

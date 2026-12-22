@@ -1,0 +1,57 @@
+// Speech to text: Android's speech service on sherpa-onnx (Apache-2.0) and ONNX Runtime (MIT). Both libraries are the
+// 32-bit ones of the release sherpa-onnx-v2.0.4-android.tar.bz2 (github.com/k2-fsa/sherpa-onnx).
+cc_prebuilt_library_shared {
+    name: "libonnxruntime_prism",
+    stem: "libonnxruntime",
+    srcs: ["libs/libonnxruntime.so"],
+    compile_multilib: "32",
+    check_elf_files: false,
+    strip: { none: true },
+    sdk_version: "current",
+    stl: "none",
+}
+
+cc_prebuilt_library_shared {
+    name: "libsherpa-onnx-c-api_prism",
+    stem: "libsherpa-onnx-c-api",
+    srcs: ["libs/libsherpa-onnx-c-api.so"],
+    compile_multilib: "32",
+    check_elf_files: false,
+    strip: { none: true },
+    sdk_version: "current",
+    stl: "none",
+}
+
+cc_library_shared {
+    name: "libprismspeech",
+    srcs: ["jni/speech.c"],
+    compile_multilib: "32",
+    cflags: ["-Wall", "-Werror", "-Wno-unused-parameter"],
+    header_libs: ["jni_headers"],
+    shared_libs: ["liblog"],
+    sdk_version: "current",
+    stl: "none",
+}
+
+android_app {
+    name: "PrismSpeech",
+    srcs: ["src/**/*.java"],
+    manifest: "AndroidManifest.xml",
+    platform_apis: true,
+    certificate: "platform",
+    jni_libs: [
+        "libonnxruntime_prism",
+        "libsherpa-onnx-c-api_prism",
+        "libprismspeech",
+    ],
+    use_embedded_native_libs: true,
+    optimize: { enabled: false },
+    dex_preopt: { enabled: false },
+    required: ["default-permissions-prism-speech.xml"],
+}
+
+prebuilt_etc {
+    name: "default-permissions-prism-speech.xml",
+    src: "etc/default-permissions-prism-speech.xml",
+    sub_dir: "default-permissions",
+}

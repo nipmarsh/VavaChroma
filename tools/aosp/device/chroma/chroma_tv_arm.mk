@@ -144,6 +144,12 @@ PRODUCT_PACKAGES += \
 
 # Our settings app (Prism, org.prism.projector), also the home screen.
 PRODUCT_PACKAGES += Prism
+
+# Speech to text on the projector itself, for the TV keyboard and every app (Android 16 only: the mic key and keyboard
+# changes are in patches-16).
+ifeq ($(CHROMA_ANDROID),16)
+PRODUCT_PACKAGES += PrismSpeech
+endif
 endif # CHROMA_S1_MINIMAL
 
 # Sepolicy: lets platform_app (Prism) look up VAVA's SmcService (device/chroma/sepolicy/private). system_ext: it is

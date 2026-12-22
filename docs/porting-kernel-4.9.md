@@ -58,6 +58,7 @@ Status: **device** = seen working on the projector; **built** = in the image, no
 | V22 | No mouse arrow from the remote | VAVA's remote announces a mouse (REL_X/Y, BTN_MOUSE); 16 shows the arrow as soon as a mouse connects, so each time the remote wakes up (user, s3c) | arrow only once a mouse moves | `frameworks-native.diff` (`PointerChoreographer.cpp`): not shown on connection | not built yet |
 | V23 | No "built for an older version of Android" message | 16 warns for every app under target SDK 28 (Aptoide TV 27, VAVA's mirroring apps; user, s3c) | limit was 23 | `chroma_tv_arm.mk`: Android's own switch `debug.wm.disable_deprecated_target_sdk_dialog=true` | set live; not built yet |
 | V24 | Start hangs on the animation, no temperatures | our `am startservice` ran before Android starts apps: the failed start takes the activity lock and waits for the power manager, whose `systemReady()` waits for the activity lock (s3d, once in 3 network installs) | not seen | `chroma-smc.sh`: waits for SystemUI, the first app Android starts | not built yet |
+| V25 | Speech to text with the remote's mic key | not a gap: new feature (user 2026-12-22). VAVA's image has no speech service | none | `apps/PrismSpeech` (sherpa-onnx); `frameworks-base.diff` (`PhoneWindowManager`: F12 goes to the TV keyboard while it is open, else Alexa); `packages-inputmethods-LeanbackIME.diff` (dictation while held) | engine measured on the device; not built yet |
 
 ## Notes per entry
 

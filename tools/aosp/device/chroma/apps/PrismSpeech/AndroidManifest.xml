@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Speech to text on the projector itself (docs/superpowers/specs/2026-12-22-speech-to-text-design.md). -->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="org.prism.speech">
+    <uses-sdk android:minSdkVersion="33" android:targetSdkVersion="33" />
+    <uses-permission android:name="android.permission.RECORD_AUDIO" />
+    <!-- persistent: the language takes seconds to load, so it is loaded after startup and kept -->
+    <application android:name=".SpeechApp" android:label="Prism Speech" android:persistent="true"
+        android:allowBackup="false">
+        <!-- enabled by Models.sync() while the dictation language is installed -->
+        <service android:name=".SpeechService" android:exported="true" android:enabled="false">
+            <intent-filter>
+                <action android:name="android.speech.RecognitionService" />
+                <category android:name="android.intent.category.DEFAULT" />
+            </intent-filter>
+        </service>
+    </application>
+</manifest>
