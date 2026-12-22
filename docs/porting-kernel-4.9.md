@@ -141,6 +141,8 @@ stop loading; the cgroup options are likely ones. Change one option at a time an
 `build-make.diff`, `build-soong.diff` (dex2oat and clang-tidy under Rosetta), `cts.diff`, `test-mlts-benchmark.diff`,
 `test-vts-testcase-hal.diff`, `device-generic-trusty.diff`, `trusty-vendor-google-aosp.diff` (projects left out of the
 checkout), `packages-modules-Nfc.diff` (signing key). `chroma-a16-logkmsg.rc` is bring-up only: remove it once 16 boots.
+`chroma-a16-eth.rc` is bring-up only too: root ADB at 192.168.1.250 over the network cable while Android restarts in a
+loop. Never in a release: remove it with the recorder.
 
 ## Next Android version: check these before the first build
 
@@ -156,7 +158,8 @@ cut at 58 s) could not: only the projector shows it. Each missed one costs an in
    `init`, `libprocessgroup`, `apexd`, `libEGL`, `surfaceflinger`, `netd`.
 5. HAL versions dropped (audio, VNDK, gralloc 2, composer 2.x, keymaster 3, gatekeeper 1.0, health 2.0, Bluetooth 1.0).
 6. Keep a log of a good start of the current version (`tools/bootlog`, `CHROMA_USB_LOG=1`) to compare with.
-7. Put the error recorder (`chroma-a16-logkmsg.rc`) in the **first** image, not the fourteenth.
+7. Put the error recorder (`chroma-a16-logkmsg.rc`) in the **first** image, not the fourteenth. The same for
+   the cable access (`chroma-a16-eth.rc`): fixes can then be tried on the projector without a USB install each time.
 8. **Missing HALs** (V12). List what VAVA declares (`backup/vendor.img`: `etc/vintf`, `manifest.xml`) and what each service started by
    `SystemServer.java` asks for (`waitForDeclaredService`, `getService`, `IServiceManager`). For each missing one, read what the
    service does with null.
