@@ -40,6 +40,10 @@ rm -f "$OUT"
 echo "Restarting the projector..."
 B="${TMPDIR:-/tmp}/chroma-b"; printf b > "$B"
 $A push "$B" /proc/sysrq-trigger >/dev/null 2>&1 || true; rm -f "$B"
+# This restart is not announced to the firmware, so the projector can land in standby: wake it (voice, power button).
+echo "If it stays off, wake it."
+# CHROMA_BOOT_SERIAL: its address once started, when that is another one (Android 16 bring-up: 192.168.1.250 while stuck)
+CHROMA_SERIAL=${CHROMA_BOOT_SERIAL:-$CHROMA_SERIAL}; export ANDROID_SERIAL=$CHROMA_SERIAL
 sleep 15; i=0
 until $A connect "$CHROMA_SERIAL" 2>/dev/null | grep -q "connected" && [ "$($A shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')" = 1 ]; do
     i=$((i+5)); [ $i -gt 600 ] && { echo "No answer after 10 min: look at the projector's screen"; exit 1; }
