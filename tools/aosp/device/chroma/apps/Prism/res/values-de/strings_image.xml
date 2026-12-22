@@ -35,10 +35,9 @@
     <string name="image_opt_customized">Angepasst</string>  <!-- str_option_customized -->
     <string name="image_advanced_title">Erweiterte Einstellungen</string>  <!-- str_advance -->
     <string name="image_memc">Motion Estimation, Motion Compensation (MEMC)</string>  <!-- str_menu_memc -->
-    <string name="image_contrast_effect">Kontrasteffekt</string>
-    <string name="image_contrast_dynamic">Dynamisch</string>
-    <string name="image_contrast_local">Lokal</string>
+    <string name="image_dynamic_contrast">Dynamischer Kontrast</string>  <!-- str_menu_dynamic_contrast -->
     <string name="image_color_temperature">Farbtemperatur</string>  <!-- str_menu_color_temperature -->
+    <string name="image_desc_dynamic_contrast">Zum automatischen Anpassen des Bildkontrasts aktivieren.</string>  <!-- str_des_dynamic_contrast -->
     <string name="image_desc_color_temperature">Bildschirmlichtquellenfarbe\nStandard: Regulär\nKühle Farbe: Bläulich\nWarme Farbe: Rötlich</string>  <!-- str_des_color_temperature -->
     <string name="image_opt_close">Aus</string>  <!-- str_option_close; VAVA's literal "close" / fr "Francés" replaced by Off (2026-12-18) -->
     <string name="image_opt_resolution">Auflösung</string>  <!-- str_option_resolution -->

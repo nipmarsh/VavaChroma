@@ -82,14 +82,12 @@ public class ImageActivity extends Activity implements HardwareGuard.Listener {
     static final int START_INPUT = 2;
     private static final String TAG = HardwareGuard.TAG;
     private static final int ROOT = 0, SETTINGS = 1, ADVANCED = 2, COLOR_TEMP = 3, BAR_MODE = 4, BAR_MEMC = 5, BAR_CT = 6,
-            SLIDER_IMAGE = 7, SLIDER_GAIN = 8, INPUT = 9, SUB_3D = 10, SUB_ASPECT = 11, BAR_CONTRAST = 12;
+            SLIDER_IMAGE = 7, SLIDER_GAIN = 8, INPUT = 9, SUB_3D = 10, SUB_ASPECT = 11;
     private static final int RESET_IMAGE = 1, RESET_ADVANCED = 2;
     private static final long RESET_STEP_MS = 300;       // VAVA's ConfirmWindow handler: one step every 300 ms
 
     private static final int[] MODE_LABELS = {R.string.image_opt_standard, R.string.image_opt_film, R.string.image_opt_tv,
         R.string.image_opt_pe, R.string.image_opt_game, R.string.image_opt_pc, R.string.image_opt_customized};
-    private static final int[] CONTRAST_LABELS = {R.string.image_opt_standard, R.string.image_contrast_dynamic,
-        R.string.image_contrast_local};
     private static final int[] MEMC_LABELS = {R.string.image_opt_close, R.string.image_opt_resolution,
         R.string.image_opt_standard, R.string.image_opt_smooth};
     private static final int[] CT_LABELS = {R.string.image_opt_standard, R.string.image_opt_cool, R.string.image_opt_warm,
@@ -338,7 +336,6 @@ public class ImageActivity extends Activity implements HardwareGuard.Listener {
             case ADVANCED: showAdvanced(); break;
             case COLOR_TEMP: showColorTemp(); break;
             case BAR_MODE: showBar(top[0]); break;
-            case BAR_CONTRAST:
             case BAR_MEMC: showBar(top[0]); break;
             case BAR_CT: showBar(top[0]); break;
             case INPUT: showInput(); break;
@@ -453,9 +450,14 @@ public class ImageActivity extends Activity implements HardwareGuard.Listener {
         String ct = getString(CT_LABELS[ImageValues.colorTempIndex(session.colorTemp())]);
         session.openAdvanced();         // VAVA's write-on-open (logged by the session)
         row(p, R.string.image_memc, memc >= 0 ? getString(MEMC_LABELS[memc]) : "", 0, true, () -> push(BAR_MEMC));
-        int contrast = session.contrast();
-        row(p, R.string.image_contrast_effect, contrast >= 0 ? getString(CONTRAST_LABELS[contrast]) : "", 0, true,
-                () -> push(BAR_CONTRAST));
+        final LinearLayout dyn = row(p, R.string.image_dynamic_contrast, null, R.string.image_desc_dynamic_contrast, true, () -> {});
+        final ImageUi.SwitchView sw = ImageUi.addSwitch(dyn, session.dynamicContrast());
+        dyn.setTag(false);              // no chevron: Right does not toggle it
+        dyn.setOnClickListener(v -> {
+            if (resetting || sw.animating()) return;
+            stack.peek()[1] = 1;
+            sw.slide(!sw.isOpen(), () -> session.setDynamicContrast(sw.isOpen()));
+        });
         row(p, R.string.image_color_temperature, ct, R.string.image_desc_color_temperature, true, () -> push(COLOR_TEMP));
         row(p, R.string.image_reset, null, 0, false, () -> openConfirm(RESET_ADVANCED));
     }
@@ -697,10 +699,6 @@ public class ImageActivity extends Activity implements HardwareGuard.Listener {
             values = ImageValues.MEMC_LEVELS;
             current = ImageValues.memcIndex(session.memc());
             session.openMemc();         // VAVA's write-on-open: the level again (logged)
-        } else if (which == BAR_CONTRAST) {
-            labels = CONTRAST_LABELS;
-            values = new int[] {0, 1, 2};    // index into ImageValues.CONTRASTS
-            current = session.contrast();
         } else {
             labels = CT_LABELS;
             values = ImageValues.COLOR_TEMPS;
@@ -720,7 +718,6 @@ public class ImageActivity extends Activity implements HardwareGuard.Listener {
                 int value = values[pos];
                 if (which == BAR_MODE) session.chooseMode(value);
                 else if (which == BAR_MEMC) session.chooseMemc(value);
-                else if (which == BAR_CONTRAST) session.chooseContrast(value);
                 else session.chooseColorTemp(value);
                 for (int k = 0; k < tiles.length; k++) tiles[k].check.setVisibility(k == pos ? View.VISIBLE : View.INVISIBLE);
             });

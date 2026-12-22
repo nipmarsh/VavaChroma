@@ -63,7 +63,6 @@ public class ImageSessionTest {
         tv.put(ImageValues.CLR_TEMP, 1);
         tv.put(ImageValues.LUMA, 1);
         tv.put(ImageValues.MAXVIVID, 1);
-        tv.put(ImageValues.LOCAL_CONTRAST, 2);
         tv.put(ImageValues.MJC, 3);
         tv.put(ImageValues.GAIN_R, 12);
         tv.put(ImageValues.GAIN_G, -7);
@@ -223,21 +222,16 @@ public class ImageSessionTest {
     }
 
     @Test
-    public void contrastChoices() {
-        assertEquals(-1, s.contrast());                          // 1/2: not one of ours
-        int[][] pairs = {{2, 2}, {2, 0}, {0, 3}};
-        for (int i = 0; i < pairs.length; i++) {
-            assertTrue(s.chooseContrast(i));
-            assertEquals(pairs[i][0], (int) tv.get(ImageValues.LUMA));
-            assertEquals(pairs[i][1], (int) tv.get(ImageValues.LOCAL_CONTRAST));
-            assertEquals(pairs[i][0] == 0 ? 0 : 1, (int) global.get(ImageValues.DYNAMIC_CONTRAST));
-            assertEquals(i, s.contrast());
-        }
-        assertFalse(ImageValues.tvWriteAllowed(ImageValues.LUMA, 3, null));          // hides dark scenes
-        assertFalse(ImageValues.tvWriteAllowed(ImageValues.LOCAL_CONTRAST, 4, null));
+    public void dynamicContrastSwitch() {
+        assertTrue(s.dynamicContrast());
+        s.setDynamicContrast(false);
+        assertEquals(0, (int) tv.get(ImageValues.LUMA));
+        assertEquals(0, (int) global.get(ImageValues.DYNAMIC_CONTRAST));
+        s.setDynamicContrast(true);
+        assertEquals(2, (int) tv.get(ImageValues.LUMA));
+        assertEquals(0, (int) tv.get(ImageValues.MAXVIVID));
         assertTrue(s.undo());
-        assertEquals(1, (int) tv.get(ImageValues.LUMA));         // original, outside our values: restore path
-        assertEquals(2, (int) tv.get(ImageValues.LOCAL_CONTRAST));
+        assertEquals(1, (int) tv.get(ImageValues.LUMA));         // original, outside VAVA's values: restore path
         assertEquals(1, (int) tv.get(ImageValues.MAXVIVID));
         assertTrue(writes.contains("tv g_video__vid_luma=1 r"));
     }
@@ -266,7 +260,7 @@ public class ImageSessionTest {
         writes.clear();
         s.resetAdvance();
         assertEquals(List.of("tv g_video__vid_mjc_effect=2", "g dynamic_contrast=1", "tv g_video__vid_luma=2",
-                "tv g_video__vid_local_contrast=2", "tv g_video__vid_maxvivid=0", "g new_g_video__clr_temp=2", "tv g_video__clr_gain_r=0", "tv g_video__clr_gain_g=0", "tv g_video__clr_gain_b=0",
+                "g new_g_video__clr_temp=2", "tv g_video__clr_gain_r=0", "tv g_video__clr_gain_g=0", "tv g_video__clr_gain_b=0",
                 "tv g_video__clr_temp=2"), writes);
         assertFalse(ImageSession.bypass());
         assertTrue(s.undo());
