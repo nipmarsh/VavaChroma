@@ -36,4 +36,10 @@
         <item>pt-PT</item>
         <item>ja-JP</item>
     </string-array>
+    <!-- Voice typing: Prism's own, not VAVA's -->
+    <string name="general_dictation">音声入力</string>
+    <string name="general_dictation_get">ダウンロード (%1$d MB)</string>
+    <string name="general_dictation_installing">インストール中…</string>
+    <string name="general_dictation_failed">ダウンロードに失敗しました</string>
+    <string name="general_dictation_space">空き容量が足りません</string>
 </resources>

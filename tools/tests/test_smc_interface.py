@@ -17,7 +17,8 @@ VAVA = os.path.join(ROOT, "build", "smcjar", "com", "smc", "android", "aidl")
 OURS = os.path.join(ROOT, "build", "chroma-aidl-smali", "com", "smc", "android", "aidl")
 APP = os.path.join(ROOT, "tools", "aosp", "device", "chroma", "apps", "Prism")
 # Files of the over-the-air update allowed to use java.net (see test_no_sockets_and_exec_only_for_the_ping).
-OTA_NET = {"OtaHttp.java", "OtaHosts.java", "OtaRedirects.java", "OtaDownloadService.java"}
+OTA_NET = {"OtaHttp.java", "OtaHosts.java", "OtaRedirects.java", "OtaDownloadService.java",
+           "SpeechDownloads.java"}
 CORE = os.path.join(APP, "core", "org", "prism", "projector", "core")
 GF = os.path.join(ROOT, "build", "vsmali", "GFSettings", "com", "smc", "gf", "setting")
 
@@ -805,7 +806,8 @@ class ImportRule(unittest.TestCase):
                 # The second exception: the over-the-air update (design 2026-12-17). Only OtaHttp opens connections,
                 # and only through OtaRedirects.walk, which checks every hop with OtaHosts (HTTPS, GitHub's 3 hosts,
                 # default port) before it is opened; redirects are never followed by the library. The others only
-                # parse URLs (OtaHosts, OtaRedirects) or read the answer OtaHttp opened (OtaDownloadService).
+                # parse URLs (OtaHosts, OtaRedirects) or read the answer OtaHttp opened (OtaDownloadService,
+                # SpeechDownloads: voice typing's languages, started by the user's OK).
                 self.assertNotRegex(code, r"\b(Socket|ServerSocket|DatagramSocket|SSLSocket)\b", rel)
                 self.assertNotRegex(code, r"https?://", rel + ": no host written outside OtaCheck/OtaHosts")
                 opens = re.findall(r"\bopenConnection\s*\(", code)

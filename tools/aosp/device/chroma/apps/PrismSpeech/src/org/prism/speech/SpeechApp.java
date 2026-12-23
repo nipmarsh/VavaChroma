@@ -12,7 +12,7 @@ import android.provider.Settings;
 
 /** Runs from startup (android:persistent): the language is loaded once, in the background, and kept. */
 public final class SpeechApp extends Application {
-    /** Sent to ourselves after a language file was added or removed. */
+    /** Sent to ourselves after a language was installed. */
     static final String MODELS_CHANGED = "org.prism.speech.action.MODELS_CHANGED";
 
     @Override
@@ -41,5 +41,6 @@ public final class SpeechApp extends Application {
 
     private void refresh() {
         if (Models.sync(this)) Dictation.preload(this, Models.language(this));
+        else Dictation.unload();      // switched off: gives its 200 to 300 MB of memory back
     }
 }

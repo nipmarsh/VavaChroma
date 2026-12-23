@@ -11,6 +11,7 @@ import android.text.format.DateFormat;
 import android.util.Log;
 import android.view.KeyEvent;
 import android.view.View;
+import android.widget.TextView;
 
 import com.android.internal.app.LocalePicker;
 
@@ -21,6 +22,7 @@ import org.prism.projector.core.GeneralStore;
 import org.prism.projector.core.GeneralSwitchSession;
 import org.prism.projector.core.GeneralTimeZoneSession;
 import org.prism.projector.core.GeneralTimerSession;
+import org.prism.projector.core.SpeechLanguages;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -39,6 +41,8 @@ import java.util.function.BooleanSupplier;
  *     VAVA Remote is connected, as VAVA's).</li>
  * <li>Booting/Shutdown Settings: Default Boot Channel ›, Shutdown timer › (the timer in use), Shutdown light effect.</li>
  * <li>Default Boot Channel, Shutdown timer, Language Settings, Time Zone Setting: lists with VAVA's check mark.</li>
+ * <li>Voice typing (Prism's own, below Language Settings): Off and the languages; one that is not there yet is
+ *     downloaded first ({@link SpeechDownloads}), its progress under its name.</li>
  * <li>Time Settings: Time Zone Setting › (GMT text of the zone in use), 24-hour clock (switch).</li>
  * </ul>
  * Keys as VAVA's: Up/Down move, OK chooses (a switch animates 200 ms and writes at its end), Right = OK on rows with
@@ -54,9 +58,10 @@ import java.util.function.BooleanSupplier;
  * read-only status line again. The shutdown timer and the language are refused through the hook.
  */
 public class GeneralActivity extends Activity implements HardwareGuard.Listener {
-    private static final int ROOT = 0, MACHINE = 1, BOOT = 2, TIMER = 3, LANGUAGE = 4, TIME = 5, ZONE = 6;
+    private static final int ROOT = 0, MACHINE = 1, BOOT = 2, TIMER = 3, LANGUAGE = 4, TIME = 5, ZONE = 6, DICTATION = 7;
     private static final int[] TITLES = {R.string.general_title, R.string.general_booting, R.string.general_boot_channel,
-        R.string.general_timer, R.string.general_language_row, R.string.general_time_row, R.string.general_zone_title};
+        R.string.general_timer, R.string.general_language_row, R.string.general_time_row, R.string.general_zone_title,
+        R.string.general_dictation};
     // Language and Time screens: titled as the rows that open them (VAVA's "Language Setting" title differs: UI walk N9)
     /** VAVA LanguageFragment / RightBaseFragment.getLanguageStr: language_values tag -> str_language_* */
     // zh-CN is not in VAVA's list; Prism's first setup offers it, so the menu does too (UI walk S9)
@@ -135,11 +140,14 @@ public class GeneralActivity extends Activity implements HardwareGuard.Listener 
         super.onStart();
         guard.start(this);      // passive only: keeps the temperature lines coming while the menu is open
         factory.attach();
+        SpeechDownloads.listen(code -> showDictation());
+        showDictation();
     }
 
     @Override
     protected void onStop() {
         factory.detach();
+        SpeechDownloads.listen(null);
         guard.stop(this);
         super.onStop();
     }
@@ -173,6 +181,7 @@ public class GeneralActivity extends Activity implements HardwareGuard.Listener 
             case TIMER: buildTimer(); break;
             case LANGUAGE: buildLanguage(); break;
             case TIME: buildTime(); break;
+            case DICTATION: buildDictation(); break;
             default: buildZones(); break;
         }
         final Ui.Description description = Ui.description(panel);
@@ -181,8 +190,8 @@ public class GeneralActivity extends Activity implements HardwareGuard.Listener 
             GeneralRows.Row r = rows.get(i);
             panel.list.addView(r.view);
             r.view.setOnFocusChangeListener((v, has) -> {
-                // VAVA GeneralFragment: only the eye protection row (position 4) has a description
-                if (has && screen == ROOT && at == 4) description.focus(v, R.string.general_desc_eye);
+                // VAVA GeneralFragment: only the eye protection row (position 5 here) has a description
+                if (has && screen == ROOT && at == 5) description.focus(v, R.string.general_desc_eye);
                 else if (has) description.hide();
             });
         }
@@ -229,6 +238,9 @@ public class GeneralActivity extends Activity implements HardwareGuard.Listener 
         add(GeneralRows.forward(this, getText(R.string.general_booting), null)).view.setOnClickListener(v -> open(MACHINE, 0));
         add(GeneralRows.forward(this, getText(R.string.general_language_row), languageStr(store.get(GeneralStore.GLOBAL,
                 GeneralLanguageSession.KEY)))).view.setOnClickListener(v -> open(LANGUAGE, 0));
+        add(GeneralRows.forward(this, getText(R.string.general_dictation), dictationLabel(SpeechDownloads.current(this))))
+                .view.setOnClickListener(v -> open(DICTATION, 1 + SpeechLanguages.ALL.indexOf(
+                        SpeechLanguages.of(SpeechDownloads.current(this)))));
         add(GeneralRows.forward(this, getText(R.string.general_time_row), null)).view.setOnClickListener(v -> open(TIME, 0));
         addSwitch(R.string.general_auto_switch, autoSwitch);
         addSwitch(R.string.general_eye, eye);
@@ -367,6 +379,58 @@ public class GeneralActivity extends Activity implements HardwareGuard.Listener 
 
     private void applyLocale(String tag) {
         Locales.apply(tag);
+    }
+
+    // Voice typing: Off, then the languages (row = 1 + its place in SpeechLanguages.ALL)
+    private void buildDictation() {
+        add(GeneralRows.check(this, getText(R.string.general_close), null)).view.setOnClickListener(v -> {
+            if (SpeechDownloads.busy()) return;         // the download chooses its language when it ends
+            SpeechDownloads.choose(this, SpeechLanguages.OFF);
+            showDictation();
+        });
+        for (SpeechLanguages.Language l : SpeechLanguages.ALL) {
+            add(GeneralRows.check(this, dictationLabel(l.code), "")).view.setOnClickListener(v -> {
+                if (SpeechDownloads.busy()) return;
+                if (SpeechDownloads.installed(this, l.code)) SpeechDownloads.choose(this, l.code);
+                else SpeechDownloads.start(this, l);
+                showDictation();
+            });
+        }
+        showDictation();
+    }
+
+    private void showDictation() {
+        if (screen != DICTATION) return;
+        String current = SpeechDownloads.current(this);
+        checks(1 + SpeechLanguages.ALL.indexOf(SpeechLanguages.of(current)));
+        for (int i = 0; i < SpeechLanguages.ALL.size(); i++) {
+            SpeechLanguages.Language l = SpeechLanguages.ALL.get(i);
+            TextView t = rows.get(1 + i).second;
+            CharSequence s = dictationState(l);
+            t.setText(s);
+            t.setVisibility(s.length() == 0 ? View.GONE : View.VISIBLE);
+        }
+    }
+
+    /** The line under a language: what its download does, its size when it is not there, nothing when it is. */
+    private CharSequence dictationState(SpeechLanguages.Language l) {
+        SpeechDownloads.State s = SpeechDownloads.state(l.code);
+        if (s == SpeechDownloads.State.DOWNLOADING) return getString(R.string.home_percent, SpeechDownloads.percent());
+        if (s == SpeechDownloads.State.INSTALLING) return getText(R.string.general_dictation_installing);
+        if (SpeechDownloads.installed(this, l.code)) return "";
+        if (s == SpeechDownloads.State.FAILED) return getText(R.string.general_dictation_failed);
+        if (s == SpeechDownloads.State.NO_SPACE) return getText(R.string.general_dictation_space);
+        return getString(R.string.general_dictation_get, l.megabytes());
+    }
+
+    private CharSequence dictationLabel(String code) {
+        switch (code) {
+            case "en": return getText(R.string.general_lang_en);
+            case "de": return getText(R.string.general_lang_de);
+            case "fr": return getText(R.string.general_lang_fr);
+            case "es": return getText(R.string.general_lang_es);
+            default: return getText(R.string.general_close);
+        }
     }
 
     // Time Settings (VAVA TimeFragment, time_setting_labels)

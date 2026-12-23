@@ -113,6 +113,9 @@
     <!-- Input cards for other home screens (InputCardsReceiver): one sync at boot -->
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
 
+    <!-- General > Voice typing: hands the downloaded languages to PrismSpeech (signature) -->
+    <uses-permission android:name="org.prism.speech.permission.LANGUAGES" />
+
     <!-- Package visibility: Personalization's "Amazon Alexa" row (does its app exist?). The shutdown timer is Prism's
          own ShutdownTimerService, so it needs none. -->
     <queries>
@@ -126,6 +129,7 @@
         <package android:name="cn.zeasn.sunvalley.mtk9669.vstoresubclient" />
         <!-- Home key: is the chosen or fallback home screen installed (HomeChoice) -->
         <package android:name="com.spocky.projengmenu" />
+        <package android:name="org.prism.speech" />
         <!-- Prism Files: who opens a document or an APK (VIEW on application/* and text/plain), -->
         <intent><action android:name="android.intent.action.VIEW" /><data android:mimeType="application/*" /></intent>
         <intent><action android:name="android.intent.action.VIEW" /><data android:mimeType="text/plain" /></intent>

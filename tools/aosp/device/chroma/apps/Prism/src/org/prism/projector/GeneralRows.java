@@ -38,6 +38,7 @@ final class GeneralRows {
         TextView label;
         TextView display;       // forward rows with a value
         Switch toggle;          // switch rows
+        TextView second;        // check rows with a second line
         View check;             // check rows
     }
 
@@ -95,6 +96,7 @@ final class GeneralRows {
             s.setTextColor(Ui.INK);
             s.setAlpha(0.8f);
             s.setText(second);
+            r.second = s;
             LinearLayout.LayoutParams sp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT,
                     ViewGroup.LayoutParams.WRAP_CONTENT);
             sp.topMargin = Ui.px(c, 4);

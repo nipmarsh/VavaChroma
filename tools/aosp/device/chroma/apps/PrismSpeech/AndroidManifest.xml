@@ -6,6 +6,8 @@
     <!-- RecognitionService checks the microphone permission of whoever asks (the TV keyboard, any app). Without this,
          Android hides that app from us, the check fails and dictation is refused. -->
     <uses-permission android:name="android.permission.QUERY_ALL_PACKAGES" />
+    <!-- No INTERNET permission on purpose: Prism downloads the languages and hands them over (LanguageProvider). -->
+    <permission android:name="org.prism.speech.permission.LANGUAGES" android:protectionLevel="signature" />
     <!-- persistent: the language takes seconds to load, so it is loaded after startup and kept -->
     <application android:name=".SpeechApp" android:label="Prism Speech" android:persistent="true"
         android:allowBackup="false">
@@ -16,5 +18,7 @@
                 <category android:name="android.intent.category.DEFAULT" />
             </intent-filter>
         </service>
+        <provider android:name=".LanguageProvider" android:authorities="org.prism.speech.languages"
+            android:exported="true" android:permission="org.prism.speech.permission.LANGUAGES" />
     </application>
 </manifest>

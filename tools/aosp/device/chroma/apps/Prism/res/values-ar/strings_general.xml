@@ -24,4 +24,10 @@
     <string name="general_beijing">بيجينغ</string>  <!-- shiqu_beijing -->
     <!-- Prism's own translation (no VAVA text for this language) -->
     <string name="general_clock24">نظام 24 ساعة</string>
+    <!-- Voice typing: Prism's own, not VAVA's -->
+    <string name="general_dictation">الكتابة بالصوت</string>
+    <string name="general_dictation_get">تنزيل (%1$d ميغابايت)</string>
+    <string name="general_dictation_installing">جارٍ التثبيت…</string>
+    <string name="general_dictation_failed">فشل التنزيل</string>
+    <string name="general_dictation_space">لا توجد مساحة خالية كافية</string>
 </resources>

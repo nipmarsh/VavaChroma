@@ -75,6 +75,14 @@ final class Dictation {
         ENGINE.execute(() -> ensureLoaded(c, language));
     }
 
+    static void unload() {
+        ENGINE.execute(() -> {
+            if (sRecognizer != 0) SpeechEngine.unload(sRecognizer);
+            sRecognizer = 0;
+            sLoaded = null;
+        });
+    }
+
     void start() {
         new Thread(this::record, "speech-record").start();
         ENGINE.execute(this::decode);

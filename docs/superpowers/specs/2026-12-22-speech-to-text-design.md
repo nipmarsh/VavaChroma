@@ -28,11 +28,17 @@ The test sentences were computer voices. The remote's microphone and a real room
 | Speech service (new small app) | Android `RecognitionService` around sherpa-onnx's 32-bit libraries, partial results, set as the default service. Own process, so a fault cannot take Prism or the system down |
 | Mic key | `PhoneWindowManager`, our existing F12 case: keyboard open and dictation possible -> key goes to the keyboard, no Alexa message |
 | Keyboard | AOSP `LeanbackIME`: F12 down starts its existing dictation mode, up ends the speech |
-| Languages | Kroko streaming models: French, English, German, Spanish. About 57 MB each to download (Spanish 124 MB). CC-BY-SA: credit in About. Left out (user 2026-12-23): Arabic, Japanese, Chinese, because their shared file takes 500 MB of memory; the mic key stays with Alexa there. The code for them is in fe5e637. Not covered: it, pt |
+| Languages | Kroko streaming models: French, English, German, Spanish. About 57 MB each to download (Spanish 124 MB). Licence, checked 2026-12-23: Banafo published these August 2025 files as "free for non-commercial use", the final licence still open; only the later models in a new format are CC-BY-SA. So we never host them: each projector downloads them from the sherpa-onnx release, credit in About > Disclaimer. Left out (user 2026-12-23): Arabic, Japanese, Chinese, because their shared file takes 500 MB of memory; the mic key stays with Alexa there. The code for them is in fe5e637. Not covered: it, pt |
 | Measured on the projector 2026-12-23 | Computer voices, 2 s of end silence, 2 threads: fr, en, de, es right but for one word and one plural in 14 sentences, 1.1 to 2.4 s each, 230 MB of memory (es 330). `multi`: 500 MB (peak 556), loads in 15 s, 1.1 to 1.2 times slower than the speech; ja and zh right on 1 of 2 short sentences, ar nearly |
 
 **Model load.** 25 s as delivered: the engine loads the model twice, 12.7 s each. Fix: name the model type (one load) and
 use an already optimised model (5.9 s measured for its main part). Load once in the background, then keep it.
+
+**Choosing a language (2026-12-23).** Settings > General > Voice typing, below Language Settings: Off, English, Deutsch,
+Français, Español. OK on a language that is not there downloads it (percentage under its name), then uses it; it also goes
+on with the screen closed. Prism downloads (GitHub's hosts only, SHA-256 of `SpeechLanguages`) and hands the archive to the
+speech app (`LanguageProvider`, signature permission), which unpacks it. The speech app has no internet permission, so it
+cannot send what it hears. Off gives its memory back. Languages stay until the user data is erased.
 
 ## Order
 
