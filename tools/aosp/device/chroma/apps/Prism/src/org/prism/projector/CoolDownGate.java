@@ -38,6 +38,7 @@ import java.util.ArrayDeque;
  *     restart (refused, failed): the screen and its banner go, the fans are given back (VAVA's curve value) and the
  *     light too if still dimmed.</li>
  * </ul>
+ * After {@code go} the owner may say its next step on the same card ({@link #stage}).
  * Back does nothing while the gate runs (the restart is decided; neither flow had a cancel after its
  * confirmation). The screen keeps the display on. Log lines: {@code cooldown <what>}.
  */
@@ -64,6 +65,7 @@ final class CoolDownGate implements HardwareGuard.Listener {
     private int[] last;
     private FrameLayout layer;
     private FilesActivity.Bar bar;
+    private TextView heading;       // the title: the cooling, then what the owner does before the restart (stage)
     private TextView temps;         // current and target temperature, under the bar
     private TextView banner;        // the explanation pill: part of layer, up as long as the cooling screen
     /** The screen's other views, blocked while the cooling screen is up, and what they allowed before. */
@@ -271,6 +273,7 @@ final class CoolDownGate implements HardwareGuard.Listener {
         Ui.noClip(p);
         TextView t = new TextView(a);
         t.setText(title);
+        heading = t;
         t.setTextColor(Ui.INK_ON);
         t.setGravity(Gravity.CENTER);
         Ui.text(t, 34, 600);
@@ -325,12 +328,25 @@ final class CoolDownGate implements HardwareGuard.Listener {
         if (t != null && temps != null) temps.setText(a.getString(R.string.cooldown_temps, t[0], t[1]));
     }
 
+    /**
+     * After {@code go}, while the owner still works before the restart (the update's last check takes minutes): the
+     * same card says what happens now, with that step's own bar and no temperature ({@code percent} -1: full bar).
+     */
+    void stage(CharSequence what, int percent, CharSequence body) {
+        if (!gone || !isShowing()) return;
+        heading.setText(what);
+        bar.set(percent < 0 ? 1f : percent / 100f);
+        temps.setVisibility(View.GONE);
+        banner.setText(body);
+    }
+
     private void hide() {
         if (layer == null) return;
         if (layer.getParent() != null) ((ViewGroup) layer.getParent()).removeView(layer);
         layer = null;
         bar = null;
         temps = null;
+        heading = null;
         banner = null;                      // gone with the layer
 
         for (int i = 0; i < blocked.size(); i++) blocked.get(i).setDescendantFocusability(focusBefore.get(i));

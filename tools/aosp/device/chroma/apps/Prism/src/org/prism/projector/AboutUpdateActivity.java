@@ -520,7 +520,12 @@ public class AboutUpdateActivity extends Activity {
         applyBusy = applyRunning || now < applyPendingUntil;
         boolean stageRunning = serviceRunning(OtaHelperRules.STAGE_SERVICE);
         OtaProgress prog = applyBusy || stageRunning ? OtaProgress.parse(readSmall(OtaProgress.PATH)) : null;
-        render(OtaScreen.during(v, helper, applyBusy, stageRunning, prog));
+        OtaScreen.View shown = OtaScreen.during(v, helper, applyBusy, stageRunning, prog);
+        render(shown);
+        // the cooling is over: its card says the last check (with its percent), then the restart (user 2026-12-24)
+        if (coolAsked && (applyBusy || helperRaw.state == OtaStatus.State.APPLYING)) {
+            cool.stage(getString(text(shown.statusKey), shown.args), shown.progress, getText(R.string.ota_install_warning));
+        }
         // apply asked after the cooling screen: anything but APPLYING once the helper has answered = no restart
         if (coolAsked && !applyBusy && helperRaw.state != OtaStatus.State.APPLYING) {
             coolAsked = false;
