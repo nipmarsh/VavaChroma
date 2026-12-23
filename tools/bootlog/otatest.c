@@ -103,7 +103,10 @@ end:
 
 #ifndef OTATEST_HOST
 #define OT_DATA "/dev/mmcblk0p29"
+#ifndef OT_SYS                         /* the rehearsal (tools/tests/otatest-linux.sh) sets its own file and wait */
 #define OT_SYS  "/sys/class/block/mmcblk0p29/uevent"
+#define OT_WAIT 150
+#endif
 
 static int file_has(const char *path, const char *word)
 {
@@ -155,7 +158,7 @@ void ota_test_start(void)
     mount("sysfs", "/sys", "sysfs", 0, NULL);
     if (!file_has(OT_SYS, "PARTNAME=userdata")) { ot_say("partition 29 is not userdata, nothing done"); _exit(1); }
     for (int i = 0; i < 360; i++) {                      /* 2.5 min, then every 5 s for half an hour */
-        sleep(i ? 5 : 150);
+        sleep(i ? 5 : OT_WAIT);
         if (!file_has("/proc/1/mounts", " /data ext4 "))
             continue;                                    /* Android has not mounted userdata yet */
         if (mount(OT_DATA, "/otdata", "ext4", MS_NOATIME | MS_NOSUID | MS_NODEV, NULL)) { ot_say("userdata does not mount"); continue; }
