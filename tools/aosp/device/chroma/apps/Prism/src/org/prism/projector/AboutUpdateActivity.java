@@ -545,6 +545,13 @@ public class AboutUpdateActivity extends Activity {
         if (request(OtaRequest.STAGE)) Log.i(TAG, "ota screen: download ready, stage asked");
     }
 
+    /** As the screen does, without it: when a download ends ({@link OtaDownloadService}) and after a start. */
+    static void stageInBackground(boolean justDownloaded) {
+        boolean ready = !OtaDownloadService.running
+                && new File(OtaDownloadService.INCOMING, OtaDownloadService.READY).isFile();
+        if (OtaHelperRules.stageInBackground(ready, OtaStatus.parse(readStatus()), justDownloaded)) askStage();
+    }
+
     private void render(OtaScreen.View v) {
         if (v.statusKey == null) {
             status.setVisibility(View.GONE);

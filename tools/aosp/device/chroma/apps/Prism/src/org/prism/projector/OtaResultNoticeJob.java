@@ -80,6 +80,7 @@ public class OtaResultNoticeJob extends JobService {
             else Log.i(HardwareGuard.TAG, "ota notice none (helper still " + s.state + ")");
             return false;
         }
+        AboutUpdateActivity.stageInBackground(false);     // a download that waited for this start
         SharedPreferences p = getSharedPreferences(PREFS, MODE_PRIVATE);
         if (!OtaResultNotice.due(s, mtime, p.getString(KEY_SHOWN, null))) return eraseNotice(params, p, erase, ef.lastModified());
         String version = AboutInfo.softwareVersion();

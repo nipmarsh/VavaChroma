@@ -246,6 +246,8 @@ public class OtaDownloadService extends Service {
             noNetwork = false;
             lastEnd = err;
             lastMissing = err == null ? 0 : missing;
+            // the helper's own check needs no screen: asked at once, it runs as a root service
+            if (err == null) AboutUpdateActivity.stageInBackground(true);
             sendBroadcast(end);
             stopForeground(STOP_FOREGROUND_REMOVE);
             stopSelf(lastStartId);

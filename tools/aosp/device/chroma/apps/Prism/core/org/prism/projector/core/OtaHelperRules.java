@@ -105,6 +105,15 @@ public final class OtaHelperRules {
     }
 
     /**
+     * Whether a finished download is handed to the helper without the update screen: when a download ends
+     * ({@code justDownloaded}: an older release's result does not count, the user moved on from it by downloading) and
+     * after a start (the last install is finished then).
+     */
+    public static boolean stageInBackground(boolean readyFile, OtaStatus raw, boolean justDownloaded) {
+        return ringStageForReady(readyFile, raw, justDownloaded && raw != null && raw.isResult() ? OtaStatus.IDLE : raw);
+    }
+
+    /**
      * Whether to ring {@code stage} by itself now.
      *
      * @param statusAgeMs  age of the status file (now - its mtime); negative or unknown: not stale

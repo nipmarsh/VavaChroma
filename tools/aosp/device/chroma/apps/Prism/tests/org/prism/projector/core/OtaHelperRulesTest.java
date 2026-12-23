@@ -124,6 +124,18 @@ public class OtaHelperRulesTest {
     }
 
     @Test
+    public void finishedDownloadIsStagedWithoutTheScreen() {
+        assertTrue(OtaHelperRules.stageInBackground(true, OtaStatus.IDLE, true));       // the download just ended
+        assertTrue(OtaHelperRules.stageInBackground(true, OtaStatus.IDLE, false));      // after the second start
+        assertTrue(OtaHelperRules.stageInBackground(true, st("INSTALLED 4 2.0.1"), false));  // the helper keeps READY
+        assertTrue(OtaHelperRules.stageInBackground(true, st("VERIFY_FAILED 4"), true));     // an older release's result
+        assertFalse(OtaHelperRules.stageInBackground(true, st("VERIFY_FAILED 5"), false));   // never retried at each start
+        assertFalse(OtaHelperRules.stageInBackground(true, st("STAGING 5"), true));
+        assertFalse(OtaHelperRules.stageInBackground(true, st("STAGED 5 2.0.0"), false));
+        assertFalse(OtaHelperRules.stageInBackground(false, OtaStatus.IDLE, true));
+    }
+
+    @Test
     public void interruptedStagesAgainOncePerOpening() {
         OtaStatus s = st("REFUSED 5 interrupted");
         assertTrue(OtaHelperRules.stageAgain(s, 0, false, false));
