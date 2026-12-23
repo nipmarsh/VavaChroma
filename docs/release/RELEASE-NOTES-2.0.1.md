@@ -6,6 +6,8 @@ An update of [version 1.0.0](https://github.com/nipmarsh/VavaChroma/releases/tag
 > **This is a new version of Android.** Your apps, accounts and settings are kept. If you go back to the older version
 > later, everything on the projector is erased.
 
+> **In testing.** Software update does not offer 2.0.1 to projectors on 1.0.0 yet. This line goes away when it does.
+
 ## How to install
 
 **You have 1.0.0:** on the projector, Settings > About > Software update. There is nothing to download from this page: its
@@ -22,10 +24,11 @@ something. It goes on by itself when you stop.
 - **Android TV 16.**
 - **Fuller sound**: Settings > Audio > Surround Sound offers MStar Surround (on by default), Dolby and No Effect.
 - **Voice typing**: hold the microphone key in a text field and speak. First choose the language in Settings > General >
-  Voice typing (English, French, German, Spanish, Japanese, Russian or simplified Chinese); it is downloaded once, 24 to 133 MB. Your voice stays on the projector:
-  the app that listens has no internet access. Everywhere else the key still opens Alexa.
+  Voice typing (English, French, German, Spanish, Japanese, Russian or simplified Chinese); it is downloaded once,
+  24 to 133 MB. Your voice stays on the projector: the app that listens has no internet access. Everywhere else the key still opens Alexa.
 - **Key sounds** play in every app.
 - **Update downloads go on while you watch** (for the updates after this one).
+- **Cooling before an update** shows the temperature, with the light at its lowest level (for the updates after this one).
 
 ## Known issues
 
