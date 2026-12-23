@@ -24,6 +24,11 @@ on property:sys.boot_completed=1
 # if a vendor script sets it again at boot. (Installing through recovery is refused in RecoverySystemService too.)
 on early-boot
     setprop vendor.appo.sw.otaPath http://127.0.0.1:9
+
+# The Bluetooth name until the owner chooses one. Android 16 leaves ro.product.product.model out of this image, so the
+# default fell back to the vendor's VA_SP003 (1.0 -> 2.0.0 update, 2026-12-23).
+on early-boot
+    setprop bluetooth.device.default_name "VAVA Chroma"
 on boot
     setprop vendor.appo.sw.otaPath http://127.0.0.1:9
 on property:sys.boot_completed=1

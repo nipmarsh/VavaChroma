@@ -8,6 +8,7 @@ DEBUG=$(getprop ro.debuggable)
 log() {
     /system/bin/log -t ChromaProbe "$*"
     [ "$DEBUG" = 1 ] && { echo "$(date) $*" >> $L/probe.log; sync; }
+    return 0   # "cmd && log ok || log failed" printed both lines on release builds (2026-12-23)
 }
 # Prism first setup (SetupActivity, a HOME screen shipped disabled). Same rule as SetupDone.existingOwner in
 # Prism/core: prism_setup_done unset, prism_setup_step unset and general_language set (only a setup writes it)
