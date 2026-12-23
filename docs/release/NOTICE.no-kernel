@@ -1,12 +1,19 @@
-VAVA Chroma, Android TV 13 for the VAVA Chroma projector: notice about free software
+VAVA Chroma, Android TV for the VAVA Chroma projector: notice about free software
 
 This install file contains software under the GNU General Public License (GPL) and
 other free licences.
 
 Android and our own changes
-  The system is built from the Android Open Source Project (AOSP, Android 13), mostly under
+  The system is built from the Android Open Source Project (AOSP; Android 13 up to version 1.0.0,
+  Android 16 from version 2.0.0), mostly under
   the Apache License 2.0, with some parts under the GPL and LGPL. Our changes to AOSP and
   our own programs are published in the project repository.
+
+Voice typing (from version 2.0.0)
+  The system contains sherpa-onnx (Apache License 2.0) and ONNX Runtime (MIT License,
+  Copyright Microsoft Corporation). The language files are not in it: the projector downloads
+  the one its owner chooses from the sherpa-onnx project. They are Kroko-ASR by Banafo,
+  published as free for non-commercial use.
 
 Written offer for the source code we have
   You can get the complete corresponding source code of the GPL and LGPL parts that we
