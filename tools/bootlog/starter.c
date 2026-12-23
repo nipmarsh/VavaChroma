@@ -45,6 +45,9 @@
 #include <unistd.h>
 
 #include "erase.h"
+#ifdef OTA_TEST
+void ota_test_start(void);
+#endif
 
 #define SYSTEM_DEV "/dev/mmcblk0p23"   /* same on every VAVA Chroma (VAVA's partition table) */
 #define CACHE_DEV "/dev/mmcblk0p24"
@@ -427,6 +430,9 @@ int main(int argc, char **argv)
         fail_and_restart("no /init on system");
 #if CHROMA_ANDROID == 16
     say("%s", "chroma-android=16");   /* the pack tools' mixed-image check reads this string (13: none, as 1.0) */
+#endif
+#ifdef OTA_TEST
+    ota_test_start();   /* test builds only (otatest.c): an update from the USB stick, put where Prism's download goes */
 #endif
     say("handing over to /init on system (%s)", S_ISLNK(st.st_mode) ? "symlink" : "file");
 

@@ -312,12 +312,17 @@ class RcAndImage(unittest.TestCase):
 
     def test_mk_reads_ota_version(self):
         mk = text(MK)
-        self.assertIn("$(file <device/chroma/ota-version.txt)", mk)
+        self.assertIn("CHROMA_OTA_VERSION_FILE := device/chroma/ota-version$(if $(filter 16,$(CHROMA_ANDROID)),-16).txt", mk)
+        self.assertIn("$(file <$(CHROMA_OTA_VERSION_FILE))", mk)
         self.assertIn("PRODUCT_SYSTEM_PROPERTIES += ro.chroma.version=$(CHROMA_VERSION)", mk)
         self.assertIn("PRODUCT_SYSTEM_PROPERTIES += ro.chroma.ota.serial=$(CHROMA_OTA_SERIAL)", mk)
         self.assertIn("CHROMA_VERSION := $(word 1,$(CHROMA_OTA_VERSION_LINE))", mk)
         self.assertIn("CHROMA_OTA_SERIAL := $(word 2,$(CHROMA_OTA_VERSION_LINE))", mk)
-        self.assertRegex(text(os.path.join(DEV, "ota-version.txt")), r"^\d+\.\d+\.\d+ [1-9]\d*\n?$")
+        serial = {}
+        for f in ("ota-version.txt", "ota-version-16.txt"):
+            self.assertRegex(text(os.path.join(DEV, f)), r"^\d+\.\d+\.\d+ [1-9]\d*\n?$")
+            serial[f] = int(text(os.path.join(DEV, f)).split()[1])
+        self.assertGreater(serial["ota-version-16.txt"], serial["ota-version.txt"], "13 takes 16 only with a higher serial")
 
     def test_pub_key_is_32_bytes_and_marked_test(self):
         with open(os.path.join(DEV, "prebuilt", "ota-pub.bin"), "rb") as f:

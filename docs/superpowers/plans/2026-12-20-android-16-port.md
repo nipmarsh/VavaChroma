@@ -398,7 +398,7 @@ sign-in in an app). OTA to 16: the data must survive. Force a rollback (three mi
 16 build that never completes boot): 13's starter must wipe, and the projector must start at Prism's first setup.
 Also test a 16 → 16 OTA.
 
-- [ ] Write the S5 plan, then run it. The user signs `ota.json`.
+- [ ] Run the S5 plan (`2026-12-23-s5-ota-13-to-16.md`). The user signs `ota.json`.
 
 ### Task 14: S6 release
 

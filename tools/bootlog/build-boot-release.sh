@@ -29,9 +29,19 @@ case "${CHROMA_USB_LOG:-0}" in
     1) USBLOG=-DUSB_LOG ;;
     *) echo "CHROMA_USB_LOG must be 0 or 1" >&2; exit 1 ;;
 esac
+# CHROMA_OTA_TEST=1 (test projector only, never a release): -DOTA_TEST, an update from the USB stick (otatest.c).
+case "${CHROMA_OTA_TEST:-0}" in
+    0) OTATEST= ;;
+    # no unwind tables: the image must keep the release size (checked below), 1.0's rollback file is built for it
+    1) OTATEST="-DOTA_TEST $HERE/otatest.c -fno-unwind-tables -fno-asynchronous-unwind-tables" ;;
+    *) echo "CHROMA_OTA_TEST must be 0 or 1" >&2; exit 1 ;;
+esac
 T=$(mktemp -d "${TMPDIR:-/tmp}/bootrel.XXXXXX")
 trap 'rm -rf "$T"' EXIT
-zig cc -target arm-linux-musleabi -static -Os -DHB_SECONDS=180 $A16 $USBLOG -o "$T/init" "$HERE/starter.c" "$HERE/erase.c" \
+zig cc -target arm-linux-musleabi -static -Os -DHB_SECONDS=180 $A16 $USBLOG $OTATEST -o "$T/init" "$HERE/starter.c" "$HERE/erase.c" \
     "$HERE/../ota/tweetnacl.c"
 python3 "$HERE/mkboot.py" "$STOCK" "$T/init" "$OUT"
+if [ -n "$OTATEST" ] && [ "$(wc -c < "$OUT" | tr -d ' ')" != 15259648 ]; then
+    echo "the update test boot is not 15259648 bytes: 1.0's helper would refuse every update (boot_size)" >&2; rm -f "$OUT"; exit 1
+fi
 if command -v sha256sum >/dev/null 2>&1; then sha256sum "$OUT"; else shasum -a 256 "$OUT"; fi

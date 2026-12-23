@@ -226,11 +226,13 @@ PRODUCT_COPY_FILES += \
     device/chroma/prebuilt/userdata-empty.tpl:$(TARGET_COPY_OUT_SYSTEM)/etc/chroma/userdata-empty.tpl
 
 # Release version and OTA serial (one line "VERSION SERIAL"; the updater accepts only a higher serial).
-CHROMA_OTA_VERSION_LINE := $(file <device/chroma/ota-version.txt)
+# Android 16 has its own file, ota-version-16.txt: ota-version.txt stays what the public Android 13 release says.
+CHROMA_OTA_VERSION_FILE := device/chroma/ota-version$(if $(filter 16,$(CHROMA_ANDROID)),-16).txt
+CHROMA_OTA_VERSION_LINE := $(file <$(CHROMA_OTA_VERSION_FILE))
 CHROMA_VERSION := $(word 1,$(CHROMA_OTA_VERSION_LINE))
 CHROMA_OTA_SERIAL := $(word 2,$(CHROMA_OTA_VERSION_LINE))
 ifeq ($(CHROMA_OTA_SERIAL),)
-$(error device/chroma/ota-version.txt must hold "VERSION SERIAL", got "$(CHROMA_OTA_VERSION_LINE)")
+$(error $(CHROMA_OTA_VERSION_FILE) must hold "VERSION SERIAL", got "$(CHROMA_OTA_VERSION_LINE)")
 endif
 PRODUCT_SYSTEM_PROPERTIES += ro.chroma.version=$(CHROMA_VERSION)
 PRODUCT_SYSTEM_PROPERTIES += ro.chroma.ota.serial=$(CHROMA_OTA_SERIAL)

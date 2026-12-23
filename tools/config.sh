@@ -10,10 +10,13 @@ CHROMA_REPO=$(cd "$(dirname "$0")" && while [ ! -f tools/config.sh ] && [ "$PWD"
 # The environment wins over chroma.conf for the Android version (tools/aosp/switch-tree.sh and one-off builds set it per command,
 # e.g. CHROMA_ANDROID=13 sh tools/aosp/build.sh, whatever chroma.conf pins).
 _env_android=${CHROMA_ANDROID:-}; _env_release16=${CHROMA_RELEASE16:-}
+# ... and for the image folder: CHROMA_IMAGES=.../rel16 keeps a 16 release build from overwriting the 1.0 images.
+_env_images=${CHROMA_IMAGES:-}
 [ -f "$CHROMA_REPO/chroma.conf" ] && . "$CHROMA_REPO/chroma.conf"
 [ -n "$_env_android" ] && CHROMA_ANDROID=$_env_android
 [ -n "$_env_release16" ] && CHROMA_RELEASE16=$_env_release16
-unset _env_android _env_release16
+[ -n "$_env_images" ] && CHROMA_IMAGES=$_env_images
+unset _env_android _env_release16 _env_images
 
 # --- Where things go on this computer ------------------------------------------------------------
 # Everything large lives under CHROMA_DATA. The Android build alone needs about 250 GB: put it on a
