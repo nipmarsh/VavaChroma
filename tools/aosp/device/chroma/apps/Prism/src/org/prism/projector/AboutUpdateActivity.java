@@ -567,7 +567,10 @@ public class AboutUpdateActivity extends Activity {
         }
         if (v.buttons.equals(shownButtons)) return;
         View focus = getCurrentFocus();
-        boolean hadFocus = focus == null || focus == status || isInside(focus, buttons);
+        // opened while a check runs: the panel's list itself holds the focus (no row to take it), so nothing would be
+        // highlighted when the buttons come
+        boolean hadFocus = focus == null || focus == status || isInside(focus, buttons)
+                || (focus instanceof ViewGroup && isInside(buttons, (ViewGroup) focus));
         buttons.removeAllViews();
         shownButtons = new ArrayList<>(v.buttons);
         for (final String key : shownButtons) {
