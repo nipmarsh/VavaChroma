@@ -22,7 +22,7 @@ something. It goes on by itself when you stop.
 - **Android TV 16.**
 - **Fuller sound**: Settings > Audio > Surround Sound offers MStar Surround (on by default), Dolby and No Effect.
 - **Voice typing**: hold the microphone key in a text field and speak. First choose the language in Settings > General >
-  Voice typing (English, French, German or Spanish); it is downloaded once, 57 to 124 MB. Your voice stays on the projector:
+  Voice typing (English, French, German, Spanish, Japanese, Russian or simplified Chinese); it is downloaded once, 24 to 133 MB. Your voice stays on the projector:
   the app that listens has no internet access. Everywhere else the key still opens Alexa.
 - **Key sounds** play in every app.
 - **Update downloads go on while you watch** (for the updates after this one).

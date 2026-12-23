@@ -9,9 +9,11 @@ import android.os.SystemClock;
 import android.util.Log;
 import java.io.File;
 import java.nio.charset.StandardCharsets;
-import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.LinkedBlockingQueue;
+import java.util.concurrent.ScheduledExecutorService;
+import java.util.concurrent.ScheduledFuture;
+import java.util.concurrent.TimeUnit;
 import org.json.JSONException;
 import org.json.JSONObject;
 
@@ -47,11 +49,15 @@ final class Dictation {
     /** Silence given to the engine after the last word. With 0.5 s, 7 of 10 single words gave no text; with 1.5 s, none. */
     private static final int END_SILENCE = RATE * 3 / 2;
     private static final short[] END = new short[0];
+    /** Not used for this long: the language gives its 130 to 340 MB of memory back. */
+    private static final long IDLE_MINUTES = 5;
 
-    private static final ExecutorService ENGINE = Executors.newSingleThreadExecutor(r -> new Thread(r, "speech-engine"));
+    private static final ScheduledExecutorService ENGINE =
+            Executors.newSingleThreadScheduledExecutor(r -> new Thread(r, "speech-engine"));
     // Engine thread only.
     private static long sRecognizer;
     private static String sLoaded;
+    private static ScheduledFuture<?> sIdle;
 
     private final Context mContext;
     private final String mLanguage;
@@ -76,11 +82,21 @@ final class Dictation {
     }
 
     static void unload() {
-        ENGINE.execute(() -> {
-            if (sRecognizer != 0) SpeechEngine.unload(sRecognizer);
-            sRecognizer = 0;
-            sLoaded = null;
-        });
+        ENGINE.execute(Dictation::drop);
+    }
+
+    private static void drop() {
+        if (sRecognizer == 0) return;
+        SpeechEngine.unload(sRecognizer);
+        sRecognizer = 0;
+        sLoaded = null;
+        Log.i(TAG, "language unloaded");
+    }
+
+    /** Used now: the idle time starts again. Engine thread. */
+    private static void used() {
+        if (sIdle != null) sIdle.cancel(false);
+        sIdle = ENGINE.schedule(Dictation::drop, IDLE_MINUTES, TimeUnit.MINUTES);
     }
 
     void start() {
@@ -102,6 +118,7 @@ final class Dictation {
     private static boolean ensureLoaded(Context c, String language) {
         File dir = Models.dir(c, language);
         if (dir == null) return false;
+        used();
         if (sRecognizer != 0 && language.equals(sLoaded)) return true;
         if (sRecognizer != 0) SpeechEngine.unload(sRecognizer);
         sLoaded = null;
@@ -202,7 +219,8 @@ final class Dictation {
         } catch (InterruptedException e) {
             Thread.currentThread().interrupt();
         } finally {
-            if (stream != 0) SpeechEngine.close(stream);
+            if (stream != 0) SpeechEngine.close(sRecognizer, stream);
+            used();
         }
     }
 
@@ -212,7 +230,7 @@ final class Dictation {
         try {
             // a search field wants no closing comma or full stop; a question mark may stay
             return new JSONObject(new String(j, StandardCharsets.UTF_8)).optString("text").trim()
-                    .replaceAll("[\\s,.;:]+$", "");
+                    .replaceAll("[\\s,.;:\u3002\u3001\uff0c]+$", "");
         } catch (JSONException e) {
             Log.e(TAG, "bad engine answer", e);
             return "";

@@ -60,7 +60,7 @@ public final class LanguageProvider extends ContentProvider {
         try {
             if (!in.mkdirs()) throw new IOException("no folder");
             unpack(in);
-            if (!Models.complete(in)) throw new IOException("files missing");
+            if (!LanguageFiles.complete(in)) throw new IOException("files missing");
             File to = new File(getContext().getFilesDir(), language);
             Models.delete(to);
             if (!in.renameTo(to)) throw new IOException("not moved");
@@ -80,7 +80,8 @@ public final class LanguageProvider extends ContentProvider {
         Process p = new ProcessBuilder("/system/bin/bzcat", archive().getPath())
                 .redirectError(new File("/dev/null")).start();
         try (InputStream in = p.getInputStream()) {
-            TarFiles.read(in, name -> Models.isFile(name) ? new FileOutputStream(new File(to, name)) : null);
+            TarFiles.read(in, name -> LanguageFiles.file(name) == null ? null
+                    : new FileOutputStream(new File(to, LanguageFiles.file(name))));
         } finally {
             p.destroy();
         }

@@ -429,6 +429,9 @@ public class GeneralActivity extends Activity implements HardwareGuard.Listener 
             case "de": return getText(R.string.general_lang_de);
             case "fr": return getText(R.string.general_lang_fr);
             case "es": return getText(R.string.general_lang_es);
+            case "ja": return getText(R.string.general_lang_jp);
+            case "ru": return getText(R.string.general_lang_ru);
+            case "zh": return getText(R.string.general_lang_zh_cn);
             default: return getText(R.string.general_close);
         }
     }

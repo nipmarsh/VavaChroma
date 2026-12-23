@@ -19,8 +19,15 @@ Android and our own changes
 Voice typing (from version 2.0.0)
   The system contains sherpa-onnx (Apache License 2.0) and ONNX Runtime (MIT License,
   Copyright Microsoft Corporation). The language files are not in it: the projector downloads
-  the one its owner chooses from the sherpa-onnx project. They are Kroko-ASR by Banafo,
-  published as free for non-commercial use.
+  the one its owner chooses from the sherpa-onnx project. They are:
+  - English, German, French, Spanish: Kroko-ASR by Banafo, published as free for
+    non-commercial use;
+  - Russian (from version 2.0.1): Vosk by Alpha Cephei, Apache License 2.0;
+  - Chinese (from version 2.0.1): by k2-fsa, Apache License 2.0;
+  - Japanese (from version 2.0.1): Powered by Moonshine AI. This Moonshine AI Model is
+    licensed under the Moonshine AI Community License, Copyright (c) Moonshine AI Ltd. All
+    Rights Reserved. The licence comes with the language file and is in the project
+    repository: docs/licenses/moonshine-community-license.txt
 
 Written offer for the source code we have
   You can get the complete corresponding source code of the GPL and LGPL parts that we

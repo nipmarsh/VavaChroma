@@ -33,6 +33,7 @@
     <string name="general_lang_es" translatable="false">Español</string>  <!-- str_language_es (same in every locale) -->
     <string name="general_lang_jp" translatable="false">日本語</string>  <!-- str_language_jp (same in every locale) -->
     <string name="general_lang_pt" translatable="false">Português</string>  <!-- str_language_pt (same in every locale) -->
+    <string name="general_lang_ru" translatable="false">Русский</string>  <!-- voice typing only -->
     <!-- array/language_values -->
     <string-array name="general_language_tags" translatable="false">
         <item>en-US</item>

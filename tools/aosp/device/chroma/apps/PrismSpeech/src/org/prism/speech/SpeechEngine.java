@@ -11,7 +11,7 @@ final class SpeechEngine {
     static native long load(String dir, int threads);
     static native void unload(long recognizer);
     static native long open(long recognizer);
-    static native void close(long stream);
+    static native void close(long recognizer, long stream);
     static native void feed(long recognizer, long stream, short[] pcm, int n, boolean last);
     static native byte[] json(long recognizer, long stream);
 

@@ -8,7 +8,7 @@
     <uses-permission android:name="android.permission.QUERY_ALL_PACKAGES" />
     <!-- No INTERNET permission on purpose: Prism downloads the languages and hands them over (LanguageProvider). -->
     <permission android:name="org.prism.speech.permission.LANGUAGES" android:protectionLevel="signature" />
-    <!-- persistent: the language takes seconds to load, so it is loaded after startup and kept -->
+    <!-- persistent: it must hear the keyboard open, to load the language before the first word -->
     <application android:name=".SpeechApp" android:label="Prism Speech" android:persistent="true"
         android:allowBackup="false">
         <!-- enabled by Models.sync() while the dictation language is installed -->

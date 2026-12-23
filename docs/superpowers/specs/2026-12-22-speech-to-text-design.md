@@ -34,6 +34,14 @@ The test sentences were computer voices. The remote's microphone and a real room
 **Model load.** 25 s as delivered: the engine loads the model twice, 12.7 s each. Fix: name the model type (one load) and
 use an already optimised model (5.9 s measured for its main part). Load once in the background, then keep it.
 
+**More languages (2026-12-23, evening).** Tested on 2.0.0 with computer voices. Added: Russian (Vosk small, 24 MB, 3 of 3
+right, 190 MB of memory), Chinese (k2-fsa, 133 MB, 2 of 2, 340 MB, the slowest: 3.6 s), Japanese (Moonshine base, 104 MB, 4 of
+4, 300 MB; whole phrases, so no text while speaking). Left out: Arabic (Moonshine: none of 4 right), Italian, Polish,
+Ukrainian, Croatian (NVIDIA's shared file writes single words in another alphabet), Portuguese (NVIDIA: small mistakes).
+
+**Memory (2026-12-23).** The language is loaded when the on-screen keyboard opens (LeanbackIME's own broadcast) and freed
+after 5 minutes without use. A search right after opening waits for the load (7 s French, 18 s Chinese); the sound is kept.
+
 **Choosing a language (2026-12-23).** Settings > General > Voice typing, below Language Settings: Off, English, Deutsch,
 Français, Español. OK on a language that is not there downloads it (percentage under its name), then uses it; it also goes
 on with the screen closed. Prism downloads (GitHub's hosts only, SHA-256 of `SpeechLanguages`) and hands the archive to the
