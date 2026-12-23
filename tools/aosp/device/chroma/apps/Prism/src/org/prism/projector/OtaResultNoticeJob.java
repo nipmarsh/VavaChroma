@@ -6,11 +6,13 @@ import android.app.job.JobScheduler;
 import android.app.job.JobService;
 import android.content.ComponentName;
 import android.content.Context;
+import android.content.Intent;
 import android.content.SharedPreferences;
 import android.graphics.PixelFormat;
 import android.os.Handler;
 import android.os.Looper;
 import android.os.PersistableBundle;
+import android.os.PowerManager;
 import android.provider.Settings;
 import android.util.Log;
 import android.view.Gravity;
@@ -25,6 +27,7 @@ import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 
 import org.prism.projector.core.FactoryReset;
+import org.prism.projector.core.OtaFinish;
 import org.prism.projector.core.OtaResultNotice;
 import org.prism.projector.core.OtaStatus;
 
@@ -34,6 +37,9 @@ import org.prism.projector.core.OtaStatus;
  * in use. Scheduled at every boot by {@link TimerBootReceiver}; runs {@link #DELAY_MS} later, reads the root helper's
  * status ({@code chroma-ota booted} runs at boot_completed, beside this), and while it still says {@code APPLYING}
  * looks again, at most {@link #TRIES} times. Each written result line is shown once (line + file time remembered).
+ *
+ * <p>Since 2026-12-23 the projector makes the second start after an update itself: at the first one this opens
+ * {@link OtaFinishActivity} in place of the "Updated" notice, which is shown at the start after it.
  *
  * <p>The notice is a small glass card at the top centre for {@link #SHOW_MS}, a window over everything
  * (TYPE_APPLICATION_OVERLAY, a system application overlay as {@link ShutdownCountdownOverlay}) that takes no key and
@@ -47,7 +53,8 @@ public class OtaResultNoticeJob extends JobService {
     static final int JOB_ID = 0x0742_0002;
     static final long DELAY_MS = 15_000, SHOW_MS = 10_000;
     static final int TRIES = 6;
-    private static final String PREFS = "ota_notice", KEY_SHOWN = "shown", KEY_ERASE_SHOWN = "erase_shown",
+    static final String PREFS = "ota_notice", KEY_FINISHED = "finished";
+    private static final String KEY_UPDATED = "updated", KEY_SHOWN = "shown", KEY_ERASE_SHOWN = "erase_shown",
             EXTRA_TRY = "try";
 
     private final Handler main = new Handler(Looper.getMainLooper());
@@ -82,8 +89,26 @@ public class OtaResultNoticeJob extends JobService {
         }
         AboutUpdateActivity.stageInBackground(false);     // a download that waited for this start
         SharedPreferences p = getSharedPreferences(PREFS, MODE_PRIVATE);
-        if (!OtaResultNotice.due(s, mtime, p.getString(KEY_SHOWN, null))) return eraseNotice(params, p, erase, ef.lastModified());
         String version = AboutInfo.softwareVersion();
+        PowerManager pm = getSystemService(PowerManager.class);
+        if (OtaFinish.due(s, mtime, p.getString(KEY_FINISHED, null), pm != null && pm.isInteractive())) {
+            // the update's first start: the projector restarts once more by itself, the notice comes after that
+            p.edit().putString(KEY_UPDATED, version).apply();
+            startActivity(new Intent(this, OtaFinishActivity.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
+            return false;
+        }
+        String updated = OtaFinish.updatedTo(s, p.getString(KEY_UPDATED, null), version);
+        if (updated != null) {
+            p.edit().remove(KEY_UPDATED).apply();
+            if (!show(getString(R.string.ota_status_installed, updated))) return false;
+            Log.i(HardwareGuard.TAG, "ota notice shown=updated " + updated);
+            main.postDelayed(() -> {
+                remove();
+                jobFinished(params, false);
+            }, SHOW_MS);
+            return true;
+        }
+        if (!OtaResultNotice.due(s, mtime, p.getString(KEY_SHOWN, null))) return eraseNotice(params, p, erase, ef.lastModified());
         OtaResultNotice.Notice n = OtaResultNotice.of(s, version);
         String text = n == null ? null : AboutUpdateActivity.noticeText(this, n);
         // remembered first: a notice that could not be added is not tried again at every start

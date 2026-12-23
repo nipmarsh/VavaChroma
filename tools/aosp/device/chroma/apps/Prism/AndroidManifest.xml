@@ -36,6 +36,8 @@
     <!-- General 24-hour clock, Personalization Key Tone / screen-off time (Settings.System). Kind
          signature|appop|pre23|preinstalled|role: granted by the platform certificate, not in the privapp file -->
     <uses-permission android:name="android.permission.WRITE_SETTINGS" />
+    <!-- OtaFinishActivity: the second restart after an update -->
+    <uses-permission android:name="android.permission.REBOOT" />
 
     <!-- Shutdown countdown: the 10 s warning is a window over everything, as VAVA's dialog (TYPE_APPLICATION_OVERLAY;
          signature|setup|appop|installer|pre23|development: granted by the platform certificate, not in the privapp file) -->
@@ -400,6 +402,9 @@
             android:screenOrientation="landscape" android:windowSoftInputMode="stateAlwaysHidden|adjustPan" android:configChanges="keyboard|keyboardHidden|navigation"/>
         <activity-alias android:name=".AboutNameHook" android:targetActivity=".AboutNameActivity"
             android:exported="true" android:permission="android.permission.WRITE_SECURE_SETTINGS" />
+        <!-- The projector's own second restart after an update (OtaResultNoticeJob opens it at the first start) -->
+        <activity android:name=".OtaFinishActivity" android:exported="false" android:launchMode="singleTask"
+            android:excludeFromRecents="true" android:screenOrientation="landscape" android:configChanges="keyboard|keyboardHidden|navigation"/>
         <activity android:name=".AboutUpdateActivity" android:exported="false" android:screenOrientation="landscape" android:configChanges="keyboard|keyboardHidden|navigation"/>
         <activity-alias android:name=".AboutUpdateHook" android:targetActivity=".AboutUpdateActivity"
             android:exported="true" android:permission="android.permission.WRITE_SECURE_SETTINGS" />

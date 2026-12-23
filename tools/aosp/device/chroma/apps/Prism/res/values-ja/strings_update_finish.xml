@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- OtaFinishActivity: the projector's own second restart after an update -->
+<resources>
+    <string name="update_finish_title">アップデートの仕上げ</string>
+    <string name="update_finish_body">プロジェクターは最後にもう一度自動で再起動します。約1分かかります。</string>
+</resources>

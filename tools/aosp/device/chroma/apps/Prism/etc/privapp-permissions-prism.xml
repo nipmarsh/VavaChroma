@@ -15,6 +15,7 @@
        MANAGE_USERS            signature|privileged (Interface: hide the home screen not chosen)
        START_TASKS_FROM_RECENTS  signature|privileged|recents (recent apps screen, moved from VavaMenu)
        FORCE_STOP_PACKAGES     signature|privileged (recent apps screen: closing an app stops it)
+       REBOOT                  signature|privileged (the second restart after an update, OtaFinishActivity)
      Not listed (no privileged flag, granted by the platform certificate through "signature"):
        SYSTEM_ALERT_WINDOW     signature|setup|appop|installer|pre23|development (0x9e2; the appop's default follows
                                the granted permission)
@@ -46,5 +47,6 @@
         <permission name="android.permission.MANAGE_USERS" />
         <permission name="android.permission.START_TASKS_FROM_RECENTS" />
         <permission name="android.permission.FORCE_STOP_PACKAGES" />
+        <permission name="android.permission.REBOOT" />
     </privapp-permissions>
 </permissions>

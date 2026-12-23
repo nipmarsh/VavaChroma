@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- OtaFinishActivity: the projector's own second restart after an update -->
+<resources>
+    <string name="update_finish_title">正在完成更新</string>
+    <string name="update_finish_body">投影機會自動再重新啟動最後一次，大約需要一分鐘。</string>
+</resources>

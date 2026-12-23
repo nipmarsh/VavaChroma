@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- OtaFinishActivity: the projector's own second restart after an update -->
+<resources>
+    <string name="update_finish_title">Finishing the update</string>
+    <string name="update_finish_body">The projector restarts one last time by itself. This takes about a minute.</string>
+</resources>
