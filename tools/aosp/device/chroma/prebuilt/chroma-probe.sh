@@ -186,23 +186,26 @@ lock_chroma_dir() {
 # testkit (adb_keys, Wi-Fi config) that crossed the erase on cache goes back to /data/chroma/probe; release builds
 # only delete it.
 erase_leftover() {
-    local C=/cache/chroma n f
-    if [ -f $C/erase.req ]; then
-        n=$(sed -n 's/^chroma-erase 1 [a-z]* \([0-9a-f]\{32\}\)$/\1/p' $C/erase.req 2>/dev/null)
+    local C=/cache/chroma E=erase n f
+    # Android 16 has its own names (tools/bootlog/erase.h). Its erase.req is the rollback guard, kept by its starter: if
+    # MBOOT goes back to 13, 1.0's starter wipes the data 13 cannot read. It must never be removed here (found 2026-12-23).
+    [ "$(getprop ro.chroma.android)" = 16 ] && E=erase16
+    if [ -f $C/$E.req ]; then
+        n=$(sed -n 's/^chroma-erase 1 [a-z]* \([0-9a-f]\{32\}\)$/\1/p' $C/$E.req 2>/dev/null)
         if [ -n "$n" ] && [ "$(cat /data/chroma/erase-done 2>/dev/null)" = "$n" ]; then
-            echo "done 0 0 -" > $C/erase.result
+            echo "done 0 0 -" > $C/$E.result
         else
-            echo "refused not-handled" > $C/erase.result
+            echo "refused not-handled" > $C/$E.result
         fi
-        chmod 600 $C/erase.result
-        rm -f $C/erase.req $C/erase.state
+        chmod 600 $C/$E.result
+        rm -f $C/$E.req $C/$E.state
         sync
         log "erase request left on cache: removed"
     fi
-    [ -e $C/erase.req ] || rm -f /data/chroma/erase-done
+    [ -e $C/$E.req ] || rm -f /data/chroma/erase-done
     # Android is starting, so the starter handed /data over: an erase.state left here (a failed unlink on cache) is
     # stale and must not make a later start wipe the new owner's data (review 2026-12-18)
-    [ -e $C/erase.state ] && { rm -f $C/erase.state; sync; log "stale erase state removed"; }
+    [ -e $C/$E.state ] && { rm -f $C/$E.state; sync; log "stale erase state removed"; }
     if [ -d $C/testkit ] && [ ! -L $C/testkit ]; then
         # test builds only: the test keys and Wi-Fi come back (release builds just drop the folder)
         if [ "$DEBUG" = 1 ]; then

@@ -24,14 +24,17 @@ class EraseLeftover(unittest.TestCase):
         if getattr(self, "t", None):
             shutil.rmtree(self.t, ignore_errors=True)
 
-    def run_fn(self, debug=False, req=None, done=None, testkit=None, probe_keys=False, link_kit=False):
+    def run_fn(self, debug=False, req=None, done=None, testkit=None, probe_keys=False, link_kit=False, android="13", guard=None):
         t = self.t = tempfile.mkdtemp(prefix="probe-erase-")
         C, D, P = t + "/cache/chroma", t + "/data/chroma", t + "/data/chroma/probe"
         os.makedirs(C)
         os.makedirs(D)
         if req is not None:
-            open(C + "/erase.req", "w").write(req)
-            open(C + "/erase.state", "w").write("attempt 1 %s\n" % NONCE)
+            e = "/erase16" if android == "16" else "/erase"
+            open(C + e + ".req", "w").write(req)
+            open(C + e + ".state", "w").write("attempt 1 %s\n" % NONCE)
+        if guard is not None:
+            open(C + "/erase.req", "w").write(guard)
         if done is not None:
             open(D + "/erase-done", "w").write(done)
         if testkit is not None:
@@ -48,7 +51,7 @@ class EraseLeftover(unittest.TestCase):
             os.makedirs(P)
             open(P + "/adb_keys", "w").write("OLD")
         code = body().replace("/cache/chroma", C).replace("/data/chroma", D)
-        script = ('P=%s\nDEBUG=%s\nchown() { :; }\nsync() { :; }\nlog() { echo "$*" >> %s/log; }\n'
+        script = ('getprop() { [ "$1" = ro.chroma.android ] && echo ' + android + '; }\n') + ('P=%s\nDEBUG=%s\nchown() { :; }\nsync() { :; }\nlog() { echo "$*" >> %s/log; }\n'
                   % (P, "1" if debug else "0", t)) + code + "\nerase_leftover; exit 0\n"
         r = subprocess.run([os.environ.get("TEST_SHELL", "sh"), "-c", script], capture_output=True, text=True)
         self.assertEqual(r.returncode, 0, r.stderr)
@@ -78,6 +81,24 @@ class EraseLeftover(unittest.TestCase):
     def test_other_nonce_is_not_done(self):
         self.run_fn(req="chroma-erase 1 real %s\n" % NONCE, done="f" * 32 + "\n")
         self.assertEqual(self.read(self.C + "/erase.result"), "refused not-handled\n")
+
+    def test_16_keeps_the_rollback_guard(self):
+        """On 16 erase.req is the starter's guard: 1.0's starter wipes with it after a rollback. Found gone 2026-12-23."""
+        g = "chroma-erase 1 real %s\n" % NONCE
+        for debug in (False, True):
+            self.run_fn(debug=debug, android="16", guard=g)
+            self.assertEqual(os.listdir(self.C), ["erase.req"])
+            self.assertEqual(self.read(self.C + "/erase.req"), g)
+            self.assertEqual(self.log, "")
+            shutil.rmtree(self.t)
+
+    def test_16_settles_its_own_request(self):
+        g = "chroma-erase 1 real %s\n" % ("e" * 32)
+        self.run_fn(android="16", guard=g, req="chroma-erase 1 real %s\n" % NONCE, done=NONCE + "\n")
+        self.assertEqual(sorted(os.listdir(self.C)), ["erase.req", "erase16.result"])
+        self.assertEqual(self.read(self.C + "/erase16.result"), "done 0 0 -\n")
+        self.assertEqual(self.read(self.C + "/erase.req"), g)
+        self.assertIsNone(self.read(self.D + "/erase-done"))
 
     def test_erase_done_removed_without_request(self):
         self.run_fn(done=NONCE + "\n")
