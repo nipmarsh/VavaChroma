@@ -1103,7 +1103,7 @@ public final class HardwareGuard {
      * The restore (worker; LightDim#plan): nothing without a saved value; else the saved custom value back, the
      * light screen's mode request for the saved model, every key as saved — or, when someone else wrote since, only
      * our brightness keys back and nothing sent. The saved value goes only once done (exactly once); a refused
-     * request still puts the keys back (they never say 5) and keeps it for a retry. True when nothing is pending.
+     * request still puts the keys back (they never say the dim level) and keeps it for a retry. True when nothing is pending.
      */
     private boolean restoreLight(String why) {
         android.content.ContentResolver cr = context.getContentResolver();

@@ -16,19 +16,19 @@ public class LightDimTest {
 
     @Test
     public void valuesAreTheUsersDecision() {
-        assertEquals(5, LightDim.LEVEL);
+        assertEquals(1, LightDim.LEVEL);
         assertArrayEquals(new String[] {"light_model", "light_brightness", "light_brightness_customer"}, LightDim.KEYS);
-        assertArrayEquals(new String[] {"2", "5", "5"}, LightDim.DIMMED);
+        assertArrayEquals(new String[] {"2", "1", "1"}, LightDim.DIMMED);
         assertTrue(LightDim.KEY_SAVED.startsWith("prism_"));
     }
 
     @Test
-    public void dimIsVavasSliderAtFive() {
+    public void dimIsVavasSliderAtItsLowest() {
         LightPlan p = LightDim.dimPlan();
         assertTrue(p.slider);
         assertEquals(LightPresets.MODEL_CUSTOM, p.model);
-        assertEquals(5, p.brightness);
-        assertEquals("light_model=2,light_brightness=5,light_brightness_customer=5,CMD", p.sequence());
+        assertEquals(1, p.brightness);
+        assertEquals("light_model=2,light_brightness=1,light_brightness_customer=1,CMD", p.sequence());
         assertTrue(LightPlan.valid(LightDim.DIM_MODEL, LightDim.LEVEL));
     }
 
@@ -42,11 +42,11 @@ public class LightDimTest {
     }
 
     @Test
-    public void dimOnlyAboveFive() {
+    public void dimOnlyAboveTheLowest() {
         assertTrue(LightDim.needed(k("0", "10", "3")));
         assertTrue(LightDim.needed(k("1", "9", "9")));
         assertTrue(LightDim.needed(k("2", "6", "6")));
-        assertFalse(LightDim.needed(k("2", "5", "5")));
+        assertTrue(LightDim.needed(k("2", "2", "2")));
         assertFalse(LightDim.needed(k("2", "1", "1")));
         assertFalse(LightDim.needed(null));
     }
@@ -85,7 +85,7 @@ public class LightDimTest {
 
     @Test
     public void restoreAfterTheKeysWereAlreadyPutBackSendsAgain() {
-        // the command was refused before (heat lock): the keys are back, the light may still run level 5
+        // the command was refused before (heat lock): the keys are back, the light may still run dimmed
         String[] saved = k("1", "9", "6");
         LightDim.Restore r = LightDim.plan(saved, saved.clone());
         assertTrue(r.send);
@@ -94,8 +94,8 @@ public class LightDimTest {
 
     @Test
     public void someoneElsesWriteWinsNoCommandOnlyOurKeysBack() {
-        // VAVA's PoweronService at the next start: Standard (1, 9), the custom value still ours (5)
-        LightDim.Restore r = LightDim.plan(k("0", "10", "3"), k("1", "9", "5"));
+        // VAVA's PoweronService at the next start: Standard (1, 9), the custom value still ours (1)
+        LightDim.Restore r = LightDim.plan(k("0", "10", "3"), k("1", "9", "1"));
         assertFalse(r.send);
         assertArrayEquals(new boolean[] {false, false, true}, r.put);
         // the user moved VAVA's slider to 8 meanwhile: nothing of theirs is undone

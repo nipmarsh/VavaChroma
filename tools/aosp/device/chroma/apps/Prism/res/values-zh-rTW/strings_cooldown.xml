@@ -4,4 +4,5 @@
     <string name="cooldown_title_update">更新前正在降溫</string>
     <string name="cooldown_title_reset">重設前正在降溫</string>
     <string name="cooldown_body">風扇正在全速運轉，為投影機降溫：這種噪音是正常的。畫面會暫時變暗。準備就緒後會自動重新啟動。</string>
+    <string name="cooldown_temps">目前 %1$d °C · 目標 %2$d °C</string>
 </resources>

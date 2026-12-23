@@ -4,4 +4,5 @@
     <string name="cooldown_title_update">アップデート前に冷却しています</string>
     <string name="cooldown_title_reset">リセット前に冷却しています</string>
     <string name="cooldown_body">プロジェクターを冷却するため、ファンが最大速度で回っています。この音は正常です。しばらくの間、映像が暗くなります。準備ができると自動的に再起動します。</string>
+    <string name="cooldown_temps">現在 %1$d °C · 目標 %2$d °C</string>
 </resources>

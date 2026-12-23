@@ -1,14 +1,14 @@
 package org.prism.projector.core;
 
 /**
- * The light during the cool-down before a restart (user decision 2026-12-19): dimmed to VAVA's own brightness level
+ * The light during the cool-down before a restart (user decisions 2026-12-19 and, for the lowest level, 2026-12-23): dimmed to VAVA's own brightness level
  * {@link #LEVEL} (of 1..10) while the fans cool the projector, only when the light runs above it, and the user's own
  * light given back exactly once.
  * <ul>
  * <li><b>Dim</b>: VAVA's brightness slider at {@link #LEVEL} ({@link #dimPlan}: {@code light_model=2,
- *     light_brightness=5, light_brightness_customer=5}, then LightPresets row 4) — the light screen's own request,
+ *     light_brightness=1, light_brightness_customer=1}, then LightPresets row 0) — the light screen's own request,
  *     never a current value. The fixed modes (Bright = 10, Standard = 9) have no brightness of their own: the slider
- *     is the only VAVA way to level 5, so for them the light passes to Customized 5 for the cooling. The three keys
+ *     is the only VAVA way below them, so the light passes to Customized 1 for the cooling. The three keys
  *     as they were are saved first ({@link #KEY_SAVED}, {@link #encode}), so a restart or a crash mid-cooling still
  *     finds them.</li>
  * <li><b>Restore</b> ({@link #plan}): when every key still holds either our dim value or the saved one (nobody else
@@ -21,7 +21,7 @@ package org.prism.projector.core;
  */
 public final class LightDim {
     /** VAVA's light brightness level during the cool-down (1..10; 10 = Bright, 9 = Standard). */
-    public static final int LEVEL = 5;
+    public static final int LEVEL = 1;
     /** The dim request's model: the slider's (Customized). */
     public static final int DIM_MODEL = LightPresets.MODEL_CUSTOM;
     /** Settings.Global: the three light keys as they were before the dim ({@link #encode}); missing = not dimmed. */

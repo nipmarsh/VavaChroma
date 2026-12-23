@@ -1,5 +1,7 @@
 package org.prism.projector.core;
 
+import static org.junit.Assert.assertArrayEquals;
+import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
@@ -142,6 +144,16 @@ public class CoolDownTest {
         assertEquals(70, c.percent(t(66, 68), 16_000));
         // never 100 before the end
         assertEquals(99, c.percent(t(50, 50), 21_000));
+    }
+
+    @Test
+    public void shownIsTheSensorFurthestFromItsLimit() {
+        assertArrayEquals(new int[] {68, 58}, CoolDown.shown(t(66, 68)));     // Blue 10 over, Cw 4 over
+        assertArrayEquals(new int[] {69, 62}, CoolDown.shown(t(69, 60)));     // Cw 7 over, Blue 2 over
+        assertArrayEquals(new int[] {59, 58}, CoolDown.shown(t(63, 59)));     // a tie: Blue
+        assertArrayEquals(new int[] {57, 58}, CoolDown.shown(t(60, 57)));     // both cool, still counting
+        assertNull(CoolDown.shown(t(66, -99)));
+        assertNull(CoolDown.shown(null));
     }
 
     @Test

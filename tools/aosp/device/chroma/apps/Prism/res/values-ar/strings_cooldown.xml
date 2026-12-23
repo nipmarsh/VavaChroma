@@ -4,4 +4,5 @@
     <string name="cooldown_title_update">جارٍ التبريد قبل التحديث</string>
     <string name="cooldown_title_reset">جارٍ التبريد قبل إعادة الضبط</string>
     <string name="cooldown_body">تعمل المراوح بأقصى سرعة لتبريد جهاز العرض: هذا الصوت طبيعي. تُخفَّض إضاءة الصورة لبعض الوقت. سيُعاد تشغيله تلقائيًا عندما يكون جاهزًا.</string>
+    <string name="cooldown_temps">الحالية: %1$d °C · المستهدفة: %2$d °C</string>
 </resources>

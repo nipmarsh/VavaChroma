@@ -18,12 +18,14 @@ APPROVED = {   # the user's texts, 2026-12-18
     "cooldown_title_reset": "Cooling down before the reset",
     "cooldown_body": "The fans run at full speed to cool the projector down: this noise is normal. "
                      "The picture is dimmed for a moment. It restarts by itself when it's ready.",
+    "cooldown_temps": "Now %1$d °C · Target %2$d °C",      # asked 2026-12-23
 }
 FRENCH = {
     "cooldown_title_update": "Refroidissement avant la mise à jour",
     "cooldown_title_reset": "Refroidissement avant la réinitialisation",
     "cooldown_body": "Les ventilateurs tournent à pleine vitesse pour refroidir le projecteur : ce bruit est normal. "
                      "L'image est assombrie un moment. Il redémarre tout seul dès qu'il est prêt.",
+    "cooldown_temps": "Actuelle : %1$d °C · Cible : %2$d °C",
 }
 GATE = os.path.join(SRC, "CoolDownGate.java")
 
@@ -65,7 +67,7 @@ class CoolDownTexts(unittest.TestCase):
     def test_screen_has_title_line_bar_and_nothing_else(self):
         src = read(GATE)
         self.assertIn("R.string.cooldown_body", src)
-        self.assertEqual(set(re.findall(r"R\.string\.(\w+)", src)), {"cooldown_body"})
+        self.assertEqual(set(re.findall(r"R\.string\.(\w+)", src)), {"cooldown_body", "cooldown_temps"})
         self.assertIn("FilesActivity.Bar", src)
         self.assertNotRegex(src, r"buttonBg|setOnClickListener|Toast")
         self.assertIn("R.string.cooldown_title_update", read(os.path.join(SRC, "AboutUpdateActivity.java")))

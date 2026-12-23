@@ -4,4 +4,5 @@
     <string name="cooldown_title_update">Cooling down before the update</string>
     <string name="cooldown_title_reset">Cooling down before the reset</string>
     <string name="cooldown_body">The fans run at full speed to cool the projector down: this noise is normal. The picture is dimmed for a moment. It restarts by itself when it\'s ready.</string>
+    <string name="cooldown_temps">Now %1$d °C · Target %2$d °C</string>
 </resources>

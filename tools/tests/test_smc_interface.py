@@ -1646,9 +1646,9 @@ class PowerPatch(unittest.TestCase):
                                    r"chromaPowerKey\(\);\s+\}\s+break;\s+\}")
 
 class CoolingLightDim(unittest.TestCase):
-    """User 2026-12-19: during the cool-down the light goes to VAVA's level 5 through the light screen's own slider
-    request (HardwareGuard.setLight(MODEL_CUSTOM, 5): one LightPresets row, never a current value), only when above
-    5; the user's light is given back through the light screen's own mode request, exactly once (a saved marker),
+    """User 2026-12-19: during the cool-down the light goes to VAVA's lowest level (1; 5 until 2026-12-23) through the light screen's own slider
+    request (HardwareGuard.setLight(MODEL_CUSTOM, 1): one LightPresets row, never a current value), only when above
+    it; the user's light is given back through the light screen's own mode request, exactly once (a saved marker),
     and at the next start when a restart or a crash came first (TimerBootReceiver)."""
 
     def test_dim_and_restore_only_through_set_light(self):
@@ -1662,12 +1662,12 @@ class CoolingLightDim(unittest.TestCase):
         self.assertRegex(restore, r"setLight\(r\.model, LightPlan\.STORED\)")
         self.assertIn("LightDim.plan(", restore)
         self.assertNotRegex(dim + restore, re.compile(r"setGeneralStrCmd|setFanSpeed|powerOff|factory", re.I))
-        # the marker goes only after the command was sent: never left at 5 without a retry
+        # the marker goes only after the command was sent: never left dimmed without a retry
         self.assertLess(restore.index(".sent"), restore.rindex("LightDim.KEY_SAVED"))
 
     def test_light_dim_core_is_vavas_slider(self):
         core = core_source("LightDim.java")
-        self.assertIn("LEVEL = 5;", core)
+        self.assertIn("LEVEL = 1;", core)
         self.assertIn("DIM_MODEL = LightPresets.MODEL_CUSTOM;", core)
         self.assertNotRegex(code_of(os.path.join(CORE, "LightDim.java")), r"AT\+|SetCurrent")
 

@@ -132,6 +132,15 @@ public final class CoolDown {
         return percent;
     }
 
+    /**
+     * What the cooling screen shows (user 2026-12-23): {current, target} in °C of the sensor furthest above its limit
+     * (Blue on a tie), so the number shown is the one waited for; null when a sensor gives none.
+     */
+    public static int[] shown(int[] t) {
+        if (t == null || t.length <= BLUE || !valid(t[BLUE]) || !valid(t[CW])) return null;
+        return t[CW] - CW_MAX > t[BLUE] - BLUE_MAX ? new int[] {t[CW], CW_MAX} : new int[] {t[BLUE], BLUE_MAX};
+    }
+
     /** 0..100: how far {@code now} came down from {@code from} toward {@code max}. */
     static int towards(int from, int now, int max) {
         if (now <= max) return 100;

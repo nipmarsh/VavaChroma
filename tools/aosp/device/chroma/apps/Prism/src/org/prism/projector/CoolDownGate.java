@@ -27,7 +27,7 @@ import java.util.ArrayDeque;
  * <ul>
  * <li>already cool: calls {@code go} at once, no screen, fans untouched;</li>
  * <li>else: the cooling screen (Prism's dark glass, alone on screen: the screen's other views are hidden meanwhile,
- *     one panel at a time; a card with the title and one bar, and under it, in the same layer, a banner: a dark
+ *     one panel at a time; a card with the title, one bar and the current and target temperature, and under it, in the same layer, a banner: a dark
  *     glass pill with {@code cooldown_body}, up for the whole cooling, no timer; no button) with
  *     MonitorService's fans held at {@link CoolDown#FAN_PERCENT} (full speed, user 2026-12-19;
  *     {@link HardwareGuard#holdFansAsync}, again after each reading) and the light dimmed to VAVA's level
@@ -64,6 +64,7 @@ final class CoolDownGate implements HardwareGuard.Listener {
     private int[] last;
     private FrameLayout layer;
     private FilesActivity.Bar bar;
+    private TextView temps;         // current and target temperature, under the bar
     private TextView banner;        // the explanation pill: part of layer, up as long as the cooling screen
     /** The screen's other views, blocked while the cooling screen is up, and what they allowed before. */
     private final java.util.ArrayList<ViewGroup> blocked = new java.util.ArrayList<>();
@@ -171,9 +172,10 @@ final class CoolDownGate implements HardwareGuard.Listener {
                     fansHeld = true;
                     guard.holdFansAsync();
                     dimmed = true;
-                    guard.dimLightAsync();      // only above level 5; saved first, given back before go
+                    guard.dimLightAsync();      // only above level 1; saved first, given back before go
                 }
                 bar.set(cd.percent(last, now) / 100f);
+                showTemps();
                 main.postDelayed(tick, TICK_MS);
                 return;
             default:
@@ -278,6 +280,15 @@ final class CoolDownGate implements HardwareGuard.Listener {
         p.addView(t, tp);
         bar = new FilesActivity.Bar(a);
         p.addView(bar, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, Ui.px(a, 8)));
+        temps = new TextView(a);
+        temps.setTextColor(Ui.INK_ON);
+        temps.setGravity(Gravity.CENTER);
+        Ui.text(temps, 26, 500);
+        LinearLayout.LayoutParams dp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT,
+                ViewGroup.LayoutParams.WRAP_CONTENT);
+        dp.setMargins(0, Ui.px(a, 28), 0, 0);
+        p.addView(temps, dp);
+        showTemps();
         l.addView(p, new FrameLayout.LayoutParams(Ui.px(a, 720), ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.CENTER));
         // The banner (user 2026-12-19): why the fans are loud and the picture dim, a toast-like dark glass pill near
         // the bottom, in the same layer (one panel), with no timer: it goes with the layer (hide)
@@ -308,11 +319,18 @@ final class CoolDownGate implements HardwareGuard.Listener {
         if (r != null) r.run();
     }
 
+    /** The temperature waited for and its target; an unreadable one leaves the last numbers. */
+    private void showTemps() {
+        int[] t = CoolDown.shown(last);
+        if (t != null && temps != null) temps.setText(a.getString(R.string.cooldown_temps, t[0], t[1]));
+    }
+
     private void hide() {
         if (layer == null) return;
         if (layer.getParent() != null) ((ViewGroup) layer.getParent()).removeView(layer);
         layer = null;
         bar = null;
+        temps = null;
         banner = null;                      // gone with the layer
 
         for (int i = 0; i < blocked.size(); i++) blocked.get(i).setDescendantFocusability(focusBefore.get(i));
