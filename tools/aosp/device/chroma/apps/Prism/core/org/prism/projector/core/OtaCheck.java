@@ -4,7 +4,7 @@ import java.io.IOException;
 import java.util.regex.Pattern;
 
 /**
- * The stable-release check: fetches {@code ota.json} from the fixed channel release {@code ota-stable-2} (never from
+ * The stable-release check: fetches {@code ota.json} from the fixed channel release {@code ota-stable} (never from
  * "latest": the repo also publishes Android 9 Toolbox releases, and GitHub may mark any release latest), then its
  * detached signature, verifies both with the built-in public key and judges the manifest against the running build's
  * serial. The images are fetched from the version's own release {@code v<version>} ({@link #assetBase}). Nothing about
@@ -26,12 +26,8 @@ public final class OtaCheck {
 
     /** This repo's releases (each download redirects to the asset host). */
     static final String RELEASES = "https://github.com/nipmarsh/VavaChroma/releases/download/";
-    /**
-     * The stable channel: a prerelease tagged {@code ota-stable-2} holding only ota.json + ota.json.sig. The first
-     * channel, {@code ota-stable}, is read by 1.0.0 only and keeps 1.0.1 for good: a release that needs 1.0.1 there
-     * would leave a 1.0.0 with "Could not check for updates" (user decision 2026-12-23).
-     */
-    public static final String BASE = RELEASES + "ota-stable-2/";
+    /** The stable channel: a prerelease tagged {@code ota-stable} holding only ota.json + ota.json.sig. */
+    public static final String BASE = RELEASES + "ota-stable/";
     /** As {@link OtaPolicy}'s version check (the tag is {@code v} + the signed version, as written). */
     private static final Pattern VERSION = Pattern.compile("\\d{1,9}\\.\\d{1,9}\\.\\d{1,9}");
     public static final String JSON_NAME = "ota.json";

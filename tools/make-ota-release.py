@@ -249,16 +249,13 @@ def main(argv):
     print("Sign with your key (this tool never signs):")
     print(f"  tools/ota/ota-sign sign {shlex.quote(a.key)} {shlex.quote(os.path.join(out, 'ota.json'))} "
           f"{shlex.quote(os.path.join(out, 'ota.json.sig'))}")
-    # 1.0.0 reads the channel ota-stable, which keeps 1.0.1 for good; a release that needs 1.0.1 (min_serial 2 or more)
-    # goes to ota-stable-2, read by 1.0.1 and later.
-    channel = "ota-stable" if a.min_serial < 2 else "ota-stable-2"
-    # Prism asks releases/download/<channel>/ota.json (a fixed channel, never "latest": the repo's Android 9
+    # Prism asks releases/download/ota-stable/ota.json (a fixed channel, never "latest": the repo's Android 9
     # Toolbox releases may be latest) and fetches the images from releases/download/v<version>/ (OtaCheck.assetBase).
     j, sig = shlex.quote(os.path.join(out, "ota.json")), shlex.quote(os.path.join(out, "ota.json.sig"))
     print(f"Publish: the release v{ver} first (all of the files above, with ota.json.sig), then switch the channel:")
     print(f"  gh release upload v{ver} {shlex.quote(out)}/*")
-    print(f"  gh release upload {channel} {j} {sig} --clobber")
-    print(f"  (once: gh release create {channel} --prerelease --title 'OTA channel (do not delete)' "
+    print(f"  gh release upload ota-stable {j} {sig} --clobber")
+    print("  (once: gh release create ota-stable --prerelease --title 'OTA channel (do not delete)' "
           "--notes 'Update file Prism checks; never mark it latest.')")
 
 
