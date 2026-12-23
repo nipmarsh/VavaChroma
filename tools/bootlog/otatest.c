@@ -1,19 +1,23 @@
 /*
  * TEST BUILDS ONLY (-DOTA_TEST, build-boot-release.sh with CHROMA_OTA_TEST=1). Never in a release: the public 1.0 takes
  * updates only from the GitHub channel, so a 1.0 -> 16 test would have to be offered to everybody. With this starter a
- * test projector gets the same signed files from a USB stick instead, put where Prism's own download leaves them
- * (/data/chroma/ota/incoming/ + READY). 1.0's system stays untouched: Prism's update screen and the root helper do the
- * rest, with their real key and every check.
+ * test projector gets the same signed files from a USB stick or over ADB instead, put where Prism's own download leaves
+ * them (/data/chroma/ota/incoming/ + READY). The system image stays untouched: Prism's update screen and the root
+ * helper do the rest, with their real key and every check.
  *
- * Stick (FAT32): chroma-ota-test/{ota.json,ota.json.sig,system.img,boot.img,ota-apply.bin} and an empty DELIVER.
- * A child, in its own mount namespace, waits until Android runs (fans under control), then copies once: DELIVER is
- * renamed DELIVERED and the result goes to chroma-ota-test/result.txt. userdata is mounted only after Android has
- * mounted it itself (never before its file check). No other partition is opened.
+ * Source: chroma-ota-test/{ota.json,ota.json.sig,system.img,boot.img,ota-apply.bin} and an empty DELIVER, on a FAT32
+ * stick (first half hour) or in /data/local/tmp (adb push). DELIVER is renamed DELIVERED, the result goes to
+ * chroma-ota-test/result.txt. Everything on userdata goes through the running Android (/proc/1/root): this program
+ * mounts nothing but the stick, and only in its own mount namespace.
+ *
+ * -DOTA_ADBKEY="..." (CHROMA_OTA_ADBKEY=~/.android/adbkey.pub): once Android runs, does what Settings > Toolbox >
+ * Network debugging does, with that one computer's public key already accepted. No root: adbd stays the release's.
  */
 #ifndef OTATEST_HOST
 #define _GNU_SOURCE
 #include <poll.h>
 #include <sched.h>
+#include <signal.h>
 #include <sys/mount.h>
 #endif
 #include <errno.h>
@@ -102,11 +106,10 @@ end:
 }
 
 #ifndef OTATEST_HOST
-#define OT_DATA "/dev/mmcblk0p29"
-#ifndef OT_SYS                         /* the rehearsal (tools/tests/otatest-linux.sh) sets its own file and wait */
-#define OT_SYS  "/sys/class/block/mmcblk0p29/uevent"
+#ifndef OT_WAIT                        /* the rehearsal (tools/tests/otatest-linux.sh) sets a short one */
 #define OT_WAIT 150
 #endif
+#define OT_ROOT "/proc/1/root"         /* Android's own view */
 
 static int file_has(const char *path, const char *word)
 {
@@ -130,16 +133,39 @@ static void ot_say(const char *m)
     if (k >= 0) { if (write(k, t, n) < 0) {} close(k); }
 }
 
+#ifdef OTA_ADBKEY
+/* the same three steps as chroma-probe.sh "netadb on", run inside Android's mount namespace */
+static void ot_adb(void)
+{
+    static char *const env[] = {"PATH=/system/bin:/system/xbin", "ANDROID_ROOT=/system", "ANDROID_DATA=/data",
+        "ANDROID_ART_ROOT=/apex/com.android.art", "ANDROID_I18N_ROOT=/apex/com.android.i18n",
+        "ANDROID_TZDATA_ROOT=/apex/com.android.tzdata", NULL};
+    static const char sh[] =
+        "until [ \"$(getprop sys.boot_completed)\" = 1 ]; do sleep 2; done; sleep 15\n"
+        "F=/data/misc/adb/adb_keys; grep -qF \"$1\" $F 2>/dev/null || echo \"$1\" >> $F\n"
+        "chown 1000:2000 $F; chmod 640 $F; restorecon $F\n"
+        "settings put global adb_enabled 1; sleep 3\n"
+        "setprop service.adb.tcp.port 5555; setprop ctl.restart adbd\n";
+    if (fork() != 0)
+        return;
+    int ns = open("/proc/1/ns/mnt", O_RDONLY | O_CLOEXEC), root = open(OT_ROOT, O_RDONLY | O_DIRECTORY | O_CLOEXEC);
+    if (ns < 0 || root < 0 || setns(ns, CLONE_NEWNS) || fchdir(root) || chroot(".")) { ot_say("adb: Android's root not entered"); _exit(1); }
+    execle("/system/bin/sh", "sh", "-c", sh, "sh", OTA_ADBKEY, (char *)NULL, env);
+    _exit(1);
+}
+#endif
+
 /* Called just before the hand-over, with /dev and /proc of the ramdisk mounted. Returns once the child has its own
  * mounts (3 s at most). */
 void ota_test_start(void)
 {
     static const char *devs[] = {"/dev/sda1", "/dev/sdb1", "/dev/sda", "/dev/sdb"};
+    static const char inc[] = OT_ROOT "/data/chroma/ota/incoming";
     int go[2];
     if (pipe2(go, O_CLOEXEC))
         return;
     pid_t pid = fork();
-    if (pid != 0) {                 /* wait (at most 3 s) for the child's own mounts: the starter moves the root next */
+    if (pid != 0) {                 /* wait for the child's own mounts: the starter moves the root next */
         struct pollfd p = {go[0], POLLIN, 0};
         char c;
         close(go[1]);
@@ -153,28 +179,28 @@ void ota_test_start(void)
     if (write(go[1], "x", 1) < 0) {}
     close(go[1]);
     if (!alone) { ot_say("no own mount namespace, nothing done"); _exit(1); }
+    signal(SIGCHLD, SIG_IGN);
     umount2("/newroot", MNT_DETACH);
-    mkdir("/sys", 0555); mkdir("/otdata", 0700); mkdir("/otusb", 0700);
-    mount("sysfs", "/sys", "sysfs", 0, NULL);
-    if (!file_has(OT_SYS, "PARTNAME=userdata")) { ot_say("partition 29 is not userdata, nothing done"); _exit(1); }
-    for (int i = 0; i < 360; i++) {                      /* 2.5 min, then every 5 s for half an hour */
-        sleep(i ? 5 : OT_WAIT);
-        if (!file_has("/proc/1/mounts", " /data ext4 "))
-            continue;                                    /* Android has not mounted userdata yet */
-        if (mount(OT_DATA, "/otdata", "ext4", MS_NOATIME | MS_NOSUID | MS_NODEV, NULL)) { ot_say("userdata does not mount"); continue; }
-        if (access("/otdata/chroma/ota/incoming", F_OK) == 0)
-            for (unsigned d = 0; d < sizeof devs / sizeof *devs; d++) {
-                char m[160] = "";
+    mkdir("/otusb", 0700);
+    sleep(OT_WAIT);                                      /* Android up, fans under control */
+    while (!file_has("/proc/1/mounts", " /data ext4 "))  /* never before Android's own check and mount of userdata */
+        sleep(5);
+#ifdef OTA_ADBKEY
+    ot_adb();
+#endif
+    for (int i = 0;; i++) {
+        char m[160] = "";
+        if (access(inc, F_OK) == 0) {
+            if (ota_test_deliver(OT_ROOT "/data/local/tmp", inc, m, sizeof m) <= 0) ot_say(m);
+            for (unsigned d = 0; i < 360 && d < sizeof devs / sizeof *devs; d++) {
                 if (access(devs[d], F_OK) || mount(devs[d], "/otusb", "vfat", MS_NOATIME | MS_NOSUID | MS_NODEV, NULL))
                     continue;
-                int rc = ota_test_deliver("/otusb", "/otdata/chroma/ota/incoming", m, sizeof m);
+                if (ota_test_deliver("/otusb", inc, m, sizeof m) <= 0) ot_say(m);
                 umount("/otusb");
-                if (rc <= 0) { ot_say(m); umount("/otdata"); _exit(0); }
             }
-        umount("/otdata");
+        }
+        sleep(5);
     }
-    ot_say("no stick with chroma-ota-test/DELIVER, ended");
-    _exit(0);
 }
 #else
 int main(int c, char **v)

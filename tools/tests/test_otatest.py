@@ -68,12 +68,13 @@ class Deliver(unittest.TestCase):
         sh = open(os.path.join(REPO, "tools/bootlog/build-boot-release.sh")).read()
         self.assertIn('case "${CHROMA_OTA_TEST:-0}" in\n    0) OTATEST= ;;', sh)
 
-    def test_userdata_only_after_android(self):
+    def test_userdata_only_through_android(self):
         c = open(SRC).read()
+        self.assertNotIn("mmcblk", c)                                          # no partition is opened
         body = c[c.index("void ota_test_start("):]
-        self.assertLess(body.index('PARTNAME=userdata'), body.index("mount(OT_DATA"))
-        self.assertLess(body.index('" /data ext4 "'), body.index("mount(OT_DATA"))
-        self.assertEqual(re.findall(r"mmcblk0p(\d+)", c), ["29", "29"])
+        self.assertEqual(re.findall(r"[^a-z]mount\((\w+)", body), ["NULL", "devs"])
+        self.assertLess(body.index('" /data ext4 "'), body.index("ota_test_deliver("))
+        self.assertLess(body.index('" /data ext4 "'), body.index("ot_adb();"))
 
 
 if __name__ == "__main__":

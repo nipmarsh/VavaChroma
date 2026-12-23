@@ -29,18 +29,33 @@ case "${CHROMA_USB_LOG:-0}" in
     1) USBLOG=-DUSB_LOG ;;
     *) echo "CHROMA_USB_LOG must be 0 or 1" >&2; exit 1 ;;
 esac
-# CHROMA_OTA_TEST=1 (test projector only, never a release): -DOTA_TEST, an update from the USB stick (otatest.c).
+# CHROMA_OTA_TEST=1 (test projector only, never a release): -DOTA_TEST, an update from the USB stick or ADB (otatest.c).
+# CHROMA_OTA_ADBKEY=FILE.pub with it: network debugging switched on for that computer's public key.
 case "${CHROMA_OTA_TEST:-0}" in
     0) OTATEST= ;;
-    # no unwind tables: the image must keep the release size (checked below), 1.0's rollback file is built for it
-    1) OTATEST="-DOTA_TEST $HERE/otatest.c -fno-unwind-tables -fno-asynchronous-unwind-tables" ;;
+    # unused code left out and the padding below: the image must keep the release size (checked below), 1.0's rollback file is built for it
+    1) OTATEST="-DOTA_TEST $HERE/otatest.c -ffunction-sections -Wl,--gc-sections" ;;
     *) echo "CHROMA_OTA_TEST must be 0 or 1" >&2; exit 1 ;;
 esac
+ADBKEY=
+if [ -n "$OTATEST" ] && [ -n "$CHROMA_OTA_ADBKEY" ]; then
+    case "$CHROMA_OTA_ADBKEY" in *.pub) ;; *) echo "CHROMA_OTA_ADBKEY must be the .pub file" >&2; exit 1 ;; esac
+    ADBKEY="-DOTA_ADBKEY=\"$(cut -d' ' -f1 "$CHROMA_OTA_ADBKEY")\""
+fi
 T=$(mktemp -d "${TMPDIR:-/tmp}/bootrel.XXXXXX")
 trap 'rm -rf "$T"' EXIT
-zig cc -target arm-linux-musleabi -static -Os -DHB_SECONDS=180 $A16 $USBLOG $OTATEST -o "$T/init" "$HERE/starter.c" "$HERE/erase.c" \
+zig cc -target arm-linux-musleabi -static -Os -DHB_SECONDS=180 $A16 $USBLOG $OTATEST ${ADBKEY:+"$ADBKEY"} -o "$T/init" "$HERE/starter.c" "$HERE/erase.c" \
     "$HERE/../ota/tweetnacl.c"
 python3 "$HERE/mkboot.py" "$STOCK" "$T/init" "$OUT"
+if [ -n "$OTATEST" ]; then   # bytes that do not compress, after the program's end: ramdisk of about 56,300 bytes
+    python3 - "$T/init" "$OUT" <<'PAD'
+import hashlib, struct, sys
+n = 56300 - struct.unpack('<I', open(sys.argv[2], 'rb').read(20)[16:20])[0]
+if n > 0:
+    open(sys.argv[1], 'ab').write(b''.join(hashlib.sha256(b'%d' % i).digest() for i in range(n // 32 + 1))[:n])
+PAD
+    python3 "$HERE/mkboot.py" "$STOCK" "$T/init" "$OUT"
+fi
 if [ -n "$OTATEST" ] && [ "$(wc -c < "$OUT" | tr -d ' ')" != 15259648 ]; then
     echo "the update test boot is not 15259648 bytes: 1.0's helper would refuse every update (boot_size)" >&2; rm -f "$OUT"; exit 1
 fi
