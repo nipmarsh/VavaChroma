@@ -3,4 +3,6 @@
 <resources>
     <string name="update_finish_title">جارٍ إنهاء التحديث</string>
     <string name="update_finish_body">يعيد جهاز العرض التشغيل تلقائيًا مرة أخيرة. يستغرق ذلك نحو دقيقة.</string>
+    <!-- the update screen, between the download and its check -->
+    <string name="update_status_unpacking">جارٍ فك ضغط التحديث...</string>
 </resources>

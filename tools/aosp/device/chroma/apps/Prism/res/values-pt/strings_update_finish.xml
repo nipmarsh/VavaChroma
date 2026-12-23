@@ -3,4 +3,6 @@
 <resources>
     <string name="update_finish_title">A concluir a atualização</string>
     <string name="update_finish_body">O projetor reinicia sozinho uma última vez. Demora cerca de um minuto.</string>
+    <!-- the update screen, between the download and its check -->
+    <string name="update_status_unpacking">A descomprimir a atualização...</string>
 </resources>

@@ -3,4 +3,6 @@
 <resources>
     <string name="update_finish_title">Completamento dell\'aggiornamento</string>
     <string name="update_finish_body">Il proiettore si riavvia da solo un\'ultima volta. Ci vuole circa un minuto.</string>
+    <!-- the update screen, between the download and its check -->
+    <string name="update_status_unpacking">Decompressione dell\'aggiornamento...</string>
 </resources>

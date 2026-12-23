@@ -3,4 +3,6 @@
 <resources>
     <string name="update_finish_title">アップデートの仕上げ</string>
     <string name="update_finish_body">プロジェクターは最後にもう一度自動で再起動します。約1分かかります。</string>
+    <!-- the update screen, between the download and its check -->
+    <string name="update_status_unpacking">アップデートを展開しています...</string>
 </resources>

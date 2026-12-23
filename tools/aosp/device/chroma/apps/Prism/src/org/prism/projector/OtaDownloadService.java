@@ -121,6 +121,11 @@ public class OtaDownloadService extends Service {
     /** Percent of the download, valid while {@link #running}. */
     static volatile int percent;
     /**
+     * Percent of the work after the download (its check, unpacking, the unpacked files' check), -1 before it: it takes
+     * minutes at "100%" otherwise (user 2026-12-24).
+     */
+    static volatile int work = -1;
+    /**
      * The last job's end code (null: none, or READY: {@code incoming/READY} tells that) and its missing bytes, kept for
      * the Software update screen opened after the job ended; cleared by the next START and by {@link #forgetEnd}.
      */
@@ -146,6 +151,8 @@ public class OtaDownloadService extends Service {
         final long total;
         Step step = Step.DOWNLOAD_SYSTEM;
         long lastTick;
+        /** Bytes checked or unpacked after the download. */
+        long worked;
         long missing;
 
         Job(OtaCheck.Result r, byte[] pub, int serial) {
@@ -198,6 +205,7 @@ public class OtaDownloadService extends Service {
             paused = false;
             noNetwork = false;
             percent = 0;
+            work = -1;
             lastEnd = null;
             lastMissing = 0;
             stop = false;
@@ -242,6 +250,7 @@ public class OtaDownloadService extends Service {
             // all under the lock: a START arriving now waits, then finds running false and starts its own job with a
             // newer start id, which stopSelf(lastStartId) here cannot stop
             running = false;
+            work = -1;
             paused = false;
             noNetwork = false;
             lastEnd = err;
@@ -332,8 +341,12 @@ public class OtaDownloadService extends Service {
             return writeFailed(j, e);
         }
         tick(j, true);
+        work = -1;
+        j.worked = 0;
         for (Step s = Step.DOWNLOAD_SYSTEM; ; s = OtaDownloadRules.next(s)) {
             j.step = s;
+            // a run that found the download already checked starts the unpacking where that check ends
+            if (s == Step.GUNZIP_SYSTEM) worked(j, Math.max(0, j.m.system.gzSize - j.worked));
             Outcome o;
             try {
                 o = doStep(j, dir, s);
@@ -649,7 +662,10 @@ public class OtaDownloadService extends Service {
      * {@code .gz} (VERIFY); a read error keeps it (FAILED); a write error keeps it ({@link WriteError}).
      */
     private Outcome gunzip(Job j, File gz, File raw, long size) throws IOException {
-        if (raw.isFile()) return Outcome.DONE;
+        if (raw.isFile()) {
+            worked(j, size);
+            return Outcome.DONE;
+        }
         if (!gz.isFile()) return Outcome.FAILED;
         File tmp = new File(raw.getParentFile(), raw.getName() + ".tmp");
         tmp.delete();
@@ -668,6 +684,7 @@ public class OtaDownloadService extends Service {
                 n += r;
                 if (n > size) break;
                 write(out, buf, r);
+                worked(j, r);
                 long t = SystemClock.uptimeMillis();
                 if (t >= nextRules) {
                     nextRules = t + RULES_MS;
@@ -754,6 +771,7 @@ public class OtaDownloadService extends Service {
             int r;
             while ((r = in.read(buf)) > 0) {
                 d.update(buf, 0, r);
+                worked(j, r);
                 long t = SystemClock.uptimeMillis();
                 if (t >= nextRules) {
                     nextRules = t + RULES_MS;
@@ -803,6 +821,13 @@ public class OtaDownloadService extends Service {
         noNetworkSeen = !wired;
         boolean interactive = pm != null && pm.isInteractive();
         return OtaDownloadRules.mayRun(wired, interactive);
+    }
+
+    /** {@code n} more bytes checked or unpacked once the system is downloaded (the two small files are not counted). */
+    private static void worked(Job j, long n) {
+        if (j.step == Step.DOWNLOAD_BOOT || j.step == Step.DOWNLOAD_APPLY) return;
+        j.worked += n;
+        work = OtaDownloadRules.workPercent(j.worked, j.m);
     }
 
     /** Progress broadcast, at most every {@link #TICK_MS} unless {@code force}. */

@@ -3,4 +3,6 @@
 <resources>
     <string name="update_finish_title">Finishing the update</string>
     <string name="update_finish_body">The projector restarts one last time by itself. This takes about a minute.</string>
+    <!-- the update screen, between the download and its check -->
+    <string name="update_status_unpacking">Unpacking the update...</string>
 </resources>

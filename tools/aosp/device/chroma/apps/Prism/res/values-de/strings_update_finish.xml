@@ -3,4 +3,6 @@
 <resources>
     <string name="update_finish_title">Update wird abgeschlossen</string>
     <string name="update_finish_body">Der Projektor startet ein letztes Mal von selbst neu. Das dauert etwa eine Minute.</string>
+    <!-- the update screen, between the download and its check -->
+    <string name="update_status_unpacking">Update wird entpackt...</string>
 </resources>

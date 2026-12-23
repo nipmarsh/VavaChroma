@@ -156,4 +156,11 @@ public final class OtaDownloadRules {
     public static String afterWriteError(long missing) {
         return missing > 0 ? ERR_NO_SPACE : ERR_FAILED;
     }
+
+    /** Percent (0..100) of the work after the download: the system's .gz checked, both images unpacked, then
+     * checked with the apply script. */
+    public static int workPercent(long done, OtaManifest m) {
+        long total = m.system.gzSize + 2 * (m.system.size + m.boot.size) + m.applySize;
+        return total <= 0 ? 0 : (int) Math.max(0, Math.min(100, done * 100 / total));
+    }
 }

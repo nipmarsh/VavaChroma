@@ -324,6 +324,7 @@ public class AboutUpdateActivity extends Activity {
             case "error_not_newer": return R.string.ota_error_not_newer;
             case "error_no_space": return R.string.ota_error_no_space;
             case "status_verifying": return R.string.ota_status_verifying;
+            case "status_unpacking": return R.string.update_status_unpacking;
             case "status_ready": return R.string.ota_status_ready;
             case "status_downloading": return R.string.ota_status_downloading;
             case "status_waiting_network": return R.string.ota_status_waiting_network;
@@ -514,6 +515,7 @@ public class AboutUpdateActivity extends Activity {
                 p.getString(KEY_INSTALL_LINE, null), p.getLong(KEY_INSTALL_MTIME, Long.MAX_VALUE));
         OtaScreen.View v = OtaScreen.show(lastKind, lastVersion, lastSerial, lastBytes, helper, dl,
                 checking || clearingStaged, refusedAgain, OtaHelperRules.fallbackRefuses(fallback));
+        if (running) v = OtaScreen.unpacking(v, OtaDownloadService.work);
         // Install just pressed: "checking" until the helper's apply service runs or its line changes
         boolean applyRunning = serviceRunning(OtaHelperRules.APPLY_SERVICE);
         if (applyRunning || !helperRaw.line().equals(applyPendingLine)) applyPendingUntil = 0;

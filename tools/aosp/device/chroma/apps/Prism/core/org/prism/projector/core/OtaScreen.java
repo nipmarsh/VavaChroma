@@ -57,7 +57,7 @@ public final class OtaScreen {
             BUTTON_DOWNLOAD = "button_download", BUTTON_PAUSE = "button_pause", BUTTON_RESUME = "button_resume",
             BUTTON_INSTALL = "button_install";
 
-    /** Every status key {@link #show} can return (each is a string {@code ota_<key>} approved by the user). */
+    /** Every status key {@link #show} can return ({@link #unpacking} adds {@code status_unpacking}; each is a string {@code ota_<key>} approved by the user). */
     public static final Set<String> STATUS_KEYS = Collections.unmodifiableSet(new HashSet<>(Arrays.asList(
             "status_restarting", "status_installed", "status_rolled_back", "error_install_failed",
             "error_verify_failed", "error_restart_first", "error_not_newer", "error_no_space", "status_verifying", "status_ready",
@@ -340,6 +340,16 @@ public final class OtaScreen {
             return new View(v.statusKey, v.warning, OtaProgress.percent(p, OtaProgress.STAGE), v.buttons, v.args);
         }
         return v;
+    }
+
+    /**
+     * {@code v} while the download service unpacks and checks what it downloaded ({@code work}: its percent, -1: still
+     * downloading): "Unpacking the update..." with its own bar, instead of "Downloading... 100%" standing still for
+     * minutes (user 2026-12-24). The buttons stay (Pause works then too).
+     */
+    public static View unpacking(View v, int work) {
+        if (work < 0 || !"status_downloading".equals(v.statusKey)) return v;
+        return new View("status_unpacking", false, Math.min(100, work), v.buttons);
     }
 
     /** What the available release downloads: both images' {@code .gz} and the apply template. */

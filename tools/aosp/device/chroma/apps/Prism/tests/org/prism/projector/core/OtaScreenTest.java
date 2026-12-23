@@ -383,6 +383,33 @@ public class OtaScreenTest {
     }
 
     @Test
+    public void unpackingAfterTheDownloadHasItsOwnTextAndBar() {
+        View full = show(AVAILABLE, OtaStatus.IDLE, new DownloadState(true, false, 100, false, null, 0), false);
+        assertEquals("status_downloading", full.statusKey);
+        assertEquals(full, OtaScreen.unpacking(full, -1));       // still downloading
+        View v = OtaScreen.unpacking(full, 0);
+        assertEquals("status_unpacking", v.statusKey);
+        assertEquals(0, v.progress);
+        assertEquals(full.buttons, v.buttons);                   // Pause works then too
+        assertEquals(60, OtaScreen.unpacking(full, 60).progress);
+        assertEquals(100, OtaScreen.unpacking(full, 100).progress);
+        View net = show(AVAILABLE, OtaStatus.IDLE, new DownloadState(true, true, 40, false, null, 0), false);
+        assertEquals(net, OtaScreen.unpacking(net, 10));
+    }
+
+    @Test
+    public void workPercentCountsUnpackingThenChecking() throws Exception {
+        OtaManifest m = OtaManifest.parse(OtaFixtures.JSON);
+        long raw = m.system.size + m.boot.size;
+        assertEquals(0, OtaDownloadRules.workPercent(0, m));
+        long total = m.system.gzSize + 2 * raw + m.applySize;
+        assertEquals(50, OtaDownloadRules.workPercent(total / 2 + 1, m));
+        assertTrue(OtaDownloadRules.workPercent(total - 1, m) < 100);
+        assertEquals(100, OtaDownloadRules.workPercent(total, m));
+        assertEquals(100, OtaDownloadRules.workPercent(9 * raw, m));
+    }
+
+    @Test
     public void nothingRunningChangesNothing() {
         for (View o : everyView()) {
             assertEquals(o.toString(), o, OtaScreen.during(o, OtaStatus.IDLE, false, false, prog("apply 5 10")));
