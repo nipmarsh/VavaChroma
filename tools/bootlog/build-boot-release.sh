@@ -42,6 +42,12 @@ if [ -n "$OTATEST" ] && [ -n "$CHROMA_OTA_ADBKEY" ]; then
     case "$CHROMA_OTA_ADBKEY" in *.pub) ;; *) echo "CHROMA_OTA_ADBKEY must be the .pub file" >&2; exit 1 ;; esac
     ADBKEY="-DOTA_ADBKEY=\"$(cut -d' ' -f1 "$CHROMA_OTA_ADBKEY")\""
 fi
+# CHROMA_OTA_BREAK=1 with it: every start ends by itself before it is good (the rollback test).
+case "${CHROMA_OTA_BREAK:-0}" in
+    0) ;;
+    1) [ -n "$OTATEST" ] || { echo "CHROMA_OTA_BREAK needs CHROMA_OTA_TEST=1" >&2; exit 1; }; OTATEST="$OTATEST -DOTA_BREAK" ;;
+    *) echo "CHROMA_OTA_BREAK must be 0 or 1" >&2; exit 1 ;;
+esac
 T=$(mktemp -d "${TMPDIR:-/tmp}/bootrel.XXXXXX")
 trap 'rm -rf "$T"' EXIT
 zig cc -target arm-linux-musleabi -static -Os -DHB_SECONDS=180 $A16 $USBLOG $OTATEST ${ADBKEY:+"$ADBKEY"} -o "$T/init" "$HERE/starter.c" "$HERE/erase.c" \

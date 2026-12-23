@@ -60,6 +60,30 @@ class Deliver(unittest.TestCase):
         os.rmdir(self.inc)
         self.assertEqual(self.run_it(), "-1 FAILED no download folder")
 
+    def disarm(self):
+        r = subprocess.run([self.exe, self.stick, self.d.name, "disarm"], capture_output=True, text=True, check=True)
+        return r.stdout.strip()
+
+    def test_disarm_note(self):
+        self.assertEqual(self.disarm(), "1")                                   # not asked
+        self.assertFalse(os.path.exists(os.path.join(self.d.name, "pending")))
+        open(os.path.join(self.src, "DISARM"), "w").close()
+        self.assertEqual(self.disarm(), "0")
+        self.assertEqual(open(os.path.join(self.d.name, "pending")).read(), "test\n")
+        self.assertEqual(self.disarm(), "1")                                   # once
+        open(os.path.join(self.src, "DISARM"), "w").close()
+        with open(os.path.join(self.d.name, "pending"), "w") as o:
+            o.write("3 2.0.0 0\n")
+        self.assertEqual(self.disarm(), "-1")                                  # a real install's note is kept
+        self.assertEqual(open(os.path.join(self.d.name, "pending")).read(), "3 2.0.0 0\n")
+
+    def test_break_only_when_asked(self):
+        c = open(SRC).read()
+        self.assertEqual(c.count("erase_restart_standby();"), 1)
+        self.assertRegex(c[:c.index("erase_restart_standby();")], r"#ifdef OTA_BREAK\n[^#]*$")
+        sh = open(os.path.join(REPO, "tools/bootlog/build-boot-release.sh")).read()
+        self.assertIn('case "${CHROMA_OTA_BREAK:-0}" in\n    0) ;;', sh)
+
     def test_only_in_test_builds(self):
         st = open(os.path.join(REPO, "tools/bootlog/starter.c")).read()
         self.assertEqual(st.count("ota_test_start"), 2)

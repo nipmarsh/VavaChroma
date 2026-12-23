@@ -12,6 +12,13 @@
  *
  * -DOTA_ADBKEY="..." (CHROMA_OTA_ADBKEY=~/.android/adbkey.pub): once Android runs, does what Settings > Toolbox >
  * Network debugging does, with that one computer's public key already accepted. No root: adbd stays the release's.
+ *
+ * -DOTA_BREAK (CHROMA_OTA_BREAK=1), rollback test: this start never finishes. Restart into standby (no fan control during a
+ * start, so never a loop with the lamp on) 8 s after Android mounted userdata, long before the boot token.
+ *
+ * chroma-ota-test/DISARM in /data/local/tmp: 1.0 installed as an "update" over 16 erases userdata, and with it the note
+ * of the running install, while MBOOT stays armed; 1.0's helper then refuses every update. A note it cannot read makes
+ * the helper disarm MBOOT itself at the next start (chroma-ota booted). Written only when there is none.
  */
 #ifndef OTATEST_HOST
 #define _GNU_SOURCE
@@ -105,7 +112,26 @@ end:
     return rc;
 }
 
+/* 1: nothing asked, 0: note written, -1: not possible (there is a note, or no folder) */
+int ota_test_disarm(const char *from, const char *ota)
+{
+    char a[256], b[256];
+    snprintf(a, sizeof a, "%s/" T_DIR "/DISARM", from);
+    if (access(a, F_OK))
+        return 1;
+    snprintf(b, sizeof b, "%s/pending", ota);
+    int fd = open(b, O_WRONLY | O_CREAT | O_EXCL | O_NOFOLLOW | O_CLOEXEC, 0600);
+    int bad = fd < 0 || write(fd, "test\n", 5) != 5 || fsync(fd);
+    if (fd >= 0) close(fd);
+    snprintf(b, sizeof b, "%s/" T_DIR "/%s", from, bad ? "DISARM.failed" : "DISARMED");
+    rename(a, b);
+    return bad ? -1 : 0;
+}
+
 #ifndef OTATEST_HOST
+#ifdef OTA_BREAK
+#include "erase.h"
+#endif
 #ifndef OT_WAIT                        /* the rehearsal (tools/tests/otatest-linux.sh) sets a short one */
 #define OT_WAIT 150
 #endif
@@ -182,6 +208,13 @@ void ota_test_start(void)
     signal(SIGCHLD, SIG_IGN);
     umount2("/newroot", MNT_DETACH);
     mkdir("/otusb", 0700);
+#ifdef OTA_BREAK
+    for (int i = 0; i < 40 && !file_has("/proc/1/mounts", " /data ext4 "); i++)
+        sleep(1);
+    sleep(8);
+    ot_say("rollback test: this start ends here");
+    erase_restart_standby();
+#endif
     sleep(OT_WAIT);                                      /* Android up, fans under control */
     while (!file_has("/proc/1/mounts", " /data ext4 "))  /* never before Android's own check and mount of userdata */
         sleep(5);
@@ -190,6 +223,8 @@ void ota_test_start(void)
 #endif
     for (int i = 0;; i++) {
         char m[160] = "";
+        int d0 = ota_test_disarm(OT_ROOT "/data/local/tmp", OT_ROOT "/data/chroma/ota");
+        if (d0 <= 0) ot_say(d0 ? "DISARM not possible" : "DISARM: note written, restart now");
         if (access(inc, F_OK) == 0) {
             if (ota_test_deliver(OT_ROOT "/data/local/tmp", inc, m, sizeof m) <= 0) ot_say(m);
             for (unsigned d = 0; i < 360 && d < sizeof devs / sizeof *devs; d++) {
@@ -206,7 +241,7 @@ void ota_test_start(void)
 int main(int c, char **v)
 {
     char m[160] = "";
-    int r = c == 3 ? ota_test_deliver(v[1], v[2], m, sizeof m) : 9;
+    int r = c == 3 ? ota_test_deliver(v[1], v[2], m, sizeof m) : c == 4 ? ota_test_disarm(v[1], v[2]) : 9;
     printf("%d %s\n", r, m);
     return 0;
 }
