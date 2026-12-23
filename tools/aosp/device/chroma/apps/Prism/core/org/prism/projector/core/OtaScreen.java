@@ -126,7 +126,16 @@ public final class OtaScreen {
         /** The running job waits for Wi-Fi or Ethernet. */
         public final boolean noNetwork;
 
+        /** The download is complete but waits for a restart ({@link OtaHelperRules#readyNeedsRestart}). */
+        public final boolean needsRestart;
+
         public DownloadState(boolean running, boolean noNetwork, int percent, boolean ready, String end, long missing) {
+            this(running, noNetwork, percent, ready, end, missing, false);
+        }
+
+        public DownloadState(boolean running, boolean noNetwork, int percent, boolean ready, String end, long missing,
+                             boolean needsRestart) {
+            this.needsRestart = needsRestart;
             this.running = running;
             this.noNetwork = noNetwork;
             this.percent = percent;
@@ -281,6 +290,9 @@ public final class OtaScreen {
             default: break;
         }
         if (d.ready) return v("status_verifying", none());
+        if (d.needsRestart && !d.running) {
+            return checking ? v("status_checking", none()) : v("error_restart_first", of(BUTTON_CHECK));
+        }
         if (d.running) {
             if (d.noNetwork) return v("status_waiting_network", of(BUTTON_PAUSE));
             return v("status_downloading", of(BUTTON_PAUSE), Math.max(0, Math.min(100, d.percent)));

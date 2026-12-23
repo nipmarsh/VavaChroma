@@ -81,6 +81,16 @@ public final class OtaHelperRules {
     }
 
     /**
+     * Whether a finished download waits for a restart: the last install still waits for its second good start
+     * ({@code INSTALLED}, or {@code REFUSED … pending}), so the helper keeps READY and does nothing with it. The
+     * screen says "restart first" then, not "available" + Download again (seen 2026-12-23).
+     */
+    public static boolean readyNeedsRestart(boolean readyFile, OtaStatus raw) {
+        return readyFile && raw != null && (raw.state == OtaStatus.State.INSTALLED
+                || (raw.state == OtaStatus.State.REFUSED && "pending".equals(word(raw))));
+    }
+
+    /**
      * Ring {@code stage} for {@code incoming/READY} (on the screen's 10 s throttle): the helper's shown line is IDLE,
      * or the raw line is one that hides READY (an install pending: the helper takes READY once it is gone).
      *

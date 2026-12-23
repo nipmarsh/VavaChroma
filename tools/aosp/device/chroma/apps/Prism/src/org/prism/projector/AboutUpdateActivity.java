@@ -503,7 +503,8 @@ public class AboutUpdateActivity extends Activity {
         boolean paused = running && OtaDownloadService.paused;
         OtaScreen.DownloadState dl = new OtaScreen.DownloadState(running || starting,
                 paused && OtaDownloadService.noNetwork,
-                running ? OtaDownloadService.percent : 0, ready && !starting, end, OtaDownloadService.lastMissing);
+                running ? OtaDownloadService.percent : 0, ready && !starting, end, OtaDownloadService.lastMissing,
+                !starting && !clearingStaged && OtaHelperRules.readyNeedsRestart(readyFile, helperRaw));
         if (!starting && !clearingStaged && OtaHelperRules.ringStageForReady(readyFile, helperRaw, helper)) askStage();
         helperShown = helper;
         SharedPreferences p = getSharedPreferences(PREFS, MODE_PRIVATE);

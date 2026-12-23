@@ -104,6 +104,26 @@ public class OtaHelperRulesTest {
     }
 
     @Test
+    public void finishedDownloadWaitingForARestartSaysSo() {
+        // 2.0.1 installed, started once; the next release is downloaded: READY waits for the second good start
+        for (OtaStatus raw : new OtaStatus[] {st("INSTALLED 4 2.0.1"), st("REFUSED 0 pending")}) {
+            assertTrue(OtaHelperRules.readyNeedsRestart(true, raw));
+            assertFalse(OtaHelperRules.readyNeedsRestart(false, raw));
+            OtaScreen.DownloadState d = new OtaScreen.DownloadState(false, false, 100, false, null, 0, true);
+            for (OtaStatus shown : new OtaStatus[] {raw, OtaStatus.IDLE}) {    // IDLE: the user moved on from it
+                OtaScreen.View v = OtaScreen.show(OtaCheck.Kind.AVAILABLE, "2.0.0", 5, 9, shown, d, false);
+                assertEquals("error_restart_first", v.statusKey);
+                assertEquals(Collections.singletonList(OtaScreen.BUTTON_CHECK), v.buttons);
+                assertEquals("status_checking",
+                        OtaScreen.show(OtaCheck.Kind.AVAILABLE, "2.0.0", 5, 9, shown, d, true).statusKey);
+            }
+        }
+        assertFalse(OtaHelperRules.readyNeedsRestart(true, OtaStatus.IDLE));
+        assertFalse(OtaHelperRules.readyNeedsRestart(true, st("STAGED 5 2.0.0")));
+        assertFalse(OtaHelperRules.readyNeedsRestart(true, null));
+    }
+
+    @Test
     public void interruptedStagesAgainOncePerOpening() {
         OtaStatus s = st("REFUSED 5 interrupted");
         assertTrue(OtaHelperRules.stageAgain(s, 0, false, false));
