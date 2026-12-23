@@ -24,7 +24,7 @@ $D "$CHROMA_DOCKER_IMAGE" bash -c '
   set -e; cd /aosp
   K=vendor/chroma/security
   [ -f $K/apex_payload.pem ] || openssl genrsa -out $K/apex_payload.pem 4096 2>/dev/null
-  TF=$(ls -t out/target/product/generic/obj/PACKAGING/target_files_intermediates/*-target_files-*.zip | head -1)
+  TF=$(ls -t out/target/product/generic/obj/PACKAGING/target_files_intermediates/*-target_files*.zip | head -1)
   [ -n "$TF" ] || { echo "no target-files zip: run CHROMA_VARIANT=user tools/aosp/build.sh"; exit 1; }
   echo "TF $TF"
   unzip -l $TF | grep -cE "\.apk$" | sed "s/^/APKS /" || true
@@ -54,7 +54,7 @@ docker rm -f chroma-sign >/dev/null 2>&1 || true
 $D --name chroma-sign -e PYTHONUNBUFFERED=1 $CHROMA_DOCKER_ENV "$CHROMA_DOCKER_IMAGE" bash -c '
   set -e; cd /aosp; source build/envsetup.sh >/dev/null; lunch $CHROMA_LUNCH_BASE-user >/dev/null
   K=vendor/chroma/security
-  TF=$(ls -t out/target/product/generic/obj/PACKAGING/target_files_intermediates/*-target_files-*.zip | head -1)
+  TF=$(ls -t out/target/product/generic/obj/PACKAGING/target_files_intermediates/*-target_files*.zip | head -1)
   ARGS=()
   for a in $(unzip -p $TF META/apexkeys.txt | sed -n "s/^name=\"\([^\"]*\)\".*/\1/p"); do
       ARGS+=(--extra_apks "$a=$K/releasekey" --extra_apex_payload_key "$a=$K/apex_payload.pem")

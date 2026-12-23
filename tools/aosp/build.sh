@@ -69,7 +69,10 @@ fi
 docker rm -f chroma-out >/dev/null 2>&1 || true
 docker create --name chroma-out -v "$CHROMA_DOCKER_VOLUME":/aosp "$CHROMA_DOCKER_IMAGE" >/dev/null
 IMG=/aosp/out/target/product/generic/system.img   # user: inside the target-files folder (unsigned)
-[ "$VARIANT" = user ] && IMG=/aosp/out/target/product/generic/obj/PACKAGING/target_files_intermediates/chroma_tv_arm-target_files-eng.root/IMAGES/system.img
+if [ "$VARIANT" = user ]; then   # Android 16 dropped the "-eng.root" ending of the folder's name
+    TF=chroma_tv_arm-target_files-eng.root; [ "$CHROMA_ANDROID" = 16 ] && TF=chroma_tv_arm-target_files
+    IMG=/aosp/out/target/product/generic/obj/PACKAGING/target_files_intermediates/$TF/IMAGES/system.img
+fi
 docker cp chroma-out:$IMG "$CHROMA_IMAGES/system.img"
 docker rm chroma-out >/dev/null
 echo "$(sha1 "$CHROMA_IMAGES/system.img")  $CHROMA_IMAGES/system.img"
