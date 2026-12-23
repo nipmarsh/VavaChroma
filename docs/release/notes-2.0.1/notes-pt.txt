@@ -3,5 +3,5 @@ Esta é uma nova versão do Android. As suas aplicações, contas e definições
 Novidades da versão 2.0.1:
 • O Android TV 16 substitui o Android TV 13.
 • Som mais cheio: em Definições > Áudio > Som surround pode escolher Surround MStar (ativado por predefinição), Dolby ou Sem efeito.
-• Escrita por voz: num campo de texto, mantenha premida a tecla do microfone e fale. Escolha primeiro o idioma em Definições > Geral > Escrita por voz: inglês, francês, alemão ou espanhol (o português ainda não está disponível). A sua voz fica no projetor.
+• Escrita por voz: num campo de texto, mantenha premida a tecla do microfone e fale. Escolha primeiro o idioma em Definições > Geral > Escrita por voz: inglês, francês, alemão, espanhol, japonês, russo ou chinês simplificado (o português ainda não está disponível). A sua voz fica no projetor.
 • O som das teclas funciona agora em todas as aplicações.

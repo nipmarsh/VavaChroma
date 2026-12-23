@@ -3,5 +3,5 @@ Ceci est une nouvelle version d'Android. Vos applications, vos comptes et vos pa
 Nouveautés de la version 2.0.1 :
 • Android TV 16 remplace Android TV 13.
 • Un son plus ample : Paramètres > Audio > Son surround propose Surround MStar (activé par défaut), Dolby ou Sans effet.
-• Saisie vocale : dans un champ de texte, maintenez la touche micro et parlez. Choisissez d'abord votre langue dans Paramètres > Général > Saisie vocale : français, anglais, allemand ou espagnol. Votre voix reste sur le projecteur.
+• Saisie vocale : dans un champ de texte, maintenez la touche micro et parlez. Choisissez d'abord votre langue dans Paramètres > Général > Saisie vocale : français, anglais, allemand, espagnol, japonais, russe ou chinois simplifié. Votre voix reste sur le projecteur.
 • Le son des touches fonctionne maintenant dans toutes les applications.
