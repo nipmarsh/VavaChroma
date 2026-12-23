@@ -27,7 +27,6 @@
     <string name="ota_status_download_failed">توقف التنزيل. حاول مرة أخرى لاحقًا.</string>
     <string name="ota_status_withdrawn">هذا التحديث لم يعد متاحًا.</string>
     <string name="ota_status_paused">متوقف مؤقتًا.</string>
-    <string name="ota_status_paused_watching">متوقف مؤقتًا أثناء المشاهدة. يستمر التنزيل عندما تتوقف.</string>
     <string name="ota_status_waiting_network">في انتظار الشبكة...</string>
     <string name="ota_setting_auto_check">البحث عن تحديثات يوميًا</string>
     <string name="ota_setting_auto_check_summary">يتصل بـ GitHub مرة واحدة يوميًا للبحث عن إصدار جديد.</string>

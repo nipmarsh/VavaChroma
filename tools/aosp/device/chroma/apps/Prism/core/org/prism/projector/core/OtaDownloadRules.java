@@ -1,8 +1,6 @@
 package org.prism.projector.core;
 
 import java.io.IOException;
-import java.util.List;
-import java.util.Set;
 
 /**
  * When the update download may run, the order of its steps, and what each answer or failure leads to.
@@ -88,33 +86,8 @@ public final class OtaDownloadRules {
     private OtaDownloadRules() {
     }
 
-    public static boolean mayRun(boolean wifiOrEthernet, boolean mediaPlaying, boolean interactive) {
-        return wifiOrEthernet && !mediaPlaying && interactive;
-    }
-
-    /**
-     * Whether a TV input (HDMI...) is being watched: walking the recent tasks' top activities from the most recent
-     * ({@code "package/class"}), Prism's own screens are skipped (its menus are overlays over the picture), except
-     * its home screens, which mean nothing is watched; the first other task decides: the TV app = watched.
-     * An empty list = not watched (other apps' playback is caught by the audio check). A list that cannot be read
-     * (null) = watched: the download waits rather than risk the picture.
-     */
-    public static boolean tvInUse(List<String> topActivities, String ownPackage, Set<String> homeClasses,
-                                  String tvPackage) {
-        if (topActivities == null) return true;
-        for (String c : topActivities) {
-            if (c == null) continue;
-            int slash = c.indexOf('/');
-            String pkg = slash < 0 ? c : c.substring(0, slash);
-            String cls = slash < 0 ? "" : c.substring(slash + 1);
-            if (cls.startsWith(".")) cls = pkg + cls;
-            if (pkg.equals(ownPackage)) {
-                if (homeClasses.contains(cls)) return false;
-                continue;
-            }
-            return pkg.equals(tvPackage);
-        }
-        return false;
+    public static boolean mayRun(boolean wifiOrEthernet, boolean interactive) {
+        return wifiOrEthernet && interactive;
     }
 
     /** The step after {@code done}; {@link Step#READY} stays {@link Step#READY}. */

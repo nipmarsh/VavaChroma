@@ -27,7 +27,6 @@
     <string name="ota_status_download_failed">The download stopped. Try again later.</string>
     <string name="ota_status_withdrawn">This update is no longer available.</string>
     <string name="ota_status_paused">Paused.</string>
-    <string name="ota_status_paused_watching">Paused while you watch. The download continues when you stop.</string>
     <string name="ota_status_waiting_network">Waiting for the network...</string>
     <string name="ota_setting_auto_check">Check for updates daily</string>
     <string name="ota_setting_auto_check_summary">Contacts GitHub once a day to look for a new version.</string>

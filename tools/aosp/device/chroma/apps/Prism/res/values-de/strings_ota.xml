@@ -27,7 +27,6 @@
     <string name="ota_status_download_failed">Der Download wurde angehalten. Versuchen Sie es später erneut.</string>
     <string name="ota_status_withdrawn">Dieses Update ist nicht mehr verfügbar.</string>
     <string name="ota_status_paused">Pausiert.</string>
-    <string name="ota_status_paused_watching">Pausiert, während Sie schauen. Der Download geht weiter, wenn Sie aufhören.</string>
     <string name="ota_status_waiting_network">Warten auf das Netzwerk...</string>
     <string name="ota_setting_auto_check">Täglich nach Updates suchen</string>
     <string name="ota_setting_auto_check_summary">Kontaktiert GitHub einmal am Tag, um nach einer neuen Version zu suchen.</string>

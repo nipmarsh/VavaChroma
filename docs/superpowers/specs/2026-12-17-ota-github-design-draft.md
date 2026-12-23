@@ -167,8 +167,8 @@ says:
 
 ### Space and resume
 - Download with HTTP `Range` + `If-Range`, keep `file.part` with the expected sha256 and size; resume after a
-  drop or a restart **[general]** (GitHub's CDN supports ranges **[general]**). Wi-Fi or Ethernet only, pause
-  while a video plays (projector bandwidth), never while in standby.
+  drop or a restart **[general]** (GitHub's CDN supports ranges **[general]**). Wi-Fi or Ethernet only, never
+  while in standby. It goes on while a video plays, at low priority: every download is started by hand (user, 2026-12-23).
 - Peak space on `/data` (approach A): compressed files (removed after decompress) + raw `system` 1.8 GB + raw
   `boot` + rollback copy of the current `system` and `boot` (1.8 GB + boot). About **3.7 GB + compressed
   size** at peak, 3.7 GB while waiting for the reboot. Checked with `StatFs` before starting and again by the
@@ -326,7 +326,6 @@ No mention of eShare or WPS.
 | status_download_failed | The download stopped. Try again later. |
 | status_withdrawn | This update is no longer available. |
 | status_paused | Paused. |
-| status_paused_watching | Paused while you watch. The download continues when you stop. |
 | status_waiting_network | Waiting for the network... |
 | setting_auto_check | Check for updates daily |
 | setting_auto_check_summary | Contacts GitHub once a day to look for a new version. |

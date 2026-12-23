@@ -27,7 +27,6 @@
     <string name="ota_status_download_failed">ダウンロードが停止しました。後でもう一度お試しください。</string>
     <string name="ota_status_withdrawn">このアップデートは利用できなくなりました。</string>
     <string name="ota_status_paused">一時停止中。</string>
-    <string name="ota_status_paused_watching">視聴中のため一時停止しています。視聴をやめるとダウンロードが続きます。</string>
     <string name="ota_status_waiting_network">ネットワークを待っています...</string>
     <string name="ota_setting_auto_check">毎日アップデートを確認</string>
     <string name="ota_setting_auto_check_summary">1 日 1 回 GitHub に接続して新しいバージョンを探します。</string>

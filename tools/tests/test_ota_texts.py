@@ -125,7 +125,7 @@ class OtaTexts(unittest.TestCase):
         t = spec_texts()
         # 31 table rows + Help (short); error_restart_first approved 2026-12-17; status_restarting and
         # notice_update_kept added 2026-12-18 (waiting for the user's OK)
-        self.assertEqual(len(t), 34, sorted(t))
+        self.assertEqual(len(t), 33, sorted(t))
         self.assertEqual(t["button_release_notes"], "What's new")
         self.assertEqual(t["status_downloading"], "Downloading... %1$d%%")
 

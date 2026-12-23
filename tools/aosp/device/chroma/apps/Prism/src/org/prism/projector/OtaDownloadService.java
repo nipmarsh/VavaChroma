@@ -1,19 +1,17 @@
 package org.prism.projector;
 
-import android.app.ActivityManager;
 import android.app.Notification;
 import android.app.NotificationChannel;
 import android.app.NotificationManager;
 import android.app.Service;
-import android.content.ComponentName;
 import android.content.Intent;
 import android.content.pm.ServiceInfo;
-import android.media.AudioManager;
 import android.net.ConnectivityManager;
 import android.net.Network;
 import android.net.NetworkCapabilities;
 import android.os.IBinder;
 import android.os.PowerManager;
+import android.os.Process;
 import android.os.SystemClock;
 import android.util.Log;
 
@@ -41,10 +39,8 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
-import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.HashSet;
-import java.util.List;
 import java.util.Locale;
 import java.util.Set;
 import java.util.zip.GZIPInputStream;
@@ -80,15 +76,16 @@ import java.util.zip.ZipException;
  * every request, {@link OtaSchedule#requestAllowed}); an asset answered 403/429 records that day in
  * {@link OtaStore} (as the check does), keeps its {@code .part} and ends {@code download_failed} at once, without
  * retry or manifest re-check.
- * <p>It runs only while {@link OtaDownloadRules#mayRun}: Wi-Fi or Ethernet, nothing playing (an app's sound,
- * {@link AudioManager#isMusicActive}, or a TV input being watched, {@link OtaDownloadRules#tvInUse} on the recent
- * tasks), not in standby ({@link PowerManager#isInteractive}); otherwise it pauses (the {@code .part} fsynced and
+ * <p>It runs only while {@link OtaDownloadRules#mayRun}: Wi-Fi or Ethernet, not in standby
+ * ({@link PowerManager#isInteractive}); otherwise it pauses (the {@code .part} fsynced and
  * kept) and goes on by itself when allowed again (unpacking and hashing pause the same way, without the network
  * rule).
+ * <p>Every job is started by hand, so it goes on while a film or a TV input plays (user, 2026-12-23), at background
+ * priority so that the picture comes first.
  * <p>Requests go through {@link OtaHttp} (GitHub hosts only on every redirect hop, fixed User-Agent, no device data).
  * <p>Progress goes to Prism only ({@link #ACTION_PROGRESS} with setPackage; register the receiver not exported):
  * {@code step} (a {@link Step} name), {@code percent} (of the three downloaded files' total bytes), {@code done},
- * {@code total}, {@code paused} (auto pause), {@code watching} (paused because something plays: the screen says so),
+ * {@code total}, {@code paused} (auto pause),
  * {@code no_network} (paused for want of Wi-Fi or Ethernet: the screen says so);
  * the last one has {@code end} true and {@code error} (null when READY
  * was written, else one of the end codes of {@link OtaDownloadRules}, which are not texts: the screen maps them) and
@@ -115,19 +112,10 @@ public class OtaDownloadService extends Service {
     private static final int MAX_RELEASES = 3;
     private static final int BUF = 64 * 1024;
 
-    /** The TV app (HDMI and other inputs' picture) and Prism's home screens, for {@link OtaDownloadRules#tvInUse}. */
-    private static final String TV_PKG = "com.mediatek.wwtv.tvcenter";
-    private static final Set<String> HOME_CLASSES = new HashSet<>(Arrays.asList(
-            "org.prism.projector.HomeActivity", "org.prism.projector.BootHomeActivity",
-            "org.prism.projector.HomeAllAppsActivity", "org.prism.projector.TileAppsActivity"));
-    private static final int TASKS = 6;
-
     /** True while a job runs (same process as the screen). */
     static volatile boolean running;
     /** True while the running job waits for {@link OtaDownloadRules#mayRun}. */
     static volatile boolean paused;
-    /** True while {@link #paused} because something plays (a TV input watched, or an app's sound). */
-    static volatile boolean watching;
     /** True while {@link #paused} because there is no Wi-Fi or Ethernet network (the screen says so). */
     static volatile boolean noNetwork;
     /** Percent of the download, valid while {@link #running}. */
@@ -140,8 +128,6 @@ public class OtaDownloadService extends Service {
     static volatile long lastMissing;
 
     private volatile boolean stop;
-    /** What the last {@link #mayRun} saw: something plays. */
-    private volatile boolean playingSeen;
     /** What the last {@link #mayRun} saw: a network step without Wi-Fi or Ethernet. */
     private volatile boolean noNetworkSeen;
     /** Guards {@link #running}, {@link #lastStartId} and the job's end (foreground removal + stopSelf). */
@@ -210,7 +196,6 @@ public class OtaDownloadService extends Service {
             }
             running = true;
             paused = false;
-            watching = false;
             noNetwork = false;
             percent = 0;
             lastEnd = null;
@@ -227,6 +212,7 @@ public class OtaDownloadService extends Service {
     }
 
     private void job() {
+        Process.setThreadPriority(Process.THREAD_PRIORITY_BACKGROUND);
         String err = OtaDownloadRules.ERR_FAILED;
         long missing = 0;
         try {
@@ -257,7 +243,6 @@ public class OtaDownloadService extends Service {
             // newer start id, which stopSelf(lastStartId) here cannot stop
             running = false;
             paused = false;
-            watching = false;
             noNetwork = false;
             lastEnd = err;
             lastMissing = err == null ? 0 : missing;
@@ -783,18 +768,15 @@ public class OtaDownloadService extends Service {
             if (mayRun(network)) {
                 if (paused) {
                     paused = false;
-                    watching = false;
                     noNetwork = false;
                     tick(j, true);
                 }
                 return true;
             }
-            if (!paused || watching != playingSeen || noNetwork != noNetworkSeen) {
+            if (!paused || noNetwork != noNetworkSeen) {
                 paused = true;
-                watching = playingSeen;
                 noNetwork = noNetworkSeen;
-                Log.i(TAG, "ota download: paused" + (watching ? " (something plays)" : "")
-                        + (noNetwork ? " (no network)" : ""));
+                Log.i(TAG, "ota download: paused" + (noNetwork ? " (no network)" : ""));
                 tick(j, true);
             }
             if (!sleep(PAUSE_POLL_MS)) return false;
@@ -815,35 +797,10 @@ public class OtaDownloadService extends Service {
                         || nc.hasTransport(NetworkCapabilities.TRANSPORT_ETHERNET);
             }
         }
-        AudioManager am = getSystemService(AudioManager.class);
         PowerManager pm = getSystemService(PowerManager.class);
-        boolean playing = (am != null && am.isMusicActive()) || tvInUse();
-        playingSeen = playing;
         noNetworkSeen = !wired;
         boolean interactive = pm != null && pm.isInteractive();
-        return OtaDownloadRules.mayRun(wired, playing, interactive);
-    }
-
-    /**
-     * A TV input being watched: the recent tasks' top activities (read only, ActivityManager.getRunningTasks with
-     * REAL_GET_TASKS, as HardwareGuard's heat signal and InputsActivity do) through {@link OtaDownloadRules#tvInUse}.
-     * A failed read counts as watched (the download waits rather than risk the picture).
-     */
-    private boolean tvInUse() {
-        List<String> tops = new ArrayList<>();
-        try {
-            ActivityManager am = getSystemService(ActivityManager.class);
-            List<ActivityManager.RunningTaskInfo> tasks = am == null ? null : am.getRunningTasks(TASKS);
-            if (tasks == null) return true;
-            for (ActivityManager.RunningTaskInfo t : tasks) {
-                ComponentName top = t.topActivity;
-                tops.add(top == null ? null : top.getPackageName() + "/" + top.getClassName());
-            }
-        } catch (RuntimeException e) {
-            Log.w(TAG, "ota download: task list: " + e);
-            return true;
-        }
-        return OtaDownloadRules.tvInUse(tops, getPackageName(), HOME_CLASSES, TV_PKG);
+        return OtaDownloadRules.mayRun(wired, interactive);
     }
 
     /** Progress broadcast, at most every {@link #TICK_MS} unless {@code force}. */
@@ -859,7 +816,6 @@ public class OtaDownloadService extends Service {
         i.putExtra("done", done);
         i.putExtra("total", j.total);
         i.putExtra("paused", paused);
-        i.putExtra("watching", watching);
         i.putExtra("no_network", noNetwork);
         sendBroadcast(i);
     }

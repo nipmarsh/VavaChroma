@@ -27,7 +27,6 @@
     <string name="ota_status_download_failed">下載已停止。請稍後再試。</string>
     <string name="ota_status_withdrawn">此更新已不再提供。</string>
     <string name="ota_status_paused">已暫停。</string>
-    <string name="ota_status_paused_watching">觀看時已暫停。停止觀看後會繼續下載。</string>
     <string name="ota_status_waiting_network">正在等待網路...</string>
     <string name="ota_setting_auto_check">每天檢查更新</string>
     <string name="ota_setting_auto_check_summary">每天連線至 GitHub 一次，尋找新版本。</string>

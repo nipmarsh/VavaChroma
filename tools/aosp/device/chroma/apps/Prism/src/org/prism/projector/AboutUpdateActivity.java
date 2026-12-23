@@ -326,7 +326,6 @@ public class AboutUpdateActivity extends Activity {
             case "status_verifying": return R.string.ota_status_verifying;
             case "status_ready": return R.string.ota_status_ready;
             case "status_downloading": return R.string.ota_status_downloading;
-            case "status_paused_watching": return R.string.ota_status_paused_watching;
             case "status_waiting_network": return R.string.ota_status_waiting_network;
             case "status_paused": return R.string.ota_status_paused;
             case "status_download_failed": return R.string.ota_status_download_failed;
@@ -503,7 +502,7 @@ public class AboutUpdateActivity extends Activity {
         boolean ready = readyFile && !clearingStaged && OtaHelperRules.readyShown(helperRaw);
         boolean paused = running && OtaDownloadService.paused;
         OtaScreen.DownloadState dl = new OtaScreen.DownloadState(running || starting,
-                paused && OtaDownloadService.watching, paused && OtaDownloadService.noNetwork,
+                paused && OtaDownloadService.noNetwork,
                 running ? OtaDownloadService.percent : 0, ready && !starting, end, OtaDownloadService.lastMissing);
         if (!starting && !clearingStaged && OtaHelperRules.ringStageForReady(readyFile, helperRaw, helper)) askStage();
         helperShown = helper;

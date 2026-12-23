@@ -29,8 +29,8 @@ public class OtaScreenTest {
         return OtaStatus.parse(line);
     }
 
-    private static DownloadState running(int percent, boolean watching) {
-        return new DownloadState(true, watching, percent, false, null, 0);
+    private static DownloadState running(int percent) {
+        return new DownloadState(true, false, percent, false, null, 0);
     }
 
     private static DownloadState ended(String code, long missing) {
@@ -40,7 +40,7 @@ public class OtaScreenTest {
     @Test
     public void applyingHasNoButtons() {
         // APPLYING: the helper asked the restart (2026-12-18: "Restarting to install..." just before it)
-        View v = show(AVAILABLE, st("APPLYING 3 1.2.0"), running(50, false), true);
+        View v = show(AVAILABLE, st("APPLYING 3 1.2.0"), running(50), true);
         assertEquals("status_restarting", v.statusKey);
         assertEquals(-1, v.progress);
         assertTrue(v.buttons.isEmpty());
@@ -91,7 +91,7 @@ public class OtaScreenTest {
         // what offers no download stays as it is
         assertEquals("status_up_to_date", fb(OtaCheck.Kind.UP_TO_DATE, OtaStatus.IDLE, DownloadState.NONE, true).statusKey);
         assertEquals("status_ready", fb(AVAILABLE, st("STAGED 3"), DownloadState.NONE, true).statusKey);
-        assertEquals("status_downloading", fb(AVAILABLE, OtaStatus.IDLE, running(5, false), true).statusKey);
+        assertEquals("status_downloading", fb(AVAILABLE, OtaStatus.IDLE, running(5), true).statusKey);
         // helper NO_SPACE: its Download re-sends stage from staged/ (no download): kept
         assertEquals(Collections.singletonList(OtaScreen.BUTTON_DOWNLOAD),
                 fb(AVAILABLE, st("NO_SPACE 3 9"), DownloadState.NONE, true).buttons);
@@ -127,11 +127,11 @@ public class OtaScreenTest {
 
     @Test
     public void runningShowsPercentAndPause() {
-        View v = show(AVAILABLE, OtaStatus.IDLE, running(42, false), false);
+        View v = show(AVAILABLE, OtaStatus.IDLE, running(42), false);
         assertEquals("status_downloading", v.statusKey);
         assertArrayEquals(new Object[] {42}, v.args);
         assertEquals(Collections.singletonList(OtaScreen.BUTTON_PAUSE), v.buttons);
-        assertArrayEquals(new Object[] {100}, show(AVAILABLE, null, running(130, false), false).args);
+        assertArrayEquals(new Object[] {100}, show(AVAILABLE, null, running(130), false).args);
     }
 
     @Test
@@ -139,14 +139,6 @@ public class OtaScreenTest {
         View v = show(AVAILABLE, OtaStatus.IDLE, ended(OtaDownloadRules.ERR_STOPPED, 0), false);
         assertEquals("status_paused", v.statusKey);
         assertEquals(Collections.singletonList(OtaScreen.BUTTON_RESUME), v.buttons);
-    }
-
-    @Test
-    public void watchingShowsItsReason() {
-        View v = show(AVAILABLE, OtaStatus.IDLE, running(42, true), false);
-        assertEquals("status_paused_watching", v.statusKey);
-        assertEquals(0, v.args.length);
-        assertEquals(Collections.singletonList(OtaScreen.BUTTON_PAUSE), v.buttons);
     }
 
     @Test
@@ -212,18 +204,15 @@ public class OtaScreenTest {
 
     @Test
     public void noNetworkShowsItsReason() {
-        View v = show(AVAILABLE, null, new DownloadState(true, false, true, 37, false, null, 0), false);
+        View v = show(AVAILABLE, null, new DownloadState(true, true, 37, false, null, 0), false);
         assertEquals("status_waiting_network", v.statusKey);
         assertEquals(0, v.args.length);
         assertEquals(Collections.singletonList(OtaScreen.BUTTON_PAUSE), v.buttons);
-        // something plays too: the watching text (the user can end that wait)
-        assertEquals("status_paused_watching",
-                show(AVAILABLE, null, new DownloadState(true, true, true, 37, false, null, 0), false).statusKey);
         // not running (a stale flag): no network text
         assertEquals("status_available",
-                show(AVAILABLE, null, new DownloadState(false, false, true, 0, false, null, 0), false).statusKey);
+                show(AVAILABLE, null, new DownloadState(false, true, 0, false, null, 0), false).statusKey);
         // standby or a hash/unpack wait has no text of its own: downloading
-        assertEquals("status_downloading", show(AVAILABLE, null, running(37, false), false).statusKey);
+        assertEquals("status_downloading", show(AVAILABLE, null, running(37), false).statusKey);
     }
 
     @Test
@@ -268,7 +257,7 @@ public class OtaScreenTest {
 
     @Test
     public void rolledBackBeatsLastCheck() {
-        View v = show(AVAILABLE, st("ROLLED_BACK 3"), running(10, false), true);
+        View v = show(AVAILABLE, st("ROLLED_BACK 3"), running(10), true);
         assertEquals("status_rolled_back", v.statusKey);
         assertEquals(Collections.singletonList(OtaScreen.BUTTON_CHECK), v.buttons);
         assertEquals("status_installed", show(AVAILABLE, st("INSTALLED 3 1.2.0"), null, false).statusKey);
@@ -320,8 +309,8 @@ public class OtaScreenTest {
         }
         helpers.add(st("REFUSED 3 restart"));
         helpers.add(st("REFUSED 3 rearm"));
-        List<DownloadState> dls = new ArrayList<>(Arrays.asList(null, DownloadState.NONE, running(5, false),
-                running(5, true), new DownloadState(true, false, true, 5, false, null, 0), new DownloadState(false, false, 100, true, null, 0)));
+        List<DownloadState> dls = new ArrayList<>(Arrays.asList(null, DownloadState.NONE, running(5),
+                new DownloadState(true, true, 5, false, null, 0), new DownloadState(false, false, 100, true, null, 0)));
         for (String e : new String[] {OtaDownloadRules.ERR_STOPPED, OtaDownloadRules.ERR_FAILED,
                 OtaDownloadRules.ERR_CHANGED, OtaDownloadRules.ERR_NO_SPACE, OtaDownloadRules.ERR_VERIFY, "x"}) {
             dls.add(ended(e, 7));

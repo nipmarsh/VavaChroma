@@ -31,8 +31,7 @@ import java.util.Set;
  *     {@link OtaHelperRules#clearStaged}), while a check runs: {@code status_checking}, no button;</li>
  * <li>the download finished ({@code incoming/READY}, the screen starts the helper's stage):
  *     {@code status_verifying}, no button;</li>
- * <li>the download runs: {@code status_downloading(percent)} + Pause; waiting because a TV input or media plays:
- *     {@code status_paused_watching} + Pause (first: the user can end that wait); waiting for Wi-Fi or Ethernet:
+ * <li>the download runs: {@code status_downloading(percent)} + Pause; waiting for Wi-Fi or Ethernet:
  *     {@code status_waiting_network} + Pause; waiting for the end of standby: no text of its own (downloading);</li>
  * <li>the download's last end: {@code stopped} (the user's Pause): {@code status_paused} + Resume;
  *     {@code download_failed}: {@code status_download_failed} + Download; {@code manifest_changed}:
@@ -62,7 +61,7 @@ public final class OtaScreen {
     public static final Set<String> STATUS_KEYS = Collections.unmodifiableSet(new HashSet<>(Arrays.asList(
             "status_restarting", "status_installed", "status_rolled_back", "error_install_failed",
             "error_verify_failed", "error_restart_first", "error_not_newer", "error_no_space", "status_verifying", "status_ready",
-            "status_downloading", "status_paused_watching", "status_waiting_network", "status_paused",
+            "status_downloading", "status_waiting_network", "status_paused",
             "status_download_failed", "status_withdrawn", "status_checking", "status_available", "status_up_to_date", "status_check_failed")));
 
     public static final Set<String> BUTTON_KEYS = Collections.unmodifiableSet(new HashSet<>(Arrays.asList(
@@ -117,8 +116,6 @@ public final class OtaScreen {
     public static final class DownloadState {
         /** A job runs. */
         public final boolean running;
-        /** The running job waits because a TV input or media plays. */
-        public final boolean watching;
         public final int percent;
         /** {@code incoming/READY} exists: the download is complete. */
         public final boolean ready;
@@ -129,14 +126,8 @@ public final class OtaScreen {
         /** The running job waits for Wi-Fi or Ethernet. */
         public final boolean noNetwork;
 
-        public DownloadState(boolean running, boolean watching, int percent, boolean ready, String end, long missing) {
-            this(running, watching, false, percent, ready, end, missing);
-        }
-
-        public DownloadState(boolean running, boolean watching, boolean noNetwork, int percent, boolean ready,
-                             String end, long missing) {
+        public DownloadState(boolean running, boolean noNetwork, int percent, boolean ready, String end, long missing) {
             this.running = running;
-            this.watching = watching;
             this.noNetwork = noNetwork;
             this.percent = percent;
             this.ready = ready;
@@ -291,7 +282,6 @@ public final class OtaScreen {
         }
         if (d.ready) return v("status_verifying", none());
         if (d.running) {
-            if (d.watching) return v("status_paused_watching", of(BUTTON_PAUSE));
             if (d.noNetwork) return v("status_waiting_network", of(BUTTON_PAUSE));
             return v("status_downloading", of(BUTTON_PAUSE), Math.max(0, Math.min(100, d.percent)));
         }

@@ -4,10 +4,6 @@ import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
 
-import java.util.Arrays;
-import java.util.Collections;
-import java.util.HashSet;
-import java.util.Set;
 import org.junit.Test;
 import org.prism.projector.core.OtaDownloadRules.Fault;
 import org.prism.projector.core.OtaDownloadRules.Recheck;
@@ -17,25 +13,16 @@ import org.prism.projector.core.OtaDownloadRules.UnpackAction;
 
 public class OtaDownloadRulesTest {
     @Test
-    public void runsOnlyWhenAllowed() {
-        assertTrue(OtaDownloadRules.mayRun(true, false, true));
+    public void runsAwakeWithANetwork() {
+        // nothing else counts: a download started by hand goes on while a film or a TV input plays
+        assertTrue(OtaDownloadRules.mayRun(true, true));
     }
 
     @Test
-    public void pausedWhilePlaying() {
-        assertFalse(OtaDownloadRules.mayRun(true, true, true));
-    }
-
-    @Test
-    public void pausedInStandby() {
-        assertFalse(OtaDownloadRules.mayRun(true, false, false));
-        assertFalse(OtaDownloadRules.mayRun(true, true, false));
-    }
-
-    @Test
-    public void pausedOnMobileOrNoNetwork() {
-        assertFalse(OtaDownloadRules.mayRun(false, false, true));
-        assertFalse(OtaDownloadRules.mayRun(false, true, false));
+    public void pausedInStandbyOrWithoutNetwork() {
+        assertFalse(OtaDownloadRules.mayRun(true, false));
+        assertFalse(OtaDownloadRules.mayRun(false, true));
+        assertFalse(OtaDownloadRules.mayRun(false, false));
     }
 
     @Test
@@ -50,41 +37,6 @@ public class OtaDownloadRulesTest {
         assertEquals(Step.READY, s);
         assertEquals(Step.READY, OtaDownloadRules.next(Step.READY));
         assertEquals(want.length, Step.values().length);
-    }
-
-    private static final String OWN = "org.prism.projector", TV = "com.mediatek.wwtv.tvcenter";
-    private static final String TV_TOP = TV + "/com.mediatek.wwtv.tvcenter.nav.TurnkeyUiMainActivity";
-    private static final Set<String> HOME = new HashSet<>(Arrays.asList(
-            OWN + ".HomeActivity", OWN + ".BootHomeActivity", OWN + ".HomeAllAppsActivity"));
-
-    private static boolean tv(String... tops) {
-        return OtaDownloadRules.tvInUse(Arrays.asList(tops), OWN, HOME, TV);
-    }
-
-    @Test
-    public void pausedWhileTvInputWatched() {
-        // the TV app (HDMI picture) in front
-        assertTrue(tv(TV_TOP, OWN + "/.HomeActivity"));
-        // a Prism menu (overlay) over the picture, even several, and our own update screen
-        assertTrue(tv(OWN + "/.ImageActivity", OWN + "/org.prism.projector.LightActivity", TV_TOP));
-        assertTrue(tv(OWN + "/.AboutUpdateActivity", TV_TOP));
-        // so the rule pauses: watching a TV input counts as a video playing
-        assertFalse(OtaDownloadRules.mayRun(true, tv(TV_TOP), true));
-    }
-
-    @Test
-    public void notTvWhenHomeOrOtherApp() {
-        assertFalse(tv(OWN + "/.HomeActivity", TV_TOP));               // left the picture for Home
-        assertFalse(tv(OWN + "/org.prism.projector.HomeAllAppsActivity", TV_TOP));
-        assertFalse(tv(OWN + "/.AboutUpdateActivity", OWN + "/.HomeActivity", TV_TOP));
-        assertFalse(tv("com.netflix.ninja/.MainActivity", TV_TOP));    // its playback is the audio check's
-        assertFalse(tv());
-        assertFalse(tv((String) null));
-        // an unreadable task list counts as watched: the download waits rather than risk the picture
-        assertTrue(OtaDownloadRules.tvInUse(null, OWN, HOME, TV));
-        assertFalse(OtaDownloadRules.tvInUse(Collections.singletonList("com.mediatek.wwtv.tvcenterx/.A"),
-                OWN, HOME, TV));
-        assertTrue(OtaDownloadRules.mayRun(true, tv(OWN + "/.HomeActivity", TV_TOP), true));
     }
 
     @Test

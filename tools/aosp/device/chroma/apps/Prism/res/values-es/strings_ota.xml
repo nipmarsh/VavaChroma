@@ -27,7 +27,6 @@
     <string name="ota_status_download_failed">La descarga se detuvo. Inténtelo de nuevo más tarde.</string>
     <string name="ota_status_withdrawn">Esta actualización ya no está disponible.</string>
     <string name="ota_status_paused">En pausa.</string>
-    <string name="ota_status_paused_watching">En pausa mientras miras. La descarga continúa cuando paras.</string>
     <string name="ota_status_waiting_network">Esperando la red...</string>
     <string name="ota_setting_auto_check">Buscar actualizaciones cada día</string>
     <string name="ota_setting_auto_check_summary">Contacta con GitHub una vez al día para buscar una nueva versión.</string>

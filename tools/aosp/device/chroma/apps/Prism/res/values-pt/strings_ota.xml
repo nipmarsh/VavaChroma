@@ -27,7 +27,6 @@
     <string name="ota_status_download_failed">A transferência parou. Tente novamente mais tarde.</string>
     <string name="ota_status_withdrawn">Esta atualização já não está disponível.</string>
     <string name="ota_status_paused">Em pausa.</string>
-    <string name="ota_status_paused_watching">Em pausa enquanto vê. A transferência continua quando parar.</string>
     <string name="ota_status_waiting_network">A aguardar a rede...</string>
     <string name="ota_setting_auto_check">Procurar atualizações diariamente</string>
     <string name="ota_setting_auto_check_summary">Contacta o GitHub uma vez por dia para procurar uma nova versão.</string>

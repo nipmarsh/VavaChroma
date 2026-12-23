@@ -27,7 +27,6 @@
     <string name="ota_status_download_failed">Il download si è interrotto. Riprova più tardi.</string>
     <string name="ota_status_withdrawn">Questo aggiornamento non è più disponibile.</string>
     <string name="ota_status_paused">In pausa.</string>
-    <string name="ota_status_paused_watching">In pausa mentre guardi. Il download riprende quando smetti.</string>
     <string name="ota_status_waiting_network">In attesa della rete...</string>
     <string name="ota_setting_auto_check">Cerca aggiornamenti ogni giorno</string>
     <string name="ota_setting_auto_check_summary">Contatta GitHub una volta al giorno per cercare una nuova versione.</string>
