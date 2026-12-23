@@ -165,7 +165,7 @@ public class OtaCheckTest {
     @Test
     public void checkUsesTheFixedChannelNeverLatest() {
         // a release marked "latest" (an Android 9 Toolbox release, say) must never hide the update file
-        assertEquals("https://github.com/nipmarsh/VavaChroma/releases/download/ota-stable/", OtaCheck.BASE);
+        assertEquals("https://github.com/nipmarsh/VavaChroma/releases/download/ota-stable-2/", OtaCheck.BASE);
         assertFalse(OtaCheck.BASE.contains("latest"));
         assertTrue(OtaHosts.allowed(OtaCheck.BASE + OtaCheck.JSON_NAME, false, null));
     }

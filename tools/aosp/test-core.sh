@@ -23,6 +23,9 @@ COPYFILE_DISABLE=1 tar --no-xattrs -C "$APP" -cf - core tests 2>/dev/null | $D "
   set -o pipefail
   M2=/aosp/prebuilts/tools/common/m2/repository
   CP=$M2/junit/junit/4.12/junit-4.12.jar:$M2/org/hamcrest/hamcrest-core/1.3/hamcrest-core-1.3.jar
+  # Android 16 has no such prebuilts: the jars its own build made from external/junit and external/hamcrest
+  I=/aosp/out/soong/.intermediates/external
+  [ -f $M2/junit/junit/4.12/junit-4.12.jar ] || CP=$I/junit/junit/linux_glibc_common/javac/junit.jar:$I/hamcrest/hamcrest-core/hamcrest/linux_glibc_common/javac/hamcrest.jar
   J=$(ls -d /aosp/prebuilts/jdk/jdk*/linux-x86/bin 2>/dev/null | sort -V | tail -1)
   [ -x "$J/javac" ] || { echo "NO JDK under /aosp/prebuilts/jdk"; exit 2; }
   W=$(mktemp -d) && cd $W && tar -xf - && mkdir out

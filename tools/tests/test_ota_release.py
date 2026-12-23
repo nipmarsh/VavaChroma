@@ -136,7 +136,7 @@ class T(unittest.TestCase):
         # Prism checks the fixed channel release ota-stable (never "latest") and fetches the images from v<version>
         self.assertIn("releases/download/v1.2.3/notes.txt", open(os.path.join(out, "ota.json")).read())
         self.assertIn("gh release upload v1.2.3", r.stdout)
-        self.assertIn("gh release upload ota-stable", r.stdout)
+        self.assertIn("gh release upload ota-stable-2 ", r.stdout)   # min_serial 2: not for 1.0.0, so its own channel
         self.assertIn("--clobber", r.stdout)
         self.assertLess(r.stdout.index("gh release upload v1.2.3"), r.stdout.index("gh release upload ota-stable"),
                         "the channel is switched last, when the images are already there")

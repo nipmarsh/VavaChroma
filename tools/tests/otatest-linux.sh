@@ -5,10 +5,13 @@ set -e
 cd "$(dirname "$0")/../.."; . tools/config.sh; chroma_docker
 T=$(mktemp -d); trap 'rm -rf "$T"' EXIT
 zig cc -target x86_64-linux-musl -static -Os '-DOT_SYS="/uevent"' -DOT_WAIT=2 -o "$T/x" tools/bootlog/otatest.c tools/tests/otatest-linux.c
-tar -C "$T" -cf - x | docker run --rm -i --privileged --platform linux/amd64 "$CHROMA_DOCKER_IMAGE" bash -c '
+# the build image has no mkfs.vfat: the empty FAT32 stick is made on the Mac
+D=$(hdiutil attach -nomount ram://204800 2>/dev/null | awk '{print $1}'); newfs_msdos -F 32 "$D" >/dev/null 2>&1
+dd if="$D" bs=1m 2>/dev/null | gzip -1 > "$T/s.img.gz"; hdiutil detach "$D" >/dev/null 2>&1
+COPYFILE_DISABLE=1 tar --no-xattrs -C "$T" -cf - x s.img.gz | docker run --rm -i --privileged --platform linux/amd64 "$CHROMA_DOCKER_IMAGE" bash -c '
 set -e; tar -C / -xf -; echo PARTNAME=userdata > /uevent
-truncate -s 200M /u.img; truncate -s 100M /s.img
-mkfs.ext4 -q -F /u.img; command -v mkfs.vfat >/dev/null || { echo "no mkfs.vfat in the image"; exit 3; }; mkfs.vfat -F 32 /s.img >/dev/null
+truncate -s 200M /u.img; gunzip /s.img.gz
+mkfs.ext4 -q -F /u.img
 L=$(losetup -f --show /u.img); S=$(losetup -f --show /s.img); trap "losetup -d $L $S" EXIT
 mkdir -p /m; mount $L /m; mkdir -p /m/chroma/ota/incoming; chown 10077:10078 /m/chroma/ota/incoming; chmod 700 /m/chroma/ota/incoming; umount /m
 mount $S /m; mkdir /m/chroma-ota-test; cd /m/chroma-ota-test

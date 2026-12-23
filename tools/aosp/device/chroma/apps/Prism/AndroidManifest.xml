@@ -340,7 +340,7 @@
              (HdmiCecLocalDeviceTv); DEVICE_POWER (signature|role): no installed app can start it. -->
         <service android:name=".SourceStandbyService" android:exported="true"
             android:permission="android.permission.DEVICE_POWER" />
-        <!-- Daily update check (GitHub channel release ota-stable, ota.json + signature): periodic 24 h on Wi-Fi/Ethernet, persisted;
+        <!-- Daily update check (GitHub channel release ota-stable-2, ota.json + signature): periodic 24 h on Wi-Fi/Ethernet, persisted;
              scheduled by TimerBootReceiver at boot and by the Settings switch. Only the system binds it. -->
         <service android:name=".OtaCheckJob" android:exported="false"
             android:permission="android.permission.BIND_JOB_SERVICE" />
