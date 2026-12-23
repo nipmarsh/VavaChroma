@@ -1,7 +1,6 @@
 package org.prism.speech;
 
 import android.content.Context;
-import android.icu.text.Transliterator;
 import android.media.AudioFormat;
 import android.media.AudioRecord;
 import android.media.MediaRecorder;
@@ -52,7 +51,7 @@ final class Dictation {
     private static final ExecutorService ENGINE = Executors.newSingleThreadExecutor(r -> new Thread(r, "speech-engine"));
     // Engine thread only.
     private static long sRecognizer;
-    private static String sLoaded;      // its folder: a change between languages of one file loads nothing
+    private static String sLoaded;
 
     private final Context mContext;
     private final String mLanguage;
@@ -95,7 +94,7 @@ final class Dictation {
     private static boolean ensureLoaded(Context c, String language) {
         File dir = Models.dir(c, language);
         if (dir == null) return false;
-        if (sRecognizer != 0 && dir.getName().equals(sLoaded)) return true;
+        if (sRecognizer != 0 && language.equals(sLoaded)) return true;
         if (sRecognizer != 0) SpeechEngine.unload(sRecognizer);
         sLoaded = null;
         long t = SystemClock.elapsedRealtime();
@@ -104,7 +103,7 @@ final class Dictation {
             Log.e(TAG, "cannot load " + dir);
             return false;
         }
-        sLoaded = dir.getName();
+        sLoaded = language;
         Log.i(TAG, "language " + language + " loaded in " + (SystemClock.elapsedRealtime() - t) + " ms");
         return true;
     }
@@ -199,15 +198,13 @@ final class Dictation {
         }
     }
 
-    private String text(long stream) {
+    private static String text(long stream) {
         byte[] j = SpeechEngine.json(sRecognizer, stream);
         if (j == null) return "";
         try {
             // a search field wants no closing comma or full stop; a question mark may stay
-            String t = new JSONObject(new String(j, StandardCharsets.UTF_8)).optString("text").trim()
-                    .replaceAll("[\\s,.;:\\u3001\\u3002\\u060c]+$", "");
-            if (mLanguage.equals("ar")) return t.replaceAll("[\\u064b-\\u0652]", "");      // vowel marks: nobody types them
-            return mLanguage.equals("zh-TW") ? Transliterator.getInstance("Hans-Hant").transliterate(t) : t;
+            return new JSONObject(new String(j, StandardCharsets.UTF_8)).optString("text").trim()
+                    .replaceAll("[\\s,.;:]+$", "");
         } catch (JSONException e) {
             Log.e(TAG, "bad engine answer", e);
             return "";

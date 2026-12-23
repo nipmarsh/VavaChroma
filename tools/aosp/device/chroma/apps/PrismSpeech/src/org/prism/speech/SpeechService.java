@@ -42,7 +42,7 @@ public final class SpeechService extends RecognitionService {
     private String language(Intent intent) {
         String asked = intent.getStringExtra(RecognizerIntent.EXTRA_LANGUAGE);
         if (asked != null) {
-            String l = Models.code(Locale.forLanguageTag(asked.replace('_', '-')));
+            String l = Locale.forLanguageTag(asked.replace('_', '-')).getLanguage();
             if (Models.dir(this, l) != null) return l;
         }
         return Models.language(this);
