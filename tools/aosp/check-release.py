@@ -894,6 +894,8 @@ def check_build_prop(text, listing):
             fails.append('su present: ' + f)
         if f and ('/TvProvision/' in f or f.endswith('/TvProvision') or f.endswith('com.android.tv.provision.xml')):
             fails.append('TvProvision present (a second Home next to Prism): ' + f)
+        if f and re.search(r'/chroma-a16-(eth|logkmsg)\.', f):
+            fails.append('Android 16 bring-up helper present (test builds only): ' + f)
     return fails
 
 

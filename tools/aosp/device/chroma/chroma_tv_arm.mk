@@ -28,12 +28,15 @@ PRODUCT_COPY_FILES += device/chroma/prebuilt/chroma-a16-odsign.rc:$(TARGET_COPY_
 PRODUCT_COPY_FILES += device/chroma/prebuilt/chroma-a16-aconfig.rc:$(TARGET_COPY_OUT_SYSTEM)/etc/init/chroma-a16-aconfig.rc
 # Real-time time for the CPU groups (K13: Bluetooth, audio; see the rc).
 PRODUCT_COPY_FILES += device/chroma/prebuilt/chroma-a16-rtgroups.rc:$(TARGET_COPY_OUT_SYSTEM)/etc/init/chroma-a16-rtgroups.rc
+# Test builds only (never in a release: check-release.py's image check refuses these files).
+ifneq ($(TARGET_BUILD_VARIANT),user)
 # Bring-up only: Android's error lines go to the kernel log, saved by the USB boot logger (see the rc).
 PRODUCT_COPY_FILES += device/chroma/prebuilt/chroma-a16-logkmsg.rc:$(TARGET_COPY_OUT_SYSTEM)/etc/init/chroma-a16-logkmsg.rc
 PRODUCT_COPY_FILES += device/chroma/prebuilt/chroma-a16-logkmsg.sh:$(TARGET_COPY_OUT_SYSTEM)/etc/chroma-a16-logkmsg.sh
 # Bring-up only: network ADB over the cable at 192.168.1.250 while Android still restarts in a loop (see the rc).
 PRODUCT_COPY_FILES += device/chroma/prebuilt/chroma-a16-eth.rc:$(TARGET_COPY_OUT_SYSTEM)/etc/init/chroma-a16-eth.rc
 PRODUCT_COPY_FILES += device/chroma/prebuilt/chroma-a16-eth.sh:$(TARGET_COPY_OUT_SYSTEM)/etc/chroma-a16-eth.sh
+endif
 else
 PRODUCT_SYSTEM_PROPERTIES += ro.chroma.android=13
 CHROMA_BOOTANIM := bootanimation-prism-13.zip

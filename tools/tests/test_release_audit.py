@@ -785,6 +785,23 @@ class BuildPropMore(unittest.TestCase):
         self.assertEqual(cr.check_build_prop(GOOD, LIST + '  9  2020-01-01 00:00   SYSTEM/priv-app/TvProvider/TvProvider.apk\n'), [])
 
 
+class BringUpHelpers(unittest.TestCase):
+    def test_refused_in_a_release(self):
+        for f in ('etc/init/chroma-a16-eth.rc', 'etc/chroma-a16-eth.sh', 'etc/init/chroma-a16-logkmsg.rc', 'etc/chroma-a16-logkmsg.sh'):
+            self.assertTrue(cr.check_build_prop(GOOD, LIST + '  9  2020-01-01 00:00   SYSTEM/%s\n' % f), f)
+        for f in ('etc/init/chroma-a16-odsign.rc', 'etc/init/chroma-a16-aconfig.rc'):
+            self.assertEqual(cr.check_build_prop(GOOD, LIST + '  9  2020-01-01 00:00   SYSTEM/%s\n' % f), [])
+
+    def test_only_test_builds_copy_them(self):
+        with open(os.path.join(REPO, 'tools/aosp/device/chroma/chroma_tv_arm.mk')) as f:
+            mk = f.read()
+        block = mk[mk.index('ifneq ($(TARGET_BUILD_VARIANT),user)'):]
+        block = block[:block.index('endif')]
+        for n in ('chroma-a16-eth.rc', 'chroma-a16-eth.sh', 'chroma-a16-logkmsg.rc', 'chroma-a16-logkmsg.sh'):
+            self.assertEqual(mk.count('prebuilt/' + n), 1)
+            self.assertIn('prebuilt/' + n, block)
+
+
 class BuildPropA13(unittest.TestCase):
     """Android 13's system/build.prop has only ro.system.build.fingerprint (ro.build.fingerprint is made at start)."""
     A13 = GOOD.replace('ro.build.fingerprint=', 'ro.system.build.fingerprint=')
