@@ -1,4 +1,4 @@
-# VAVA Chroma: Android 16 with Prism, version 2.0.1
+# VAVA Chroma: Android 16 with Prism, version 2.0.3
 
 An update of [version 1.0.0](https://github.com/nipmarsh/VavaChroma/releases/tag/v1.0.0) for the **VAVA Chroma**
 (VA-SP003) projector: **Android TV 16** replaces Android TV 13. Not affiliated with VAVA. Use at your own risk.
@@ -6,7 +6,7 @@ An update of [version 1.0.0](https://github.com/nipmarsh/VavaChroma/releases/tag
 > **This is a new version of Android.** Your apps, accounts and settings are kept. If you go back to the older version
 > later, everything on the projector is erased.
 
-> **In testing.** Software update does not offer 2.0.1 to projectors on 1.0.0 yet. This line goes away when it does.
+> **In testing.** Software update does not offer 2.0.3 to projectors on 1.0.0 yet. This line goes away when it does.
 
 ## How to install
 
@@ -29,10 +29,12 @@ something. It goes on by itself when you stop.
 - **Key sounds** play in every app.
 - **Update downloads go on while you watch** (for the updates after this one).
 - **Cooling before an update** shows the temperature, with the light at its lowest level (for the updates after this one).
+- **Updates finish by themselves**: after an update, the projector restarts once more on its own, which confirms the new
+  version.
 
 ## Known issues
 
-- If 2.0.1 cannot start, the projector goes back to 1.0.0 by itself. **Everything on it is erased then**, and the first
+- If 2.0.3 cannot start, the projector goes back to 1.0.0 by itself. **Everything on it is erased then**, and the first
   setup opens without saying why.
 - The projector can end up in standby during that way back. Turn it on again with the remote.
 - The known issues of 1.0.0 about Google services, free space and rare media formats still apply.
