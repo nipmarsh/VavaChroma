@@ -1,4 +1,4 @@
-# VAVA Chroma: Android 16 with Prism, version 2.0.0
+# VAVA Chroma: Android 16 with Prism, version 2.0.1
 
 An update of [version 1.0.0](https://github.com/nipmarsh/VavaChroma/releases/tag/v1.0.0) for the **VAVA Chroma**
 (VA-SP003) projector: **Android TV 16** replaces Android TV 13. Not affiliated with VAVA. Use at your own risk.
@@ -11,6 +11,9 @@ An update of [version 1.0.0](https://github.com/nipmarsh/VavaChroma/releases/tag
 **You have 1.0.0:** on the projector, Settings > About > Software update. There is nothing to download from this page: its
 files are for the projector's own update check. Do not unplug the projector during the update.
 
+**Stay on the home screen with nothing playing while it downloads**: version 1.0.0 pauses the download while you watch
+something. It goes on by itself when you stop.
+
 **You still have VAVA's Android 9:** first make the backup and install
 [version 1.0.0](https://github.com/nipmarsh/VavaChroma/releases/tag/v1.0.0) from a USB stick, then update.
 
@@ -22,10 +25,11 @@ files are for the projector's own update check. Do not unplug the projector duri
   Voice typing (English, French, German or Spanish); it is downloaded once, 57 to 124 MB. Your voice stays on the projector:
   the app that listens has no internet access. Everywhere else the key still opens Alexa.
 - **Key sounds** play in every app.
+- **Update downloads go on while you watch** (for the updates after this one).
 
 ## Known issues
 
-- If 2.0.0 cannot start, the projector goes back to 1.0.0 by itself. **Everything on it is erased then**, and the first
+- If 2.0.1 cannot start, the projector goes back to 1.0.0 by itself. **Everything on it is erased then**, and the first
   setup opens without saying why.
 - The projector can end up in standby during that way back. Turn it on again with the remote.
 - The known issues of 1.0.0 about Google services, free space and rare media formats still apply.
