@@ -4,28 +4,28 @@ Fixes for the **VAVA Chroma** (VA-SP003) triple-laser UST projector. Tested on s
 `LV068_V1.8.5_20221020` (Android 9, MediaTek m7642), which VAVA has not updated since 2022.
 
 > [!NOTE]
-> **Android 13 with Prism** is released as version 1.0.0: see [Download](#download). Read the install steps
+> **Android 16 with Prism** is released as version 2.0.7: see [Download](#download). Read the install steps
 > below, and make the backup first.
 
 > [!WARNING]
-> **Installing Android 13? Back up VAVA's system first.** The Chroma Toolbox copies it to your USB stick in
+> **Installing Android 16? Back up VAVA's system first.** The Chroma Toolbox copies it to your USB stick in
 > 15 to 30 minutes ([step 4](#4-back-up-vavas-system-do-not-skip)). Without that copy, there is no way back to
 > VAVA's Android 9 if something goes wrong: VAVA publishes no firmware download.
 
 Three ways to use it:
 
-- **Android 13 with Prism** (new system): replaces VAVA's Android 9 with Android TV 13 and our own
+- **Android 16 with Prism** (new system): replaces VAVA's Android 9 with Android TV 16 and our own
   interface, Prism. Installed from a USB stick, started with the projector's power button. See
-  [Android 13 install](#android-13-install-usb-stick).
+  [Android 16 install](#android-16-install-usb-stick).
 - **Standard** (keeps VAVA's Android 9): one app from a USB stick, the firmware is not modified at all.
 - **Root install** (keeps VAVA's Android 9, advanced, from a computer): fixes the CEC bug at its root inside
   Android, with an automatic fallback to VAVA's original code. See [Root install](#root-install-advanced).
 
 ## Download
 
-Android 13 with Prism, from [Releases](https://github.com/nipmarsh/VavaChroma/releases/tag/v1.0.0) (version 1.0.0):
+Android 16 with Prism, from [Releases](https://github.com/nipmarsh/VavaChroma/releases/tag/v2.0.7) (version 2.0.7):
 
-- `chroma-android13-1.0.0.zip`: the install file, the backup tool, the licence notice and `README-USB.txt`.
+- `chroma-android16-2.0.7.zip`: the install file, the backup tool, the licence notice and `README-USB.txt`.
 - `SHA256SUMS`: the checksum of the zip (see [step 1](#1-check-the-download)).
 
 For the Android 9 fixes, from [Releases](https://github.com/nipmarsh/VavaChroma/releases/tag/v1.2):
@@ -34,9 +34,9 @@ For the Android 9 fixes, from [Releases](https://github.com/nipmarsh/VavaChroma/
 - `chroma-root-kit-<version>.zip`: root install, from a Windows, Mac or Linux computer (see `README-ROOT.txt`
   inside).
 
-## Android 13 install (USB stick)
+## Android 16 install (USB stick)
 
-This replaces VAVA's Android 9 with Android TV 13 and Prism, our own interface. Unlike the fixes below, it
+This replaces VAVA's Android 9 with Android TV 16 and Prism, our own interface. Unlike the fixes below, it
 **does write the projector's system**. It only replaces the Android parts (system, vendor, boot…). The bootloader, the projector's
 calibration and its keys are never touched.
 
@@ -44,12 +44,15 @@ calibration and its keys are never touched.
 > **Step 4, the backup, is not optional.** It is your only way back to VAVA's Android 9: VAVA offers no
 > firmware download, and this project can't give you one (each projector's copy is its own).
 
+**Already on version 1.0.0 (Android 13)?** You do not need the stick: use Settings > About > Software update on the
+projector. It keeps your apps, accounts and settings; the stick install erases them.
+
 What you need:
 - a USB stick of **8 GB** or more; **everything on it will be erased**. It ends up holding the backup of your
-  projector, built as a ready restore file (2.6 GB), and the install file (1.2 GB). Keep this stick afterwards: it is
+  projector, built as a ready restore file (2.6 GB), and the install file (1.4 GB). Keep this stick afterwards: it is
   your way back to VAVA's Android 9;
-- the image zip `chroma-android13-<version>.zip` and its `SHA256SUMS` file, from
-  [Releases](https://github.com/nipmarsh/VavaChroma/releases/tag/v1.0.0);
+- the image zip `chroma-android16-<version>.zip` and its `SHA256SUMS` file, from
+  [Releases](https://github.com/nipmarsh/VavaChroma/releases/tag/v2.0.7);
 - the projector's remote and about 15 minutes. The install starts from the projector's **power button** (not from the remote). Don't cut the power during the install.
 
 Your apps, accounts and settings don't carry over: after the install you go through Prism's first setup and
@@ -60,9 +63,9 @@ sign in again, and reinstall your apps. The stick is called `CHROMAB` in these s
 
 The line printed must match the one for this file in `SHA256SUMS`.
 
-- **macOS** (Terminal): `shasum -a 256 ~/Downloads/chroma-android13-<version>.zip`
-- **Linux**: `sha256sum ~/Downloads/chroma-android13-<version>.zip`
-- **Windows** (PowerShell): `Get-FileHash $HOME\Downloads\chroma-android13-<version>.zip`
+- **macOS** (Terminal): `shasum -a 256 ~/Downloads/chroma-android16-<version>.zip`
+- **Linux**: `sha256sum ~/Downloads/chroma-android16-<version>.zip`
+- **Windows** (PowerShell): `Get-FileHash $HOME\Downloads\chroma-android16-<version>.zip`
 
 ### 2. Prepare the stick (FAT32, MBR)
 
@@ -111,7 +114,7 @@ exit
 
 1. Open the zip and copy **`MstarUpgrade.bin`** and **`chroma-toolbox.apk`** to the **root** of the stick (not
    in a folder). Keep those exact names. On Windows, open the zip with a double-click and drag the files out.
-2. Eject the stick properly and wait until the system says it can be removed: the file is about 1.2 GB and the
+2. Eject the stick properly and wait until the system says it can be removed: the file is about 1.4 GB and the
    copy finishes in the background.
    - macOS: eject icon in Finder. Linux: `sync`, then eject. Windows: *Safely Remove Hardware*.
 
@@ -149,7 +152,7 @@ nothing on the projector, which keeps running VAVA's Android 9 the whole time.
 2. Put the stick in a USB port of the projector and plug the power back in.
 3. Hold the projector's **power button** down until the install screen appears.
 4. Let it work, about 10 minutes. Don't unplug anything. The projector restarts by itself when done.
-5. Remove the stick. The first start of Android 13 takes a few minutes. Then Prism's first setup opens: follow
+5. Remove the stick. The first start of Android 16 takes a few minutes. Then Prism's first setup opens: follow
    it on the screen (see [Prism](#prism-our-own-interface)).
 
 If the projector starts VAVA's Android 9 as usual, the bootloader didn't pick up the stick: check that the
@@ -160,23 +163,23 @@ button held until the install screen appears.
 
 The stick from step 4 holds, in its `chroma-backup` folder, a ready restore file: **`MstarUpgrade.bin`**, made by
 the Toolbox from your own projector and checked against it. It puts back boot, recovery, dtb, vbmeta, vendor,
-system and tvservice exactly as they were, and empties the user data (Android 9 can't read Android 13's). It
+system and tvservice exactly as they were, and empties the user data (Android 9 can't read Android 16's). It
 never writes the bootloader, the keys or the calibration.
 
-The projector only runs the `MstarUpgrade.bin` at the stick's **root**, and that one is still the Android 13
+The projector only runs the `MstarUpgrade.bin` at the stick's **root**, and that one is still the Android 16
 install file. So on a computer, swap them: move the install file aside, then **move** (not copy) the restore
 file to the root. A move on the same stick is instant and needs no free space.
 
 **Windows** (File Explorer; the stick is drive `E:` here)
-1. Open the stick. Rename `MstarUpgrade.bin` to `MstarUpgrade-android13.bin` (right-click → *Rename*). If
-   Windows hides extensions, the file shows as `MstarUpgrade`: rename it to `MstarUpgrade-android13`.
+1. Open the stick. Rename `MstarUpgrade.bin` to `MstarUpgrade-android16.bin` (right-click → *Rename*). If
+   Windows hides extensions, the file shows as `MstarUpgrade`: rename it to `MstarUpgrade-android16`.
 2. Open the `chroma-backup` folder, right-click `MstarUpgrade.bin` → *Cut*, go back to the stick's root and
    *Paste*.
 3. *Safely Remove Hardware*, then remove the stick.
 
 Or in PowerShell:
 ```powershell
-Rename-Item E:\MstarUpgrade.bin MstarUpgrade-android13.bin
+Rename-Item E:\MstarUpgrade.bin MstarUpgrade-android16.bin
 Move-Item E:\chroma-backup\MstarUpgrade.bin E:\
 ```
 
@@ -184,7 +187,7 @@ Move-Item E:\chroma-backup\MstarUpgrade.bin E:\
 the root while holding **⌘ Command**, which moves instead of copying; then eject). Or in Terminal, with the stick
 named `CHROMAB`:
 ```bash
-mv /Volumes/CHROMAB/MstarUpgrade.bin /Volumes/CHROMAB/MstarUpgrade-android13.bin
+mv /Volumes/CHROMAB/MstarUpgrade.bin /Volumes/CHROMAB/MstarUpgrade-android16.bin
 mv /Volumes/CHROMAB/chroma-backup/MstarUpgrade.bin /Volumes/CHROMAB/
 diskutil eject /Volumes/CHROMAB
 ```
@@ -192,7 +195,7 @@ diskutil eject /Volumes/CHROMAB
 **Linux** (the stick is usually mounted at `/media/$USER/CHROMAB`; `lsblk -o NAME,SIZE,MOUNTPOINT` shows it):
 ```bash
 cd /media/$USER/CHROMAB
-mv MstarUpgrade.bin MstarUpgrade-android13.bin
+mv MstarUpgrade.bin MstarUpgrade-android16.bin
 mv chroma-backup/MstarUpgrade.bin .
 cd ~ && sync && udisksctl unmount -b /dev/sdb1
 ```
@@ -202,7 +205,7 @@ Then on the projector, the same as an install (step 5): power off, unplug for 10
 hold the projector's **power button** until the update screen appears, and let it work, about 10 minutes.
 VAVA's Android 9 then starts with its first-time setup.
 
-To install Android 13 again later, swap the two files back the same way.
+To install Android 16 again later, swap the two files back the same way.
 
 ### Or let Claude Code do it
 
@@ -210,7 +213,7 @@ If you use [Claude Code](https://claude.com/claude-code) (Anthropic's coding ass
 Claude desktop app), it can do steps 1 to 3 for you and walk you through steps 4 and 5. Open it in a folder that holds
 the downloaded zip and `SHA256SUMS`, plug in the stick, and ask, for example:
 
-> Check chroma-android13-<version>.zip against SHA256SUMS, unzip it, find my USB stick, erase it as FAT32 (MBR)
+> Check chroma-android16-<version>.zip against SHA256SUMS, unzip it, find my USB stick, erase it as FAT32 (MBR)
 > named CHROMAB after showing me which disk it is, copy MstarUpgrade.bin and chroma-toolbox.apk to its root and
 > eject it. Then walk me through the backup and the install on the projector.
 
@@ -233,7 +236,7 @@ don't need it for everyday use. Help (Settings > About > Help) explains it too.
 
 Not to be confused with **Chroma Toolbox** (`chroma-toolbox.apk`, in the zip and also on its own on the release page): that app runs on VAVA's Android 9,
 only to make the backup before the install ([step 4](#4-back-up-vavas-system-do-not-skip)). It is not part of
-Android 13.
+Android 16.
 
 Real screenshots from the projector:
 
@@ -261,10 +264,27 @@ Real screenshots from the projector:
 | --- |
 | ![Prism photo viewer: a sunset picture with its menu open (slideshow, rotate, zoom, photo info)](docs/screenshots/prism-photo-viewer.png) |
 
-### What Android 13 changes
+### New in version 2
+
+- **Android TV 16** instead of version 1.0.0's Android TV 13, still on the projector's own kernel. You can install it
+  straight from VAVA's Android 9 with the USB stick.
+- **Fuller sound**: Settings > Audio > Surround Sound offers MStar Surround (on by default), Dolby and No Effect.
+- **Voice typing**: hold the remote's microphone key in a text field and speak, in English, French, German, Spanish,
+  Japanese, Russian or simplified Chinese. Each language is a download of 24 to 133 MB, made when you choose it in
+  Settings > General > Voice typing. Your voice stays on the projector: the app that listens has no internet access.
+  Everywhere else the key still opens Alexa.
+- **Key sounds** in every app, not only in Settings.
+- **Updates download while you watch**, are checked in the background, and finish by themselves with one last restart.
+- **Cooling before an update**: the light stays at its lowest level until the restart, and the screen shows the
+  temperature now and the one it waits for.
+
+If an update cannot start, the projector goes back to the version before by itself. When that is 1.0.0, everything on
+it is erased, as Android 13 cannot read Android 16's data.
+
+### What changes compared with VAVA's Android 9
 
 **New**
-- **Android TV 13** instead of VAVA's Android 9 (not updated since 2022): apps that need a newer Android
+- **Android TV 16** instead of VAVA's Android 9 (not updated since 2022): apps that need a newer Android
   install again.
 - **Prism**, our own interface (above), instead of VAVA's Home, Settings, first setup, file manager, players,
   photo viewer, power menu, HDMI inputs bar and Help. Help is written by us, in ten languages (Arabic, Chinese
@@ -295,7 +315,7 @@ Real screenshots from the projector:
 - **Eye protection:** the two sensors by the lens dim the laser when someone stands in front of it, and any
   key closes the warning.
 - **Projector settings** (picture, laser, keystone, focus), Bluetooth and Wi-Fi, mirroring and Alexa run on
-  Android 13.
+  Android 16.
 - Signed with keys made for this build, not Android's public test keys; VAVA's usage-data collector and factory
   demos are left out.
 
@@ -462,7 +482,7 @@ libraries. Needs about 300 GB free, 32 GB of memory or more, and a day for the f
    ```bash
    sh tools/build-and-watch.sh v1
    ```
-4. **Install.** The first time, from the USB stick (see [Android 13 install](#android-13-install-usb-stick)).
+4. **Install.** The first time, from the USB stick (see [Android 16 install](#android-16-install-usb-stick)).
    After that, a new build can go straight over the network, then a restart that shows the live
    fan/laser temperatures:
    ```bash
@@ -472,7 +492,7 @@ libraries. Needs about 300 GB free, 32 GB of memory or more, and a day for the f
 
 ### Make your own release
 
-The same files as a release on this page (`chroma-android13-<version>.zip` + `SHA256SUMS`), built and signed
+The same files as a release on this page (`chroma-android16-<version>.zip` + `SHA256SUMS`), built and signed
 by you. Do the steps above first (set up, VAVA's files). You also need VAVA's boot image from your projector:
 the release starts Android 13 with VAVA's own kernel and our small start-up program, and neither this
 repository nor its releases can give you VAVA's kernel for your build.
@@ -509,7 +529,10 @@ repository nor its releases can give you VAVA's kernel for your build.
    sh tools/make-release-a13.sh 1.0.0 --dry-run
    sh tools/make-release-a13.sh 1.0.0          # -> dist-a13/chroma-android13-1.0.0.zip and dist-a13/SHA256SUMS
    ```
-   Then install it like a downloaded release: [Android 13 install](#android-13-install-usb-stick), from step 1.
+   Version 2 (Android 16) is built with `CHROMA_ANDROID=16` in front of the commands of steps 2 and 3; its version is in
+   `ota-version-16.txt`. The same script then makes `chroma-android16-<version>.zip`; point `CHROMA_BOOT_RELEASE` to the
+   start-up image you built for 16.
+   Then install it like a downloaded release: [Android 16 install](#android-16-install-usb-stick), from step 1.
 
 Good to know:
 - Your build carries this project's update key: Prism's *Software update* still checks this project's

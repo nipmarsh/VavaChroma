@@ -1,23 +1,30 @@
 # VAVA Chroma: Android 16 with Prism, version 2.0.7
 
-An update of [version 1.0.0](https://github.com/nipmarsh/VavaChroma/releases/tag/v1.0.0) for the **VAVA Chroma**
-(VA-SP003) projector: **Android TV 16** replaces Android TV 13. Not affiliated with VAVA. Use at your own risk.
+**Android TV 16** and **Prism**, our own interface, for the **VAVA Chroma** (VA-SP003) projector. It replaces VAVA's
+Android 9 or our version 1.0.0 (Android 13). Not affiliated with VAVA. Use at your own risk.
 
-> **This is a new version of Android.** Your apps, accounts and settings are kept. If you go back to the older version
+> An update from 1.0.0 keeps your apps, accounts and settings. If you go back to the older version
 > later, everything on the projector is erased.
-
-> **In testing.** Software update does not offer 2.0.7 to projectors on 1.0.0 yet. This line goes away when it does.
 
 ## How to install
 
-**You have 1.0.0:** on the projector, Settings > About > Software update. There is nothing to download from this page: its
-files are for the projector's own update check. Do not unplug the projector during the update.
+**You have version 1.0.0 (Android 13):** on the projector, Settings > About > Software update. There is nothing to
+download from this page. Do not unplug the projector during the update. **Stay on the home screen with nothing playing
+while it downloads**: version 1.0.0 pauses the download while you watch something, and goes on when you stop.
 
-**Stay on the home screen with nothing playing while it downloads**: version 1.0.0 pauses the download while you watch
-something. It goes on by itself when you stop.
+**You still have VAVA's Android 9:** install 2.0.7 straight from a USB stick, version 1.0.0 is no longer needed in
+between.
 
-**You still have VAVA's Android 9:** first make the backup and install
-[version 1.0.0](https://github.com/nipmarsh/VavaChroma/releases/tag/v1.0.0) from a USB stick, then update.
+1. Download `chroma-android16-2.0.7.zip` and check it with `SHA256SUMS`.
+2. **Make the backup first**, with the Chroma Toolbox in the zip. It is the only way back to Android 9: VAVA publishes no
+   firmware download.
+3. Install from the stick, started with the projector's **power button**. Your apps, accounts and settings do not carry
+   over.
+
+Every step: `README-USB.txt` in the zip, or the guides for [Windows](https://github.com/nipmarsh/VavaChroma/blob/main/docs/usb-install-windows.md), [macOS](https://github.com/nipmarsh/VavaChroma/blob/main/docs/usb-install-macos.md) and
+[Linux](https://github.com/nipmarsh/VavaChroma/blob/main/docs/usb-install-linux.md).
+
+The other files of this release (`ota.json`, `system-2.0.7.img.gz`, `notes*.txt`...) are for the projector's own update check.
 
 ## What is new
 
@@ -28,13 +35,13 @@ something. It goes on by itself when you stop.
   24 to 133 MB. Your voice stays on the projector: the app that listens has no internet access. Everywhere else the key still opens Alexa.
 - **Key sounds** play in every app.
 - **Update downloads go on while you watch** (for the updates after this one).
-- **Cooling before an update** shows the temperature, with the light at its lowest level (for the updates after this one).
+- **Cooling before an update** shows the temperature, with the light at its lowest level until the restart (for the updates after this one).
 - **Updates finish by themselves**: after an update, the projector restarts once more on its own, which confirms the new
   version.
 
 ## Known issues
 
-- If 2.0.7 cannot start, the projector goes back to 1.0.0 by itself. **Everything on it is erased then**, and the first
+- If 2.0.7 cannot start after an update from 1.0.0, the projector goes back to 1.0.0 by itself. **Everything on it is erased then**, and the first
   setup opens without saying why.
 - The projector can end up in standby during that way back. Turn it on again with the remote.
 - The known issues of 1.0.0 about Google services, free space and rare media formats still apply.
