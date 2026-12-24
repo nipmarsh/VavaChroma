@@ -88,10 +88,8 @@ public final class ImageSession {
     /** One TvConfig write: refused when not allowed or when the value before it cannot be read; read back. */
     public boolean setTv(String key, int v, String why) {
         String tag = why == null ? "" : " (" + why + ")";
-        Integer current = ImageValues.tvRewriteOnly(key) ? b.tvGet(key) : null;
-        if (!ImageValues.tvWriteAllowed(key, v, current)) {
-            log.line("write tv " + key + "=" + v + " result=refused: not on the allow-list"
-                    + (ImageValues.tvRewriteOnly(key) ? " (rewrite of the current value " + current + " only)" : "") + tag);
+        if (!ImageValues.tvWriteAllowed(key, v)) {
+            log.line("write tv " + key + "=" + v + " result=refused: not on the allow-list" + tag);
             return false;
         }
         String k = "tv:" + key;
@@ -199,15 +197,20 @@ public final class ImageSession {
     }
 
     /**
-     * Left (-1) or Right (+1) on a slider at {@code progress}: the new progress in 0..max, written to Settings.Global
-     * as progress - offset (VAVA's sliders write nothing else); clears the bypass flag as VAVA's onProgressChanged.
-     * At the end of the range nothing is written.
+     * Left (-1) or Right (+1) on a slider at {@code progress}: the new progress in 0..max. progress - offset goes to
+     * TvConfig (the picture), then to Settings.Global as VAVA's sliders do; clears the bypass flag as VAVA's
+     * onProgressChanged. At the end of the range nothing is written; a value the chip does not take leaves the slider
+     * where it is. In a preset the chip goes to Customized by itself (measured 2026-12-24: the preset keeps its own
+     * values, so Reset still finds them), and the game flag follows the mode.
      */
     public int sliderStep(ImageValues.Param p, int progress, int dir) {
         int next = ImageValues.clampProgress(p, progress + (dir > 0 ? 1 : -1));
         if (next == progress) return progress;
+        int mode = tvOr(ImageValues.PICTURE_MODE, -1);
+        if (!setTv(p.key, next - p.offset, "slider")) return progress;
         bypass = false;
         putGlobal(p.key, next - p.offset, "slider");
+        if (tvOr(ImageValues.PICTURE_MODE, -1) != mode) checkByPass();
         return next;
     }
 

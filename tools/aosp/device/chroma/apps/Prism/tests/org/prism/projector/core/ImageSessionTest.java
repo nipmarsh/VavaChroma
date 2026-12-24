@@ -18,6 +18,8 @@ public class ImageSessionTest {
     private final List<String> writes = new ArrayList<>();
     private final List<String> logs = new ArrayList<>();
     private boolean tvBroken;
+    /** As the real chip: a slider value written in a preset turns the mode to Customized (0). */
+    private boolean chipLeavesPreset;
     /** Global keys whose put fails (not stored). */
     private final java.util.Set<String> failPut = new java.util.HashSet<>();
 
@@ -32,6 +34,7 @@ public class ImageSessionTest {
             if (tvBroken) return false;
             writes.add("tv " + key + "=" + value + (restore ? " r" : ""));
             tv.put(key, value);
+            if (chipLeavesPreset && !ImageValues.PICTURE_MODE.equals(key)) tv.put(ImageValues.PICTURE_MODE, 0);
             return true;
         }
 
@@ -72,34 +75,33 @@ public class ImageSessionTest {
     }
 
     @Test
-    public void imageParamsOnlyRewriteTheirCurrentValue() {
-        assertFalse(s.setTv(ImageValues.BRIGHTNESS, 51, "test"));
-        assertTrue(s.setTv(ImageValues.BRIGHTNESS, 50, "test"));
-        assertFalse(s.setTv(ImageValues.HUE, 0, "test"));
-        assertTrue(s.setTv(ImageValues.HUE, -3, "test"));
-        assertEquals(List.of("tv g_video__brightness=50", "tv g_video__vid_hue=-3"), writes);
-        assertTrue(logs.stream().anyMatch(l -> l.contains("brightness=51 result=refused") && l.contains("current value 50 only")));
+    public void imageParamsWriteTheirRangeOnly() {
+        assertTrue(s.setTv(ImageValues.BRIGHTNESS, 51, "test"));
+        assertFalse(s.setTv(ImageValues.BRIGHTNESS, 101, "test"));
+        assertTrue(s.setTv(ImageValues.HUE, -50, "test"));
+        assertFalse(s.setTv(ImageValues.HUE, -51, "test"));
+        assertEquals(List.of("tv g_video__brightness=51", "tv g_video__vid_hue=-50"), writes);
+        assertTrue(logs.stream().anyMatch(l -> l.contains("brightness=101 result=refused")));
     }
 
     @Test
     public void allowListsAreVavasValues() {
-        for (int m : new int[] {0, 2, 3, 7, 9, 10, 11}) assertTrue(ImageValues.tvWriteAllowed(ImageValues.PICTURE_MODE, m, null));
-        for (int m : new int[] {-1, 1, 4, 5, 6, 8, 12}) assertFalse(ImageValues.tvWriteAllowed(ImageValues.PICTURE_MODE, m, null));
-        assertTrue(ImageValues.tvWriteAllowed(ImageValues.LUMA, 2, null));
-        assertFalse(ImageValues.tvWriteAllowed(ImageValues.LUMA, 1, null));
-        assertFalse(ImageValues.tvWriteAllowed(ImageValues.MAXVIVID, 1, null));
-        assertFalse(ImageValues.tvWriteAllowed(ImageValues.GAIN_R, 5, null));
-        assertTrue(ImageValues.tvWriteAllowed(ImageValues.GAIN_R, 0, null));
-        assertFalse(ImageValues.tvWriteAllowed(ImageValues.HUE, -50, null));      // rewrite-only: needs the value read
-        assertTrue(ImageValues.tvWriteAllowed(ImageValues.HUE, -50, -50));
-        assertFalse(ImageValues.tvWriteAllowed(ImageValues.HUE, -49, -50));
-        assertFalse(ImageValues.tvWriteAllowed(ImageValues.BRIGHTNESS, 60, 50));
-        assertTrue(ImageValues.tvWriteAllowed(ImageValues.BRIGHTNESS, 50, 50));
-        assertFalse(ImageValues.tvWriteAllowed(ImageValues.HUE, 51, 51));
-        assertFalse(ImageValues.tvWriteAllowed(ImageValues.SHARPNESS, 21, 21));
-        assertFalse(ImageValues.tvWriteAllowed(ImageValues.MJC, 4, null));
-        assertFalse(ImageValues.tvWriteAllowed("g_video__backlight", 1, null));
-        assertFalse(ImageValues.tvWriteAllowed(null, 0, null));
+        for (int m : new int[] {0, 2, 3, 7, 9, 10, 11}) assertTrue(ImageValues.tvWriteAllowed(ImageValues.PICTURE_MODE, m));
+        for (int m : new int[] {-1, 1, 4, 5, 6, 8, 12}) assertFalse(ImageValues.tvWriteAllowed(ImageValues.PICTURE_MODE, m));
+        assertTrue(ImageValues.tvWriteAllowed(ImageValues.LUMA, 2));
+        assertFalse(ImageValues.tvWriteAllowed(ImageValues.LUMA, 1));
+        assertFalse(ImageValues.tvWriteAllowed(ImageValues.MAXVIVID, 1));
+        for (ImageValues.Param[] list : new ImageValues.Param[][] {ImageValues.IMAGE_PARAMS, ImageValues.GAINS}) {
+            for (ImageValues.Param p : list) {           // the sliders: every value they can show, nothing beyond
+                assertTrue(p.key, ImageValues.tvWriteAllowed(p.key, p.min()));
+                assertTrue(p.key, ImageValues.tvWriteAllowed(p.key, p.top()));
+                assertFalse(p.key, ImageValues.tvWriteAllowed(p.key, p.min() - 1));
+                assertFalse(p.key, ImageValues.tvWriteAllowed(p.key, p.top() + 1));
+            }
+        }
+        assertFalse(ImageValues.tvWriteAllowed(ImageValues.MJC, 4));
+        assertFalse(ImageValues.tvWriteAllowed("g_video__backlight", 1));
+        assertFalse(ImageValues.tvWriteAllowed(null, 0));
         assertTrue(ImageValues.globalWriteAllowed(ImageValues.GAIN_G, -100));
         assertFalse(ImageValues.globalWriteAllowed(ImageValues.GAIN_G, 101));
         assertFalse(ImageValues.globalWriteAllowed(ImageValues.LIGHT_MODEL, 1));
@@ -180,22 +182,48 @@ public class ImageSessionTest {
     }
 
     @Test
-    public void slidersWriteSettingsOnlyWithOffsetAndClamp() {
+    public void slidersWriteTheChipAndSettingsWithOffsetAndClamp() {
         ImageValues.Param hue = ImageValues.IMAGE_PARAMS[3];
         int p = s.sliderStart(hue);
         assertEquals(47, p);                // -3 + 50
         p = s.sliderStep(hue, p, -1);
         assertEquals(46, p);
+        assertEquals(-4, (int) tv.get(ImageValues.HUE));      // the picture itself: Settings.Global alone changes nothing
         assertEquals(-4, (int) global.get(ImageValues.HUE));
-        assertEquals(-3, (int) tv.get(ImageValues.HUE));      // TvConfig untouched, as VAVA
-        for (String w : writes) assertFalse(w, w.startsWith("tv "));
+        assertEquals(List.of("tv g_video__vid_hue=-4", "g g_video__vid_hue=-4"), writes);
         ImageValues.Param shp = ImageValues.IMAGE_PARAMS[4];
         assertEquals(20, s.sliderStep(shp, 20, 1));            // at the end: no write
-        assertEquals(1, writes.size());
+        assertEquals(2, writes.size());
+        s.sliderStep(ImageValues.GAINS[0], s.sliderStart(ImageValues.GAINS[0]), 1);
+        assertEquals(13, (int) tv.get(ImageValues.GAIN_R));
         tv.put(ImageValues.GAIN_B, 150);                       // out of range shows clamped
         assertEquals(200, s.sliderStart(ImageValues.GAINS[2]));
         assertTrue(s.undo());
         assertNull(global.get(ImageValues.HUE));
+        assertEquals(-3, (int) tv.get(ImageValues.HUE));
+        assertEquals(12, (int) tv.get(ImageValues.GAIN_R));
+    }
+
+    @Test
+    public void aSliderTheChipRefusesStaysWhereItIs() {
+        ImageValues.Param sat = ImageValues.IMAGE_PARAMS[2];
+        int p = s.sliderStart(sat);
+        tvBroken = true;
+        assertEquals(p, s.sliderStep(sat, p, 1));
+        assertTrue(writes.isEmpty());                          // Settings never says what the picture does not show
+    }
+
+    /** The chip goes to Customized by itself when a value of a preset is changed: the game flag must follow. */
+    @Test
+    public void aSliderThatLeavesGameModeClearsTheGameFlag() {
+        s.chooseMode(ImageValues.MODE_GAME);
+        chipLeavesPreset = true;
+        s.sliderStep(ImageValues.IMAGE_PARAMS[2], 52, 1);
+        assertEquals(0, (int) tv.get(ImageValues.PICTURE_MODE));
+        assertEquals(0, (int) global.get(ImageValues.GAME_MODE));
+        writes.clear();
+        s.sliderStep(ImageValues.IMAGE_PARAMS[2], 53, 1);      // already Customized: the slider's two writes only
+        assertEquals(2, writes.size());
     }
 
     @Test

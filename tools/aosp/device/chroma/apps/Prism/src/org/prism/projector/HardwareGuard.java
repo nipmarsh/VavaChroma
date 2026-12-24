@@ -1398,13 +1398,12 @@ public final class HardwareGuard {
     // -------------------------------------------------------------------------------------------------------------
     // MediaTek TvConfig (Task 11, the Image menu): VAVA's GFSettings reads and writes the picture settings through
     // MtkTvConfig, i.e. the TV library's getConfigValue_native(-1, key) / setConfigValue_native(-1, key, v, 3).
-    // Reads: ImageValues.tvReadable keys only. Writes: ImageValues.tvWriteAllowed (VAVA's values; brightness,
-    // contrast, saturation, hue and sharpness only as a rewrite of the value last read), or for an undo a value read
+    // Reads: ImageValues.tvReadable keys only. Writes: ImageValues.tvWriteAllowed (VAVA's values and
+    // the sliders' ranges), or for an undo a value read
     // in the current session, and only the session's FIRST read of that key (tvConfigNewSession clears the table). Only in the ":image" process. Any thread
     // (VAVA calls them on its main thread).
     // -------------------------------------------------------------------------------------------------------------
     private final java.util.Map<String, Integer> tvRead = new java.util.HashMap<>();   // first read per key, guarded by this
-    private final java.util.Map<String, Integer> tvLast = new java.util.HashMap<>();                  // guarded by this
     private final java.util.Set<String> tvWritten = new java.util.HashSet<>();   // keys written forward, guarded by this
     private String tvState;             // null until tried, then "ok" or why the door stays closed
 
@@ -1442,7 +1441,6 @@ public final class HardwareGuard {
             int v = type >= 0 ? ImageValues.videoInfoShown(key, TVNative.getVideoInfoValue_native(type))
                     : TVNative.getConfigValue_native(-1, key);
             ImageValues.tvRecordRead(tvRead, key, v);
-            tvLast.put(key, v);
             return v;
         } catch (Throwable t) {
             Log.w(TAG, "tvconfig read " + key + " failed: " + t);
@@ -1454,7 +1452,6 @@ public final class HardwareGuard {
      *  value read since. */
     public synchronized void tvConfigNewSession() {
         tvRead.clear();
-        tvLast.clear();
         tvWritten.clear();
     }
 
@@ -1463,11 +1460,11 @@ public final class HardwareGuard {
     public synchronized boolean tvConfigSet(String key, int value, boolean restore) {
         Integer read = tvRead.get(key);
         boolean allowed = restore ? ImageValues.tvRestoreAllowed(key, value, read, tvWritten)
-                : ImageValues.tvWriteAllowed(key, value, tvLast.get(key));
+                : ImageValues.tvWriteAllowed(key, value);
         if (!allowed) {
             Log.w(TAG, "tvconfig write " + key + "=" + value + " refused: " + (restore ? "not the first value read of a key written in this session (" + read
                     + (tvWritten.contains(key) ? "" : ", never written") + ")"
-                    : "not on the allow-list (last read " + tvLast.get(key) + ")"));
+                    : "not on the allow-list"));
             return false;
         }
         if (tvConfigOpen() != null) return false;
@@ -1484,9 +1481,6 @@ public final class HardwareGuard {
             int r = type >= 0 ? TVNative.setVideoInfoValue_native(type, value)
                     : TVNative.setConfigValue_native(-1, key, value, 3);
             Log.i(TAG, "tvconfig set " + key + "=" + value + " code=" + r + (restore ? " (restore)" : ""));
-            // The cache follows the write, so a later check against "the value last read" uses what is set now. The
-            // first-read table (tvRead, the undo rule) is left alone: only a real read may enter it.
-            tvLast.put(key, value);
             return true;
         } catch (Throwable t) {
             Log.w(TAG, "tvconfig write " + key + "=" + value + " failed: " + t);

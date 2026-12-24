@@ -98,11 +98,11 @@ public final class HdmiMenu {
     public static boolean writable(Row r) {
         switch (r) {
             case CEC: return ImageValues.globalWriteAllowed(ImageValues.CEC_KEYEVENT, 1);
-            case THREE_D: return ImageValues.tvWriteAllowed(ImageValues.VID_3D, THREE_D_TV[1], null);
-            case THREE_D_SYNC: return ImageValues.tvWriteAllowed(ImageValues.VID_3D_LR, 1, null);
-            case HDMI20: return ImageValues.tvWriteAllowed(ImageValues.EDID, 1, null);
-            case HDR: return ImageValues.tvWriteAllowed(ImageValues.HDR, 1, null);
-            case ASPECT: return ImageValues.tvWriteAllowed(ASPECT_KEY, ASPECT_TV[0], null);
+            case THREE_D: return ImageValues.tvWriteAllowed(ImageValues.VID_3D, THREE_D_TV[1]);
+            case THREE_D_SYNC: return ImageValues.tvWriteAllowed(ImageValues.VID_3D_LR, 1);
+            case HDMI20: return ImageValues.tvWriteAllowed(ImageValues.EDID, 1);
+            case HDR: return ImageValues.tvWriteAllowed(ImageValues.HDR, 1);
+            case ASPECT: return ImageValues.tvWriteAllowed(ASPECT_KEY, ASPECT_TV[0]);
             default: return true;
         }
     }

@@ -47,8 +47,8 @@ public class ImageValuesTest {
     }
 
     @Test public void setupTimeSyncMayOnlyBeSwitchedOff() {
-        assertTrue(ImageValues.tvWriteAllowed(ImageValues.TIME_SYNC, 0, null));
-        assertFalse(ImageValues.tvWriteAllowed(ImageValues.TIME_SYNC, 1, null));
+        assertTrue(ImageValues.tvWriteAllowed(ImageValues.TIME_SYNC, 0));
+        assertFalse(ImageValues.tvWriteAllowed(ImageValues.TIME_SYNC, 1));
         assertFalse(ImageValues.tvReadable(ImageValues.TIME_SYNC));
     }
 
@@ -69,7 +69,7 @@ public class ImageValuesTest {
     }
 
     @Test public void groupBWritesStillRefusedInGroupA() {   // flipped key by key in Tasks 9-12 (9: aspect, 10: HDR, 11: EDID, 12: 3D)
-        assertFalse(ImageValues.tvWriteAllowed("g_video__screen_mode", 10, null));       // the aspect fallback key: off until used
+        assertFalse(ImageValues.tvWriteAllowed("g_video__screen_mode", 10));       // the aspect fallback key: off until used
         assertFalse(ImageValues.globalWriteAllowed("sound_style", 1));
     }
 
@@ -77,15 +77,15 @@ public class ImageValuesTest {
     // 3D Sync Invert, TvConfig g_video__vid_3d_lr_switch 0/1 only (no Global).
     @Test public void threeDAllowList() {
         for (int v : new int[] {0, 4, 5, 11, 3}) {
-            assertTrue("tv " + v, ImageValues.tvWriteAllowed("g_video__vid_3d_mode", v, null));
+            assertTrue("tv " + v, ImageValues.tvWriteAllowed("g_video__vid_3d_mode", v));
             assertTrue("global " + v, ImageValues.globalWriteAllowed("tv_picture_advance_video_3d_mode", v));
         }
         for (int v : new int[] {1, 2, 6, 7, 8, 9, 10, 12, -1, 255}) {
-            assertFalse("tv " + v, ImageValues.tvWriteAllowed("g_video__vid_3d_mode", v, null));
+            assertFalse("tv " + v, ImageValues.tvWriteAllowed("g_video__vid_3d_mode", v));
             assertFalse("global " + v, ImageValues.globalWriteAllowed("tv_picture_advance_video_3d_mode", v));
         }
-        for (int v : new int[] {0, 1}) assertTrue("sync " + v, ImageValues.tvWriteAllowed("g_video__vid_3d_lr_switch", v, null));
-        for (int v : new int[] {2, -1, 4}) assertFalse("sync " + v, ImageValues.tvWriteAllowed("g_video__vid_3d_lr_switch", v, null));
+        for (int v : new int[] {0, 1}) assertTrue("sync " + v, ImageValues.tvWriteAllowed("g_video__vid_3d_lr_switch", v));
+        for (int v : new int[] {2, -1, 4}) assertFalse("sync " + v, ImageValues.tvWriteAllowed("g_video__vid_3d_lr_switch", v));
         assertEquals("g_video__vid_3d_mode", ImageValues.VID_3D);
         assertEquals("g_video__vid_3d_lr_switch", ImageValues.VID_3D_LR);
         assertEquals("tv_picture_advance_video_3d_mode", ImageValues.THREE_D_GLOBAL);
@@ -94,11 +94,11 @@ public class ImageValuesTest {
     // Task 10: HDR, TvConfig g_video__vid_hdr and Global hdr_enabled, 0 or 1 only.
     @Test public void hdrAllowList() {
         for (int v : new int[] {0, 1}) {
-            assertTrue("tv " + v, ImageValues.tvWriteAllowed("g_video__vid_hdr", v, null));
+            assertTrue("tv " + v, ImageValues.tvWriteAllowed("g_video__vid_hdr", v));
             assertTrue("global " + v, ImageValues.globalWriteAllowed("hdr_enabled", v));
         }
         for (int v : new int[] {2, 3, -1, 255}) {
-            assertFalse("tv " + v, ImageValues.tvWriteAllowed("g_video__vid_hdr", v, null));
+            assertFalse("tv " + v, ImageValues.tvWriteAllowed("g_video__vid_hdr", v));
             assertFalse("global " + v, ImageValues.globalWriteAllowed("hdr_enabled", v));
         }
         assertEquals("g_video__vid_hdr", ImageValues.HDR);
@@ -109,11 +109,11 @@ public class ImageValuesTest {
     // (2 = auto is MediaTek's, not VAVA's switch: never written).
     @Test public void edidAllowList() {
         for (int v : new int[] {0, 1}) {
-            assertTrue("tv " + v, ImageValues.tvWriteAllowed("g_fusion_picture__hdmi_edid_version", v, null));
+            assertTrue("tv " + v, ImageValues.tvWriteAllowed("g_fusion_picture__hdmi_edid_version", v));
             assertTrue("global " + v, ImageValues.globalWriteAllowed("tv_input_hdmi_edid_version", v));
         }
         for (int v : new int[] {2, 3, -1, 255}) {
-            assertFalse("tv " + v, ImageValues.tvWriteAllowed("g_fusion_picture__hdmi_edid_version", v, null));
+            assertFalse("tv " + v, ImageValues.tvWriteAllowed("g_fusion_picture__hdmi_edid_version", v));
             assertFalse("global " + v, ImageValues.globalWriteAllowed("tv_input_hdmi_edid_version", v));
         }
         assertEquals("g_fusion_picture__hdmi_edid_version", ImageValues.EDID);
@@ -123,11 +123,11 @@ public class ImageValuesTest {
     // Task 9: the aspect ratio, TvConfig g_fusion_picture__pictrue_format and Global picture_format, VAVA's six values.
     @Test public void aspectAllowList() {
         for (int v : new int[] {10, 8, 3, 1, 9, 7}) {
-            assertTrue("tv " + v, ImageValues.tvWriteAllowed("g_fusion_picture__pictrue_format", v, null));
+            assertTrue("tv " + v, ImageValues.tvWriteAllowed("g_fusion_picture__pictrue_format", v));
             assertTrue("global " + v, ImageValues.globalWriteAllowed("picture_format", v));
         }
         for (int v : new int[] {0, 2, 11, 4, 5, 6, -1}) {
-            assertFalse("tv " + v, ImageValues.tvWriteAllowed("g_fusion_picture__pictrue_format", v, null));
+            assertFalse("tv " + v, ImageValues.tvWriteAllowed("g_fusion_picture__pictrue_format", v));
             assertFalse("global " + v, ImageValues.globalWriteAllowed("picture_format", v));
         }
         assertEquals(HdmiMenu.ASPECT_KEY, ImageValues.PICTURE_FORMAT);
@@ -156,9 +156,9 @@ public class ImageValuesTest {
     public void soundEffectsAreOnlyOnOrOff() {
         for (String k : SurroundSession.tvKeys(SurroundSession.NONE)) {
             assertTrue(ImageValues.tvReadable(k));
-            assertTrue(ImageValues.tvWriteAllowed(k, 1, 0));
-            assertTrue(ImageValues.tvWriteAllowed(k, 0, 1));
-            assertFalse(ImageValues.tvWriteAllowed(k, 2, 0));
+            assertTrue(ImageValues.tvWriteAllowed(k, 1));
+            assertTrue(ImageValues.tvWriteAllowed(k, 0));
+            assertFalse(ImageValues.tvWriteAllowed(k, 2));
         }
     }
 }

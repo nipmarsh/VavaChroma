@@ -6,7 +6,8 @@ package org.prism.projector.core;
  * what Prism may write. Plain Java: tools/tests/test_smc_interface.py and ImageSessionTest check it.
  *
  * <p>Two stores, as VAVA uses them: MediaTek's TvConfig (MtkTvConfig get/setConfigValue, keys {@code g_video__*})
- * and Settings.Global. VAVA's sliders write Settings.Global only (MultiSeekBarView with setSettingGlobal(true)).
+ * and Settings.Global. VAVA's sliders wrote Settings.Global only (MultiSeekBarView with setSettingGlobal(true)) and
+ * its system passed that on to TvConfig; Prism's sliders write both ({@link ImageSession#sliderStep}).
  */
 public final class ImageValues {
     private ImageValues() {}
@@ -136,14 +137,15 @@ public final class ImageValues {
 
     /**
      * TvConfig writes VAVA's Image menu makes, exactly: picture mode (one of the 7), colour temperature 0..3,
-     * dynamic contrast luma 0 or 2 and maxvivid 0, MEMC 0..3, the gains 0 (reset and bypass), and the reset's
-     * re-write of brightness/contrast/saturation/hue/sharpness: VAVA only writes back the value it just read, so
-     * these are allowed only when {@code v} equals {@code current} (the value last read; null = refused).
+     * dynamic contrast luma 0 or 2 and maxvivid 0, MEMC 0..3, and the sliders' keys (brightness, contrast,
+     * saturation, hue, sharpness, the gains) in the sliders' ranges. VAVA's sliders wrote Settings.Global only and
+     * its Android 9 carried the value to the chip; ours does not, so the sliders write TvConfig themselves.
      * Undo may also write back a value read in the same session (HardwareGuard checks that one separately).
      */
-    public static boolean tvWriteAllowed(String key, int v, Integer current) {
+    public static boolean tvWriteAllowed(String key, int v) {
         if (key == null) return false;
-        if (tvRewriteOnly(key)) return current != null && current == v && tvWriteInRange(key, v);
+        Param p = param(key);
+        if (p != null) return v >= p.min() && v <= p.top();                       // the sliders' own ranges
         // HDMI menu, plan Task 9: the aspect ratio key in use (HdmiMenu.ASPECT_KEY), VAVA's six values only
         if (key.equals(HdmiMenu.ASPECT_KEY)) return HdmiMenu.aspectIndex(v) >= 0;
         switch (key) {
@@ -156,7 +158,6 @@ public final class ImageValues {
             case LUMA: return v == 0 || v == 2;
             case MAXVIVID: return v == 0;
             case MJC: return indexOf(MEMC_LEVELS, v) >= 0;
-            case GAIN_R: case GAIN_G: case GAIN_B: return v == 0;
             case TIME_SYNC: return v == 0;
             case DOLBY_SOUND: case DOLBY_SURROUND: case DTS_VIRTUAL_X: case MSTAR_SURROUND:   // SurroundSession
                 return v == 0 || v == 1;
@@ -204,21 +205,6 @@ public final class ImageValues {
      */
     public static boolean tvRestoreAllowed(String key, int v, Integer firstRead, java.util.Set<String> written) {
         return written != null && key != null && written.contains(key) && tvUndoAllowed(key, v, firstRead);
-    }
-
-    /** Brightness, contrast, saturation, hue, sharpness: TvConfig only rewrites the current value (VAVA's reset). */
-    public static boolean tvRewriteOnly(String key) {
-        return isImageParam(key);
-    }
-
-    private static boolean tvWriteInRange(String key, int v) {
-        Param p = param(key);
-        return p != null && v >= p.min() && v <= p.top();
-    }
-
-    private static boolean isImageParam(String key) {
-        for (Param p : IMAGE_PARAMS) if (p.key.equals(key)) return true;
-        return false;
     }
 
     /** Settings.Global writes VAVA's Image menu makes: the slider keys in their ranges, the colour temperature 0..3,
