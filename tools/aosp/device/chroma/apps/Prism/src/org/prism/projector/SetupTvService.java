@@ -10,6 +10,7 @@ import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
 import org.prism.projector.core.ImageValues;
+import org.prism.projector.core.StandardPicture;
 import org.prism.projector.core.SurroundSession;
 
 /**
@@ -25,6 +26,8 @@ public class SetupTvService extends Service {
     /** Every start of the projector ({@link TimerBootReceiver}) and a change in the Audio menu: writes the stored
      *  Surround Sound choice ({@link SurroundSession}) where the TV library has another. */
     private static final String ACTION_SURROUND = "org.prism.projector.action.SURROUND";
+
+    private static final String STANDARD_DONE = "prism_standard_picture";
 
     private ExecutorService worker;
 
@@ -45,6 +48,7 @@ public class SetupTvService extends Service {
         if (intent != null && ACTION_SURROUND.equals(intent.getAction())) {
             worker.execute(() -> {
                 surround();
+                standardPicture();
                 stopSelf(startId);
             });
             return START_NOT_STICKY;
@@ -85,6 +89,26 @@ public class SetupTvService extends Service {
             ok &= was != null && (was == v || g.tvConfigSet(key, v, false));
         }
         Log.i(HardwareGuard.TAG, "surround sound effect=" + effect + " ok=" + ok);
+    }
+
+    /** Once per projector: our Standard picture ({@link StandardPicture}) in place of VAVA's. */
+    private void standardPicture() {
+        android.content.ContentResolver cr = getContentResolver();
+        if (android.provider.Settings.Global.getInt(cr, STANDARD_DONE, 0) != 0) return;
+        HardwareGuard g = HardwareGuard.get(this);
+        boolean ok = StandardPicture.first(new StandardPicture.Tv() {
+            @Override
+            public Integer get(String key) {
+                return g.tvConfigGet(key);
+            }
+
+            @Override
+            public boolean set(String key, int v) {
+                return g.tvConfigSet(key, v, false) && Integer.valueOf(v).equals(g.tvConfigGet(key));
+            }
+        });
+        if (ok) android.provider.Settings.Global.putInt(cr, STANDARD_DONE, 1);
+        Log.i(HardwareGuard.TAG, "standard picture ok=" + ok);
     }
 
     @Override

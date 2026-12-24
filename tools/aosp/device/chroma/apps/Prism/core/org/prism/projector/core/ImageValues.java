@@ -14,6 +14,8 @@ public final class ImageValues {
 
     // TvConfig keys (MtkTvConfigTypeBase)
     public static final String PICTURE_MODE = "g_video__picture_mode";
+    /** Not in VAVA's menu; {@link StandardPicture} and the resets write its one value. */
+    public static final String LOCAL_CONTRAST = "g_video__vid_local_contrast";
     public static final String CLR_TEMP = "g_video__clr_temp";
     public static final String LUMA = "g_video__vid_luma";
     public static final String MAXVIVID = "g_video__vid_maxvivid";
@@ -129,7 +131,7 @@ public final class ImageValues {
 
     /** TvConfig keys Prism reads. */
     public static boolean tvReadable(String key) {
-        return key != null && (PICTURE_MODE.equals(key) || CLR_TEMP.equals(key) || LUMA.equals(key) || MAXVIVID.equals(key)
+        return key != null && (PICTURE_MODE.equals(key) || CLR_TEMP.equals(key) || LUMA.equals(key) || LOCAL_CONTRAST.equals(key) || MAXVIVID.equals(key)
                 || MJC.equals(key) || param(key) != null || HDR.equals(key) || EDID.equals(key)
                 || PICTURE_FORMAT.equals(key) || DOLBY_SOUND.equals(key) || DOLBY_SURROUND.equals(key)
                 || DTS_VIRTUAL_X.equals(key) || MSTAR_SURROUND.equals(key) || SCREEN_MODE.equals(key) || VID_3D.equals(key) || VID_3D_LR.equals(key));
@@ -156,6 +158,7 @@ public final class ImageValues {
             case PICTURE_MODE: return indexOf(MODES, v) >= 0;
             case CLR_TEMP: return v >= 0 && v <= 3;
             case LUMA: return v == 0 || v == 2;
+            case LOCAL_CONTRAST: return v == 2;
             case MAXVIVID: return v == 0;
             case MJC: return indexOf(MEMC_LEVELS, v) >= 0;
             case TIME_SYNC: return v == 0;

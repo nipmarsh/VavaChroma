@@ -174,7 +174,7 @@ public final class ImageSession {
         int mode = tvOr(ImageValues.PICTURE_MODE, -1);
         putGlobal(ImageValues.GAME_MODE, mode == ImageValues.MODE_GAME ? 1 : 0, "checkByPass");
         if (mode == ImageValues.MODE_STANDARD && global(ImageValues.LIGHT_MODEL, 1) == 0
-                && (tvOr(ImageValues.CLR_TEMP, -1) == 2 || global(ImageValues.NEW_CLR_TEMP, 0) == 2)) {
+                && tvOr(ImageValues.CLR_TEMP, -1) == 2) {
             bypass = true;
             setTv(ImageValues.GAIN_R, 0, "bypass");
             setTv(ImageValues.GAIN_G, 0, "bypass");
@@ -212,15 +212,6 @@ public final class ImageSession {
         putGlobal(p.key, next - p.offset, "slider");
         if (tvOr(ImageValues.PICTURE_MODE, -1) != mode) checkByPass();
         return next;
-    }
-
-    /** AdvanceFragment opening: unless bypass, TvConfig clr_temp = Settings new_g_video__clr_temp (default 2). */
-    public void openAdvanced() {
-        if (bypass) {
-            log.line("image advanced opened: bypass, no write-on-open");
-            return;
-        }
-        setTv(ImageValues.CLR_TEMP, global(ImageValues.NEW_CLR_TEMP, 2), "write-on-open: VAVA AdvanceFragment");
     }
 
     /** Dynamic contrast switch state: TvConfig vid_luma != 0. */
@@ -265,9 +256,12 @@ public final class ImageSession {
         if (bypass) putGlobal(ImageValues.NEW_CLR_TEMP, 2, "write-on-open: VAVA ColorTempFragment, bypass");
     }
 
-    /** The colour temperature shown and checked: Settings new_g_video__clr_temp, default 2. */
+    /**
+     * The colour temperature shown and checked: the picture mode's own. VAVA showed one for all modes
+     * (new_g_video__clr_temp) and wrote it into the mode in use each time Advanced opened.
+     */
     public int colorTemp() {
-        return global(ImageValues.NEW_CLR_TEMP, 2);
+        return tvOr(ImageValues.CLR_TEMP, global(ImageValues.NEW_CLR_TEMP, 2));
     }
 
     /** CTBottomFragment, OK on an option. */
@@ -290,21 +284,22 @@ public final class ImageSession {
         setTv(ImageValues.PICTURE_MODE, ImageValues.MODE_STANDARD, "reset");
     }
 
-    /** resetAdvance (Advanced > Reset, and Image > Reset). The display-ini save of MEMC is not done (factory data). */
+    /** Advanced > Reset, and Image > Reset: {@link StandardPicture} instead of VAVA's values, into the mode in use. */
     public void resetAdvance() {
-        setTv(ImageValues.MJC, 2, "reset");
         putGlobal(ImageValues.DYNAMIC_CONTRAST, 1, "reset");
-        setTv(ImageValues.LUMA, 2, "reset");
-        putGlobal(ImageValues.NEW_CLR_TEMP, 2, "reset");
-        setTv(ImageValues.GAIN_R, 0, "reset");
-        setTv(ImageValues.GAIN_G, 0, "reset");
-        setTv(ImageValues.GAIN_B, 0, "reset");
-        if (tvOr(ImageValues.PICTURE_MODE, -1) == ImageValues.MODE_STANDARD && global(ImageValues.LIGHT_MODEL, 1) == 0) {
-            bypass = true;
-        } else {
-            bypass = false;
-            setTv(ImageValues.CLR_TEMP, 2, "reset");
-        }
+        putGlobal(ImageValues.NEW_CLR_TEMP, 0, "reset");
+        StandardPicture.write(new StandardPicture.Tv() {
+            @Override
+            public Integer get(String key) {
+                return tv(key);
+            }
+
+            @Override
+            public boolean set(String key, int v) {
+                return setTv(key, v, "reset");
+            }
+        });
+        bypass = false;
     }
 
     // -----------------------------------------------------------------------------------------------------------

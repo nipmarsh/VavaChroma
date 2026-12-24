@@ -448,7 +448,6 @@ public class ImageActivity extends Activity implements HardwareGuard.Listener {
         Ui.Panel p = panel(R.string.image_advanced_title);
         int memc = ImageValues.memcIndex(session.memc());
         String ct = getString(CT_LABELS[ImageValues.colorTempIndex(session.colorTemp())]);
-        session.openAdvanced();         // VAVA's write-on-open (logged by the session)
         row(p, R.string.image_memc, memc >= 0 ? getString(MEMC_LABELS[memc]) : "", 0, true, () -> push(BAR_MEMC));
         final LinearLayout dyn = row(p, R.string.image_dynamic_contrast, null, R.string.image_desc_dynamic_contrast, true, () -> {});
         final ImageUi.SwitchView sw = ImageUi.addSwitch(dyn, session.dynamicContrast());

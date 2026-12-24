@@ -71,6 +71,7 @@ public class ImageSessionTest {
         tv.put(ImageValues.GAIN_G, -7);
         tv.put(ImageValues.GAIN_B, 0);
         global.put(ImageValues.NEW_CLR_TEMP, 1);
+        tv.put(ImageValues.LOCAL_CONTRAST, 3);
         s = new ImageSession(backend, logs::add);
     }
 
@@ -227,16 +228,10 @@ public class ImageSessionTest {
     }
 
     @Test
-    public void advancedOpenRewritesColourTemperature() {
-        s.openAdvanced();
-        assertEquals(1, (int) tv.get(ImageValues.CLR_TEMP));
-        assertEquals(List.of("tv g_video__clr_temp=1"), writes);
-        assertTrue(logs.get(0).contains("write-on-open: VAVA AdvanceFragment"));
-        global.remove(ImageValues.NEW_CLR_TEMP);
-        s.openAdvanced();
-        assertEquals(2, (int) tv.get(ImageValues.CLR_TEMP));    // default 2
-        assertTrue(s.undo());
-        assertEquals(1, (int) tv.get(ImageValues.CLR_TEMP));
+    public void theColourTemperatureShownIsTheModesOwn() {
+        tv.put(ImageValues.CLR_TEMP, 2);
+        global.put(ImageValues.NEW_CLR_TEMP, 0);
+        assertEquals(2, s.colorTemp());
     }
 
     @Test
@@ -287,9 +282,9 @@ public class ImageSessionTest {
         assertEquals("tv g_video__picture_mode=7", writes.get(7));
         writes.clear();
         s.resetAdvance();
-        assertEquals(List.of("tv g_video__vid_mjc_effect=2", "g dynamic_contrast=1", "tv g_video__vid_luma=2",
-                "g new_g_video__clr_temp=2", "tv g_video__clr_gain_r=0", "tv g_video__clr_gain_g=0", "tv g_video__clr_gain_b=0",
-                "tv g_video__clr_temp=2"), writes);
+        assertEquals(List.of("g dynamic_contrast=1", "g new_g_video__clr_temp=0", "tv g_video__clr_temp=0",
+                "tv g_video__clr_gain_r=-3", "tv g_video__clr_gain_g=-6", "tv g_video__clr_gain_b=-13", "tv g_video__vid_luma=2",
+                "tv g_video__vid_local_contrast=2", "tv g_video__vid_mjc_effect=2"), writes);
         assertFalse(ImageSession.bypass());
         assertTrue(s.undo());
         assertEquals(9, (int) tv.get(ImageValues.PICTURE_MODE));
@@ -300,12 +295,13 @@ public class ImageSessionTest {
     }
 
     @Test
-    public void resetAdvanceKeepsBypassInStandardWithLightModelZero() {
+    public void ourWhiteBalanceSurvivesStandardWithLightModelZero() {
         tv.put(ImageValues.PICTURE_MODE, 7);
         global.put(ImageValues.LIGHT_MODEL, 0);
         s.resetAdvance();
-        assertTrue(ImageSession.bypass());
-        assertEquals(1, (int) tv.get(ImageValues.CLR_TEMP));     // not written in that case
+        s.chooseMode(7);
+        assertFalse(ImageSession.bypass());
+        assertEquals(-6, (int) tv.get(ImageValues.GAIN_G));
     }
 
     @Test

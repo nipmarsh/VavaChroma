@@ -21,6 +21,17 @@ java_library {
     sdk_version: "core_current",
 }
 
+// The display driver's SDR colour conversion (TrueColours).
+cc_library_shared {
+    name: "libprismcolours",
+    srcs: ["jni/colours.c"],
+    compile_multilib: "32",
+    cflags: ["-Wall", "-Werror", "-Wno-unused-parameter"],
+    header_libs: ["jni_headers"],
+    sdk_version: "current",
+    stl: "none",
+}
+
 // The app: menu and screens. Only src/.../HardwareGuard.java and EventClient.java may touch chroma-smc-aidl
 // (tools/tests/test_smc_interface.py ImportRule).
 android_app {
@@ -48,6 +59,8 @@ android_app {
         "prism-media3-exoplayer-hls",
         "prism-media3-exoplayer-rtsp",
     ],
+    jni_libs: ["libprismcolours"],
+    use_embedded_native_libs: true,
     dex_preopt: { enabled: false },
     // AOSP's sample TV launcher: the ATV base product (gsi_tv_base.mk) installs it. Prism is the home screen now, so
     // it stays out of the image (VAVA's launcher is gone too; the image must hold no launcher but Prism's Home).

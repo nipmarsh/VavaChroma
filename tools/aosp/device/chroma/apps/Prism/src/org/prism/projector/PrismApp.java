@@ -53,7 +53,10 @@ public final class PrismApp extends Application {
     @Override
     public void onCreate() {
         super.onCreate();
-        if (getPackageName().equals(getProcessName())) AudioSync.start(this);    // the main process: the home screen, always there
+        if (getPackageName().equals(getProcessName())) {    // the main process: the home screen, always there
+            AudioSync.start(this);
+            TrueColours.start(this);
+        }
         registerReceiver(new BroadcastReceiver() {
             @Override
             public void onReceive(Context c, Intent i) {
