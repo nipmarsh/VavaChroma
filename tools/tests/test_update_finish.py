@@ -33,6 +33,8 @@ class UpdateFinish(unittest.TestCase):
     def test_remembered_before_the_restart(self):
         s = read(os.path.join(SRC, "OtaFinishActivity.java"))
         self.assertEqual(len(re.findall(r"\.reboot\(", s)), 1)
+        # plain: "ota" with no update to write leaves the projector in standby (device 2026-12-18, 2026-12-24)
+        self.assertIn(".reboot(null)", s)
         self.assertLess(s.index("KEY_FINISHED, OtaFinish.key(s, mtime)).commit()"), s.index(".reboot("))
 
 

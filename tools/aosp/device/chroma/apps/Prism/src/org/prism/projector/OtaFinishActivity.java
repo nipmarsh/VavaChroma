@@ -119,7 +119,9 @@ public class OtaFinishActivity extends Activity {
         final Context app = getApplicationContext();
         new Thread(() -> {
             try {
-                app.getSystemService(PowerManager.class).reboot("ota");
+                // a plain restart: "ota" with no update for MBOOT to write leaves the projector in standby (device
+                // 2026-12-18, chroma-ota.c ERASE_REBOOT; again here with 2.0.3 on 2026-12-24)
+                app.getSystemService(PowerManager.class).reboot(null);
             } catch (RuntimeException e) {
                 Log.w(HardwareGuard.TAG, "ota finish: restart refused: " + e);
                 main.post(this::close);
