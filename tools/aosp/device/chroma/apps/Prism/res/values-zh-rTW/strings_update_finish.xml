@@ -5,6 +5,6 @@
     <string name="update_finish_body">投影機會自動再重新啟動最後一次，大約需要一分鐘。</string>
     <!-- the update screen, between the download and its check -->
     <string name="update_status_unpacking">正在解壓縮更新...</string>
-    <!-- after Install is pressed: not the check that follows the download -->
-    <string name="update_status_last_check">安裝前的最後檢查...</string>
+    <!-- after Install is pressed: the last check, and which parts to write -->
+    <string name="update_status_preparing">正在準備安裝...</string>
 </resources>

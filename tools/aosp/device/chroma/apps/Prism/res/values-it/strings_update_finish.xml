@@ -5,6 +5,6 @@
     <string name="update_finish_body">Il proiettore si riavvia da solo un\'ultima volta. Ci vuole circa un minuto.</string>
     <!-- the update screen, between the download and its check -->
     <string name="update_status_unpacking">Decompressione dell\'aggiornamento...</string>
-    <!-- after Install is pressed: not the check that follows the download -->
-    <string name="update_status_last_check">Ultima verifica prima dell\'installazione...</string>
+    <!-- after Install is pressed: the last check, and which parts to write -->
+    <string name="update_status_preparing">Preparazione dell\'installazione...</string>
 </resources>

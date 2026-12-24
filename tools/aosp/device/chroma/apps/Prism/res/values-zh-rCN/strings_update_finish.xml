@@ -5,6 +5,6 @@
     <string name="update_finish_body">投影仪会自动再重启最后一次，大约需要一分钟。</string>
     <!-- the update screen, between the download and its check -->
     <string name="update_status_unpacking">正在解压更新...</string>
-    <!-- after Install is pressed: not the check that follows the download -->
-    <string name="update_status_last_check">安装前的最后检查...</string>
+    <!-- after Install is pressed: the last check, and which parts to write -->
+    <string name="update_status_preparing">正在准备安装...</string>
 </resources>

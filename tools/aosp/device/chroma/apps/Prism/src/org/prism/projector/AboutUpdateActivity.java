@@ -325,7 +325,7 @@ public class AboutUpdateActivity extends Activity {
             case "error_no_space": return R.string.ota_error_no_space;
             case "status_verifying": return R.string.ota_status_verifying;
             case "status_unpacking": return R.string.update_status_unpacking;
-            case "status_last_check": return R.string.update_status_last_check;
+            case "status_preparing": return R.string.update_status_preparing;
             case "status_ready": return R.string.ota_status_ready;
             case "status_downloading": return R.string.ota_status_downloading;
             case "status_waiting_network": return R.string.ota_status_waiting_network;

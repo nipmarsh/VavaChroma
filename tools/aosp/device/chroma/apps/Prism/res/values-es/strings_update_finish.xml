@@ -5,6 +5,6 @@
     <string name="update_finish_body">El proyector se reinicia solo una última vez. Tarda aproximadamente un minuto.</string>
     <!-- the update screen, between the download and its check -->
     <string name="update_status_unpacking">Descomprimiendo la actualización...</string>
-    <!-- after Install is pressed: not the check that follows the download -->
-    <string name="update_status_last_check">Última comprobación antes de instalar...</string>
+    <!-- after Install is pressed: the last check, and which parts to write -->
+    <string name="update_status_preparing">Preparando la instalación...</string>
 </resources>

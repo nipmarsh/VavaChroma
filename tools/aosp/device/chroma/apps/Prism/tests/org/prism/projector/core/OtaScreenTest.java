@@ -338,7 +338,7 @@ public class OtaScreenTest {
     public void installPressedShowsCheckingWithoutButtons() {
         View staged = show(AVAILABLE, st("STAGED 3 1.2.0"), DownloadState.NONE, false);
         View v = OtaScreen.during(staged, st("STAGED 3 1.2.0"), true, false, null);
-        assertEquals("status_last_check", v.statusKey);    // not the download check's words
+        assertEquals("status_preparing", v.statusKey);    // not the download check's words
         assertTrue(v.buttons.isEmpty());                  // Install can not be pressed twice
         assertFalse(v.warning);
         assertEquals(0, v.progress);                      // the bar from 0 until the helper writes its first line
@@ -355,7 +355,7 @@ public class OtaScreenTest {
             View before = show(AVAILABLE, st(l), DownloadState.NONE, false);
             assertTrue(l, before.buttons.contains(OtaScreen.BUTTON_INSTALL));
             View v = OtaScreen.during(before, st(l), true, false, prog("apply 10 100"));
-            assertEquals(l, "status_last_check", v.statusKey);
+            assertEquals(l, "status_preparing", v.statusKey);
             assertTrue(l, v.buttons.isEmpty());
             assertEquals(l, 10, v.progress);
         }

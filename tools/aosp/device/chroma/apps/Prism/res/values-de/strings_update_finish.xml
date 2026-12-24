@@ -5,6 +5,6 @@
     <string name="update_finish_body">Der Projektor startet ein letztes Mal von selbst neu. Das dauert etwa eine Minute.</string>
     <!-- the update screen, between the download and its check -->
     <string name="update_status_unpacking">Update wird entpackt...</string>
-    <!-- after Install is pressed: not the check that follows the download -->
-    <string name="update_status_last_check">Letzte Prüfung vor der Installation...</string>
+    <!-- after Install is pressed: the last check, and which parts to write -->
+    <string name="update_status_preparing">Installation wird vorbereitet...</string>
 </resources>
