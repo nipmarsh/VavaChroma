@@ -442,7 +442,7 @@ def no_forbidden_words(root):
                 for f in files:
                     if f.endswith('.xml'):
                         bad.append(os.path.join(d, f))
-    for rel in ('docs/README-USB.txt', 'docs/release/NOTICE', 'docs/release/NOTICE.no-kernel'):
+    for rel in ('docs/README-USB.txt', 'docs/README-USB-16.txt', 'docs/release/NOTICE', 'docs/release/NOTICE.no-kernel'):
         if os.path.isfile(os.path.join(root, rel)):
             bad.append(os.path.join(root, rel))
     hit = []
@@ -827,21 +827,26 @@ RULES = [user_variant, release_key_path, adb_gated, debug_only_probe, netadb_gua
 # 2026-12-20: the logger build (-DHB_SECONDS=180), byte-identical to boot-log7-prerel.img, the boot that started the
 # release system on the device. The -DNO_LOG image (352fb242..., kept as boot-release-nolog.img) never started it.
 RELEASE_BOOT_SHA256 = '2c055b0069705909067a2220364b284bd5b576a2a4ab9070b53ebe5108950db7'
+# Android 16 (version 2): build-boot-release.sh with CHROMA_ANDROID=16, the boot of every 2.x update (boot-a16-log.img).
+RELEASE_BOOT16_SHA256 = '23023164c474db035959491aa23b90a329bc084e36824396df5f1a3a0a362537'
 
 
 # SHA-256 of the gzip ramdisk inside it (our part, built from tools/bootlog). Someone building the release from a
 # projector whose VAVA kernel differs gets another whole-image checksum but must get this ramdisk byte for byte
 # (CHROMA_OWN_KERNEL=1, see the README's "Make your own release").
 RELEASE_RAMDISK_SHA256 = 'db972e5a09aaa8935dbe2208941d3f5eeea6d2d51829a2634e363d0702322e41'
+RELEASE_RAMDISK16_SHA256 = '6df2dbeade2da5f7b03b6bfb812400d8dbd9897859908e32ea2fb3eda507fd6d'
 
 
-def check_boot_image(path, pin=True, own_kernel=False):
+def check_boot_image(path, pin=True, own_kernel=False, android='13'):
     """Failures for a boot image that must be the release one: ramdisk present, boot logger inside (the -DNO_LOG
     starter never started Android 13 on the device, 2026-12-20). own_kernel: the kernel may differ from the
-    release's, the ramdisk may not."""
+    release's, the ramdisk may not. android: '13' or '16', which release's starter is expected."""
+    want_boot, want_rd = ((RELEASE_BOOT16_SHA256, RELEASE_RAMDISK16_SHA256) if android == '16'
+                          else (RELEASE_BOOT_SHA256, RELEASE_RAMDISK_SHA256))
     with open(path, 'rb') as fh:
         d = fh.read()
-    if pin and not own_kernel and hashlib.sha256(d).hexdigest() != RELEASE_BOOT_SHA256:
+    if pin and not own_kernel and hashlib.sha256(d).hexdigest() != want_boot:
         return ['SHA-256 is not the known release boot image (update RELEASE_BOOT_SHA256 in check-release.py if the '
                 'recipe changed on purpose; CHROMA_OWN_KERNEL=1 if your projector\'s VAVA kernel differs)']
     if d[:8] != b'ANDROID!':
@@ -850,7 +855,7 @@ def check_boot_image(path, pin=True, own_kernel=False):
     if rs == 0:
         return ['no ramdisk: VAVA stock boot cannot start Android 13']
     off = ps + ((ks + ps - 1) // ps) * ps
-    if pin and own_kernel and hashlib.sha256(d[off:off + rs]).hexdigest() != RELEASE_RAMDISK_SHA256:
+    if pin and own_kernel and hashlib.sha256(d[off:off + rs]).hexdigest() != want_rd:
         return ['the ramdisk is not the release one (built with other sources or options than '
                 'tools/bootlog/build-boot-release.sh)']
     try:
@@ -904,8 +909,9 @@ def main(argv):
         f = check_build_prop(open(argv[1]).read(), open(argv[2]).read())
         print('\n'.join('IMAGE FAIL: ' + x for x in f) or 'RELEASE IMAGE CHECK OK')
         return 1 if f else 0
-    if argv[:1] == ['--boot-check']:
-        f = check_boot_image(argv[1], own_kernel=os.environ.get('CHROMA_OWN_KERNEL') == '1')
+    if argv[:1] == ['--boot-check']:     # BOOT_IMG [13|16]
+        f = check_boot_image(argv[1], own_kernel=os.environ.get('CHROMA_OWN_KERNEL') == '1',
+                             android=argv[2] if len(argv) > 2 else '13')
         print('\n'.join('BOOT FAIL: ' + x for x in f) or 'BOOT IMAGE OK')
         return 1 if f else 0
     root = ROOT_DEFAULT

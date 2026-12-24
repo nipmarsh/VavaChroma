@@ -7,6 +7,10 @@
 #   --with-kernel: accepted, same as the default.
 #   --no-kernel: system only, NOTICE = docs/release/NOTICE.no-kernel. NOT bootable alone: only for the parked
 #   on-device boot build (docs/superpowers/specs/2026-12-19-on-device-boot-build-design.md).
+#   VERSION 2.0.0 or later is Android 16 (straight from VAVA's Android 9, or from 1.0.0): its own version file
+#   (ota-version-16.txt), boot (boot-a16-log.img, the boot of the 2.x updates) and text (docs/README-USB-16.txt):
+#   CHROMA_IMAGES=.../rel16 CHROMA_BOOT_RELEASE=.../boot-a16-log.img sh tools/make-release-a13.sh 2.0.7
+#   -> dist-a13/chroma-android16-VERSION.zip
 # -> dist-a13/chroma-android13-VERSION.zip (MstarUpgrade.bin, README-USB.txt, NOTICE, chroma-toolbox.apk)
 #    dist-a13/SHA256SUMS
 # Inputs: $CHROMA_IMAGES/system-release.img, boot-release.img (tools/bootlog/build-boot-release.sh;
@@ -33,7 +37,11 @@ echo "$V" | grep -Eq '^(0|[1-9][0-9]*)(\.(0|[1-9][0-9]*)){2}$' \
     || { echo "VERSION must be MAJOR.MINOR.PATCH (e.g. 1.0.0, no leading zeros), not '$V'" >&2; exit 1; }
 
 DIST=${CHROMA_DIST:-$R/dist-a13}
-ZIP=chroma-android13-$V.zip
+case "$V" in
+    0.*|1.*) A=13; OTAV=$R/tools/aosp/device/chroma/ota-version.txt; USBTXT=$R/docs/README-USB.txt ;;
+    *) A=16; OTAV=$R/tools/aosp/device/chroma/ota-version-16.txt; USBTXT=$R/docs/README-USB-16.txt ;;
+esac
+ZIP=chroma-android$A-$V.zip
 BOOT=${CHROMA_BOOT_RELEASE:-$CHROMA_IMAGES/boot-release.img}
 WIPE=${CHROMA_USB_WIPE:-$CHROMA_DATA/usb-wipe}   # tools/make-usb-wipe.sh
 APK=${CHROMA_TOOLBOX_APK:-$R/build/chroma-toolbox.apk}
@@ -66,26 +74,25 @@ done
 python3 "$R/tools/aosp/check-release.py" --image-check "$CHROMA_IMAGES/system-release.build.prop" \
     "$CHROMA_IMAGES/system-release.listing.txt" >&2 || { echo "system-release.img is not a user/release-keys image" >&2; exit 1; }
 # The OTA serial in the image must be the one in the sources (a stale build would ship the wrong serial).
-OTAV=$R/tools/aosp/device/chroma/ota-version.txt
 WANTSER=$(awk 'NR == 1 { print $2 }' "$OTAV" 2>/dev/null)
 GOTSER=$(sed -n 's/^ro\.chroma\.ota\.serial=//p' "$CHROMA_IMAGES/system-release.build.prop" | tail -n 1)
 [ -n "$WANTSER" ] && [ "$GOTSER" = "$WANTSER" ] || {
-    echo "system-release.img has ro.chroma.ota.serial='$GOTSER', ota-version.txt says '$WANTSER': build and sign again" >&2; exit 1; }
+    echo "system-release.img has ro.chroma.ota.serial='$GOTSER', $(basename "$OTAV") says '$WANTSER': build and sign again" >&2; exit 1; }
 # The version About and Software update show (ro.chroma.version) must be the sources' and this release's.
 WANTVER=$(awk 'NR == 1 { print $1 }' "$OTAV" 2>/dev/null)
 GOTVER=$(sed -n 's/^ro\.chroma\.version=//p' "$CHROMA_IMAGES/system-release.build.prop" | tail -n 1)
 [ -n "$WANTVER" ] && [ "$GOTVER" = "$WANTVER" ] || {
-    echo "system-release.img has ro.chroma.version='$GOTVER', ota-version.txt says '$WANTVER': build and sign again" >&2; exit 1; }
+    echo "system-release.img has ro.chroma.version='$GOTVER', $(basename "$OTAV") says '$WANTVER': build and sign again" >&2; exit 1; }
 [ "$V" = "$WANTVER" ] || {
-    echo "release $V asked, but ota-version.txt says '$WANTVER' (the image shows that version): fix one of them" >&2; exit 1; }
-if [ -n "$(find "$CHROMA_IMAGES" -maxdepth 1 -name 'system-*.img' ! -name system-release.img -newer "$SYS")" ]; then
+    echo "release $V asked, but $(basename "$OTAV") says '$WANTVER' (the image shows that version): fix one of them" >&2; exit 1; }
+if [ -n "$(find "$CHROMA_IMAGES" -maxdepth 1 -name 'system-*.img' ! -name system-release.img ! -name system-release-ota.img -newer "$SYS")" ]; then
     echo "system-release.img is older than another system-*.img: sign the newest build first" >&2; exit 1
 fi
 if [ -z "$NOKERNEL" ]; then
-    python3 "$R/tools/aosp/check-release.py" --boot-check "$BOOT" >&2 || { echo "boot image is not the release one" >&2; exit 1; }
+    python3 "$R/tools/aosp/check-release.py" --boot-check "$BOOT" $A >&2 || { echo "boot image is not the release one" >&2; exit 1; }
 fi
 NOTICE=$R/docs/release/NOTICE; [ -n "$NOKERNEL" ] && NOTICE=$R/docs/release/NOTICE.no-kernel
-for f in "$R/docs/README-USB.txt" "$NOTICE"; do
+for f in "$USBTXT" "$NOTICE"; do
     [ -f "$f" ] || { echo "missing $f" >&2; exit 1; }
 done
 
@@ -103,20 +110,34 @@ PARTS=system,boot; WANTB=$BOOT
 [ -n "$NOKERNEL" ] && { PARTS=system; WANTB=/dev/null; } || ln -s "$BOOT" "$S/img/boot.img"
 fsize() { wc -c < "$1" | tr -d ' '; }
 WANT=$(( $(fsize "$SYS") + $(fsize "$WANTB") + 40 * 1048576 ))
-python3 "$R/tools/mstar-pack.py" restore "$S/zip/MstarUpgrade.bin" "$S/img" --parts=$PARTS \
+CHROMA_PACK_PROGRESS="$S/progress" python3 "$R/tools/mstar-pack.py" restore "$S/zip/MstarUpgrade.bin" "$S/img" --parts=$PARTS \
     --format-data="$WIPE" --disarm > "$S/pack.log" 2>&1 &
 PID=$!
 while kill -0 $PID 2>/dev/null; do
-    n=0; [ -f "$S/zip/MstarUpgrade.bin" ] && n=$(fsize "$S/zip/MstarUpgrade.bin")
-    [ "$n" -ge "$WANT" ] && n=$((WANT - 1))
-    bar "$n" "Pack " "$WANT"; sleep 1
+    n=0; for t in "$S/zip/MstarUpgrade.bin.part" "$S/zip/MstarUpgrade.bin"; do [ -f "$t" ] && n=$(fsize "$t"); done
+    K=; [ -f "$S/progress" ] && read -r K _ SD ST < "$S/progress" || true
+    if [ "$n" -eq 0 ] && [ "$K" = scan ] && [ "${ST:-0}" -gt 0 ]; then
+        bar "$SD" "Scan " "$ST"       # the packer reads the big empty data image first
+    else
+        [ "$n" -ge "$WANT" ] && n=$((WANT - 1))
+        bar "$n" "Pack " "$WANT"
+    fi
+    sleep 1
 done
 wait $PID || { printf '\nPACK FAILED:\n'; tail -n 5 "$S/pack.log"; exit 1; }
 n=$(fsize "$S/zip/MstarUpgrade.bin"); bar "$n" "Pack " "$n"; echo
 
-cp "$R/docs/README-USB.txt" "$APK" "$S/zip/"; cp "$NOTICE" "$S/zip/NOTICE"
+cp "$USBTXT" "$S/zip/README-USB.txt"; cp "$APK" "$S/zip/"; cp "$NOTICE" "$S/zip/NOTICE"
 rm -f "$DIST/$ZIP"
-(cd "$S/zip" && zip -q -X "$DIST/$ZIP" MstarUpgrade.bin README-USB.txt NOTICE chroma-toolbox.apk)
+(cd "$S/zip" && exec zip -q -X "$S/$ZIP" MstarUpgrade.bin README-USB.txt NOTICE chroma-toolbox.apk) &
+PID=$!; WANT=$((n * 55 / 100))      # the zip is a bit over half of the install file (1.0.0: 52 %)
+while kill -0 $PID 2>/dev/null; do
+    z=0; for t in "$S/$ZIP" "$S"/zi??????; do [ -f "$t" ] && z=$(fsize "$t"); done
+    [ "$z" -ge "$WANT" ] && z=$((WANT - 1))
+    bar "$z" "Zip  " "$WANT"; sleep 1
+done
+wait $PID || { echo "ZIP FAILED" >&2; exit 1; }
+mv "$S/$ZIP" "$DIST/$ZIP"; z=$(fsize "$DIST/$ZIP"); bar "$z" "Zip  " "$z"; echo
 LIST=$(unzip -Z1 "$DIST/$ZIP" | sort | tr '\n' ' ')
 [ "$LIST" = "MstarUpgrade.bin NOTICE README-USB.txt chroma-toolbox.apk " ] || { echo "unexpected zip content: $LIST" >&2; exit 1; }
 unzip -lv "$DIST/$ZIP" | awk 'NF>=8 && $1 ~ /^[0-9]+$/ {printf "  %12d  %s\n", $1, $NF}'

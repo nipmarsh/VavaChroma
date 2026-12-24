@@ -60,7 +60,7 @@ def maker():
         t = tempfile.mkdtemp()
         import atexit
         atexit.register(shutil.rmtree, t, True)
-        for f in FILES + OTA_FILES + ['tools/aosp/device/chroma/ota-version.txt', 'tools/make-release-a13.sh', 'tools/config.sh', 'tools/mstar-pack.py',
+        for f in FILES + OTA_FILES + ['tools/aosp/device/chroma/ota-version.txt', 'tools/aosp/device/chroma/ota-version-16.txt', 'tools/make-release-a13.sh', 'tools/config.sh', 'tools/mstar-pack.py',
                                      'tools/aosp/check-release.py', 'chroma.conf', 'tools/fallback/chroma_check.txt', 'tools/fallback/bootcmd-stock.txt']:
             if os.path.isfile(os.path.join(REPO, f)):
                 os.makedirs(os.path.dirname(os.path.join(t, f)), exist_ok=True)
@@ -708,6 +708,18 @@ class BootCheck(unittest.TestCase):
         if os.path.exists(p):
             self.assertTrue(cr.check_boot_image(p))
 
+    def test_android_16_boot_is_the_updates_boot(self):
+        p = '/Volumes/Data/chroma-gsi/a13/boot-a16-log.img'
+        if not os.path.exists(p):
+            self.skipTest('no Android 16 boot image here')
+        self.assertEqual(cr.check_boot_image(p, android='16'), [])
+        self.assertEqual(cr.check_boot_image(p, own_kernel=True, android='16'), [])
+        self.assertTrue(cr.check_boot_image(p))                 # not in an Android 13 release
+        for test_boot in ('boot-release.img', 'boot-a16-usblog.img', 'boot-a16-otatest-adb.img'):
+            t = os.path.join('/Volumes/Data/chroma-gsi/a13', test_boot)
+            if os.path.exists(t):
+                self.assertTrue(cr.check_boot_image(t, android='16'), test_boot)
+
     def test_own_kernel_needs_the_release_ramdisk(self):
         # CHROMA_OWN_KERNEL=1: another VAVA kernel is fine, another ramdisk is not
         f = cr.check_boot_image(self.img(self.LOGGER), own_kernel=True)
@@ -838,6 +850,12 @@ class MakeRelease(unittest.TestCase):
             self.assertIn(n, p.stdout)
         for bad in ('adb_keys', 'keystore', '.pem', 'releasekey'):
             self.assertNotIn(bad, p.stdout.lower())
+
+    def test_version_2_is_android_16(self):
+        p = self.sh('2.0.7', '--dry-run')
+        self.assertEqual(p.returncode, 0, p.stderr)
+        self.assertIn('chroma-android16-2.0.7.zip', p.stdout)
+        self.assertNotIn('android13', p.stdout)
 
     def test_unknown_flag_and_leading_zero(self):
         p = self.sh('1.0.0', '--dryrun')
@@ -974,9 +992,9 @@ class MakerGates(unittest.TestCase):
         self.write_sidecars(GOOD)
         env = dict(os.environ, CHROMA_IMAGES=self.d, CHROMA_DIST=self.dist, CHROMA_TOOLBOX_APK=self.apk,
                    CHROMA_USB_WIPE=os.path.join(self.d, 'wipe'), CHROMA_BOOT_RELEASE=os.path.join(self.d, 'boot-dummy.img'))
-        p = subprocess.run(['sh', maker(), '9.9.9'], capture_output=True, text=True, env=env)
+        p = subprocess.run(['sh', maker(), '1.9.9'], capture_output=True, text=True, env=env)
         self.assertEqual(p.returncode, 1)
-        self.assertIn('release 9.9.9 asked', p.stderr)
+        self.assertIn('release 1.9.9 asked', p.stderr)
 
     def test_stale_image(self):
         sysimg = os.path.join(self.d, 'system-release.img')
