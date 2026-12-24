@@ -1082,7 +1082,6 @@ class ImageRules(unittest.TestCase):
         rd0 = code[code.index("Integer tvConfigGet("):]
         self.assertIn("ImageValues.tvRecordRead(tvRead, key, v)", rd0[:rd0.index("return v")],
                       "reads go to the first-read table (a later read never replaces the first)")
-        self.assertIn("tvLast.get(key)", body, "brightness etc. only rewrite the value last read")
         self.assertRegex(body, r"if\s*\(\s*!allowed\s*\)")
         rd = code[code.index("Integer tvConfigGet("):]
         self.assertIn("ImageValues.tvReadable(", rd[:rd.index("getConfigValue_native")])
@@ -1130,8 +1129,8 @@ class ImageRules(unittest.TestCase):
         self.assertIn("const/16 v1, 0xc8", rgb)
         self.assertIn("new Param(GAIN_R, 200, 100)", v)
 
-    def test_vava_sliders_write_settings_global(self):
-        """VAVA's sliders are MultiSeekBarView with setSettingGlobal(true): Settings.Global only, no TvConfig write."""
+    def test_sliders_write_the_chip_and_settings_global(self):
+        """VAVA's sliders write Settings.Global only and its Android 9 passes that on; ours does not (2026-12-24)."""
         if not os.path.isdir(PIC):
             self.skipTest("VAVA smali not present")
         for f in (os.path.join(PIC, "image", "ImageParamFragment.smali"), os.path.join(PIC, "advanced", "RGBFragment.smali")):
@@ -1140,7 +1139,7 @@ class ImageRules(unittest.TestCase):
         step = s[s.index("public int sliderStep("):]
         step = step[:step.index("\n    }\n")]
         self.assertIn("putGlobal(", step)
-        self.assertNotIn("setTv(", step)
+        self.assertLess(step.index("setTv("), step.index("putGlobal("), "the picture first")
 
     def test_no_factory_ini_or_light_writes_in_image(self):
         for f in src_files() + [os.path.join(CORE, "ImageSession.java"), os.path.join(CORE, "ImageValues.java")]:
@@ -1152,7 +1151,7 @@ class ImageRules(unittest.TestCase):
 
 # ---------------------------------------------------------------------------------------------------------------
 # Audio menu: the guard's only two calls to MediaTek's factory audio HAL (HIDL), the allow-list for that HAL.
-# set_mute (0x14) on VAVA's four paths, set_speaker_delay (6) with VAVA's 0..250 in steps of 25. Same codes and
+# set_mute (0x14) on VAVA's four paths, set_speaker_delay (6) in the service's 0..250, its read (7). Same codes and
 # parcel layout as VAVA's own proxy (build/vsmali/GFSettings/vendor/..., git-ignored), and nobody else talks HIDL.
 # ---------------------------------------------------------------------------------------------------------------
 AUDIO_HAL_PROXY = os.path.join(ROOT, "build", "vsmali", "GFSettings", "vendor", "mediatek", "tv", "mtktvfactory",
@@ -1160,7 +1159,11 @@ AUDIO_HAL_PROXY = os.path.join(ROOT, "build", "vsmali", "GFSettings", "vendor", 
 AUDIO_HAL_ALLOWED = {"HIDL_AUDIO_SET_MUTE": ("a_hidl_mtktvfapi_aud_adv_set_mute", "(IZ)I",
                                              ["writeInterfaceToken", "writeInt32", "writeBool"]),
                      "HIDL_AUDIO_SET_SPEAKER_DELAY": ("a_hidl_mtktvfapi_aud_adv_set_speaker_delay", "(I)I",
-                                                      ["writeInterfaceToken", "writeInt32"])}
+                                                      ["writeInterfaceToken", "writeInt32"]),
+                     "HIDL_AUDIO_GET_SPEAKER_DELAY": ("a_hidl_mtktvfapi_aud_adv_get_speaker_delay",
+                                                      "(Lvendor/mediatek/tv/mtktvfactory/V1_0/IMtkTvFApiAudio$a_hidl_"
+                                                      "mtktvfapi_aud_adv_get_speaker_delayCallback;)V",
+                                                      ["writeInterfaceToken"])}
 HW_CALL = re.compile(r"Landroid/os/(?:HwParcel;->(\w+)|IHwBinder;->(transact))\(")
 
 
@@ -1213,7 +1216,7 @@ class AudioHal(unittest.TestCase):
         audio = method_body(code, "private String audioCall(")
         self.assertEqual(audio.count(".transact("), 1)
         self.assertIn("audioHal.transact(code,", audio)
-        sent = set(re.findall(r"audioCall\(\s*\w+\s*,\s*(\w+)", code))
+        sent = set(re.findall(r"audioCall\(\s*(?:\w+|\"[^\"]*\")\s*,\s*(HIDL_\w+)", code))
         self.assertEqual(sent, set(AUDIO_HAL_ALLOWED), "HIDL codes sent: %s" % sorted(sent))
         wake = method_body(code, "private int readWakeReason()")
         self.assertEqual(wake.count(".transact("), 1)

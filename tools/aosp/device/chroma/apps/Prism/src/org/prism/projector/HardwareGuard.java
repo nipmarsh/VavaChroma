@@ -503,12 +503,13 @@ public final class HardwareGuard {
     // ---------------------------------------------------------------------------------------------------------
     // Audio: VAVA's two calls to the MediaTek factory audio HAL (HIDL), with VAVA's parcels. Allow-list (also in
     // tools/tests/test_smc_interface.py AudioHal): set_mute (0x14) on the four paths VAVA's Output Device uses,
-    // set_speaker_delay (6) with VAVA's values 0..250 in steps of 25. Nothing else is sent to this HAL.
+    // set_speaker_delay (6) in the service's range 0..250 and its read (7). Nothing else is sent to this HAL.
     // g_audio__spdif (MtkTvConfig) has no transport in Prism: it is reported unreadable and never written.
     // ---------------------------------------------------------------------------------------------------------
 
     static final String AUDIO_HAL = "vendor.mediatek.tv.mtktvfactory@1.0::IMtkTvFApiAudio";
     static final int HIDL_AUDIO_SET_SPEAKER_DELAY = 6;     // a_hidl_mtktvfapi_aud_adv_set_speaker_delay(int32)
+    static final int HIDL_AUDIO_GET_SPEAKER_DELAY = 7;     // a_hidl_mtktvfapi_aud_adv_get_speaker_delay() -> (ret, ms)
     static final int HIDL_AUDIO_SET_MUTE = 0x14;           // a_hidl_mtktvfapi_aud_adv_set_mute(int32 path, bool)
     private final Object audioLock = new Object();
     private android.os.IHwBinder audioHal;                 // guarded by audioLock; null until found or after a failure
@@ -517,14 +518,21 @@ public final class HardwareGuard {
     public String audioSetMute(int path, boolean mute) {
         String what = "audio mute path=" + path + " on=" + mute;
         if (!AudioDeviceSession.isMutePath(path)) return audioDone(what, "refused: not one of VAVA's paths");
-        return audioCall(what, HIDL_AUDIO_SET_MUTE, path, mute ? 1 : 0, true);
+        return audioCall(what, HIDL_AUDIO_SET_MUTE, path, mute ? 1 : 0, true, null);
     }
 
-    /** MtkTvFApiAudio.setSoundSpeakerDelay(delay) as VAVA's sync bar sends it (progress x 25). Not on the main thread. */
+    /** MtkTvFApiAudio.setSoundSpeakerDelay(delay), see {@link AudioSyncSession}. Not on the main thread. */
     public String audioSetSpeakerDelay(int delay) {
         String what = "audio speaker_delay=" + delay;
-        if (!AudioSyncSession.isDelay(delay)) return audioDone(what, "refused: not one of VAVA's delays");
-        return audioCall(what, HIDL_AUDIO_SET_SPEAKER_DELAY, delay, 0, false);
+        if (!AudioSyncSession.isDelay(delay)) return audioDone(what, "refused: not 0..250");
+        return audioCall(what, HIDL_AUDIO_SET_SPEAKER_DELAY, delay, 0, false, null);
+    }
+
+    /** The speaker delay in use (the driver's or ours) in ms, or UNREAD. Not on the main thread. */
+    public int audioGetSpeakerDelay() {
+        int[] out = {AudioValueSession.UNREAD};
+        audioCall("audio speaker_delay read", HIDL_AUDIO_GET_SPEAKER_DELAY, 0, 0, false, out);
+        return out[0];
     }
 
     /** MtkTvConfig g_audio__spdif: no transport in Prism (MediaTek's JNI only), so always unreadable. */
@@ -533,7 +541,8 @@ public final class HardwareGuard {
         return AudioValueSession.UNREAD;
     }
 
-    private String audioCall(String what, int code, int a, int b, boolean withBool) {
+    /** One call; {@code out} not null: a read without arguments, its value goes there and only a failure is logged. */
+    private String audioCall(String what, int code, int a, int b, boolean withBool, int[] out) {
         if (Looper.myLooper() == Looper.getMainLooper()) {
             Log.e(TAG, what + " on the main thread refused", new IllegalStateException());
             return "refused: main thread";
@@ -544,12 +553,16 @@ public final class HardwareGuard {
             try {
                 if (audioHal == null) audioHal = android.os.HwBinder.getService(AUDIO_HAL, "default");
                 request.writeInterfaceToken(AUDIO_HAL);
-                request.writeInt32(a);
+                if (out == null) request.writeInt32(a);
                 if (withBool) request.writeBool(b != 0);
                 audioHal.transact(code, request, reply, 0);
                 reply.verifySuccess();
                 request.releaseTemporaryStorage();
-                return audioDone(what, "ok ret=" + reply.readInt32());
+                int ret = reply.readInt32();
+                if (out == null) return audioDone(what, "ok ret=" + ret);
+                if (ret != 0) return audioDone(what, "failed: ret=" + ret);
+                out[0] = reply.readInt32();
+                return "ok";
             } catch (RemoteException | RuntimeException e) {
                 audioHal = null;           // looked up again next time
                 return audioDone(what, "failed: " + e);

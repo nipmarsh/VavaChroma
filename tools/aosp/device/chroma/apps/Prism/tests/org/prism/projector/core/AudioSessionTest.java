@@ -212,15 +212,44 @@ public class AudioSessionTest {
 
     // ---- Audio-video Sync ---------------------------------------------------------------------------------------
 
+    /** Measured 2026-12-24: the driver's own lip-sync sets 110 ms on HDMI, 418 or 446 ms in Prism's player. */
     @Test
-    public void syncDelayIsProgressTimes25() {
-        assertEquals(0, AudioSyncSession.delayOf(0));
-        assertEquals(150, AudioSyncSession.delayOf(6));
-        assertEquals(250, AudioSyncSession.delayOf(10));
-        for (int p = 0; p <= AudioSyncSession.MAX; p++) assertTrue(AudioSyncSession.isDelay(AudioSyncSession.delayOf(p)));
-        assertFalse(AudioSyncSession.isDelay(275));
-        assertFalse(AudioSyncSession.isDelay(-25));
-        assertFalse(AudioSyncSession.isDelay(30));
+    public void syncAddsToTheAutomaticDelay() {
+        assertEquals(110, AudioSyncSession.delayOf(110, 0));
+        assertEquals(124, AudioSyncSession.delayOf(110, 1));
+        assertEquals(250, AudioSyncSession.delayOf(110, 10));
+        assertEquals(150, AudioSyncSession.delayOf(0, 6));                    // VAVA's 25 ms where there is room
+        assertEquals(418, AudioSyncSession.delayOf(418, 10));                 // over what the service takes: left alone
+        for (int base = 0; base <= AudioSyncSession.DELAY_MAX; base++) {
+            for (int p = 0; p <= AudioSyncSession.MAX; p++) {
+                int d = AudioSyncSession.delayOf(base, p);
+                assertTrue(AudioSyncSession.isDelay(d));
+                assertTrue(d >= base);                                         // never earlier than automatic
+            }
+        }
+        assertFalse(AudioSyncSession.isDelay(251));
+        assertFalse(AudioSyncSession.isDelay(-1));
+    }
+
+    @Test
+    public void syncIsAppliedAgainWhenTheDriverRecalculates() {
+        AudioSyncSession.Keeper k = new AudioSyncSession.Keeper(AudioValueSession.UNREAD, AudioValueSession.UNREAD);
+        assertNull(k.next(110, 0));                                            // automatic: nothing to write
+        assertEquals(Integer.valueOf(152), k.next(110, 3));
+        assertNull(k.next(152, 3));                                            // ours still stands
+        assertEquals(Integer.valueOf(180), k.next(152, 5));                    // from the automatic value, not from ours
+        assertEquals(Integer.valueOf(180), k.next(110, 5));                    // the source changed: the driver's value again
+        assertNull(k.next(418, 5));                                            // Prism's player: out of the service's range
+        assertEquals(Integer.valueOf(180), k.next(110, 5));
+        assertEquals(Integer.valueOf(110), k.next(180, 0));                    // back to 0 = automatic, not 0 ms
+        assertNull(k.next(110, 0));
+    }
+
+    @Test
+    public void syncKeeperGoesOnAfterARestartOfPrism() {
+        AudioSyncSession.Keeper k = new AudioSyncSession.Keeper(110, 180);     // as saved before the restart
+        assertNull(k.next(180, 5));                                            // not added twice
+        assertEquals(Integer.valueOf(110), k.next(180, 0));
     }
 
     @Test

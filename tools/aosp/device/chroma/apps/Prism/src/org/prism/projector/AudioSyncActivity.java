@@ -29,10 +29,10 @@ import org.prism.projector.core.AudioValueSession;
  * at the bottom (48 from the edges, rounded 36); in it the title (30 px medium, primary ink), the seek bar (1250 px,
  * white 12 % track with white fill, white round knob, no focus background) and the value (30 px, secondary ink).
  * Range 0..10, Left/Right step 1. The bar is set before its listener, so opening writes nothing; each change puts
- * sound_audio_video_sync and sends VAVA's speaker delay (value x 25 ms) to the audio HAL. Back closes.
+ * sound_audio_video_sync, and {@link AudioSync} adds it to the automatic lip-sync. Back closes.
  *
  * <p>Test hook (.AudioSyncHook, WRITE_SECURE_SETTINGS holders only): {@code --ei sync N} sets N as a key press
- * would; {@code --ez undo true} puts back the value read on open (and its delay).
+ * would; {@code --ez undo true} puts back the value read on open.
  */
 public class AudioSyncActivity extends Activity implements HardwareGuard.Listener {
     private static final String TAG = HardwareGuard.TAG;
@@ -157,20 +157,17 @@ public class AudioSyncActivity extends Activity implements HardwareGuard.Listene
         super.onStop();
     }
 
-    /** VAVA's onProgressChanged: the setting, the value text, then the speaker delay (worker thread, in order). */
+    /** VAVA's onProgressChanged: the setting and the value text; AudioSync follows the setting. */
     private void write(int progress) {
         if (!session.accepts(progress)) return;
         session.written(progress);
         value.setText(String.valueOf(progress));
-        put(progress, AudioSyncSession.delayOf(progress));
+        put(progress);
     }
 
-    private void put(int stored, int delay) {
+    private void put(int stored) {
         final Context app = getApplicationContext();
-        AudioActivity.worker().post(() -> {
-            AudioActivity.put(app.getContentResolver(), AudioSyncSession.KEY, stored);
-            guard.audioSetSpeakerDelay(delay);
-        });
+        AudioActivity.worker().post(() -> AudioActivity.put(app.getContentResolver(), AudioSyncSession.KEY, stored));
     }
 
     private void hook(Intent i) {
@@ -185,7 +182,7 @@ public class AudioSyncActivity extends Activity implements HardwareGuard.Listene
             bar.setProgress(p);
             value.setText(String.valueOf(back));
             session.written(back);
-            put(back, AudioSyncSession.delayOf(p));
+            put(back);
             bar.setOnSeekBarChangeListener(listener);
             return;
         }
