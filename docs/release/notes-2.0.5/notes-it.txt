@@ -1,6 +1,6 @@
 Questa è una nuova versione di Android. App, account e impostazioni vengono mantenuti. Se in seguito torni alla versione precedente, tutto il contenuto del proiettore verrà cancellato.
 
-Novità della versione 2.0.4:
+Novità della versione 2.0.5:
 • Android TV 16 sostituisce Android TV 13.
 • Suono più pieno: in Impostazioni > Audio > Audio surround puoi scegliere Surround MStar (attivo per impostazione predefinita), Dolby o Nessun effetto.
 • Digitazione vocale: in un campo di testo tieni premuto il tasto del microfono e parla. Prima scegli la lingua in Impostazioni > Generale > Digitazione vocale: inglese, francese, tedesco, spagnolo, giapponese, russo o cinese semplificato (l'italiano non è ancora disponibile). La tua voce resta sul proiettore.
