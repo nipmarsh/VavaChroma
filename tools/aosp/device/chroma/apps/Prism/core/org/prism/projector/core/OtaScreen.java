@@ -57,7 +57,7 @@ public final class OtaScreen {
             BUTTON_DOWNLOAD = "button_download", BUTTON_PAUSE = "button_pause", BUTTON_RESUME = "button_resume",
             BUTTON_INSTALL = "button_install";
 
-    /** Every status key {@link #show} can return ({@link #unpacking} adds {@code status_unpacking}; each is a string {@code ota_<key>} approved by the user). */
+    /** Every status key {@link #show} can return ({@link #unpacking} adds {@code status_unpacking}, {@link #during} {@code status_last_check}; each is a string {@code ota_<key>} approved by the user). */
     public static final Set<String> STATUS_KEYS = Collections.unmodifiableSet(new HashSet<>(Arrays.asList(
             "status_restarting", "status_installed", "status_rolled_back", "error_install_failed",
             "error_verify_failed", "error_restart_first", "error_not_newer", "error_no_space", "status_verifying", "status_ready",
@@ -327,7 +327,8 @@ public final class OtaScreen {
      * <ul>
      * <li>{@code APPLYING}: unchanged ("Restarting to install...");</li>
      * <li>{@code applyBusy} (the apply service runs, or Install was just pressed and the helper has not answered):
-     *     {@code status_verifying}, no button (Install can not be pressed again), the apply's percent bar;</li>
+     *     {@code status_last_check} (its own words: with the download check's it looked like the same check starting
+     *     again, user 2026-12-24), no button (Install can not be pressed again), the apply's percent bar;</li>
      * <li>{@code stageBusy} (the stage service runs) under {@code status_verifying}: the stage's percent bar;</li>
      * <li>else unchanged (no bar).</li>
      * </ul>
@@ -335,7 +336,7 @@ public final class OtaScreen {
      */
     public static View during(View v, OtaStatus helper, boolean applyBusy, boolean stageBusy, OtaProgress p) {
         if (helper != null && helper.state == OtaStatus.State.APPLYING) return v;
-        if (applyBusy) return new View("status_verifying", false, OtaProgress.percent(p, OtaProgress.APPLY), none());
+        if (applyBusy) return new View("status_last_check", false, OtaProgress.percent(p, OtaProgress.APPLY), none());
         if (stageBusy && "status_verifying".equals(v.statusKey)) {
             return new View(v.statusKey, v.warning, OtaProgress.percent(p, OtaProgress.STAGE), v.buttons, v.args);
         }

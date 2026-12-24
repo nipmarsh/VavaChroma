@@ -5,4 +5,6 @@
     <string name="update_finish_body">Le projecteur redémarre tout seul une dernière fois. Cela prend environ une minute.</string>
     <!-- the update screen, between the download and its check -->
     <string name="update_status_unpacking">Décompression de la mise à jour...</string>
+    <!-- after Install is pressed: not the check that follows the download -->
+    <string name="update_status_last_check">Dernière vérification avant l\'installation...</string>
 </resources>

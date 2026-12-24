@@ -11,7 +11,7 @@ sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspa
 from tools.tests.test_ota_texts import LOCALES, RES, SRC, read, strings
 
 APP = os.path.dirname(RES)
-KEYS = {"update_finish_title", "update_finish_body", "update_status_unpacking"}
+KEYS = {"update_finish_title", "update_finish_body", "update_status_unpacking", "update_status_last_check"}
 
 
 class UpdateFinish(unittest.TestCase):

@@ -184,7 +184,8 @@ class OtaTexts(unittest.TestCase):
         keys = set(re.findall(r'"((?:status|error|button)_[a-z_]+)"', read(CORE_SCREEN)))
         # the unpacking line (user 2026-12-24) is in strings_update_finish.xml: test_update_finish checks its 10 texts
         self.assertIn("R.string.update_status_unpacking", src)
-        self.assertLessEqual(keys - {"status_unpacking"}, set(spec_texts()), "the table names a key without an approved text")
+        self.assertIn("R.string.update_status_last_check", src)
+        self.assertLessEqual(keys - {"status_unpacking", "status_last_check"}, set(spec_texts()), "the table names a key without an approved text")
 
     def test_help_answer_is_the_privacy_text(self):
         self.assertIn('<string name="about_help_a11">@string/ota_help</string>',
