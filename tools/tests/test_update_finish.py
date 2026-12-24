@@ -37,6 +37,13 @@ class UpdateFinish(unittest.TestCase):
         self.assertIn(".reboot(null)", s)
         self.assertLess(s.index("KEY_FINISHED, OtaFinish.key(s, mtime)).commit()"), s.index(".reboot("))
 
+    def test_a_key_does_not_cancel_the_restart(self):
+        s = read(os.path.join(SRC, "OtaFinishActivity.java"))
+        stop = s[s.index("void onStop()"):s.index("void onDestroy()")]
+        self.assertIn("isInteractive()", stop)              # only standby closes the card
+        self.assertEqual(stop.count("close()"), 1)
+        self.assertLess(stop.index("close()"), stop.index("this::showAgain"))
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -2,6 +2,7 @@ package org.prism.projector;
 
 import android.app.Activity;
 import android.content.Context;
+import android.content.Intent;
 import android.content.SharedPreferences;
 import android.graphics.Color;
 import android.graphics.drawable.ColorDrawable;
@@ -25,12 +26,13 @@ import org.prism.projector.core.OtaStatus;
  * The projector's own second restart after an update ({@link OtaFinish} has the rules), opened by
  * {@link OtaResultNoticeJob} at the update's first start: a glass card says so for {@link #SHOW_MS}, then the
  * cool-down ({@link CoolDownGate}: at once when cool; MBOOT leaves the projector hot) and the restart. Back does
- * nothing; leaving the screen (Home, standby) before the restart cancels it: the next start, whenever it comes, is
- * then the second one, as before. The result is remembered before the restart is asked, so it can never loop.
+ * nothing, and another key that leaves the card (Home, an app or source key) brings it back while the restart goes on:
+ * leaving it used to cancel the restart in silence (user 2026-12-24, 2.0.4). Only standby cancels it: the next start,
+ * whenever it comes, is then the second one. The result is remembered before the restart is asked, so it can never loop.
  * Log lines: {@code ota finish <what>}.
  */
 public class OtaFinishActivity extends Activity {
-    private static final long SHOW_MS = 6_000, GIVE_UP_MS = 30_000;
+    private static final long SHOW_MS = 6_000, AGAIN_MS = 300, GIVE_UP_MS = 30_000;
 
     private final Handler main = new Handler(Looper.getMainLooper());
     private CoolDownGate gate;
@@ -77,9 +79,16 @@ public class OtaFinishActivity extends Activity {
     @Override
     protected void onStop() {
         super.onStop();
-        if (asked) return;
-        Log.i(HardwareGuard.TAG, "ota finish left: no restart");
-        close();
+        if (asked || isFinishing()) return;
+        PowerManager pm = getSystemService(PowerManager.class);
+        if (pm == null || !pm.isInteractive()) {
+            Log.i(HardwareGuard.TAG, "ota finish: standby, no restart");
+            close();
+            return;
+        }
+        // the countdown or the cooling goes on meanwhile; the card says why the projector is about to restart
+        Log.i(HardwareGuard.TAG, "ota finish left: shown again");
+        main.postDelayed(this::showAgain, AGAIN_MS);
     }
 
     @Override
@@ -94,6 +103,16 @@ public class OtaFinishActivity extends Activity {
         // the restart is decided, as on the cooling screen
     }
 
+    private void showAgain() {
+        if (asked || isFinishing()) return;
+        try {
+            getApplicationContext().startActivity(new Intent(this, OtaFinishActivity.class)
+                    .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));      // singleTask: this one comes to the front
+        } catch (RuntimeException e) {
+            Log.w(HardwareGuard.TAG, "ota finish: not shown again: " + e);
+        }
+    }
+
     private void close() {
         main.removeCallbacksAndMessages(null);
         gate.end();
@@ -106,8 +125,9 @@ public class OtaFinishActivity extends Activity {
         OtaStatus s = OtaStatus.parse(GeneralFactory.readSmall(f, OtaStatus.LINE_MAX + 2));
         long mtime = f.lastModified();
         SharedPreferences p = getSharedPreferences(OtaResultNoticeJob.PREFS, MODE_PRIVATE);
+        PowerManager pm = getSystemService(PowerManager.class);
         // kept on disk before the restart: without that, no restart (it could come again at every start)
-        if (!OtaFinish.due(s, mtime, p.getString(OtaResultNoticeJob.KEY_FINISHED, null), true)
+        if (!OtaFinish.due(s, mtime, p.getString(OtaResultNoticeJob.KEY_FINISHED, null), pm != null && pm.isInteractive())
                 || !p.edit().putString(OtaResultNoticeJob.KEY_FINISHED, OtaFinish.key(s, mtime)).commit()) {
             Log.w(HardwareGuard.TAG, "ota finish: no restart, status " + s.line());
             close();
