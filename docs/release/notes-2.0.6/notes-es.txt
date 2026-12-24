@@ -1,6 +1,6 @@
 Esta es una nueva versión de Android. Sus aplicaciones, cuentas y ajustes se conservan. Si más adelante vuelve a la versión anterior, se borrará todo el contenido del proyector.
 
-Novedades de la versión 2.0.5:
+Novedades de la versión 2.0.6:
 • Android TV 16 sustituye a Android TV 13.
 • Sonido más pleno: en Ajustes > Audio > Sonido envolvente puede elegir Surround MStar (activado de forma predeterminada), Dolby o Sin efecto.
 • Escritura por voz: en un campo de texto, mantenga pulsada la tecla del micrófono y hable. Elija antes su idioma en Ajustes > General > Escritura por voz: español, inglés, francés, alemán, japonés, ruso o chino simplificado. Su voz no sale del proyector.
