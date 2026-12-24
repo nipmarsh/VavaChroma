@@ -154,6 +154,7 @@ public class AboutUpdateActivity extends Activity {
     protected void onCreate(Bundle b) {
         super.onCreate(b);
         cool = new CoolDownGate(this, R.string.cooldown_title_update);
+        cool.keepDimUntilRestart();
         panel = Ui.sidePanel(this, R.string.ota_title);
         LinearLayout list = panel.list;
 

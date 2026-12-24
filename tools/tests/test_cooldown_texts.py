@@ -140,6 +140,19 @@ class CoolingBanner(unittest.TestCase):
         default = self.src[self.src.index("default:", self.src.index("case COOLING:")):]
         self.assertRegex(default, r"guard\.restoreLightAsync\(\(\) -> ")
 
+    def test_update_keeps_the_light_dimmed_until_the_restart(self):
+        src = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))),
+                           "aosp/device/chroma/apps/Prism/src/org/prism/projector")
+        with open(os.path.join(src, "AboutUpdateActivity.java"), encoding="utf-8") as f:
+            self.assertIn("cool.keepDimUntilRestart()", f.read())
+        with open(os.path.join(src, "CoolDownGate.java"), encoding="utf-8") as f:
+            gate = f.read()
+        self.assertIn("if (dimmed && !keepDim)", gate)
+        for m in ("void end()", "void destroy()"):          # no restart after all: the user's light comes back
+            self.assertIn("if (dimmed) guard.restoreLightAsync(null)", gate[gate.index(m):gate.index(m) + 900], m)
+        with open(os.path.join(src, "TimerBootReceiver.java"), encoding="utf-8") as f:
+            self.assertIn("restorePendingLight()", f.read())    # and at the next start
+
 
 if __name__ == "__main__":
     unittest.main()

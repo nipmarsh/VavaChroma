@@ -33,7 +33,7 @@ import java.util.ArrayDeque;
  *     {@link HardwareGuard#holdFansAsync}, again after each reading) and the light dimmed to VAVA's level
  *     {@link org.prism.projector.core.LightDim#LEVEL} when above it ({@link HardwareGuard#dimLightAsync}), then,
  *     once cool or after {@link CoolDown#MAX_MS}, the user's light given back ({@link HardwareGuard#restoreLightAsync})
- *     and only then {@code go}. The screen (banner included) stays, at 100 %, and the fans stay held until the
+ *     and only then {@code go} (the update keeps it dimmed instead: {@link #keepDimUntilRestart}). The screen (banner included) stays, at 100 %, and the fans stay held until the
  *     restart (MBOOT sets the fans again at every start); the owner calls {@link #end} when its flow ends without a
  *     restart (refused, failed): the screen and its banner go, the fans are given back (VAVA's curve value) and the
  *     light too if still dimmed.</li>
@@ -74,6 +74,17 @@ final class CoolDownGate implements HardwareGuard.Listener {
     /** The screen's other views, hidden while the cooling screen is up (one panel at a time). */
     private final Ui.Cover cover = new Ui.Cover();
     private long runMs;
+
+    private boolean keepDim;        // the light stays dimmed after go, until the restart
+
+    /**
+     * The update: minutes of checks come between the cooling and the restart, so the light stays dimmed through them
+     * (user 2026-12-24). The next start gives it back ({@link TimerBootReceiver}); {@link #end} and {@link #destroy}
+     * do when there is no restart.
+     */
+    void keepDimUntilRestart() {
+        keepDim = true;
+    }
 
     CoolDownGate(Activity a, int title) {
         this.a = a;
@@ -195,7 +206,7 @@ final class CoolDownGate implements HardwareGuard.Listener {
                         onScreen = null;
                         if (!started) unlisten();
                     }
-                    if (dimmed) {
+                    if (dimmed && !keepDim) {
                         // the user's light is written back before the restart is asked
                         dimmed = false;
                         pendingGo = g;
@@ -236,6 +247,8 @@ final class CoolDownGate implements HardwareGuard.Listener {
             end();
         } else {
             main.removeCallbacks(tick);
+            if (dimmed) guard.restoreLightAsync(null);      // kept for a restart this screen no longer waits for
+            dimmed = false;
             hide();
             cd = null;
         }
