@@ -1,0 +1,12 @@
+App, account e impostazioni vengono mantenuti.
+
+Novità della versione 2.0.8:
+• Colori più fedeli: i video normali (SDR) vengono ora adattati all'ampia gamma di colori del proiettore; verdi e rossi sono naturali.
+• Una nuova immagine Standard, meno verde e più equilibrata. I valori che hai modificato restano.
+• I cursori in Impostazioni > Immagine cambiano di nuovo l'immagine.
+• Impostazioni > Audio > Sinc. audio/video funziona di nuovo: 0 è automatico e la tua regolazione si aggiunge.
+
+Se vieni dalla versione 1.0.0 (Android 13), ricevi anche Android TV 16. Se in seguito torni alla 1.0.0, tutto il contenuto del proiettore verrà cancellato. Per te è nuovo anche:
+• Suono più pieno: in Impostazioni > Audio > Audio surround puoi scegliere Surround MStar (attivo per impostazione predefinita), Dolby o Nessun effetto.
+• Digitazione vocale: in un campo di testo tieni premuto il tasto del microfono e parla. Prima scegli la lingua in Impostazioni > Generale > Digitazione vocale: inglese, francese, tedesco, spagnolo, giapponese, russo o cinese semplificato (l'italiano non è ancora disponibile). La tua voce resta sul proiettore.
+• I suoni dei tasti ora funzionano in tutte le app.

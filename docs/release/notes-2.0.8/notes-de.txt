@@ -1,0 +1,12 @@
+Ihre Apps, Konten und Einstellungen bleiben erhalten.
+
+Neu in 2.0.8:
+• Natürlichere Farben: Normale Videos (SDR) werden jetzt an den großen Farbraum des Projektors angepasst, Grün und Rot wirken natürlich.
+• Ein neues Standard-Bild, weniger grün und ausgewogener. Werte, die Sie selbst geändert haben, bleiben.
+• Die Regler unter Einstellungen > Bild ändern das Bild wieder.
+• Einstellungen > Audio > Audio/Video-Sync funktioniert wieder: 0 ist automatisch, Ihr Wert kommt hinzu.
+
+Wenn Sie von Version 1.0.0 (Android 13) kommen, erhalten Sie außerdem Android TV 16. Wenn Sie später zu 1.0.0 zurückkehren, wird alles auf dem Projektor gelöscht. Für Sie ebenfalls neu:
+• Vollerer Klang: Unter Einstellungen > Audio > Surround-Sound wählen Sie MStar Surround (standardmäßig aktiv), Dolby oder Kein Effekt.
+• Spracheingabe: Halten Sie in einem Textfeld die Mikrofontaste gedrückt und sprechen Sie. Wählen Sie zuerst Ihre Sprache unter Einstellungen > Allgemein > Spracheingabe: Deutsch, Englisch, Französisch, Spanisch, Japanisch, Russisch oder vereinfachtes Chinesisch. Ihre Stimme bleibt auf dem Projektor.
+• Tastentöne sind jetzt in jeder App zu hören.

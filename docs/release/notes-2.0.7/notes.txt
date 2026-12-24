@@ -1,7 +1,0 @@
-This is a new version of Android. Your apps, accounts and settings are kept. If you go back to the older version later, everything on the projector is erased.
-
-New in 2.0.7:
-• Android TV 16 replaces Android TV 13.
-• Fuller sound: Settings > Audio > Surround Sound lets you choose MStar Surround (on by default), Dolby or No Effect.
-• Voice typing: hold the microphone key in a text field and speak. First choose your language in Settings > General > Voice typing: English, French, German, Spanish, Japanese, Russian or simplified Chinese. Your voice stays on the projector.
-• Key sounds now play in every app.

@@ -1,0 +1,12 @@
+Your apps, accounts and settings are kept.
+
+New in 2.0.8:
+• Truer colors: normal (SDR) video is now converted to the projector's wide colors, so greens and reds look natural.
+• A new Standard picture, less green and more balanced. Values you changed yourself stay.
+• The sliders in Settings > Image change the picture again.
+• Settings > Audio > Audio-video Sync works again: 0 is automatic, and your setting adds to it.
+
+If you come from version 1.0.0 (Android 13), you also get Android TV 16. If you go back to 1.0.0 later, everything on the projector is erased. Also new for you:
+• Fuller sound: Settings > Audio > Surround Sound lets you choose MStar Surround (on by default), Dolby or No Effect.
+• Voice typing: hold the microphone key in a text field and speak. First choose your language in Settings > General > Voice typing: English, French, German, Spanish, Japanese, Russian or simplified Chinese. Your voice stays on the projector.
+• Key sounds now play in every app.
