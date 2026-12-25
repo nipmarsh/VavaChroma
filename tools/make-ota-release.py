@@ -171,6 +171,9 @@ def main(argv):
     serial = int(ser)
     if props.get("ro.build.type") != "user" and not a.test:
         die("build.prop is not ro.build.type=user (use --test for a test build)")
+    inc = props.get("ro.build.version.incremental", "")
+    if props.get("ro.chroma.android") == "16" and not a.test and not inc.startswith(f"{ver}.{ser}."):
+        die(f"build number {inc!r} is not this version's: Android would not notice the update (2.0.8: black screen)")
     if not 1 <= a.min_serial <= serial:
         die("min-serial must be between 1 and the serial")
     try:

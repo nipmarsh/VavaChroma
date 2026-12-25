@@ -15,10 +15,6 @@ import android.util.Log;
 final class TrueColours {
     static final String KEY = "prism_true_colours";
 
-    static {
-        System.loadLibrary("prismcolours");
-    }
-
     private static native int set(boolean on);
 
     static void start(Context c) {
@@ -35,6 +31,11 @@ final class TrueColours {
 
     private static void apply(ContentResolver cr) {
         boolean on = Settings.Global.getInt(cr, KEY, 1) != 0;
-        Log.i(HardwareGuard.TAG, "true colours " + (on ? "on" : "off") + ": " + set(on));
+        try {   // here and never while the class loads: a missing library must not stop Prism, the home screen (2.0.8)
+            System.loadLibrary("prismcolours");
+            Log.i(HardwareGuard.TAG, "true colours " + (on ? "on" : "off") + ": " + set(on));
+        } catch (LinkageError e) {
+            Log.w(HardwareGuard.TAG, "true colours not available: " + e);
+        }
     }
 }

@@ -1,6 +1,6 @@
 Ihre Apps, Konten und Einstellungen bleiben erhalten.
 
-Neu in 2.0.8:
+Neu in 2.0.9:
 • Natürlichere Farben: Normale Videos (SDR) werden jetzt an den großen Farbraum des Projektors angepasst, Grün und Rot wirken natürlich.
 • Ein neues Standard-Bild, weniger grün und ausgewogener. Werte, die Sie selbst geändert haben, bleiben.
 • Die Regler unter Einstellungen > Bild ändern das Bild wieder.

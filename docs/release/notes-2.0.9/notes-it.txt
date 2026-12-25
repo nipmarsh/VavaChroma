@@ -1,6 +1,6 @@
 App, account e impostazioni vengono mantenuti.
 
-Novità della versione 2.0.8:
+Novità della versione 2.0.9:
 • Colori più fedeli: i video normali (SDR) vengono ora adattati all'ampia gamma di colori del proiettore; verdi e rossi sono naturali.
 • Una nuova immagine Standard, meno verde e più equilibrata. I valori che hai modificato restano.
 • I cursori in Impostazioni > Immagine cambiano di nuovo l'immagine.

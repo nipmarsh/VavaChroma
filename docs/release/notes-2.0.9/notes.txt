@@ -1,6 +1,6 @@
 Your apps, accounts and settings are kept.
 
-New in 2.0.8:
+New in 2.0.9:
 • Truer colors: normal (SDR) video is now converted to the projector's wide colors, so greens and reds look natural.
 • A new Standard picture, less green and more balanced. Values you changed yourself stay.
 • The sliders in Settings > Image change the picture again.

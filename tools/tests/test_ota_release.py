@@ -102,6 +102,16 @@ class T(unittest.TestCase):
         r = subprocess.run(cmd, capture_output=True, text=True)
         return r, out
 
+    def test_a16_release_needs_its_own_build_number(self):
+        for inc in ("eng.root", None, "1.2.2.6.2612250645"):   # 2.0.8: same fingerprint as 2.0.7, Prism crashed
+            r, _ = self.run_maker(test=False, prop=self.prop(ro_build_type="user", ro_chroma_android="16",
+                                                              ro_build_version_incremental=inc))
+            self.assertNotEqual(r.returncode, 0)
+            self.assertIn("build number", r.stderr)
+        r, _ = self.run_maker(test=False, prop=self.prop(ro_build_type="user", ro_chroma_android="16",
+                                                          ro_build_version_incremental="1.2.3.7.2612250645"))
+        self.assertNotIn("build number", r.stderr)
+
     def test_outputs_and_manifest_canonical(self):
         r, out = self.run_maker(system="FULL", test=False, prop=self.prop(ro_build_type="user"),
                                 extra=["--min-serial", "2"])

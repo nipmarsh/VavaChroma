@@ -1,6 +1,6 @@
 Vos applications, vos comptes et vos paramètres sont conservés.
 
-Nouveautés de la version 2.0.8 :
+Nouveautés de la version 2.0.9 :
 • Des couleurs plus justes : les vidéos normales (SDR) sont maintenant adaptées aux couleurs étendues du projecteur, les verts et les rouges sont naturels.
 • Une nouvelle image Standard, moins verte et plus équilibrée. Les valeurs que vous avez changées sont conservées.
 • Les curseurs de Paramètres > Image changent de nouveau l'image.

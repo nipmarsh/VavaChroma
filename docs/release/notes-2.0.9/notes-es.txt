@@ -1,6 +1,6 @@
 Sus aplicaciones, cuentas y ajustes se conservan.
 
-Novedades de la versión 2.0.8:
+Novedades de la versión 2.0.9:
 • Colores más fieles: el vídeo normal (SDR) se adapta ahora a la amplia gama de colores del proyector; los verdes y los rojos se ven naturales.
 • Una nueva imagen Estándar, menos verde y más equilibrada. Los valores que usted cambió se conservan.
 • Los controles de Ajustes > Imagen vuelven a cambiar la imagen.

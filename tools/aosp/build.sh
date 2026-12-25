@@ -36,12 +36,17 @@ fi
 # The source tree must hold exactly our patches: on 2026-12-20 two changes in patches/ had never reached the tree
 # (no image had them, one a safety rule). --check passes only when every hunk is there.
 bash ./apply-patches.sh --check || { echo "BUILD FAILED: the source tree differs from $CHROMA_PATCH_DIR (run tools/aosp/apply-patches.sh)"; exit 1; }
+# Every 16 build gets its own build number, so its fingerprint differs from the last one's. With the default ("eng.root")
+# all versions had the same fingerprint: after an update PackageManager kept what it knew of each system app, and Prism
+# 2.0.8 did not find its new native library (crash at every start, black screen).
+BN=
+[ "$CHROMA_ANDROID" = 16 ] && BN="-e BUILD_NUMBER=$(tr ' ' . < device/chroma/ota-version-16.txt).$(date -u +%y%m%d%H%M)"
 keep_awake $$
 # Rosetta (macOS) now and then crashes a host tool (segfault in clang-tidy, zip2zip...): ninja resumes, so retry.
 ok=
 for try in 1 2 3 4 5; do
     docker rm -f chroma-build >/dev/null 2>&1 || true
-    if $D -t --name chroma-build -e JOBS="$CHROMA_JOBS" -e VARIANT="$VARIANT" $CHROMA_DOCKER_ENV -e GOAL="$GOAL" "$CHROMA_DOCKER_IMAGE" bash -c '
+    if $D -t --name chroma-build -e JOBS="$CHROMA_JOBS" -e VARIANT="$VARIANT" $BN $CHROMA_DOCKER_ENV -e GOAL="$GOAL" "$CHROMA_DOCKER_IMAGE" bash -c '
         cd /aosp && source build/envsetup.sh >/dev/null && lunch $CHROMA_LUNCH_BASE-$VARIANT && WITH_TIDY=0 m -j$JOBS $GOAL'; then
         ok=1; break
     fi

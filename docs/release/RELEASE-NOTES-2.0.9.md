@@ -1,4 +1,4 @@
-# VAVA Chroma: Android 16 with Prism, version 2.0.8
+# VAVA Chroma: Android 16 with Prism, version 2.0.9
 
 **Android TV 16** and **Prism**, our own interface, for the **VAVA Chroma** (VA-SP003) projector. It replaces VAVA's
 Android 9 or our version 1.0.0 (Android 13). Not affiliated with VAVA. Use at your own risk.
@@ -10,14 +10,18 @@ Android 9 or our version 1.0.0 (Android 13). Not affiliated with VAVA. Use at yo
 
 **You have version 2.0.7:** on the projector, Settings > About > Software update. You can keep watching while it downloads.
 
+**You have version 2.0.8 and a black screen after the update:** that was our mistake. After an update from 2.0.7, Prism could
+not start. Version 2.0.9 fixes it. The projector cannot download it by itself in that state: write to us in
+[issues](https://github.com/nipmarsh/VavaChroma/issues).
+
 **You have version 1.0.0 (Android 13):** on the projector, Settings > About > Software update. There is nothing to
 download from this page. Do not unplug the projector during the update. **Stay on the home screen with nothing playing
 while it downloads**: version 1.0.0 pauses the download while you watch something, and goes on when you stop.
 
-**You still have VAVA's Android 9:** install 2.0.8 straight from a USB stick, version 1.0.0 is no longer needed in
+**You still have VAVA's Android 9:** install 2.0.9 straight from a USB stick, version 1.0.0 is no longer needed in
 between.
 
-1. Download `chroma-android16-2.0.8.zip` and check it with `SHA256SUMS`.
+1. Download `chroma-android16-2.0.9.zip` and check it with `SHA256SUMS`.
 2. **Make the backup first**, with the Chroma Toolbox in the zip. It is the only way back to Android 9: VAVA publishes no
    firmware download.
 3. Install from the stick, started with the projector's **power button**. Your apps, accounts and settings do not carry
@@ -26,9 +30,9 @@ between.
 Every step: `README-USB.txt` in the zip, or the guides for [Windows](https://github.com/nipmarsh/VavaChroma/blob/main/docs/usb-install-windows.md), [macOS](https://github.com/nipmarsh/VavaChroma/blob/main/docs/usb-install-macos.md) and
 [Linux](https://github.com/nipmarsh/VavaChroma/blob/main/docs/usb-install-linux.md).
 
-The other files of this release (`ota.json`, `system-2.0.8.img.gz`, `notes*.txt`...) are for the projector's own update check.
+The other files of this release (`ota.json`, `system-2.0.9.img.gz`, `notes*.txt`...) are for the projector's own update check.
 
-## What is new in 2.0.8
+## What is new in 2.0.9
 
 - **Truer colours**: normal (SDR) video is now converted to the projector's wide colour range, so greens and reds look
   natural. HDR is not changed.
@@ -54,7 +58,7 @@ The other files of this release (`ota.json`, `system-2.0.8.img.gz`, `notes*.txt`
 
 ## Known issues
 
-- If 2.0.8 cannot start after an update from 1.0.0, the projector goes back to 1.0.0 by itself. **Everything on it is erased then**, and the first
+- If 2.0.9 cannot start after an update from 1.0.0, the projector goes back to 1.0.0 by itself. **Everything on it is erased then**, and the first
   setup opens without saying why.
 - The projector can end up in standby during that way back. Turn it on again with the remote.
 - The known issues of 1.0.0 about Google services, free space and rare media formats still apply.
