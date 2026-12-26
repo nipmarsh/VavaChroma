@@ -1,4 +1,4 @@
-# VAVA Chroma: Android 16 with Prism, version 2.0.18
+# VAVA Chroma: Android 16 with Prism, version 2.0.19
 
 **Android TV 16** and **Prism**, our own interface, for the **VAVA Chroma** (VA-SP003) projector. It replaces VAVA's
 Android 9 or our version 1.0.0 (Android 13). Not affiliated with VAVA. Use at your own risk.
@@ -8,7 +8,7 @@ Android 9 or our version 1.0.0 (Android 13). Not affiliated with VAVA. Use at yo
 
 ## How to install
 
-**You have version 2.0.7 or 2.0.9:** on the projector, Settings > About > Software update. You can keep watching while it downloads.
+**You have version 2.0.7, 2.0.9 or 2.0.18:** on the projector, Settings > About > Software update. You can keep watching while it downloads.
 
 **You have version 2.0.8 and a black screen after the update:** that was our mistake. After an update from 2.0.7, Prism could
 not start. It was fixed in 2.0.9. The projector cannot download it by itself in that state: write to us in
@@ -18,10 +18,10 @@ not start. It was fixed in 2.0.9. The projector cannot download it by itself in 
 download from this page. Do not unplug the projector during the update. **Stay on the home screen with nothing playing
 while it downloads**: version 1.0.0 pauses the download while you watch something, and goes on when you stop.
 
-**You still have VAVA's Android 9:** install 2.0.18 straight from a USB stick, version 1.0.0 is no longer needed in
+**You still have VAVA's Android 9:** install 2.0.19 straight from a USB stick, version 1.0.0 is no longer needed in
 between.
 
-1. Download `chroma-android16-2.0.18.zip` and check it with `SHA256SUMS`.
+1. Download `chroma-android16-2.0.19.zip` and check it with `SHA256SUMS`.
 2. **Make the backup first**, with the Chroma Toolbox in the zip. It is the only way back to Android 9: VAVA publishes no
    firmware download.
 3. Install from the stick, started with the projector's **power button**. Your apps, accounts and settings do not carry
@@ -30,9 +30,15 @@ between.
 Every step: `README-USB.txt` in the zip, or the guides for [Windows](https://github.com/nipmarsh/VavaChroma/blob/main/docs/usb-install-windows.md), [macOS](https://github.com/nipmarsh/VavaChroma/blob/main/docs/usb-install-macos.md) and
 [Linux](https://github.com/nipmarsh/VavaChroma/blob/main/docs/usb-install-linux.md).
 
-The other files of this release (`ota.json`, `system-2.0.18.img.gz`, `notes*.txt`...) are for the projector's own update check.
+The other files of this release (`ota.json`, `system-2.0.19.img.gz`, `notes*.txt`...) are for the projector's own update check.
 
-## What is new in 2.0.18
+## What is new in 2.0.19
+
+- **No more echo on external sound outputs**: HDMI sound sent to HDMI ARC, the optical output or wired headphones was
+  played twice, slightly apart ([issue 3](https://github.com/nipmarsh/VavaChroma/issues/3)).
+- Wired headphones have their own volume, so the speakers come back at their own level.
+
+## New in 2.0.18
 
 - **Bluetooth headphones**: the sound of apps and of HDMI plays in the headphones, and the projector's speakers stay
   silent. The headphones' own volume counts when they connect.
@@ -72,7 +78,7 @@ The other files of this release (`ota.json`, `system-2.0.18.img.gz`, `notes*.txt
 ## Known issues
 
 - aptX HD headphones: short cuts are possible during the first 45 seconds or so after they connect.
-- If 2.0.18 cannot start after an update from 1.0.0, the projector goes back to 1.0.0 by itself. **Everything on it is erased then**, and the first
+- If 2.0.19 cannot start after an update from 1.0.0, the projector goes back to 1.0.0 by itself. **Everything on it is erased then**, and the first
   setup opens without saying why.
 - The projector can end up in standby during that way back. Turn it on again with the remote.
 - The known issues of 1.0.0 about Google services, free space and rare media formats still apply.

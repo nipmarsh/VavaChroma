@@ -1,5 +1,8 @@
 Ihre Apps, Konten und Einstellungen bleiben erhalten.
 
+Neu in 2.0.19:
+• Der HDMI-Ton hat kein Echo mehr, wenn er über HDMI ARC, den optischen Ausgang oder kabelgebundene Kopfhörer läuft.
+
 Neu in 2.0.18:
 • Bluetooth-Kopfhörer: Der Ton von Apps und HDMI kommt jetzt aus den Kopfhörern, die Lautsprecher des Projektors bleiben stumm. Mit aptX-HD-Kopfhörern sind in den ersten etwa 45 Sekunden nach dem Verbinden kurze Aussetzer möglich.
 • Natürlichere Farben und ein flüssigeres Bild in mehr Apps, zum Beispiel Molotov.

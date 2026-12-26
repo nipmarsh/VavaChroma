@@ -55,6 +55,14 @@ class AudioHal40(unittest.TestCase):
         j = added("frameworks-base.diff")["media/java/android/media/AudioHalVersionInfo.java"]
         self.assertTrue(any("HIDL_6_0, HIDL_4_0" in l for l in j), j)
 
+    def test_each_output_has_its_own_level(self):
+        # V51: VAVA's Android 9 sent spk_volume for the speakers, headphone_volume for the jack, nothing for ARC
+        j = "\n".join(added("frameworks-base.diff")["services/core/java/com/android/server/tv/TvInputHardwareManager.java"])
+        self.assertIn('"spk_volume="', j)
+        self.assertIn('"headphone_volume="', j)
+        self.assertIn("TYPE_BUILTIN_SPEAKER", j)
+        self.assertIn("addAction(AudioManager.STREAM_DEVICES_CHANGED_ACTION)", j)
+
     def test_changes_commented(self):
         for name in ("frameworks-av.diff", "frameworks-base.diff"):
             for path, lines in added(name).items():

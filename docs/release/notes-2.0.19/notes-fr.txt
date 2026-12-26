@@ -1,5 +1,8 @@
 Vos applications, vos comptes et vos paramètres sont conservés.
 
+Nouveautés de la version 2.0.19 :
+• Le son HDMI n'a plus d'écho lorsqu'il passe par HDMI ARC, la sortie optique ou un casque filaire.
+
 Nouveautés de la version 2.0.18 :
 • Casques Bluetooth : le son des applications et du HDMI passe maintenant dans le casque et les haut-parleurs du projecteur restent muets. Avec un casque aptX HD, de courtes coupures sont possibles pendant les 45 premières secondes environ après la connexion.
 • Des couleurs plus justes et une image plus fluide dans davantage d'applications, comme Molotov.

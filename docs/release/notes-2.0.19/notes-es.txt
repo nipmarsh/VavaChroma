@@ -1,5 +1,8 @@
 Sus aplicaciones, cuentas y ajustes se conservan.
 
+Novedades de la versión 2.0.19:
+• El sonido HDMI ya no tiene eco cuando sale por HDMI ARC, la salida óptica o unos auriculares con cable.
+
 Novedades de la versión 2.0.18:
 • Auriculares Bluetooth: el sonido de las aplicaciones y del HDMI se oye ahora en los auriculares y los altavoces del proyector quedan en silencio. Con auriculares aptX HD puede haber cortes breves durante los primeros 45 segundos, aproximadamente, tras conectarlos.
 • Colores más fieles e imagen más fluida en más aplicaciones, como Molotov.

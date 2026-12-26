@@ -1,5 +1,8 @@
 App, account e impostazioni vengono mantenuti.
 
+Novità della versione 2.0.19:
+• L'audio HDMI non ha più eco quando passa da HDMI ARC, dall'uscita ottica o da cuffie con cavo.
+
 Novità della versione 2.0.18:
 • Cuffie Bluetooth: l'audio delle app e dell'HDMI ora si sente nelle cuffie e gli altoparlanti del proiettore restano muti. Con cuffie aptX HD sono possibili brevi interruzioni nei primi 45 secondi circa dopo il collegamento.
 • Colori più fedeli e immagini più fluide in più app, come Molotov.

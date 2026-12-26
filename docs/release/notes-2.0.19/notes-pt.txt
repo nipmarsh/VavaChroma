@@ -1,5 +1,8 @@
 As suas aplicações, contas e definições são mantidas.
 
+Novidades da versão 2.0.19:
+• O som HDMI já não tem eco quando sai por HDMI ARC, pela saída ótica ou por auscultadores com fio.
+
 Novidades da versão 2.0.18:
 • Auscultadores Bluetooth: o som das aplicações e do HDMI passa agora para os auscultadores e os altifalantes do projetor ficam em silêncio. Com auscultadores aptX HD, são possíveis pequenos cortes durante os primeiros 45 segundos, aproximadamente, após a ligação.
 • Cores mais fiéis e imagem mais fluida em mais aplicações, como a Molotov.

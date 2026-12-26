@@ -97,6 +97,19 @@ class SoundRecorder(unittest.TestCase):
         self.assertFalse([l for l in services if 'aiaq_audio' in l])
 
 
+class HdmiSoundOutputs(unittest.TestCase):
+    """V51 (GitHub issue 3): without a declared route from an input to an output, Android 10 and later record the HDMI
+    sound and play it a second time over the chip's own: an echo on ARC, optical and headphones."""
+
+    def test_every_wired_output_takes_the_inputs_directly(self):
+        import xml.etree.ElementTree as ET
+        r = ET.parse(os.path.join(DEV, 'prebuilt', 'audio_policy_configuration-16.xml')).getroot()
+        primary = [m for m in r.iter('module') if m.get('name') == 'primary'][0]
+        routes = {x.get('sink'): set(x.get('sources').split(',')) for x in primary.iter('route')}
+        for sink in ('Speaker', 'Wired Headset', 'Wired Headphones', 'HDMI Out', 'HDMI ARC', 'Spdif'):
+            self.assertLessEqual({'Tv Tuner', 'HDMI In', 'Line In'}, routes[sink], sink)
+
+
 class SpeakerLevel(unittest.TestCase):
     """Prism mutes the speakers and gives them their level back; without the permission Android refuses both (V45)."""
 

@@ -1066,37 +1066,46 @@ index 1ab423d90339d56918a5d1bc170c0b12454b800b..83652f7465695804d59944a26b598338
          if (!available) {
              Slog.e(TAG, "uncrypt service is unavailable.");
 diff --git a/services/core/java/com/android/server/tv/TvInputHardwareManager.java b/services/core/java/com/android/server/tv/TvInputHardwareManager.java
-index c5e3f7668fde54b46fdf0847baf47940593ff228..1d8ee934aba8a84190cb39c9e097f66c7f1a0b82 100644
+index c5e3f7668fde54b46fdf0847baf47940593ff228..3e197d4ce0ba7e602a26b3cf705f548e71c2722b 100644
 --- a/services/core/java/com/android/server/tv/TvInputHardwareManager.java
 +++ b/services/core/java/com/android/server/tv/TvInputHardwareManager.java
-@@ -170,6 +170,7 @@ class TvInputHardwareManager implements TvInputHal.Callback {
+@@ -168,8 +168,10 @@ class TvInputHardwareManager implements TvInputHal.Callback {
+             final IntentFilter filter = new IntentFilter();
+             filter.addAction(AudioManager.VOLUME_CHANGED_ACTION);
              filter.addAction(AudioManager.STREAM_MUTE_CHANGED_ACTION);
++            filter.addAction(AudioManager.STREAM_DEVICES_CHANGED_ACTION);   // chroma: each output has its own level
              mContext.registerReceiver(mVolumeReceiver, filter);
              updateVolume();
 +            applyHardwareVolume();   // chroma: hardware inputs start at the current volume
          }
      }
  
-@@ -713,8 +714,30 @@ class TvInputHardwareManager implements TvInputHal.Callback {
+@@ -713,8 +715,37 @@ class TvInputHardwareManager implements TvInputHal.Callback {
          mCurrentIndex = mAudioManager.getStreamVolume(AudioManager.STREAM_MUSIC);
      }
  
 +    // chroma: the MStar audio hardware (VAVA Chroma) sets the speaker level itself from "spk_volume=<0..100>",
 +    // which Android 9's MStar audio policy sent on every media volume or mute change. Without it the HDMI/tuner
-+    // sound, which goes straight to the speaker, never follows the volume keys.
++    // sound, which goes straight to the speaker, never follows the volume keys. The headphone jack has its own level,
++    // "headphone_volume"; HDMI ARC and optical have none (the amplifier's).
 +    private void applyHardwareVolume() {
++        String output = null;
 +        // With Bluetooth headphones the volume is theirs: the speakers keep their own (they came back at the headphones'
 +        // level, far too loud).
 +        for (android.media.AudioDeviceAttributes d : mAudioManager.getDevicesForAttributes(
 +                new android.media.AudioAttributes.Builder()
 +                        .setUsage(android.media.AudioAttributes.USAGE_MEDIA).build())) {
 +            if (d.getType() == android.media.AudioDeviceInfo.TYPE_BLUETOOTH_A2DP) return;
++            if (d.getType() == android.media.AudioDeviceInfo.TYPE_BUILTIN_SPEAKER) output = "spk_volume=";
++            if (d.getType() == android.media.AudioDeviceInfo.TYPE_WIRED_HEADPHONES
++                    || d.getType() == android.media.AudioDeviceInfo.TYPE_WIRED_HEADSET) output = "headphone_volume=";
 +        }
++        if (output == null) return;
 +        int max = mAudioManager.getStreamMaxVolume(AudioManager.STREAM_MUSIC);
 +        int index = mAudioManager.isStreamMute(AudioManager.STREAM_MUSIC)
 +                ? 0 : mAudioManager.getStreamVolume(AudioManager.STREAM_MUSIC);
 +        int level = max > 0 ? Math.round(index * 100f / max) : 0;
-+        AudioSystem.setParameters("spk_volume=" + level);
++        AudioSystem.setParameters(output + level);
 +    }
 +
      private void handleVolumeChange(Context context, Intent intent) {
@@ -1105,10 +1114,11 @@ index c5e3f7668fde54b46fdf0847baf47940593ff228..1d8ee934aba8a84190cb39c9e097f66c
 +        if (changedStream == AudioManager.STREAM_MUSIC) {
 +            applyHardwareVolume();
 +        }
++        if (AudioManager.STREAM_DEVICES_CHANGED_ACTION.equals(action)) return;   // chroma: nothing else to do
          switch (action) {
              case AudioManager.VOLUME_CHANGED_ACTION: {
                  int streamType = intent.getIntExtra(AudioManager.EXTRA_VOLUME_STREAM_TYPE, -1);
-@@ -1055,6 +1078,13 @@ class TvInputHardwareManager implements TvInputHal.Callback {
+@@ -1055,6 +1086,13 @@ class TvInputHardwareManager implements TvInputHal.Callback {
                  return;
              }
              int sinkDevice = mAudioManager.getDevicesForStream(AudioManager.STREAM_MUSIC);

@@ -1,5 +1,8 @@
 Your apps, accounts and settings are kept.
 
+New in 2.0.19:
+• HDMI sound no longer echoes when it goes to HDMI ARC, the optical output or wired headphones.
+
 New in 2.0.18:
 • Bluetooth headphones: the sound of apps and HDMI now plays in them, and the projector's speakers stay silent. With aptX HD headphones, short cuts are possible during the first 45 seconds or so after they connect.
 • Truer colors and smoother pictures in more apps, such as Molotov.
