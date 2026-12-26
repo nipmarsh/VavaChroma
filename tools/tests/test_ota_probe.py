@@ -242,7 +242,7 @@ class BootToken(unittest.TestCase):
     def test_booted_order(self):
         s = text(PROBE)
         arm = s[s.index("\nbooted)"):s.index("\ndown)")]
-        i_oad, i_tok, i_ota = arm.index("\n    clean_oad\n"), arm.index("\n    boot_token\n"), arm.index("/system/bin/chroma-ota booted")
+        i_oad, i_tok, i_ota = arm.index("\n    clean_oad\n"), arm.index("|| boot_token\n"), arm.index("ota_booted")
         self.assertLess(i_oad, i_tok)
         self.assertLess(i_tok, i_ota)
         self.assertNotIn("bootok", arm)    # only through boot_token
@@ -253,14 +253,74 @@ class BootToken(unittest.TestCase):
         code = [l for l in arm.splitlines() if l.strip() and not l.lstrip().startswith("#")]
         self.assertEqual(code[-1].strip(), ";;")
         self.assertEqual(code[-2].strip(), 'log "booted"')
-        tail = "\n".join(code[-6:-2])
-        self.assertIn("/system/bin/chroma-ota booted", tail)
-        self.assertEqual(code[-3].strip(), "fi")
-        self.assertEqual(code[-6].strip(), "if [ -x /system/bin/chroma-ota ]; then")
-        self.assertEqual(code[-7].strip(), "seed_screensaver")
+        self.assertEqual(code[-3].strip(), 'if [ "$PROOF" ]; then update_proof & else ota_booted; fi')
+        self.assertEqual(code[-4].strip(), "seed_screensaver")
         for f in ("prism_setup", "vava_apps_boot", "seed_screensaver", "appops set org.prism.projector",
                   "appops set cn.zeasn"):
-            self.assertLess(arm.index(f), arm.index("/system/bin/chroma-ota booted"), f)
+            self.assertLess(arm.index(f), arm.index("ota_booted"), f)
+
+
+class UpdateProof(unittest.TestCase):
+    """A new release's start counts only once Prism stays up (2.0.8's black screen)."""
+    def setUp(self):
+        self.t = tempfile.mkdtemp()
+        self.addCleanup(subprocess.run, ["rm", "-rf", self.t])
+        os.makedirs(self.t + "/chroma/ota")
+
+    def new(self, pending, armed="1", serial="16"):
+        if pending is not None:
+            with open(self.t + "/chroma/ota/pending", "w") as f:
+                f.write(pending)
+        env_block(self.t, ["chroma_armed=" + armed])
+        if os.path.exists(self.t + "/log"):
+            os.remove(self.t + "/log")
+        body = "getprop() { echo %s; }\n" % serial + function("update_new")
+        return "NEW" in sh(self.t, body, "0", "if update_new; then log NEW; else log NO; fi")
+
+    def proof(self, pids, fans="700", temps=9):
+        """pids: what pidof says at each look, the last one from then on"""
+        with open(self.t + "/pids", "w") as f:
+            f.write("\n".join(pids) + "\n")
+        body = ("sleep() { :; }\nsync() { :; }\nreboot() { log REBOOT; }\nboot_token() { log TOKEN; }\n"
+                "ota_booted() { log RESULT; }\n"
+                "logcat() { i=0; while [ $i -lt %d ]; do echo 'AT+Temperature#NtcCw1:63'; i=$((i + 1)); done; }\n"
+                "pidof() { [ $1 = com.smc.common ] && { echo %s; return; }\n"
+                "head -n 1 T/pids; [ $(wc -l < T/pids) -gt 1 ] && sed 1d T/pids > T/p2 && mv T/p2 T/pids; }\n"
+                % (temps, fans)).replace("T/p", self.t + "/p") + function("release_steady") + function("update_proof")
+        return sh(self.t, body, "0", "update_proof")
+
+    def test_only_a_pending_install_of_the_running_release(self):
+        self.assertTrue(self.new("16 2.1.0 0\n"))
+        self.assertFalse(self.new("16 2.1.0 0\n", serial="15"))    # the old version is back: its result at once
+
+    def test_normal_start_waits_for_nothing(self):
+        self.assertFalse(self.new(None))
+
+    def test_not_armed_never_restarts(self):
+        self.assertFalse(self.new("16 2.1.0 0\n", armed="0"))
+
+    def test_prism_up_counts(self):
+        log = self.proof(["", "", "500"])
+        self.assertIn("TOKEN", log); self.assertIn("RESULT", log); self.assertNotIn("REBOOT", log)
+
+    def test_one_crash_then_up_counts(self):
+        self.assertIn("TOKEN", self.proof(["500", "500", "", "612"]))
+
+    def test_prism_missing_restarts(self):
+        log = self.proof([""])
+        self.assertIn("REBOOT", log); self.assertNotIn("TOKEN", log); self.assertNotIn("RESULT", log)
+
+    def test_no_fan_service_restarts(self):
+        log = self.proof(["500"], fans="")
+        self.assertIn("REBOOT", log); self.assertNotIn("TOKEN", log)
+
+    def test_no_temperatures_restarts(self):
+        log = self.proof(["500"], temps=0)
+        self.assertIn("REBOOT", log); self.assertNotIn("TOKEN", log)
+
+    def test_prism_crash_loop_restarts(self):
+        log = self.proof([str(500 + i) for i in range(80)])
+        self.assertIn("REBOOT", log); self.assertNotIn("TOKEN", log)
 
 
 class RcAndImage(unittest.TestCase):

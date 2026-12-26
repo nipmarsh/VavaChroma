@@ -15,5 +15,5 @@
     <string name="hdmimenu_auto">Auto</string>
     <string name="hdmimenu_zoom1">Zoom 1</string>
     <string name="hdmimenu_zoom2">Zoom 2</string>
-    <string name="hdmimenu_3d_wait">Beim Umschalten auf 3D wird das Bild kurz schwarz. Bitte warten.</string>
+    <string name="hdmimenu_3d_wait">Beim Umschalten des 3D-Modus wird das Bild kurz schwarz. Bitte warten.</string>
 </resources>

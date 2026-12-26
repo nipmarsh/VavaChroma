@@ -36,29 +36,131 @@ OVERLAY = {
     "remote_paired_failed": "paired_text_failed",
 }
 
-# Our corrections of VAVA's text mistakes: name -> locale -> our text. Only these entries are compared against
-# the corrected value; every other string must equal VAVA's.
+# Prism's own wording where VAVA's text is wrong or unclear ("Ripensa" = "rethink", "glued" for paired; user,
+# 2026-12-26: "Check if translations are ok too. Correct, meaningful"). Only these entries are compared against the
+# corrected value; every other string must equal VAVA's.
 CORRECTED = {
-    # VAVA pt: "Repertório" (a word for "repertoire"); ours is the approved setup_retry of values-pt
-    "str_pair_retry": {"pt-rPT": "Tentar novamente", "fr-rFR": "Réessayer",  # fr VAVA: Retry (English); ours = setup_retry of values-fr
-                        "zh-rCN": "重试"},  # zh-rCN VAVA: 重試
-    # VAVA zh-rCN holds traditional characters (the same as zh-rTW); ours is simplified, zh-rTW stays traditional
-    "str_connect_remote": {"zh-rCN": "连接遥控器"},   # VAVA: 連接遙控器
-    "str_pair_tip_2": {"zh-rCN": "按钮和!"},           # VAVA: 按鈕和!
-    "str_pair_tip_3": {"": "for 3 seconds to make Bluetooth pairing. After successful pairing, the laser TV can be "
-                          "controlled in any direction, and the experience is better.",   # VAVA: "pairing ," (stray space)
-                       "zh-rCN": "持续 3 秒即可进行蓝牙配对。成功配对后，即可控制任意方向的激光电视，且体验更佳。"},
-    # VAVA: 持續 3 秒即可進行藍牙配對。成功配對後，即可控制任意方向的雷射電視，且體驗更佳。
-    "str_pair_success": {"zh-rCN": "成功连接遥控器！"},  # VAVA: 成功連接遙控器！
-    "str_pair_ok": {"zh-rTW": "確定"},                # VAVA zh-rTW: 确定 (simplified characters in the traditional locale)
-    "str_pair_failed": {"pt-rPT": "Falha no emparelhamento de controlo remoto",  # pt VAVA: "Falha na emparelhamento ..."
-                        "zh-rCN": "遥控器配对失败"},   # VAVA: 遙控器配對失敗
-    "paired_text_start": {"zh-rCN": "设备"},           # VAVA: 裝置
-    "paired_text_pairing": {"zh-rCN": "自动配对."},     # VAVA: 自動配對.
-    "paired_text_bonded": {"zh-rCN": "已连结."},        # VAVA: 已連結.
-    "paired_text_end": {"zh-rCN": "已配对."},           # VAVA: 已配對.
-    # VAVA zh (both): a stray leading "a" ("a自動配對失敗.")
-    "paired_text_failed": {"zh-rCN": "自动配对失败.", "zh-rTW": "自動配對失敗."},
+    "str_connect_remote": {
+        "es-rES": "Conectar el mando",
+        "ja-rJP": "リモコンを接続",
+        "pt-rPT": "Ligar o telecomando",
+        "ar": "توصيل جهاز التحكم عن بعد",
+        "zh-rCN": "连接遥控器",
+    },
+    "str_pair_tip_1": {
+        "": "Hold「 」",
+        "de-rDE": "Halten Sie「 」",
+        "fr-rFR": "Maintenez「 」",
+        "es-rES": "Mantenga pulsados「 」",
+        "it-rIT": "Tieni premuti「 」",
+        "ja-rJP": "「 」",
+        "pt-rPT": "Mantenha premidos「 」",
+        "ar": "اضغط مع الاستمرار على「 」",
+        "zh-rCN": "同时按住「 」",
+        "zh-rTW": "同時按住「 」",
+    },
+    "str_pair_tip_2": {
+        "": "and!",
+        "de-rDE": "und!",
+        "fr-rFR": "et!",
+        "es-rES": "y!",
+        "it-rIT": "e!",
+        "ja-rJP": "と!",
+        "pt-rPT": "e!",
+        "ar": "و!",
+        "zh-rCN": "和!",
+        "zh-rTW": "和!",
+    },
+    "str_pair_tip_3": {
+        "": "for 3 seconds to pair the remote by Bluetooth. After that, it works in any direction.",
+        "de-rDE": "3 Sekunden lang gedrückt, um die Fernbedienung per Bluetooth zu koppeln. Danach funktioniert sie in jede Richtung.",
+        "fr-rFR": "pendant 3 secondes pour appairer la télécommande en Bluetooth. Elle fonctionne ensuite dans toutes les directions.",
+        "es-rES": "durante 3 segundos para emparejar el mando por Bluetooth. Después funciona en cualquier dirección.",
+        "it-rIT": "per 3 secondi per associare il telecomando via Bluetooth. Poi funziona in qualsiasi direzione.",
+        "ja-rJP": "を3秒間長押しすると、リモコンをBluetoothでペアリングします。その後はどの方向からでも操作できます。",
+        "pt-rPT": "durante 3 segundos para emparelhar o telecomando por Bluetooth. Depois funciona em qualquer direção.",
+        "ar": "لمدة 3 ثوانٍ لإقران جهاز التحكم عبر Bluetooth. بعد ذلك يعمل في أي اتجاه.",
+        "zh-rCN": "3 秒，即可通过蓝牙配对遥控器。配对后可从任意方向操作。",
+        "zh-rTW": "3 秒，即可透過藍牙配對遙控器。配對後可從任意方向操作。",
+    },
+    "str_pair_success": {
+        "es-rES": "¡Mando conectado correctamente!",
+        "ja-rJP": "リモコンを接続しました！",
+        "pt-rPT": "Telecomando ligado com êxito!",
+        "ar": "تم توصيل جهاز التحكم عن بعد بنجاح!",
+        "zh-rCN": "成功连接遥控器！",
+    },
+    "str_pair_ok": {
+        "": "OK",
+        "de-rDE": "OK",
+        "fr-rFR": "OK",
+        "es-rES": "Aceptar",
+        "it-rIT": "OK",
+        "ja-rJP": "OK",
+        "pt-rPT": "OK",
+        "ar": "حسنًا",
+        "zh-rTW": "確定",
+    },
+    "str_pair_retry": {
+        "de-rDE": "Wiederholen",
+        "fr-rFR": "Réessayer",
+        "it-rIT": "Riprova",
+        "pt-rPT": "Tentar novamente",
+        "zh-rCN": "重试",
+    },
+    "str_pair_cancel": {
+        "fr-rFR": "Annuler",
+        "ja-rJP": "キャンセル",
+        "ar": "إلغاء",
+    },
+    "str_pair_failed": {
+        "fr-rFR": "Échec de l'appairage de la télécommande",
+        "es-rES": "No se pudo emparejar el mando",
+        "it-rIT": "Associazione del telecomando non riuscita",
+        "pt-rPT": "Falha ao emparelhar o telecomando",
+        "ar": "فشل إقران جهاز التحكم عن بعد",
+        "zh-rCN": "遥控器配对失败",
+    },
+    "paired_text_start": {
+        "zh-rCN": "设备",
+    },
+    "paired_text_pairing": {
+        "": "pairing.",
+        "de-rDE": "wird gekoppelt.",
+        "fr-rFR": "appairage en cours.",
+        "es-rES": "emparejándose.",
+        "it-rIT": "associazione in corso.",
+        "pt-rPT": "a emparelhar.",
+        "ar": "جارٍ الإقران.",
+        "zh-rCN": "自动配对.",
+    },
+    "paired_text_bonded": {
+        "": "connected.",
+        "fr-rFR": "associé.",
+        "es-rES": "vinculado.",
+        "it-rIT": "associato.",
+        "ja-rJP": "登録済み.",
+        "pt-rPT": "ligado.",
+        "zh-rCN": "已连接.",
+        "zh-rTW": "已連線.",
+    },
+    "paired_text_end": {
+        "fr-rFR": "appairé.",
+        "es-rES": "emparejado.",
+        "it-rIT": "associato.",
+        "zh-rCN": "已配对.",
+    },
+    "paired_text_failed": {
+        "": "could not be paired.",
+        "de-rDE": "wurde nicht gekoppelt.",
+        "fr-rFR": "n'a pas pu être appairé.",
+        "es-rES": "no se pudo emparejar.",
+        "it-rIT": "non è stato associato.",
+        "pt-rPT": "não foi emparelhado.",
+        "ar": "فشل الإقران.",
+        "zh-rCN": "自动配对失败.",
+        "zh-rTW": "自動配對失敗.",
+    },
 }
 
 

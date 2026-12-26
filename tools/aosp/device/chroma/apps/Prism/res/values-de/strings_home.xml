@@ -18,5 +18,5 @@
     <string name="home_aptoide_failed">Aptoide TV konnte nicht installiert werden (%1$s).</string>
     <string name="recents_title">Letzte Apps</string>
     <string name="recents_hint">OK: öffnen    Unten: App schließen    Menu: alle schließen</string>
-    <string name="recents_none">Keine letzten Apps</string>
+    <string name="recents_none">Keine kürzlich genutzten Apps</string>
 </resources>

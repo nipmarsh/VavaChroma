@@ -7,10 +7,10 @@
     <string name="general_language_row">语言设置</string>  <!-- str_menu_language_setting -->
     <string name="general_time_row">时间设置</string>  <!-- str_menu_time_setting -->
     <string name="general_auto_switch">自动切换信号源</string>  <!-- str_menu_auto_switch_signal_source -->
-    <string name="general_eye">人眼保护开关</string>  <!-- str_menu_eye_protection_switch -->
+    <string name="general_eye">护眼模式开关</string>  <!-- str_menu_eye_protection_switch -->
     <string name="general_factory">恢复出厂设置</string>  <!-- str_menu_factory_reset -->
     <string name="general_bt_mouse">蓝牙鼠标开关</string>  <!-- str_menu_bluetooth_mouse_switch -->
-    <string name="general_desc_eye">保护人眼不受激光伤害，当有物体挡住激光时，系统关屏处理</string>  <!-- str_des_eye_protection_switch -->
+    <string name="general_desc_eye">保护人眼不受激光伤害。有人靠近镜头时，亮度会降至最低</string>  <!-- str_des_eye_protection_switch -->
     <string name="general_boot_channel">默认开机通道</string>  <!-- str_menu_default_boot_channel -->
     <string name="general_timer">定时关机</string>  <!-- str_menu_shutdown_timer -->
     <string name="general_light_effect">关机灯效</string>  <!-- str_menu_shutdown_light_effect -->

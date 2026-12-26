@@ -29,6 +29,9 @@ if [ "$CHROMA_ANDROID" = 16 ] && [ "${CHROMA_S1_MINIMAL:-1}" != 1 ]; then
     A16=${CHROMA_VAVA16:-$HOME/chroma-work/vava16}
     for a in GFSettings AutoPair AVS MtkNetworkMonitorService ProjectorSettings EAirPlay LiveTV; do
         [ -s "$A16/$a.apk" ] || { echo "BUILD FAILED: $A16/$a.apk missing (re-pack VAVA's apps for 16 first)"; exit 1; }
+        # a hook changed after the app was re-packed never reaches the image (2.0.11 to 2.0.13: Alexa's log filter, LiveTV)
+        case $a in AVS) h=hook-avs.py ;; LiveTV) h=hook-livetv.py ;; AutoPair) h=src/org/chroma/compat/AutoPairHook.java ;; *) h= ;; esac
+        [ -z "$h" ] || [ ! "compat/$h" -nt "$A16/$a.apk" ] || { echo "BUILD FAILED: $a.apk is older than compat/$h: CHROMA_PATCH_APPS=$a, patch-vava-apks.sh first"; exit 1; }
     done
     (cd "$A16" && COPYFILE_DISABLE=1 tar --no-xattrs -cf - $(ls *.apk)) | $D -i "$CHROMA_DOCKER_IMAGE" tar -m -C /aosp/device/chroma/prebuilt/vava9 -xf -
     echo "VAVA apps for Android 16 taken from $A16"

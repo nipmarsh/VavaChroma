@@ -3,15 +3,15 @@
      texts are copied as they are). -->
 <resources>
     <string name="pers_title">個性化</string>      <!-- str_menu_personalization -->
-    <string name="pers_screensaver">螢幕保護</string>      <!-- str_menu_screensaver -->
-    <string name="pers_timed">定時螢幕保護</string>      <!-- str_menu_timed_screensaver -->
+    <string name="pers_screensaver">螢幕保護程式</string>      <!-- str_menu_screensaver -->
+    <string name="pers_timed">定時螢幕保護程式</string>      <!-- str_menu_timed_screensaver -->
     <string name="pers_key_tone">按鍵聲音</string>      <!-- str_menu_key_tone -->
     <string name="pers_alexa">Amazon Alexa</string>      <!-- str_menu_alexa is lower case; the brand spelling is what our compat patch shows on the live screen -->
     <string name="pers_minutes" formatted="false">%s 分鐘</string>      <!-- str_minutes -->
     <string name="pers_one_minute">1 分鐘</string>  <!-- pers_minutes says "1 minutes" (UI walk N3) -->
     <string name="pers_close">關閉</string>      <!-- str_option_close -->
-    <string name="pers_custom_title">自訂螢幕保護</string>      <!-- str_customized_screensaver -->
-    <string name="pers_press_menu">按功能鍵預覽</string>      <!-- str_press_menu_key_to_preview -->
+    <string name="pers_custom_title">自訂螢幕保護程式</string>      <!-- str_customized_screensaver -->
+    <string name="pers_press_menu">按選單鍵預覽</string>      <!-- str_press_menu_key_to_preview -->
     <string name="pers_default_image">預設影像</string>      <!-- str_screensaver_default -->
     <string name="pers_app_not_installed">未安裝應用程式</string>      <!-- str_app_not_install -->
     <!-- Prism's own translation (no VAVA text for this language) -->

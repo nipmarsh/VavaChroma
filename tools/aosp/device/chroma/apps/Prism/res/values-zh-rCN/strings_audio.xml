@@ -12,7 +12,7 @@
     <string name="audio_sync">音画同步</string>  <!-- str_menu_audio_video_sync -->
     <string name="audio_reset">重置</string>  <!-- str_menu_reset -->
     <string name="audio_cancel">取消</string>  <!-- str_cancel -->
-    <string name="audio_reset_tip">是否将设置参数重置为默认值</string>  <!-- confirm_tip -->
+    <string name="audio_reset_tip">是否将这些设置恢复为默认值？</string>  <!-- confirm_tip -->
     <string name="audio_desc_mode">选择您喜欢的声音效果</string>  <!-- str_des_audio_mode -->
     <string name="audio_desc_device">选择音箱、无线耳机等作为声音输出设备</string>  <!-- str_des_output_device -->
     <string name="audio_desc_sync">调整播放声音与画面同步</string>  <!-- str_des_audio_video_sync -->

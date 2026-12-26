@@ -5,19 +5,19 @@
     <string name="about_row_device_info">Información del dispositivo</string>  <!-- str_menu_device_info -->
     <string name="about_row_device_name">Nombre del dispositivo</string>  <!-- str_menu_device_name -->
     <string name="about_row_disk">Información del disco</string>  <!-- str_menu_disk_info -->
-    <string name="about_row_disclaimer">Renuncia de responsabilidad</string>  <!-- str_menu_disclaimer -->
+    <string name="about_row_disclaimer">Aviso legal</string>  <!-- str_menu_disclaimer -->
     <string name="about_row_help">Ayuda</string>  <!-- str_menu_help -->
-    <string name="about_info_name">- Nombre:%s</string>  <!-- str_machine_name -->
-    <string name="about_info_serial">- Número de serie:%s</string>  <!-- str_serial_num -->
+    <string name="about_info_name">- Nombre: %s</string>  <!-- str_machine_name -->
+    <string name="about_info_serial">- Número de serie: %s</string>  <!-- str_serial_num -->
     <string name="about_info_software">- Versión de software: %s</string>  <!-- str_software_version -->
-    <string name="about_info_mac">- Dirección Mac:%s</string>  <!-- str_mac_address -->
+    <string name="about_info_mac">- Dirección MAC: %s</string>  <!-- str_mac_address -->
     <string name="about_unavailable">No disponible</string>  <!-- status_unavailable -->
-    <string name="about_mac_randomized">MAC aleatorio</string>  <!-- wifi_status_mac_randomized -->
+    <string name="about_mac_randomized">Dirección MAC aleatoria</string>  <!-- wifi_status_mac_randomized -->
     <string name="about_disk_total">- Capacidad total: %s</string>  <!-- str_disk_total_size -->
     <string name="about_disk_remain">Espacio libre: %s</string>  <!-- str_disk_remain_size -->
-    <string name="about_disk_used">Espacio utilizado:%s</string>  <!-- str_disk_used_size -->
-    <string name="about_disk_system">Ocupación del sistema:%s</string>  <!-- str_disk_system_size -->
-    <string name="about_calculating">Cálculos…</string>  <!-- storage_calculating_size -->
+    <string name="about_disk_used">Espacio utilizado: %s</string>  <!-- str_disk_used_size -->
+    <string name="about_disk_system">Ocupado por el sistema: %s</string>  <!-- str_disk_system_size -->
+    <string name="about_calculating">Calculando…</string>  <!-- storage_calculating_size -->
     <string name="about_name_title">Nombre del dispositivo</string>  <!-- str_menu_device_name -->
     <string name="about_cancel">Cancelar</string>  <!-- str_cancel -->
     <string name="about_confirm">Confirmar</string>  <!-- str_confirm -->
@@ -33,7 +33,7 @@
     <string name="about_help_a1">Abra Ajustes > Imagen > Enfoque electrónico. Pulse Izquierda o Derecha hasta que el texto y los bordes de la pantalla se vean nítidos y, después, pulse Atrás.</string>
     <string name="about_help_q2">¿Cómo hago que la imagen sea rectangular?</string>
     <string name="about_help_a2">Abra Ajustes > Imagen > Corrección de distorsión trapezoidal. Elija una esquina o el centro de un borde y muévalo con las flechas hasta que la imagen sea un rectángulo recto. Restablecer devuelve todos los puntos a su sitio.</string>
-    <string name="about_help_q3">La imagen está al revés o invertida</string>
+    <string name="about_help_q3">La imagen está al revés o en espejo</string>
     <string name="about_help_a3">Abra Ajustes > Imagen > Modo de proyección y elija cómo está colocado el proyector: sobre una mesa o en el techo, delante de la pantalla o detrás.</string>
     <string name="about_help_q4">¿Cómo conecto un altavoz o unos auriculares Bluetooth?</string>
     <string name="about_help_a4">Abra Ajustes > Bluetooth y active el Interruptor Bluetooth. Ponga Modo de conexión Bluetooth en Altavoz o auricular. Ponga el altavoz en modo de emparejamiento, abra Administración de dispositivos y elíjalo en Otros dispositivos.</string>
@@ -50,7 +50,7 @@
     <string name="about_help_q10">¿Cómo consigo las nuevas versiones?</string>
     <string name="about_help_a10">Vaya a Ajustes &gt; Acerca de &gt; Actualización de software para buscar una nueva versión e instalarla. También puede instalar una versión desde una memoria USB: encienda el proyector mientras mantiene pulsado su botón de encendido.</string>
     <!-- Prism's own translation (no VAVA text for this language) -->
-    <string name="about_info_eth_mac">- Mac de Ethernet:%s</string>
+    <string name="about_info_eth_mac">- MAC de Ethernet: %s</string>
     <string name="about_help_q11">¿Se envía algo cuando el proyector busca actualizaciones?</string>
     <!-- Settings > Toolbox (Prism's own text, 2026-12-20) -->
     <string name="about_help_q12">¿Qué hay en Herramientas?</string>

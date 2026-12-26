@@ -10,13 +10,13 @@
     <string name="bt_mode_stereo">喇叭／耳機</string>  <!-- str_bt_mode_stereo -->
     <string name="bt_my_devices">我的裝置</string>  <!-- str_device_my -->
     <string name="bt_other_devices">其他裝置</string>  <!-- str_device_other -->
-    <string name="bt_state_connected">已連接</string>  <!-- connected -->
-    <string name="bt_state_disconnected">中斷連接</string>  <!-- disconnect -->
+    <string name="bt_state_connected">已連線</string>  <!-- connected -->
+    <string name="bt_state_disconnected">已中斷連線</string>  <!-- disconnect -->
     <string name="bt_state_connecting">連接中</string>  <!-- connecting -->
-    <string name="bt_is_connected">已連接</string>  <!-- str_bt_is_connected -->
+    <string name="bt_is_connected">已連線</string>  <!-- str_bt_is_connected -->
     <string name="bt_connect_device">連接裝置</string>  <!-- str_connect_device -->
     <string name="bt_cancel_pair">取消配對</string>  <!-- str_cancel_pair -->
-    <string name="bt_disconnect">斷開連接</string>  <!-- str_disconnected -->
+    <string name="bt_disconnect">中斷連線</string>  <!-- str_disconnected -->
     <string name="bt_pairing_title" formatted="false">%s 配對碼</string>  <!-- str_bt_pairing_title -->
     <string name="bt_pairing_tip">請在裝置中確認或輸入配對碼</string>  <!-- str_bt_pairing_tip -->
     <string name="bt_pairing_input_tip">請輸入配對碼</string>  <!-- str_bt_pairing_need_input_tip -->

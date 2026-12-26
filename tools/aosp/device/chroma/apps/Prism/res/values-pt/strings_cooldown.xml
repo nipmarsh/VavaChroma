@@ -5,4 +5,7 @@
     <string name="cooldown_title_reset">A arrefecer antes da reposição</string>
     <string name="cooldown_body">As ventoinhas rodam à velocidade máxima para arrefecer o projetor: este ruído é normal. A imagem fica mais escura por um momento. Reinicia sozinho quando estiver pronto.</string>
     <string name="cooldown_temps">Atual: %1$d °C · Alvo: %2$d °C</string>
+    <!-- The card while the fans cool the projector at an update's first start (BootCoolCard, user 2026-12-25) -->
+    <string name="cooldown_title_after">Arrefecimento após a atualização</string>
+    <string name="cooldown_after_body">As ventoinhas rodam à velocidade máxima para arrefecer o projetor: este ruído é normal. Termina sozinho.</string>
 </resources>

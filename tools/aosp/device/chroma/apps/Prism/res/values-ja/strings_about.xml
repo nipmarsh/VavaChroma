@@ -10,9 +10,9 @@
     <string name="about_info_name">- 名前：%s</string>  <!-- str_machine_name -->
     <string name="about_info_serial">- シリアル番号：%s</string>  <!-- str_serial_num -->
     <string name="about_info_software">- ソフトウェアバージョン：%s</string>  <!-- str_software_version -->
-    <string name="about_info_mac">- Macアドレス：%s</string>  <!-- str_mac_address -->
+    <string name="about_info_mac">- MACアドレス：%s</string>  <!-- str_mac_address -->
     <string name="about_unavailable">使用不可</string>  <!-- status_unavailable -->
-    <string name="about_mac_randomized">MACはランダムにされました</string>  <!-- wifi_status_mac_randomized -->
+    <string name="about_mac_randomized">ランダムなMACアドレス</string>  <!-- wifi_status_mac_randomized -->
     <string name="about_disk_total">- 合計容量：%s</string>  <!-- str_disk_total_size -->
     <string name="about_disk_remain">空き容量：%s</string>  <!-- str_disk_remain_size -->
     <string name="about_disk_used">使用済容量：%s</string>  <!-- str_disk_used_size -->
@@ -25,17 +25,17 @@
     <string name="about_help_qa">Q&amp;A</string>  <!-- str_question -->
     <!-- Prism's own About texts (not VAVA's): disclaimer, Help answers and project page. -->
     <string name="about_disclaimer_title">免責事項</string>
-    <string name="about_disclaimer_text">Prism は VAVA Chroma プロジェクター用の、独立した非公式のシステムです。VAVA や Sunvalley が製造、サポート、または推奨するものではありません。VAVA と Chroma はそれぞれの所有者の名称であり、ここでは Prism がどのプロジェクター向けかを示すためにのみ使用しています。\n\n無保証\nPrism は現状のまま提供され、いかなる保証もありません。インストールと使用はご自身の責任で行ってください。これにより生じる損害、データの損失、保証の喪失について、作者は一切責任を負いません。\n\nお使いのプロジェクター\nPrism はプロジェクターの工場キャリブレーションやキーを変更することはありません。Prism をインストールする前に USB バックアップを作成していれば、いつでもそこから元のシステムに戻せます(プロジェクトページを参照)。\n\nプライバシー\nPrism 自体はトラッキングや分析を一切追加しません。インストールしたアプリやサインインしたサービスには、それぞれのプライバシーポリシーが適用されます。\n\nその他のアプリ\nアプリストアや別のホーム画面など、ダウンロードを選んだアプリは各開発者が提供するもので、それぞれの利用規約に従います。\n\nオープンソース\nPrism は Android Open Source Project(Apache License 2.0)をもとに作られています。書体 Inter は SIL Open Font License 1.1 に基づいて使用しています。音声入力には sherpa-onnx(Apache License 2.0)と ONNX Runtime(MIT License)を使用しています。言語ファイルは Banafo の Kroko-ASR (EN, DE, FR, ES) で、非商用利用は無料です。RU: Vosk, Alpha Cephei; ZH: k2-fsa (Apache License 2.0). JA: Powered by Moonshine AI (Moonshine AI Community License).言語を選んだときにのみ sherpa-onnx プロジェクトからダウンロードされます。Prism のソースコードとライセンスはプロジェクトページにあります: github.com/nipmarsh/VavaChroma</string>
+    <string name="about_disclaimer_text">Prism は VAVA Chroma プロジェクター用の、独立した非公式のシステムです。VAVA や Sunvalley が製造、サポート、または推奨するものではありません。VAVA と Chroma はそれぞれの所有者の名称であり、ここでは Prism がどのプロジェクター向けかを示すためにのみ使用しています。\n\n無保証\nPrism は現状のまま提供され、いかなる保証もありません。インストールと使用はご自身の責任で行ってください。これにより生じる損害、データの損失、保証の喪失について、作者は一切責任を負いません。\n\nお使いのプロジェクター\nPrism はプロジェクターの工場キャリブレーションやキーを変更することはありません。Prism をインストールする前に USB バックアップを作成していれば、いつでもそこから元のシステムに戻せます(プロジェクトページを参照)。\n\nプライバシー\nPrism 自体はトラッキングや分析を一切追加しません。インストールしたアプリやサインインしたサービスには、それぞれのプライバシーポリシーが適用されます。\n\nその他のアプリ\nアプリストアや別のホーム画面など、ダウンロードを選んだアプリは各開発者が提供するもので、それぞれの利用規約に従います。\n\nオープンソース\nPrism は Android Open Source Project(Apache License 2.0)をもとに作られています。書体 Inter は SIL Open Font License 1.1 に基づいて使用しています。音声入力には sherpa-onnx(Apache License 2.0)と ONNX Runtime(MIT License)を使用しています。言語ファイルは Banafo の Kroko-ASR (EN, DE, FR, ES) で、非商用利用は無料です。RU: Vosk, Alpha Cephei; ZH: k2-fsa (Apache License 2.0). JA: Powered by Moonshine AI (Moonshine AI Community License)。言語を選んだときにのみ sherpa-onnx プロジェクトからダウンロードされます。Prism のソースコードとライセンスはプロジェクトページにあります: github.com/nipmarsh/VavaChroma</string>
     <string name="about_help_project">プロジェクト</string>
     <string name="about_help_project_head">Prism プロジェクト</string>
     <string name="about_help_project_text">Prism は無料の独立したプロジェクトです。VAVA のサポート対象ではありません。このソフトウェアについて VAVA に問い合わせないでください。\n\n質問、問題、アイデアはこちら:\n%s</string>
     <string name="about_help_q1">映像をくっきりさせるには?</string>
     <string name="about_help_a1">設定 > 映像 > 電子フォーカス を開きます。画面上の文字や輪郭がくっきり見えるまで左または右を押し、戻るを押します。</string>
     <string name="about_help_q2">映像をきれいな長方形にするには?</string>
-    <string name="about_help_a2">設定 > 映像 > キーストーン（台形）補正 を開きます。角または辺の中央を選び、矢印キーで動かして映像をまっすぐな長方形にします。Reset ですべての点が元に戻ります。</string>
+    <string name="about_help_a2">設定 > 映像 > キーストーン（台形）補正 を開きます。角または辺の中央を選び、矢印キーで動かして映像をまっすぐな長方形にします。リセット ですべての点が元に戻ります。</string>
     <string name="about_help_q3">映像が上下逆さま、または左右反転している</string>
     <string name="about_help_a3">設定 > 映像 > 設置モード を開き、プロジェクターの置き方(テーブル置きか天井吊りか、スクリーンの前か後ろか)を選びます。</string>
-    <string name="about_help_q4">Bluetooth スピーカーやヘッドホンをつなぐには?</string>
+    <string name="about_help_q4">Bluetooth スピーカーやヘッドフォンをつなぐには?</string>
     <string name="about_help_a4">設定 > Bluetooth を開き、Bluetooth OFF/ON をオンにします。Bluetooth接続モード を「本機から他のBTスピーカーへ」にします。スピーカーをペアリングモードにしてから デバイス管理 を開き、その他のデバイス から選びます。</string>
     <string name="about_help_q5">リモコンが動かない</string>
     <string name="about_help_a5">プロジェクターの近くで、戻るボタンとメニューボタンを同時に 3 秒間押し続けます。リモコンは自動的にペアリングし直します。それでも反応しない場合は、電池を交換してください。</string>
@@ -44,13 +44,13 @@
     <string name="about_help_q7">音が映像より早い、または遅れる</string>
     <string name="about_help_a7">設定 > 音声 > リップシンク を開き、声と口の動きが合うまでスライダーを動かします。</string>
     <string name="about_help_q8">プロジェクターの電源を入れたときに表示するものを選ぶには?</string>
-    <string name="about_help_a8">設定 > 一般 > 起動/シャットダウン設定 > デフォルトの起動チャンネル を開き、ホームページ、HDMI 入力、前回終了時 から選びます。一般 にある 信号源の自動切換 をオンにすると、機器をつないだときにすぐその映像を表示します。</string>
+    <string name="about_help_a8">設定 > 一般 > 起動/シャットダウン設定 > デフォルトの起動チャンネル を開き、ホーム画面、HDMI 入力、前回終了時 から選びます。一般 にある 入力ソースの自動切換 をオンにすると、機器をつないだときにすぐその映像を表示します。</string>
     <string name="about_help_q9">アプリをインストールするには?</string>
     <string name="about_help_a9">Aptoide TV などのアプリストアを使います。Prism は初期設定のあとにこれをダウンロードできます。ファイルマネージャーを使って USB メモリーから APK ファイルをインストールすることもできます。</string>
     <string name="about_help_q10">新しいバージョンを入手するには?</string>
     <string name="about_help_a10">新しいバージョンの確認とインストールは、設定 &gt; バージョン情報 &gt; ソフトウェアアップデート で行います。USB メモリーからバージョンをインストールすることもできます。プロジェクターの電源ボタンを押し続けながら起動してください。</string>
     <!-- Prism's own translation (no VAVA text for this language) -->
-    <string name="about_info_eth_mac">- イーサネットMacアドレス：%s</string>
+    <string name="about_info_eth_mac">- イーサネットMACアドレス：%s</string>
     <string name="about_help_q11">アップデートの確認時に何か送信されますか?</string>
     <!-- Settings > Toolbox (Prism's own text, 2026-12-20) -->
     <string name="about_help_q12">ツールボックスには何がありますか?</string>

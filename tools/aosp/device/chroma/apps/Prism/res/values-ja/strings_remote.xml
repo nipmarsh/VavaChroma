@@ -1,17 +1,17 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="remote_overlay_title">リモート接続</string>
-    <string name="remote_overlay_tip_1">・・・を押す「 」</string>
-    <string name="remote_overlay_tip_2">ボタンと・・・</string>
-    <string name="remote_overlay_tip_3">3秒長押しでBluetoothペアリング。ペアリングが完了すると、レーザーテレビがどこからでもコントロール可能になり、より使いやすくなります。</string>
-    <string name="remote_overlay_success">リモート接続完了！</string>
-    <string name="remote_overlay_ok">Ok</string>
+    <string name="remote_overlay_title">リモコンを接続</string>
+    <string name="remote_overlay_tip_1">「 」</string>
+    <string name="remote_overlay_tip_2">と!</string>
+    <string name="remote_overlay_tip_3">を3秒間長押しすると、リモコンをBluetoothでペアリングします。その後はどの方向からでも操作できます。</string>
+    <string name="remote_overlay_success">リモコンを接続しました！</string>
+    <string name="remote_overlay_ok">OK</string>
     <string name="remote_overlay_retry">再試行</string>
-    <string name="remote_overlay_cancel">取り消し</string>
+    <string name="remote_overlay_cancel">キャンセル</string>
     <string name="remote_overlay_failed">リモコンペアリング失敗</string>
     <string name="remote_paired_start">機器</string>
     <string name="remote_paired_pairing">自動ペアリング.</string>
-    <string name="remote_paired_bonded">接着済み.</string>
+    <string name="remote_paired_bonded">登録済み.</string>
     <string name="remote_paired_end">ペアリング済み.</string>
     <string name="remote_paired_failed">自動ペアリング失敗.</string>
 </resources>

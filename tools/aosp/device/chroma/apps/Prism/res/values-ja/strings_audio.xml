@@ -12,7 +12,7 @@
     <string name="audio_sync">リップシンク</string>  <!-- str_menu_audio_video_sync -->
     <string name="audio_reset">リセット</string>  <!-- str_menu_reset -->
     <string name="audio_cancel">キャンセル</string>  <!-- str_cancel -->
-    <string name="audio_reset_tip">設定パラメータをデフォルト値へリセットしますか</string>  <!-- confirm_tip -->
+    <string name="audio_reset_tip">これらの設定を初期値に戻しますか？</string>  <!-- confirm_tip -->
     <string name="audio_desc_mode">好みのサウンド効果を選択する</string>  <!-- str_des_audio_mode -->
     <string name="audio_desc_device">スピーカー、ワイヤレスイヤフォンなどをサウンド出力デバイスとして選択する</string>  <!-- str_des_output_device -->
     <string name="audio_desc_sync">再生音を遅らせ動画と同期するよう調整する</string>  <!-- str_des_audio_video_sync -->

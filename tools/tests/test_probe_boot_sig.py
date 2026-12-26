@@ -9,7 +9,7 @@ import subprocess
 import tempfile
 import unittest
 
-from tools.tests.test_ota_probe import PROBE, MPOOL, env_block, function, text
+from test_ota_probe import PROBE, MPOOL, env_block, function, text
 
 MISC = "/dev/block/platform/mstar_mci.0/by-name/misc"
 DMESG = ("[    7.786134] init: processing action (post-fs)\n"

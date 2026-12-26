@@ -1,10 +1,11 @@
 App, account e impostazioni vengono mantenuti.
 
-Novità della versione 2.0.9:
-• Colori più fedeli: i video normali (SDR) vengono ora adattati all'ampia gamma di colori del proiettore; verdi e rossi sono naturali.
-• Una nuova immagine Standard, meno verde e più equilibrata. I valori che hai modificato restano.
-• I cursori in Impostazioni > Immagine cambiano di nuovo l'immagine.
-• Impostazioni > Audio > Sinc. audio/video funziona di nuovo: 0 è automatico e la tua regolazione si aggiunge.
+Novità della versione 2.0.18:
+• Cuffie Bluetooth: l'audio delle app e dell'HDMI ora si sente nelle cuffie e gli altoparlanti del proiettore restano muti. Con cuffie aptX HD sono possibili brevi interruzioni nei primi 45 secondi circa dopo il collegamento.
+• Colori più fedeli e immagini più fluide in più app, come Molotov.
+• Il proiettore si avvia più velocemente e il primo video si apre senza attesa.
+• Dopo un aggiornamento, un messaggio spiega perché le ventole girano alla massima velocità.
+• Testi corretti in tutti i menu.
 
 Se vieni dalla versione 1.0.0 (Android 13), ricevi anche Android TV 16. Se in seguito torni alla 1.0.0, tutto il contenuto del proiettore verrà cancellato. Per te è nuovo anche:
 • Suono più pieno: in Impostazioni > Audio > Audio surround puoi scegliere Surround MStar (attivo per impostazione predefinita), Dolby o Nessun effetto.

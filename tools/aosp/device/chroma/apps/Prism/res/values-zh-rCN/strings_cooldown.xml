@@ -5,4 +5,7 @@
     <string name="cooldown_title_reset">重置前正在降温</string>
     <string name="cooldown_body">风扇正在全速运转，为投影仪降温：这种噪音是正常的。画面会暂时变暗。准备就绪后会自动重启。</string>
     <string name="cooldown_temps">当前 %1$d °C · 目标 %2$d °C</string>
+    <!-- The card while the fans cool the projector at an update's first start (BootCoolCard, user 2026-12-25) -->
+    <string name="cooldown_title_after">更新后正在降温</string>
+    <string name="cooldown_after_body">风扇正在全速运转，为投影仪降温：这种噪音是正常的，稍后会自动停止。</string>
 </resources>

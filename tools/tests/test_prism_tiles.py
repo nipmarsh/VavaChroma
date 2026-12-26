@@ -198,6 +198,9 @@ class TileStrings(unittest.TestCase):
         for loc in LOCALES:
             s = strings(loc)
             word = s["network_connected"].text
+            if loc == "values-zh-rTW":      # Taiwan: a network is 連線, a plugged-in cable is 連接
+                self.assertEqual(word, "已連線")
+                word = "已連接"
             for key in INPUTS:
                 name = "HDMI1 HDMI2 HDMI3 AV".split()[list(INPUTS).index(key)]
                 self.assertEqual(s["tile_%s_on" % key.lower()].text, "%s · %s" % (name, word), loc)

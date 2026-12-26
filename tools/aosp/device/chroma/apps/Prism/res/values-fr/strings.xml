@@ -3,11 +3,11 @@
 <resources>
     <string name="app_name">Prism</string>
     <string name="light">Paramètres de source lumineuse</string>
-    <string name="projection_mode0">Projection frontale de bureau</string>
-    <string name="projection_mode1">Projection arrière de bureau</string>
-    <string name="projection_mode2">Projection frontale en hauteur</string>
-    <string name="projection_mode3">Projection arrière en hauteur</string>
-    <string name="focus_line">Veuillez appuyer sur gauche/droite pour ajuster l\'image afin de la rendre plus claire</string>
+    <string name="projection_mode0">Projection avant, sur table</string>
+    <string name="projection_mode1">Projection arrière, sur table</string>
+    <string name="projection_mode2">Projection avant, au plafond</string>
+    <string name="projection_mode3">Projection arrière, au plafond</string>
+    <string name="focus_line">Appuyez sur Gauche ou Droite jusqu\'à ce que l\'image soit nette</string>
 
     <string name="status">État</string>
     <string name="not_available">Service du projecteur indisponible</string>
@@ -23,9 +23,9 @@
     <string name="unreadable">illisible</string>
     <string name="seconds_ago">il y a %1$d s</string>
     <string name="heat_open">autorisé</string>
-    <string name="heat_temperature">bloqué : température au niveau d\'alerte, ou pas encore 3 mesures fraîches</string>
+    <string name="heat_temperature">bloqué : température au niveau d\'alerte, ou pas encore 3 mesures assez basses</string>
     <string name="heat_stale">bloqué : pas de mesure de température récente</string>
     <string name="heat_signal">bloqué : alerte de chaleur affichée</string>
-    <string name="projection_failed">Non réglé</string>
+    <string name="projection_failed">Réglage impossible</string>
     <string name="files_no_app">Aucune application ne peut ouvrir ce fichier</string>
 </resources>

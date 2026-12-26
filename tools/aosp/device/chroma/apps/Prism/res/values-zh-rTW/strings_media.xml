@@ -1,11 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Texts of the Video, Music, Photos and Files screens. Terms Prism already has are reused as they are. -->
 <resources>
-    <string name="media_menu_hint">按功能表鍵管理</string>
+    <string name="media_menu_hint">按選單鍵管理</string>
     <string name="media_play_error">播放錯誤！請重試。</string>
-    <string name="media_image_mode">圖像模式</string>
+    <string name="media_image_mode">影像模式</string>
     <string name="media_audio_mode">聲音模式</string>
-    <string name="media_loop_mode">迴圈模式</string>
+    <string name="media_loop_mode">循環模式</string>
     <string name="media_repeat_once">播放一次</string>
     <string name="media_repeat_current">重複目前項目</string>
     <string name="media_repeat_all">全部重複</string>
@@ -15,12 +15,12 @@
     <string name="media_info_name">名稱</string>
     <string name="media_info_resolution">解析度</string>
     <string name="media_info_size">大小</string>
-    <string name="media_info_duration">時長</string>
+    <string name="media_info_duration">長度</string>
     <string name="media_info_date">日期</string>
     <string name="media_info_camera">相機</string>
-    <string name="media_seek_hint">長按左／右鍵，可快進／快退</string>
+    <string name="media_seek_hint">長按左／右鍵，可倒轉／快轉</string>
     <string name="media_resume_until">上次播放至 %1$s</string>
-    <string name="media_resume_ok">按一下 \"OK\" 從開頭播放</string>
+    <string name="media_resume_ok">按 OK 鍵從頭開始播放</string>
     <string name="media_video_ratio">影片比例</string>
     <string name="media_ratio_adaptive">自適應</string>
     <string name="media_ratio_full">全螢幕</string>
@@ -52,11 +52,11 @@
     <string name="media_turn_off_screen">關閉螢幕</string>
     <string name="media_empty_playlist">選取的播放清單是空的。</string>
     <string name="media_set_screensaver">設定為螢幕保護程式</string>
-    <string name="media_screensaver_ok">已設定為螢幕保護</string>
-    <string name="media_screensaver_failed">設定螢幕保護出現問題，請重新嘗試</string>
+    <string name="media_screensaver_ok">已設定為螢幕保護程式</string>
+    <string name="media_screensaver_failed">設定螢幕保護程式出現問題，請重新嘗試</string>
     <string name="media_first_image">已經是第一張圖片。</string>
     <string name="media_last_image">已經是最後一張圖片。</string>
-    <string name="media_slideshow">幻燈片放映</string>
+    <string name="media_slideshow">投影片播放</string>
     <string name="media_interval">間隔</string>
     <string name="media_effect">效果</string>
     <string name="media_effect_none">無</string>
@@ -92,7 +92,7 @@
     <string name="media_copy_target">目標：</string>
     <string name="media_stop_copy">停止複製</string>
     <string name="media_replace">取代</string>
-    <string name="media_skip">跳過</string>
+    <string name="media_skip">略過</string>
     <string name="media_always">一律</string>
     <string name="media_file_exists">已存在，是否覆蓋？</string>
     <string name="media_err_full">儲存裝置已滿，複製失敗</string>

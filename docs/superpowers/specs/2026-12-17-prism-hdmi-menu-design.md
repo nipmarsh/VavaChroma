@@ -138,13 +138,13 @@ New strings (VAVA's LiveTV translations where it has them, fixed: Arabic "CEC" r
 | hdmimenu_aspect | Aspect ratio | Rapport d'aspect | Seitenverhältnis | Relación de aspecto | Proporzioni | Relação de aspeto | アスペクト比 | 画面比例 | 畫面比例 | نسبة العرض إلى الارتفاع |
 | hdmimenu_off | Off | Désactivé | Aus | Desactivado | Disattivato | Desligado | オフ | 关闭 | 關閉 | إيقاف |
 | hdmimenu_3d_lr | Left and Right | Gauche et droite | Links und rechts | Izquierda y derecha | Sinistra e destra | Esquerda e direita | 左右 | 左右 | 左右 | يسار ويمين |
-| hdmimenu_3d_ud | Up and Down | Haut et bas | Oben und unten | Arriba y abajo | Sopra e sotto | Cima e baixo | 上下 | 上下 | 上下 | أعلى وأسفل |
-| hdmimenu_3d_fp | Frame packing | Frame packing | Frame Packing | Frame packing | Frame packing | Frame packing | フレームパッキング | 帧封装 | 幀封裝 | تعبئة الإطارات |
-| hdmimenu_3d_fs | Frame sequential | Trames alternées | Bildsequenziell | Secuencial de fotogramas | Sequenziale a fotogrammi | Sequencial de fotogramas | フレームシーケンシャル | 帧序列 | 幀序列 | تسلسل الإطارات |
+| hdmimenu_3d_ud | Top and Bottom | Haut et bas | Oben und unten | Arriba y abajo | Sopra e sotto | Cima e baixo | 上下 | 上下 | 上下 | أعلى وأسفل |
+| hdmimenu_3d_fp | Frame packing | Frame packing | Frame Packing | Frame packing | Frame packing | Frame packing | フレームパッキング | 帧封装 | 影格封裝 | تعبئة الإطارات |
+| hdmimenu_3d_fs | Frame sequential | Trames alternées | Bildsequenziell | Secuencial de fotogramas | Sequenziale a fotogrammi | Sequencial de fotogramas | フレームシーケンシャル | 帧序列 | 影格序列 | تسلسل الإطارات |
 | hdmimenu_auto | Auto | Automatique | Auto | Automático | Automatico | Automático | 自動 | 自动 | 自動 | تلقائي |
 | hdmimenu_zoom1 | Zoom 1 | Zoom 1 | Zoom 1 | Zoom 1 | Zoom 1 | Zoom 1 | ズーム 1 | 缩放 1 | 縮放 1 | تكبير 1 |
 | hdmimenu_zoom2 | Zoom 2 | Zoom 2 | Zoom 2 | Zoom 2 | Zoom 2 | Zoom 2 | ズーム 2 | 缩放 2 | 縮放 2 | تكبير 2 |
-| hdmimenu_3d_wait | The screen goes black for a moment while 3D switches. Please wait. | L'écran devient noir un instant pendant le changement 3D. Veuillez patienter. | Beim Umschalten auf 3D wird das Bild kurz schwarz. Bitte warten. | La pantalla se queda en negro un momento al cambiar el 3D. Espere, por favor. | Durante il cambio 3D lo schermo resta nero per un momento. Attendere. | O ecrã fica preto por um momento durante a mudança 3D. Aguarde. | 3D の切り替え中、しばらく画面が黒くなります。お待ちください。 | 切换 3D 时会短暂黑屏，请稍候。 | 切換 3D 時會短暫黑屏，請稍候。 | ستظهر شاشة سوداء لفترة قصيرة أثناء تبديل 3D. يرجى الانتظار. |
+| hdmimenu_3d_wait | The screen goes black for a moment while 3D switches. Please wait. | L'écran devient noir un instant pendant le changement 3D. Veuillez patienter. | Beim Umschalten des 3D-Modus wird das Bild kurz schwarz. Bitte warten. | La pantalla se queda en negro un momento al cambiar el 3D. Espere, por favor. | Durante il cambio 3D lo schermo resta nero per un momento. Attendi. | O ecrã fica preto por um momento durante a mudança 3D. Aguarde. | 3D の切り替え中、しばらく画面が黒くなります。お待ちください。 | 切换 3D 时会短暂黑屏，请稍候。 | 切換 3D 時會短暫黑屏，請稍候。 | ستظهر شاشة سوداء لفترة قصيرة أثناء تبديل 3D. يرجى الانتظار. |
 
 Ratios 16:9, 4:3, 14:9 are not translated. `hdmimenu_3d_wait` is VAVA's own toast (`three_dimensional_tips`), rewritten, not a new hint.
 

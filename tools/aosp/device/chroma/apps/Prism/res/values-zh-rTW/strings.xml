@@ -12,7 +12,7 @@
     <string name="status">狀態</string>
     <string name="not_available">投影機服務無法使用</string>
     <string name="row_service">服務</string>
-    <string name="row_service_ok">已連接</string>
+    <string name="row_service_ok">已連線</string>
     <string name="row_fans">風扇轉速</string>
     <string name="row_projection">投影方式</string>
     <string name="row_keystone">梯形</string>

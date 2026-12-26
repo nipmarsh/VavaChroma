@@ -2,12 +2,12 @@
 <!-- VAVA's exact strings for this language (GFSettings values-ar). The status page texts are ours and stay English here. -->
 <resources>
     <string name="app_name">Prism</string>
-    <string name="light">اعدادات الضوء المُنخفض</string>
-    <string name="projection_mode0">الإسقاط الأمامي المكتبي</string>
-    <string name="projection_mode1">الإسقاط الجانبي المكتبي</string>
-    <string name="projection_mode2">الإسقاط الأمامي الرافع</string>
-    <string name="projection_mode3">الإسقاط الجانبي الرافع</string>
-    <string name="focus_line">يرجى الضغط على المفتاحين الأيسر والأيمن لضبط الصورة بشكل أكثر وضوحًا</string>
+    <string name="light">إعدادات مصدر الضوء</string>
+    <string name="projection_mode0">إسقاط أمامي، على طاولة</string>
+    <string name="projection_mode1">إسقاط خلفي، على طاولة</string>
+    <string name="projection_mode2">إسقاط أمامي، من السقف</string>
+    <string name="projection_mode3">إسقاط خلفي، من السقف</string>
+    <string name="focus_line">اضغط يسار أو يمين حتى تصبح الصورة واضحة</string>
     <!-- Prism's own translation (no VAVA text for this language): status screen, projection -->
     <string name="status">الحالة</string>
     <string name="not_available">خدمة جهاز العرض غير متاحة</string>
@@ -15,8 +15,8 @@
     <string name="row_service_ok">متصل</string>
     <string name="row_fans">سرعات المراوح</string>
     <string name="row_projection">وضع العرض</string>
-    <string name="row_keystone">الإنحراف الرأسي</string>
-    <string name="row_keystone_middle">منتصف الإنحراف الرأسي (X, Y)</string>
+    <string name="row_keystone">الانحراف</string>
+    <string name="row_keystone_middle">منتصف الانحراف (X, Y)</string>
     <string name="row_temps">درجات الحرارة (°C)</string>
     <string name="row_temps_age">آخر قراءة لدرجة الحرارة</string>
     <string name="row_heat">تغييرات الضوء</string>

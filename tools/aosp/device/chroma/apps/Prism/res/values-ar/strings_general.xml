@@ -3,25 +3,25 @@
      them, its mistakes included, except str_option_close (fr "Francés", "close" elsewhere): Off since 2026-12-18. Names: general_* = VAVA's name in the comment. -->
 <resources>
     <string name="general_title">عام</string>  <!-- str_menu_general -->
-    <string name="general_booting">اعدادات التشغيل/إيقاف التشغيل</string>  <!-- str_menu_booting_shutdown_setting -->
+    <string name="general_booting">إعدادات التشغيل/إيقاف التشغيل</string>  <!-- str_menu_booting_shutdown_setting -->
     <string name="general_language_row">إعدادات اللغة</string>  <!-- str_menu_language_setting -->
     <string name="general_time_row">إعدادات الوقت</string>  <!-- str_menu_time_setting -->
     <string name="general_auto_switch">التغيير التلقائي لمصدر الإشارة</string>  <!-- str_menu_auto_switch_signal_source -->
-    <string name="general_eye">مفتاح حماية العينين</string>  <!-- str_menu_eye_protection_switch -->
-    <string name="general_factory">استعادة الاعدادات الافتراضية</string>  <!-- str_menu_factory_reset -->
+    <string name="general_eye">مفتاح حماية العين</string>  <!-- str_menu_eye_protection_switch -->
+    <string name="general_factory">استعادة إعدادات المصنع</string>  <!-- str_menu_factory_reset -->
     <string name="general_bt_mouse">مفتاح ماوس Bluetooth</string>  <!-- str_menu_bluetooth_mouse_switch -->
-    <string name="general_desc_eye">حماية عيون الإنسان من أضرار الليزر. عندما يتم قفل الليزر، يقوم النظام بإيقاف تشغيل الشاشة</string>  <!-- str_des_eye_protection_switch -->
+    <string name="general_desc_eye">تحمي العينين من الليزر. عند اقتراب شخص من العدسة، تُخفَّض الإضاءة إلى أدنى مستوى</string>  <!-- str_des_eye_protection_switch -->
     <string name="general_boot_channel">قناة التمهيد الافتراضية</string>  <!-- str_menu_default_boot_channel -->
     <string name="general_timer">مؤقت ‏‏إيقاف التشغيل</string>  <!-- str_menu_shutdown_timer -->
-    <string name="general_light_effect">إيقاف تشغيل تأثير الإضاءة</string>  <!-- str_menu_shutdown_light_effect -->
+    <string name="general_light_effect">تأثير الإضاءة عند إيقاف التشغيل</string>  <!-- str_menu_shutdown_light_effect -->
     <string name="general_last_source">آخر مصدر إشارة</string>  <!-- str_menu_last_signal_source -->
     <string name="general_homepage">الصفحة الرئيسية</string>  <!-- str_menu_homepage -->
     <string name="general_close">إيقاف</string>  <!-- str_option_close; VAVA's literal "close" / fr "Francés" replaced by Off (2026-12-18) -->
-    <string name="general_minutes">%s دقائق</string>  <!-- str_minutes -->
+    <string name="general_minutes">%s دقيقة</string>  <!-- str_minutes -->
     <string name="general_language_title">إعدادات اللغة</string>  <!-- str_language_setting -->
-    <string name="general_time_title">إعدادات التوقيت</string>  <!-- str_time_setting -->
+    <string name="general_time_title">إعدادات الوقت</string>  <!-- str_time_setting -->
     <string name="general_zone_title">إعدادات المنطقة الزمنية</string>  <!-- str_time_zone_setting -->
-    <string name="general_beijing">بيجينغ</string>  <!-- shiqu_beijing -->
+    <string name="general_beijing">بكين</string>  <!-- shiqu_beijing -->
     <!-- Prism's own translation (no VAVA text for this language) -->
     <string name="general_clock24">نظام 24 ساعة</string>
     <!-- Voice typing: Prism's own, not VAVA's -->

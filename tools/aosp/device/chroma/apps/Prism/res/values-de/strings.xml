@@ -5,9 +5,9 @@
     <string name="light">Lichtquelleneinstellungen</string>
     <string name="projection_mode0">Frontprojektion Tisch</string>
     <string name="projection_mode1">Rückprojektion Tisch</string>
-    <string name="projection_mode2">Frontprojektion hängend</string>
-    <string name="projection_mode3">Rückprojektion hängend</string>
-    <string name="focus_line">Links/Rechts zur Anpassung drücken, damit das Bild klarer wird</string>
+    <string name="projection_mode2">Frontprojektion Decke</string>
+    <string name="projection_mode3">Rückprojektion Decke</string>
+    <string name="focus_line">Drücken Sie Links oder Rechts, bis das Bild scharf ist</string>
     <!-- Prism's own translation (no VAVA text for this language): status screen, projection -->
     <string name="status">Status</string>
     <string name="not_available">Projektordienst nicht verfügbar</string>
@@ -26,6 +26,6 @@
     <string name="heat_temperature">gesperrt: Temperatur auf Hitzewarnstufe oder noch keine 3 kühlen Messungen</string>
     <string name="heat_stale">gesperrt: keine aktuelle Temperaturmessung</string>
     <string name="heat_signal">gesperrt: Hitzewarnung angezeigt</string>
-    <string name="projection_failed">Nicht eingestellt</string>
+    <string name="projection_failed">Einstellung nicht möglich</string>
     <string name="files_no_app">Keine App kann diese Datei öffnen</string>
 </resources>

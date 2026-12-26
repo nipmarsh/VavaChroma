@@ -137,6 +137,8 @@ def method(text, name):
     return text[a:text.index('.end method', a)]
 
 
+TIME = 'com/mediatek/tv/agent/TimeMsgProcess$1.smali'
+
 class Hook(unittest.TestCase):
     def setUp(self):
         self.t = tempfile.TemporaryDirectory()
@@ -421,7 +423,8 @@ class MenuHook(unittest.TestCase):
         # VAVA's AudioModeActivity is the Audio Mode bar; Prism's AudioOptionsActivity shows it when no extra is set
         root = os.path.join(os.path.dirname(__file__), '..', 'aosp', 'device', 'chroma', 'apps', 'Prism')
         src = open(os.path.join(root, 'src', 'org', 'prism', 'projector', 'AudioOptionsActivity.java')).read()
-        self.assertIn('return i.getIntExtra(WHICH, MODE) == DEVICE ? DEVICE : MODE;', src)
+        self.assertIn('int w = i.getIntExtra(WHICH, MODE);', src)
+        self.assertIn('return w == DEVICE || w == SURROUND ? w : MODE;', src)
 
     def test_only_names_marks_and_extras_change(self):
         self.run_hook()
@@ -608,12 +611,27 @@ TK_TAIL = """    :cond_d2
     return v3
 .end method
 """
+TK_RESUME = """
+.method protected onResume()V
+    .registers 8
+
+    iget-object v1, p0, Lcom/mediatek/wwtv/tvcenter/nav/TurnkeyUiMainActivity;->curInputName:Ljava/lang/String;
+
+    const-string v2, "Composite"
+
+    invoke-virtual {v1, v2}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
+
+    move-result v1
+
+    return-void
+.end method
+"""
 TK_SRC = """.class public Lcom/mediatek/wwtv/tvcenter/nav/TurnkeyUiMainActivity;
 .super Landroid/app/Activity;
 
 .field public static mIsLiveTVInited:Z
 
-""" + TK_TWO + '\n' + TK_HEAD + TK_MENU + TK_TAIL
+""" + TK_TWO + '\n' + TK_HEAD + TK_MENU + TK_TAIL + TK_RESUME
 KM_SIG = '.method public KeyHandler(ILandroid/view/KeyEvent;Z)Z'
 SMALI_INSN = re.compile(r'^\s+([a-z][a-z0-9/-]*)\s*(.*)$')
 
@@ -667,9 +685,17 @@ class KeyMenuHook(unittest.TestCase):
         self.assertIn(word, r.stderr)
         self.assertEqual(self.get(TK), s)
 
+    def test_resume_without_input_name(self):
+        """2026-12-26: right after the update's restart the input had no name yet: LiveTV stopped in onResume."""
+        self.hooked()
+        body = method(self.get(TK), '.method protected onResume()V')
+        self.assertIn('invoke-virtual {v2, v1}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z', body)
+        self.assertNotIn('{v1, v2}', body)
+        self.assert_refused(TK_SRC.replace('"Composite"', '"Other"'), 'onResume')
+
     def test_alone_in_its_dex(self):
         r = self.run_hook()
-        self.assertEqual((r.returncode, r.stdout.strip()), (0, '16'), r.stderr)
+        self.assertEqual((r.returncode, r.stdout.strip()), (0, '80'), r.stderr)
 
     def test_starts_prism_panel(self):
         body = self.hooked()
@@ -760,7 +786,7 @@ class KeyMenuHook(unittest.TestCase):
         self.run_hook()
         first = self.get(TK)
         r = self.run_hook()
-        self.assertEqual((r.returncode, r.stdout.strip()), (0, '16'), r.stderr)
+        self.assertEqual((r.returncode, r.stdout.strip()), (0, '80'), r.stderr)
         self.assertEqual(first, self.get(TK))
 
     def test_menu_keycode_check_missing_fails(self):
@@ -793,11 +819,18 @@ class KeyMenuHook(unittest.TestCase):
                          method(TK_SRC, '.method public KeyHandler(ILandroid/view/KeyEvent;)Z'))
         self.assertTrue(self.get(TK).startswith(TK_SRC[:TK_SRC.index(KM_SIG)]))
 
-    def test_all_five_targets(self):
+    def test_all_six_targets(self):
         for f, s in ((BBR, BBR_SRC), (MA, MA_SRC), (IPA, IPA_SRC), (SP, SP_SRC)):
             self.put(f, s)
+        real = os.path.join(os.path.dirname(__file__), '..', '..', 'build', 'vsmali', 'LiveTV', TIME)
+        self.put(TIME, open(real).read())
         r = self.run_hook()
-        self.assertEqual((r.returncode, r.stdout.strip()), (0, '31'), r.stderr)
+        self.assertEqual((r.returncode, r.stdout.strip()), (0, '127'), r.stderr)
+        # automatic time: neither switched off nor on, and a second run changes nothing
+        once = self.get(TIME)
+        self.assertNotIn('->setSystemTimeAutomatic(', once)
+        self.run_hook()
+        self.assertEqual(self.get(TIME), once)
 
     def test_prism_side_matches(self):
         src = os.path.join(os.path.dirname(__file__), '..', 'aosp', 'device', 'chroma', 'apps', 'Prism', 'src',
@@ -806,13 +839,13 @@ class KeyMenuHook(unittest.TestCase):
         self.assertIn('static final String START = "org.prism.projector.image.start";', img)
         self.assertIn('static final int START_INPUT = 2;', img)
 
-    def test_scripts_expect_31(self):
+    def test_scripts_expect_127(self):
         root = os.path.join(os.path.dirname(__file__), '..', 'aosp')
-        self.assertIn('[ $h = 31 ]', open(os.path.join(root, 'test-livetv-hook.sh')).read())
+        self.assertIn('[ $h = 127 ]', open(os.path.join(root, 'test-livetv-hook.sh')).read())
         patch = open(os.path.join(root, 'patch-vava-apks.sh')).read()
-        self.assertIn('"$ltvhook" = 31', patch)
+        self.assertIn('"$ltvhook" = 127', patch)
         # the check runs inside bash -c '...': no apostrophe in it
-        self.assertIn('"$ltvhook" = 31 ] || { echo "LiveTV: source key, TV menu source entry, USB entry, MENU panel '
+        self.assertIn('"$ltvhook" = 127 ] || { echo "LiveTV: input name after a start, automatic time, source key, TV menu source entry, USB entry, MENU panel '
                       'screens or MENU opens the Prism HDMI menu not found', patch)
 
 

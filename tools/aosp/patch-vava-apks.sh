@@ -22,7 +22,7 @@
 # Its input panel's USB entry opens Prism Files (org.prism.projector/.FilesActivity) instead of VAVA's XMExplorer,
 # which the image no longer has. Its MENU panel's Image mode, Audio mode, Light source mode, Keystone and Electronic
 # focus rows open Prism's screens instead of GFSettings', and MENU opens Prism's HDMI menu (ImageActivity, start 2)
-# instead of VAVA's QuickSetting, which stays as the fallback (same hook, mask 31).
+# instead of VAVA's QuickSetting, which stays as the fallback (same hook).
 # Its source search screens (searching, timeout) are drawn in Prism's look; LiveTV keeps their logic
 # (compat/hook-source-search.py, SourceLook.java; user 2026-12-20).
 # Launcher (VAVA's home screen): VavaMenu's shortcuts left out of its app list.
@@ -231,6 +231,7 @@ for app in ${CHROMA_PATCH_APPS:-GFSettings GFBootWizard AutoPair AVS MtkNetworkM
             [ $((h & 1)) = 0 ] || { c=$((c+1)); echo "$app: accessibility services no longer wiped ($d)"; }
             [ $((h & 2)) = 0 ] || { c=$((c+1)); echo "$app: silent self-update switched off ($d)"; }
             [ $((h & 28)) = 0 ] || { c=$((c+1)); echo "$app: card page release hooks, mask $((h & 28)) ($d)"; }
+            [ $((h & 32)) = 0 ] || { c=$((c+1)); echo "$app: no permanent log search ($d)"; }
             avshook=$((${avshook:-0} | h))
         fi
         f=$(grep -rlE "$IDPAT" s_$d || true)
@@ -247,8 +248,8 @@ for app in ${CHROMA_PATCH_APPS:-GFSettings GFBootWizard AutoPair AVS MtkNetworkM
     [ $app != GFSettings ] || [ "$hooked" = 1 ] || { echo "GFSettings: Personalization page not found"; exit 1; }
     [ $app != AutoPair ] || [ "$aphook" = 7 ] || { echo "AutoPair: pairing screens, onCreate or scan start not found for the Prism hooks ($aphook)"; exit 1; }
     [ $app != GFBootWizard ] || [ "$wizhook" = 3 ] || { echo "GFBootWizard: confirmation window or Alexa sign-in not found ($wizhook)"; exit 1; }
-    [ $app != AVS ] || [ "$avshook" = 31 ] || { echo "AVS: accessibility wipe, update check or card page release hooks not found ($avshook)"; exit 1; }
-    [ $app != LiveTV ] || [ "$ltvhook" = 31 ] || { echo "LiveTV: source key, TV menu source entry, USB entry, MENU panel screens or MENU opens the Prism HDMI menu not found ($ltvhook)"; exit 1; }
+    [ $app != AVS ] || [ "$avshook" = 63 ] || { echo "AVS: accessibility wipe, update check, card page release or log level hooks not found ($avshook)"; exit 1; }
+    [ $app != LiveTV ] || [ "$ltvhook" = 127 ] || { echo "LiveTV: input name after a start, automatic time, source key, TV menu source entry, USB entry, MENU panel screens or MENU opens the Prism HDMI menu not found ($ltvhook)"; exit 1; }
     [ $app != LiveTV ] || [ "$srchook" = 3 ] || { echo "LiveTV: source search screens not found ($srchook)"; exit 1; }
     [ $app != LiveTV ] || [ "${tvrules:-0}" -gt 0 ] || { echo "LiveTV: no getHdmiDeviceInfo call found (rules-tv.txt)"; exit 1; }
     if [ $app = LiveTV ]; then

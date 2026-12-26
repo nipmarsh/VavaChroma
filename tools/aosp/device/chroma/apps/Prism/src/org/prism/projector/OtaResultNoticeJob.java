@@ -168,6 +168,7 @@ public class OtaResultNoticeJob extends JobService {
             lp.setSystemApplicationOverlay(true);
             getSystemService(WindowManager.class).addView(c, lp);
             card = c;
+            BootCoolCard.aside("notice", true);
             return true;
         } catch (RuntimeException e) {
             Log.w(HardwareGuard.TAG, "ota notice not added: " + e);
@@ -179,6 +180,7 @@ public class OtaResultNoticeJob extends JobService {
         View c = card;
         card = null;
         if (c == null) return;
+        BootCoolCard.aside("notice", false);
         try {
             getSystemService(WindowManager.class).removeViewImmediate(c);
         } catch (RuntimeException e) {

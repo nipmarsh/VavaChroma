@@ -5,4 +5,7 @@
     <string name="cooldown_title_reset">Refroidissement avant la réinitialisation</string>
     <string name="cooldown_body">Les ventilateurs tournent à pleine vitesse pour refroidir le projecteur : ce bruit est normal. L\'image est assombrie un moment. Il redémarre tout seul dès qu\'il est prêt.</string>
     <string name="cooldown_temps">Actuelle : %1$d °C · Cible : %2$d °C</string>
+    <!-- The card while the fans cool the projector at an update's first start (BootCoolCard, user 2026-12-25) -->
+    <string name="cooldown_title_after">Refroidissement après la mise à jour</string>
+    <string name="cooldown_after_body">Les ventilateurs tournent à pleine vitesse pour refroidir le projecteur : ce bruit est normal. Il s\'arrête tout seul.</string>
 </resources>

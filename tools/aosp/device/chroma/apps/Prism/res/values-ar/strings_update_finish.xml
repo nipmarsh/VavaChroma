@@ -2,7 +2,7 @@
 <!-- OtaFinishActivity: the projector's own second restart after an update -->
 <resources>
     <string name="update_finish_title">جارٍ إنهاء التحديث</string>
-    <string name="update_finish_body">يعيد جهاز العرض التشغيل تلقائيًا مرة أخيرة. يستغرق ذلك نحو دقيقة.</string>
+    <string name="update_finish_body">سيُعاد تشغيل جهاز العرض تلقائيًا مرة أخيرة.</string>
     <!-- the update screen, between the download and its check -->
     <string name="update_status_unpacking">جارٍ فك ضغط التحديث...</string>
     <!-- after Install is pressed: the last check, and which parts to write -->

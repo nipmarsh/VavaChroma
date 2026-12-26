@@ -1,17 +1,17 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="remote_overlay_title">Connecter la télécommande</string>
-    <string name="remote_overlay_tip_1">Appuyer sur le「 」</string>
-    <string name="remote_overlay_tip_2">bouton et le!</string>
-    <string name="remote_overlay_tip_3">pendant 3 secondes pour créer la connexion Bluetooth. Après une connexion réussie, le laser TV peut être orienté et l’expérience améliorée.</string>
+    <string name="remote_overlay_tip_1">Maintenez「 」</string>
+    <string name="remote_overlay_tip_2">et!</string>
+    <string name="remote_overlay_tip_3">pendant 3 secondes pour appairer la télécommande en Bluetooth. Elle fonctionne ensuite dans toutes les directions.</string>
     <string name="remote_overlay_success">Télécommande connectée !</string>
-    <string name="remote_overlay_ok">D\'accord</string>
+    <string name="remote_overlay_ok">OK</string>
     <string name="remote_overlay_retry">Réessayer</string>
-    <string name="remote_overlay_cancel">Annulation</string>
-    <string name="remote_overlay_failed">Télécommande non connectée</string>
+    <string name="remote_overlay_cancel">Annuler</string>
+    <string name="remote_overlay_failed">Échec de l\'appairage de la télécommande</string>
     <string name="remote_paired_start">Appareil</string>
-    <string name="remote_paired_pairing">auto-connecté.</string>
-    <string name="remote_paired_bonded">lié.</string>
-    <string name="remote_paired_end">connecté.</string>
-    <string name="remote_paired_failed">auto-connexion échouée.</string>
+    <string name="remote_paired_pairing">appairage en cours.</string>
+    <string name="remote_paired_bonded">associé.</string>
+    <string name="remote_paired_end">appairé.</string>
+    <string name="remote_paired_failed">n\'a pas pu être appairé.</string>
 </resources>

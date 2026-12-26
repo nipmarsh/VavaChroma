@@ -1,10 +1,11 @@
 As suas aplicações, contas e definições são mantidas.
 
-Novidades da versão 2.0.9:
-• Cores mais fiéis: o vídeo normal (SDR) é agora adaptado à vasta gama de cores do projetor; os verdes e os vermelhos ficam naturais.
-• Uma nova imagem Padrão, menos verde e mais equilibrada. Os valores que alterou são mantidos.
-• Os controlos em Definições > Imagem voltam a alterar a imagem.
-• Definições > Áudio > Sincronização de áudio e vídeo volta a funcionar: 0 é automático e o seu ajuste é somado.
+Novidades da versão 2.0.18:
+• Auscultadores Bluetooth: o som das aplicações e do HDMI passa agora para os auscultadores e os altifalantes do projetor ficam em silêncio. Com auscultadores aptX HD, são possíveis pequenos cortes durante os primeiros 45 segundos, aproximadamente, após a ligação.
+• Cores mais fiéis e imagem mais fluida em mais aplicações, como a Molotov.
+• O projetor arranca mais depressa e o primeiro vídeo abre sem espera.
+• Depois de uma atualização, uma mensagem explica porque é que as ventoinhas estão na velocidade máxima.
+• Textos corrigidos em todos os menus.
 
 Se vem da versão 1.0.0 (Android 13), recebe também o Android TV 16. Se mais tarde voltar à 1.0.0, todo o conteúdo do projetor será apagado. Também é novo para si:
 • Som mais cheio: em Definições > Áudio > Som surround pode escolher Surround MStar (ativado por predefinição), Dolby ou Sem efeito.

@@ -11,7 +11,7 @@
     <string name="pers_one_minute">1 minute</string>  <!-- pers_minutes says "1 minutes" (UI walk N3) -->
     <string name="pers_close">Off</string>      <!-- str_option_close; VAVA's literal "close" / fr "Francés" replaced by Off (2026-12-18) -->
     <string name="pers_custom_title">Customized screensaver</string>      <!-- str_customized_screensaver -->
-    <string name="pers_press_menu">Press Menu button to preview</string>      <!-- str_press_menu_key_to_preview -->
+    <string name="pers_press_menu">Press the Menu button to preview</string>      <!-- str_press_menu_key_to_preview -->
     <string name="pers_default_image">The Default Image</string>      <!-- str_screensaver_default -->
     <string name="pers_app_not_installed">App not installed</string>      <!-- str_app_not_install -->
     <string name="pers_interface" translatable="false">Interface</string>      <!-- our home-screen choice row (compat SettingsHook): the label is the same in every language -->

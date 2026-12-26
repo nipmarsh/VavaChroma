@@ -10,5 +10,4 @@ android_app {
     static_libs: ["chroma-projector-core"],
     certificate: "platform",
     product_specific: true,
-    dex_preopt: { enabled: false },
 }

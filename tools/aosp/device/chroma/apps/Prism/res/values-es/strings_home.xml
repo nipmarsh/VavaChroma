@@ -17,6 +17,6 @@
     <string name="home_aptoide_done">Aptoide TV está instalada. La encontrará con sus aplicaciones.</string>
     <string name="home_aptoide_failed">No se pudo instalar Aptoide TV (%1$s).</string>
     <string name="recents_title">Aplicaciones recientes</string>
-    <string name="recents_hint">OK: abrir    Abajo: cerrar la app    Menu: cerrar todas</string>
+    <string name="recents_hint">OK: abrir    Abajo: cerrar la app    Menú: cerrar todas</string>
     <string name="recents_none">No hay aplicaciones recientes</string>
 </resources>

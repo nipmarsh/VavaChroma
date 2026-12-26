@@ -3,11 +3,11 @@
 <resources>
     <string name="app_name">Prism</string>
     <string name="light">Definições de fonte de luz</string>
-    <string name="projection_mode0">Projeção frontal do ambiente de trabalho</string>
-    <string name="projection_mode1">Projeção posterior do ambiente de trabalho</string>
-    <string name="projection_mode2">Projeção frontal de elevação</string>
-    <string name="projection_mode3">Projeção posterior de elevação</string>
-    <string name="focus_line">Pressione o botão para a esquerda/direita para ajustar e tornar a imagem mais nítida</string>
+    <string name="projection_mode0">Projeção frontal, na mesa</string>
+    <string name="projection_mode1">Projeção posterior, na mesa</string>
+    <string name="projection_mode2">Projeção frontal, no teto</string>
+    <string name="projection_mode3">Projeção posterior, no teto</string>
+    <string name="focus_line">Prima Esquerda ou Direita até a imagem ficar nítida</string>
     <!-- Prism's own translation (no VAVA text for this language): status screen, projection -->
     <string name="status">Estado</string>
     <string name="not_available">Serviço do projetor indisponível</string>

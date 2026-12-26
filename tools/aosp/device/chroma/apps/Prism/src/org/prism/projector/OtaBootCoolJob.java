@@ -31,7 +31,7 @@ import org.prism.projector.core.TemperatureReply;
  * after each hot reading, asks the cool-down's own fan hold ({@link HardwareGuard#holdFansAsync}: fans 2 and 4 at
  * CoolDown.FAN_PERCENT, never lowered, nothing before VAVA's curve is known). Cool or {@link BootCool#MAX_MS}:
  * {@link HardwareGuard#releaseFansAsync} (VAVA's curve value, only on a fan the hold wrote). No light call, no other
- * hardware call, nothing on screen.
+ * hardware call. While the fans are held, {@link BootCoolCard} says why.
  *
  * <p>Once per start: the start's number (Settings.Global boot_count) and the hold's start (elapsedRealtime) are kept
  * before the first fan write. If Prism's process dies meanwhile, JobScheduler runs the job again (a job whose process
@@ -50,6 +50,8 @@ public class OtaBootCoolJob extends JobService implements HardwareGuard.Listener
     private BootCool cool;
     private HardwareGuard guard;
     private boolean fansAsked;
+    private BootCoolCard card;
+    private int[] last;
 
     private static final AtomicBoolean ASKED = new AtomicBoolean();
 
@@ -112,6 +114,7 @@ public class OtaBootCoolJob extends JobService implements HardwareGuard.Listener
         }
         params = p;
         cool = new BootCool(start);
+        card = new BootCoolCard(this);
         guard = HardwareGuard.get(this);
         guard.start(this);
         main.postDelayed(tick, TICK_MS);
@@ -121,12 +124,14 @@ public class OtaBootCoolJob extends JobService implements HardwareGuard.Listener
     @Override
     public void onTemperatures(int[] values) {
         if (cool == null) return;
+        last = values;
         BootCool.Step s = cool.onReading(values, SystemClock.elapsedRealtime());
         if (cool.holding()) {
             // again after each reading: MonitorService writes the fans when its level changes
             if (!fansAsked) Log.i(HardwareGuard.TAG, "bootcool hold last=" + TemperatureReply.format(values));
             fansAsked = true;
             guard.holdFansAsync();
+            card.show(cool.percent(values, SystemClock.elapsedRealtime()), values);
         }
         if (cool.finished()) finish(s, values);
     }
@@ -134,8 +139,12 @@ public class OtaBootCoolJob extends JobService implements HardwareGuard.Listener
     private void tick() {
         if (cool == null) return;
         BootCool.Step s = cool.tick(SystemClock.elapsedRealtime());
-        if (cool.finished()) finish(s, null);
-        else main.postDelayed(tick, TICK_MS);
+        if (cool.finished()) {
+            finish(s, null);
+            return;
+        }
+        if (cool.holding()) card.show(cool.percent(last, SystemClock.elapsedRealtime()), last);
+        main.postDelayed(tick, TICK_MS);
     }
 
     private void finish(BootCool.Step s, int[] last) {
@@ -159,6 +168,7 @@ public class OtaBootCoolJob extends JobService implements HardwareGuard.Listener
      *  as cooled for, so a later start does not hold again for it. */
     private void end(boolean done) {
         if (cool == null) return;
+        card.remove();
         if (fansAsked) guard.releaseFansAsync();
         fansAsked = false;
         guard.stop(this);

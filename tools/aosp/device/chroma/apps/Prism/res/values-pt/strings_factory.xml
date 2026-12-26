@@ -2,7 +2,7 @@
 <!-- General > Restore Factory Settings: Prism's own erase of user data (spec 2026-12-17-prism-erase-user-data-design.md,
      texts approved by the user 2026-12-17) -->
 <resources>
-    <string name="general_factory_title">Restaurar as predefinições?</string>
+    <string name="general_factory_title">Repor as definições de fábrica?</string>
     <string name="general_factory_body">Todo o conteúdo do projetor será apagado: aplicações, contas, redes Wi-Fi, definições e ficheiros. Esta ação não pode ser anulada.</string>
     <string name="general_factory_confirm">Confirmar</string>
     <string name="general_factory_cancel">Cancelar</string>

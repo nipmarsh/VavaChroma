@@ -9,8 +9,8 @@
     <string name="general_auto_switch">Automatischer Signalquellenwechsel</string>  <!-- str_menu_auto_switch_signal_source -->
     <string name="general_eye">Augenschutz-Schalter</string>  <!-- str_menu_eye_protection_switch -->
     <string name="general_factory">Werkseinstellungen wiederherstellen</string>  <!-- str_menu_factory_reset -->
-    <string name="general_bt_mouse">Bluetooth Mausschalter</string>  <!-- str_menu_bluetooth_mouse_switch -->
-    <string name="general_desc_eye">Schutz menschlicher Augen vor Laserschäden. Wenn der Laser blockiert ist, schaltet das System den Bildschirm aus</string>  <!-- str_des_eye_protection_switch -->
+    <string name="general_bt_mouse">Bluetooth-Maus-Schalter</string>  <!-- str_menu_bluetooth_mouse_switch -->
+    <string name="general_desc_eye">Schützt die Augen vor dem Laser. Kommt jemand nah an das Objektiv, wird das Licht auf das Minimum gesenkt</string>  <!-- str_des_eye_protection_switch -->
     <string name="general_boot_channel">Standardstartkanal</string>  <!-- str_menu_default_boot_channel -->
     <string name="general_timer">Abschalttimer</string>  <!-- str_menu_shutdown_timer -->
     <string name="general_light_effect">Abschaltlichteffekt</string>  <!-- str_menu_shutdown_light_effect -->

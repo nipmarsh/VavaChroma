@@ -102,6 +102,7 @@ public class BluetoothDeviceSessionTest {
         assertEquals(BluetoothDeviceSession.ICON_BLUETOOTH, BluetoothDeviceSession.rowIcon(0x400, 0x420));
         assertEquals(BluetoothDeviceSession.BIG_SPEAKER, BluetoothDeviceSession.dialogIcon(0x400, 0x414));
         assertEquals(BluetoothDeviceSession.BIG_HEADPHONE, BluetoothDeviceSession.dialogIcon(0x400, 0x404));
+        assertEquals(BluetoothDeviceSession.BIG_HEADPHONE, BluetoothDeviceSession.dialogIcon(0x400, 0x418));
         assertEquals(BluetoothDeviceSession.BIG_REMOTE, BluetoothDeviceSession.dialogIcon(0x500, 0x50C));
         assertEquals(BluetoothDeviceSession.BIG_BLUETOOTH, BluetoothDeviceSession.dialogIcon(0x100, 0x10C));
     }
@@ -206,6 +207,19 @@ public class BluetoothDeviceSessionTest {
         s.act(BluetoothDeviceSession.ACT_DISCONNECT, A);
         s.act(BluetoothDeviceSession.ACT_NONE, A);
         assertEquals("[connect, disconnect]", calls.toString());
+    }
+
+    @Test public void aChosenDeviceWithNoCodeIsAnsweredAlone() {
+        BluetoothDeviceSession s = new BluetoothDeviceSession(out);
+        int consent = BluetoothDeviceSession.PAIRING_CONSENT;
+        assertFalse(s.answersAlone(A, consent));            // it came from outside: ask
+        s.pair(A);
+        assertTrue(s.answersAlone(A, consent));
+        assertFalse(s.answersAlone("00:00:00:00:00:09", consent));     // another device
+        assertFalse(s.answersAlone(A, BluetoothDeviceSession.PAIRING_PASSKEY_CONFIRMATION));   // a code to compare
+        assertFalse(s.answersAlone(A, BluetoothDeviceSession.PAIRING_PIN));
+        s.cancelPairing();
+        assertFalse(s.answersAlone(A, consent));
     }
 
     @Test public void pairingScreenDeclinesAnUnansweredRequest() {

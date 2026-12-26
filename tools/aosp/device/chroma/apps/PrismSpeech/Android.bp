@@ -46,7 +46,6 @@ android_app {
     ],
     use_embedded_native_libs: true,
     optimize: { enabled: false },
-    dex_preopt: { enabled: false },
     required: ["default-permissions-prism-speech.xml"],
 }
 

@@ -7,16 +7,16 @@
     <string name="about_row_disk">Informações do disco</string>  <!-- str_menu_disk_info -->
     <string name="about_row_disclaimer">Isenção de responsabilidade</string>  <!-- str_menu_disclaimer -->
     <string name="about_row_help">Ajuda</string>  <!-- str_menu_help -->
-    <string name="about_info_name">- Nome:%s</string>  <!-- str_machine_name -->
-    <string name="about_info_serial">- Número de série:%s</string>  <!-- str_serial_num -->
-    <string name="about_info_software">- Versão de software:%s</string>  <!-- str_software_version -->
-    <string name="about_info_mac">- Endereço Mac:%s</string>  <!-- str_mac_address -->
+    <string name="about_info_name">- Nome: %s</string>  <!-- str_machine_name -->
+    <string name="about_info_serial">- Número de série: %s</string>  <!-- str_serial_num -->
+    <string name="about_info_software">- Versão de software: %s</string>  <!-- str_software_version -->
+    <string name="about_info_mac">- Endereço MAC: %s</string>  <!-- str_mac_address -->
     <string name="about_unavailable">Indisponível</string>  <!-- status_unavailable -->
-    <string name="about_mac_randomized">MAC é aleatório</string>  <!-- wifi_status_mac_randomized -->
-    <string name="about_disk_total">- Capacidade total:%s</string>  <!-- str_disk_total_size -->
-    <string name="about_disk_remain">Espaço livre:%s</string>  <!-- str_disk_remain_size -->
+    <string name="about_mac_randomized">Endereço MAC aleatório</string>  <!-- wifi_status_mac_randomized -->
+    <string name="about_disk_total">- Capacidade total: %s</string>  <!-- str_disk_total_size -->
+    <string name="about_disk_remain">Espaço livre: %s</string>  <!-- str_disk_remain_size -->
     <string name="about_disk_used">Espaço utilizado: %s</string>  <!-- str_disk_used_size -->
-    <string name="about_disk_system">Ocupação do sistema:%s</string>  <!-- str_disk_system_size -->
+    <string name="about_disk_system">Ocupado pelo sistema: %s</string>  <!-- str_disk_system_size -->
     <string name="about_calculating">A calcular…</string>  <!-- storage_calculating_size -->
     <string name="about_name_title">Nome do dispositivo</string>  <!-- str_menu_device_name -->
     <string name="about_cancel">Cancelar</string>  <!-- str_cancel -->
@@ -24,15 +24,15 @@
     <string name="about_help_title">Ajuda</string>  <!-- str_help -->
     <string name="about_help_qa">Q&amp;A</string>  <!-- str_question -->
     <!-- Prism's own About texts (not VAVA's): disclaimer, Help answers and project page. -->
-    <string name="about_disclaimer_title">Aviso legal</string>
-    <string name="about_disclaimer_text">O Prism é um sistema independente e não oficial para o projetor VAVA Chroma. Não é feito, suportado nem aprovado pela VAVA ou pela Sunvalley. VAVA e Chroma são nomes dos respetivos proprietários; são usados aqui apenas para indicar a que projetor o Prism se destina.\n\nSem garantia\nO Prism é fornecido tal como está, sem qualquer garantia. Instala-o e utiliza-o por sua conta e risco. Os seus autores não são responsáveis por quaisquer danos, perda de dados ou perda de garantia que daí possam resultar.\n\nO seu projetor\nO Prism nunca altera a calibração de fábrica do projetor nem as suas chaves. Se fez a cópia de segurança USB antes de instalar o Prism, pode repor a partir dela o sistema original em qualquer momento (consulte a página do projeto).\n\nPrivacidade\nO Prism não acrescenta qualquer rastreio nem análise própria. As aplicações que instala, e os serviços em que inicia sessão, seguem as suas próprias políticas de privacidade.\n\nOutras aplicações\nAs aplicações que decide transferir, como uma loja de aplicações ou outro ecrã principal, vêm dos respetivos programadores e regem-se pelos seus próprios termos.\n\nCódigo aberto\nO Prism é baseado no Android Open Source Project (Apache License 2.0). O tipo de letra Inter é usado ao abrigo da SIL Open Font License 1.1. A escrita por voz usa o sherpa-onnx (Apache License 2.0) e o ONNX Runtime (licença MIT). Os ficheiros de idioma são o Kroko-ASR da Banafo (EN, DE, FR, ES), gratuitos para uso não comercial; só são transferidos do projeto sherpa-onnx quando escolhe um idioma. RU: Vosk, Alpha Cephei; ZH: k2-fsa (Apache License 2.0). JA: Powered by Moonshine AI (Moonshine AI Community License). O código-fonte e as licenças do Prism estão na página do projeto: github.com/nipmarsh/VavaChroma</string>
+    <string name="about_disclaimer_title">Isenção de responsabilidade</string>
+    <string name="about_disclaimer_text">O Prism é um sistema independente e não oficial para o projetor VAVA Chroma. Não é feito, suportado nem aprovado pela VAVA ou pela Sunvalley. VAVA e Chroma são nomes dos respetivos proprietários; são usados aqui apenas para indicar a que projetor o Prism se destina.\n\nSem garantia\nO Prism é fornecido tal como está, sem qualquer garantia. Instala-o e utiliza-o por sua conta e risco. Os seus autores não são responsáveis por quaisquer danos, perda de dados ou perda de garantia que daí possam resultar.\n\nO seu projetor\nO Prism nunca altera a calibração de fábrica do projetor nem as suas chaves. Se fez a cópia de segurança USB antes de instalar o Prism, pode repor a partir dela o sistema original em qualquer momento (consulte a página do projeto).\n\nPrivacidade\nO Prism não acrescenta qualquer rastreio nem análise própria. As aplicações que instala, e os serviços em que inicia sessão, seguem as suas próprias políticas de privacidade.\n\nOutras aplicações\nAs aplicações que decide transferir, como uma loja de aplicações ou outro ecrã inicial, vêm dos respetivos programadores e regem-se pelos seus próprios termos.\n\nCódigo aberto\nO Prism é baseado no Android Open Source Project (Apache License 2.0). O tipo de letra Inter é usado ao abrigo da SIL Open Font License 1.1. A escrita por voz usa o sherpa-onnx (Apache License 2.0) e o ONNX Runtime (licença MIT). Os ficheiros de idioma são o Kroko-ASR da Banafo (EN, DE, FR, ES), gratuitos para uso não comercial; só são transferidos do projeto sherpa-onnx quando escolhe um idioma. RU: Vosk, Alpha Cephei; ZH: k2-fsa (Apache License 2.0). JA: Powered by Moonshine AI (Moonshine AI Community License). O código-fonte e as licenças do Prism estão na página do projeto: github.com/nipmarsh/VavaChroma</string>
     <string name="about_help_project">Projeto</string>
     <string name="about_help_project_head">Projeto Prism</string>
     <string name="about_help_project_text">O Prism é um projeto livre e independente. A VAVA não lhe dá suporte: não contacte a VAVA sobre este software.\n\nPerguntas, problemas e ideias:\n%s</string>
     <string name="about_help_q1">Como torno a imagem nítida?</string>
     <string name="about_help_a1">Abra Definições > Imagem > Focagem eletrónica. Prima Esquerda ou Direita até o texto e os contornos no ecrã ficarem nítidos e, depois, prima Voltar.</string>
     <string name="about_help_q2">Como torno a imagem retangular?</string>
-    <string name="about_help_a2">Abra Definições > Imagem > Correção de distorção. Escolha um canto ou o meio de um lado e mova-o com as teclas de seta até a imagem ser um retângulo direito. Reset volta a pôr todos os pontos no lugar.</string>
+    <string name="about_help_a2">Abra Definições > Imagem > Correção de distorção. Escolha um canto ou o meio de um lado e mova-o com as teclas de seta até a imagem ser um retângulo direito. Repor volta a pôr todos os pontos no lugar.</string>
     <string name="about_help_q3">A imagem está de pernas para o ar ou espelhada</string>
     <string name="about_help_a3">Abra Definições > Imagem > Modo de projeção e escolha como o projetor está colocado: numa mesa ou no teto, à frente do ecrã ou atrás dele.</string>
     <string name="about_help_q4">Como ligo uma coluna ou auscultadores Bluetooth?</string>
@@ -44,13 +44,13 @@
     <string name="about_help_q7">O som está adiantado ou atrasado em relação à imagem</string>
     <string name="about_help_a7">Abra Definições > Áudio > Sincronização de áudio e vídeo e mova o cursor até as vozes coincidirem com os lábios.</string>
     <string name="about_help_q8">Como escolho o que arranca quando ligo o projetor?</string>
-    <string name="about_help_a8">Abra Definições > Geral > Definições de arranque/encerramento > Canal de arranque predefinido: a Página inicial, uma entrada HDMI ou a Última fonte de sinal. Fonte de sinal de comutação automática, em Geral, mostra um dispositivo logo que é ligado.</string>
+    <string name="about_help_a8">Abra Definições > Geral > Definições de arranque/encerramento > Canal de arranque predefinido: a Página inicial, uma entrada HDMI ou a Última fonte de sinal. Mudar automaticamente a fonte de sinal, em Geral, mostra um dispositivo logo que é ligado.</string>
     <string name="about_help_q9">Como instalo aplicações?</string>
     <string name="about_help_a9">Use uma loja de aplicações como o Aptoide TV, que o Prism pode transferir por si depois da primeira configuração. Também pode instalar um ficheiro APK a partir de uma pen USB com um gestor de ficheiros.</string>
     <string name="about_help_q10">Como obtenho as novas versões?</string>
     <string name="about_help_a10">Vá a Definições &gt; Sobre &gt; Atualização de software para procurar uma nova versão e instalá-la. Também pode instalar uma versão a partir de uma pen USB: ligue o projetor enquanto mantém premido o botão de energia.</string>
     <!-- Prism's own translation (no VAVA text for this language) -->
-    <string name="about_info_eth_mac">- Mac Ethernet:%s</string>
+    <string name="about_info_eth_mac">- MAC Ethernet: %s</string>
     <string name="about_help_q11">É enviado algo quando o projetor procura atualizações?</string>
     <!-- Settings > Toolbox (Prism's own text, 2026-12-20) -->
     <string name="about_help_q12">O que há em Ferramentas?</string>

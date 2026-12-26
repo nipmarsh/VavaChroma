@@ -8,7 +8,7 @@
     <string name="setup_skip">跳过</string>
     <string name="setup_retry">重试</string>
     <string name="setup_next">下一步</string>
-    <string name="setup_network_title">网络匹配</string>
+    <string name="setup_network_title">网络连接</string>
     <string name="setup_ethernet">以太网</string>
     <string name="setup_not_connected">未连接</string>
     <string name="setup_ip_settings">IP设置</string>

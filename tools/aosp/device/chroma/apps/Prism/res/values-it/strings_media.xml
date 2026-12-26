@@ -1,12 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Texts of the Video, Music, Photos and Files screens. Terms Prism already has are reused as they are. -->
 <resources>
-    <string name="media_menu_hint">Premere il tasto Menu per gestire</string>
-    <string name="media_play_error">Errore di riproduzione! Riprovare.</string>
+    <string name="media_menu_hint">Premi il tasto Menu per gestire</string>
+    <string name="media_play_error">Errore di riproduzione! Riprova.</string>
     <string name="media_image_mode">Modalità immagine</string>
     <string name="media_audio_mode">Modalità audio</string>
     <string name="media_loop_mode">Modalità loop</string>
-    <string name="media_repeat_once">Ripeti una volta</string>
+    <string name="media_repeat_once">Riproduci una volta</string>
     <string name="media_repeat_current">Ripeti l\'elemento corrente</string>
     <string name="media_repeat_all">Ripeti tutto</string>
     <string name="media_off">Disattivato</string>
@@ -18,14 +18,14 @@
     <string name="media_info_duration">Durata</string>
     <string name="media_info_date">Data</string>
     <string name="media_info_camera">Fotocamera</string>
-    <string name="media_seek_hint">Tenere premuto il tasto sinistro/destro per l’avanzamento/il riavvolgimento rapido</string>
+    <string name="media_seek_hint">Tieni premuto Sinistra/Destra per riavvolgere/avanzare velocemente</string>
     <string name="media_resume_until">L\'ultima volta è stato riprodotto fino a %1$s</string>
-    <string name="media_resume_ok">Fare clic su \"OK\" per riprodurre dall\'inizio</string>
-    <string name="media_video_ratio">Rapporto video</string>
+    <string name="media_resume_ok">Premi OK per riprodurre dall\'inizio</string>
+    <string name="media_video_ratio">Proporzioni video</string>
     <string name="media_ratio_adaptive">Adattivo</string>
     <string name="media_ratio_full">Schermo intero</string>
     <string name="media_ratio_overscan">Overscan</string>
-    <string name="media_subtitle">Sottotitolo</string>
+    <string name="media_subtitle">Sottotitoli</string>
     <string name="media_sound_track">Traccia audio</string>
     <string name="media_no_subtitle">Nessun file sottotitoli trovato.</string>
     <string name="media_no_audio_track">Nessuna traccia audio rilevata.</string>
@@ -37,13 +37,13 @@
     <string name="media_external">Esterno</string>
     <string name="media_built_in">Integrato</string>
     <string name="media_ab_repeat">Ripetizione A-B</string>
-    <string name="media_jump_time">Vai al tempo</string>
+    <string name="media_jump_time">Vai a un momento</string>
     <string name="media_video_info">Info video</string>
     <string name="media_music">Musica</string>
     <string name="media_song_failed">Impossibile riprodurre il brano.</string>
     <string name="media_shuffle_all">Casuale</string>
-    <string name="media_repeat_all_notif">Ripetere tutti i brani.</string>
-    <string name="media_repeat_current_notif">Ripetere il brano attuale.</string>
+    <string name="media_repeat_all_notif">Ripeti tutti i brani.</string>
+    <string name="media_repeat_current_notif">Ripeti il brano attuale.</string>
     <string name="media_shuffle_on_notif">Riproduzione casuale attiva</string>
     <string name="media_unknown_artist">Artista sconosciuto</string>
     <string name="media_unknown_album">Album sconosciuto</string>
@@ -53,7 +53,7 @@
     <string name="media_empty_playlist">La playlist selezionata è vuota.</string>
     <string name="media_set_screensaver">Imposta come screensaver</string>
     <string name="media_screensaver_ok">Screensaver impostato.</string>
-    <string name="media_screensaver_failed">Si è verificato un problema durante l’impostazione dello screensaver. Riprovare</string>
+    <string name="media_screensaver_failed">Si è verificato un problema durante l’impostazione dello screensaver. Riprova</string>
     <string name="media_first_image">È già la prima foto.</string>
     <string name="media_last_image">È già l\'ultima foto.</string>
     <string name="media_slideshow">Presentazione</string>
@@ -86,7 +86,7 @@
     <string name="media_cancel">Annulla</string>
     <string name="media_delete_file">Eliminare questo file?</string>
     <string name="media_delete_folder">Eliminare questa cartella e tutto il suo contenuto?</string>
-    <string name="media_deleting">Eliminazione in corso. Attendere…</string>
+    <string name="media_deleting">Eliminazione in corso. Attendi…</string>
     <string name="media_delete_failed">Eliminazione non riuscita</string>
     <string name="media_copy_source">Origine:</string>
     <string name="media_copy_target">Destinazione:</string>

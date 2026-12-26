@@ -12,11 +12,11 @@
     <string name="about_info_software">- Software-Version: %s</string>  <!-- str_software_version -->
     <string name="about_info_mac">- MAC-Adresse: %s</string>  <!-- str_mac_address -->
     <string name="about_unavailable">Nicht verfügbar</string>  <!-- status_unavailable -->
-    <string name="about_mac_randomized">MAC ist randomisiert</string>  <!-- wifi_status_mac_randomized -->
-    <string name="about_disk_total">- Gesamtkapazität:%s</string>  <!-- str_disk_total_size -->
+    <string name="about_mac_randomized">Zufällige MAC-Adresse</string>  <!-- wifi_status_mac_randomized -->
+    <string name="about_disk_total">- Gesamtkapazität: %s</string>  <!-- str_disk_total_size -->
     <string name="about_disk_remain">Freier Speicher: %s</string>  <!-- str_disk_remain_size -->
-    <string name="about_disk_used">Belegter Speicher:%s</string>  <!-- str_disk_used_size -->
-    <string name="about_disk_system">Vom System belegt:%s</string>  <!-- str_disk_system_size -->
+    <string name="about_disk_used">Belegter Speicher: %s</string>  <!-- str_disk_used_size -->
+    <string name="about_disk_system">Vom System belegt: %s</string>  <!-- str_disk_system_size -->
     <string name="about_calculating">Berechnung…</string>  <!-- storage_calculating_size -->
     <string name="about_name_title">Gerätename</string>  <!-- str_menu_device_name -->
     <string name="about_cancel">Abbrechen</string>  <!-- str_cancel -->
@@ -32,7 +32,7 @@
     <string name="about_help_q1">Wie stelle ich das Bild scharf?</string>
     <string name="about_help_a1">Öffnen Sie Einstellungen > Bild > Elektronischer Fokus. Drücken Sie Links oder Rechts, bis Text und Kanten auf dem Bild scharf aussehen, und drücken Sie dann Zurück.</string>
     <string name="about_help_q2">Wie mache ich das Bild rechteckig?</string>
-    <string name="about_help_a2">Öffnen Sie Einstellungen > Bild > Trapezkorrektur. Wählen Sie eine Ecke oder die Mitte einer Kante und verschieben Sie sie mit den Pfeiltasten, bis das Bild ein gerades Rechteck ist. Reset setzt alle Punkte zurück.</string>
+    <string name="about_help_a2">Öffnen Sie Einstellungen > Bild > Trapezkorrektur. Wählen Sie eine Ecke oder die Mitte einer Kante und verschieben Sie sie mit den Pfeiltasten, bis das Bild ein gerades Rechteck ist. Zurücksetzen bringt alle Punkte wieder an ihren Platz.</string>
     <string name="about_help_q3">Das Bild steht auf dem Kopf oder ist gespiegelt</string>
     <string name="about_help_a3">Öffnen Sie Einstellungen > Bild > Projektionsmodus und wählen Sie, wie der Projektor aufgestellt ist: auf einem Tisch oder an der Decke, vor der Leinwand oder dahinter.</string>
     <string name="about_help_q4">Wie verbinde ich einen Bluetooth-Lautsprecher oder -Kopfhörer?</string>
@@ -40,7 +40,7 @@
     <string name="about_help_q5">Die Fernbedienung funktioniert nicht</string>
     <string name="about_help_a5">Halten Sie nahe am Projektor die Tasten Zurück und Menü 3 Sekunden lang gleichzeitig gedrückt. Die Fernbedienung koppelt sich dann von selbst neu. Reagiert sie immer noch nicht, wechseln Sie die Batterien.</string>
     <string name="about_help_q6">Wie wähle ich, wo der Ton ausgegeben wird?</string>
-    <string name="about_help_a6">Öffnen Sie Einstellungen > Audio > Ausgabegerät: Integrierter Lautsprecher, SPDIF, HDMI ARC oder Kopfhörer. Bei SPDIF oder HDMI ARC erscheint darunter die Zeile Output Mode: RAW sendet den Dolby- und DTS-Ton unverändert an Ihren Verstärker; wählen Sie PCM, wenn Sie nichts hören.</string>
+    <string name="about_help_a6">Öffnen Sie Einstellungen > Audio > Ausgabegerät: Integrierter Lautsprecher, SPDIF, HDMI ARC oder Kopfhörer. Bei SPDIF oder HDMI ARC erscheint darunter die Zeile Ausgabemodus: RAW sendet den Dolby- und DTS-Ton unverändert an Ihren Verstärker; wählen Sie PCM, wenn Sie nichts hören.</string>
     <string name="about_help_q7">Der Ton ist dem Bild voraus oder hinkt hinterher</string>
     <string name="about_help_a7">Öffnen Sie Einstellungen > Audio > Audio/Video-Sync und verschieben Sie den Regler, bis die Stimmen zu den Lippen passen.</string>
     <string name="about_help_q8">Wie wähle ich, was beim Einschalten des Projektors startet?</string>

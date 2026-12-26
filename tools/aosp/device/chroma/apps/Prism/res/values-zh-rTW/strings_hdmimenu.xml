@@ -10,8 +10,8 @@
     <string name="hdmimenu_off">關閉</string>
     <string name="hdmimenu_3d_lr">左右</string>
     <string name="hdmimenu_3d_ud">上下</string>
-    <string name="hdmimenu_3d_fp">幀封裝</string>
-    <string name="hdmimenu_3d_fs">幀序列</string>
+    <string name="hdmimenu_3d_fp">影格封裝</string>
+    <string name="hdmimenu_3d_fs">影格序列</string>
     <string name="hdmimenu_auto">自動</string>
     <string name="hdmimenu_zoom1">縮放 1</string>
     <string name="hdmimenu_zoom2">縮放 2</string>

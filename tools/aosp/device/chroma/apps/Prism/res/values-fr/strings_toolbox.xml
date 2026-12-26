@@ -12,7 +12,7 @@
     <string name="tb_off">Désactivé</string>
     <string name="tb_on_address" formatted="true">Activé · %1$s</string>
     <string name="tb_turn_on">Activer</string>
-    <string name="tb_developer_confirm">Activer les options pour les développeurs d\'Android ?</string>
+    <string name="tb_developer_confirm">Activer les options Android pour les développeurs ?</string>
     <string name="tb_netadb_confirm">Tant qu\'il est activé, n\'importe quel ordinateur de votre réseau peut demander à contrôler ce projecteur. Activer le débogage réseau ?</string>
     <string name="tb_netadb_failed">Le débogage réseau n\'a pas pu être activé.</string>
     <string name="tb_open_failed">Cet écran n\'est pas disponible.</string>

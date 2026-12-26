@@ -281,6 +281,7 @@ final class BluetoothUi {
         item.setClickable(true);
         FrameLayout box = new FrameLayout(c);
         box.setBackground(Ui.buttonBg(c, Ui.fx(c, 44)));
+        box.setDuplicateParentStateEnabled(true);       // the item has the focus: without it no white pill, dark on dark
         TextView t = new TextView(c);
         t.setText(label);
         Ui.text(t, 30, 600);
@@ -294,7 +295,6 @@ final class BluetoothUi {
         item.addView(box, bp);
         item.setOnFocusChangeListener((v, has) -> {
             t.setTextColor(has ? Ui.INK_DARK : Ui.INK_ON);
-            box.setActivated(has);
             Grow.set(box, has ? Ui.ROW_SCALE : 1f);
         });
         Ui.noClip(item);
@@ -320,9 +320,9 @@ final class BluetoothUi {
         PairingLayout p = new PairingLayout();
         p.root = new LinearLayout(c);
         p.root.setOrientation(LinearLayout.HORIZONTAL);
+        p.root.setBackgroundColor(0xE60A0A0D);          // behind both parts: no edge between them
         p.left = new LinearLayout(c);
         p.left.setOrientation(LinearLayout.HORIZONTAL);
-        p.left.setBackgroundColor(0xE60A0A0D);
         p.left.setGravity(Gravity.CENTER_VERTICAL);
         p.icon = new ImageView(c);
         p.icon.setScaleType(ImageView.ScaleType.FIT_CENTER);

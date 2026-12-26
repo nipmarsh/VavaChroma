@@ -7,5 +7,4 @@ android_app {
     platform_apis: true,
     certificate: "platform",
     privileged: true,
-    dex_preopt: { enabled: false },
 }

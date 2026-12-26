@@ -10,9 +10,9 @@
     <string name="general_eye">Interruptor de protección ocular</string>  <!-- str_menu_eye_protection_switch -->
     <string name="general_factory">Restaurar configuración de fábrica</string>  <!-- str_menu_factory_reset -->
     <string name="general_bt_mouse">Interruptor de ratón Bluetooth</string>  <!-- str_menu_bluetooth_mouse_switch -->
-    <string name="general_desc_eye">Proteja los ojos humanos del daño del láser. Cuando el láser está bloqueado, el sistema apaga la pantalla.</string>  <!-- str_des_eye_protection_switch -->
+    <string name="general_desc_eye">Protege los ojos del láser. Cuando alguien se acerca al objetivo, la luz baja al mínimo</string>  <!-- str_des_eye_protection_switch -->
     <string name="general_boot_channel">Canal de arranque predeterminado</string>  <!-- str_menu_default_boot_channel -->
-    <string name="general_timer">Temporizador de apagado</string>  <!-- str_menu_shutdown_timer -->
+    <string name="general_timer">Apagado programado</string>  <!-- str_menu_shutdown_timer -->
     <string name="general_light_effect">Efecto de luz de apagado</string>  <!-- str_menu_shutdown_light_effect -->
     <string name="general_last_source">Última fuente de señal</string>  <!-- str_menu_last_signal_source -->
     <string name="general_homepage">Página principal</string>  <!-- str_menu_homepage -->
@@ -21,7 +21,7 @@
     <string name="general_language_title">Configuración de idioma</string>  <!-- str_language_setting -->
     <string name="general_time_title">Configuración de la hora</string>  <!-- str_time_setting -->
     <string name="general_zone_title">Configuración de zona horaria</string>  <!-- str_time_zone_setting -->
-    <string name="general_beijing">Beijing</string>  <!-- shiqu_beijing -->
+    <string name="general_beijing">Pekín</string>  <!-- shiqu_beijing -->
     <string name="general_clock24">Reloj de 24 horas</string>  <!-- array/time_setting_labels[1] -->
     <!-- array/language_values (es-rES) -->
     <string-array name="general_language_tags">

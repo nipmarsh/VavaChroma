@@ -6,14 +6,14 @@
     <string name="general_booting">Definições de arranque/encerramento</string>  <!-- str_menu_booting_shutdown_setting -->
     <string name="general_language_row">Definições de idioma</string>  <!-- str_menu_language_setting -->
     <string name="general_time_row">Definições de hora</string>  <!-- str_menu_time_setting -->
-    <string name="general_auto_switch">Fonte de sinal de comutação automática</string>  <!-- str_menu_auto_switch_signal_source -->
+    <string name="general_auto_switch">Mudar automaticamente a fonte de sinal</string>  <!-- str_menu_auto_switch_signal_source -->
     <string name="general_eye">Interruptor de proteção ocular</string>  <!-- str_menu_eye_protection_switch -->
-    <string name="general_factory">Restaurar predefinições</string>  <!-- str_menu_factory_reset -->
-    <string name="general_bt_mouse">Chave do rato Bluetooth</string>  <!-- str_menu_bluetooth_mouse_switch -->
-    <string name="general_desc_eye">Proteger os olhos contra os danos do laser. Quando o laser fica bloqueado, o sistema desativa o ecrã</string>  <!-- str_des_eye_protection_switch -->
+    <string name="general_factory">Repor definições de fábrica</string>  <!-- str_menu_factory_reset -->
+    <string name="general_bt_mouse">Interruptor do rato Bluetooth</string>  <!-- str_menu_bluetooth_mouse_switch -->
+    <string name="general_desc_eye">Protege os olhos do laser. Quando alguém se aproxima da lente, a luz é reduzida ao mínimo</string>  <!-- str_des_eye_protection_switch -->
     <string name="general_boot_channel">Canal de arranque predefinido</string>  <!-- str_menu_default_boot_channel -->
     <string name="general_timer">Temporizador de encerramento</string>  <!-- str_menu_shutdown_timer -->
-    <string name="general_light_effect">Efeito de luz de encerramento</string>  <!-- str_menu_shutdown_light_effect -->
+    <string name="general_light_effect">Efeito de luz ao desligar</string>  <!-- str_menu_shutdown_light_effect -->
     <string name="general_last_source">Última fonte de sinal</string>  <!-- str_menu_last_signal_source -->
     <string name="general_homepage">Página inicial</string>  <!-- str_menu_homepage -->
     <string name="general_close">Desligado</string>  <!-- str_option_close; VAVA's literal "close" / fr "Francés" replaced by Off (2026-12-18) -->
@@ -21,7 +21,7 @@
     <string name="general_language_title">Definição de idioma</string>  <!-- str_language_setting -->
     <string name="general_time_title">Definição de hora</string>  <!-- str_time_setting -->
     <string name="general_zone_title">Definição de fuso horário</string>  <!-- str_time_zone_setting -->
-    <string name="general_beijing">Pequim.</string>  <!-- shiqu_beijing -->
+    <string name="general_beijing">Pequim</string>  <!-- shiqu_beijing -->
     <string name="general_clock24">Relógio de 24 horas</string>  <!-- array/time_setting_labels[1] -->
     <!-- array/language_values (pt-rPT) -->
     <string-array name="general_language_tags">

@@ -3,11 +3,11 @@
 <resources>
     <string name="app_name">Prism</string>
     <string name="light">Impostazioni sorgente luminosa</string>
-    <string name="projection_mode0">Proiezione frontale da scrivania</string>
-    <string name="projection_mode1">Proiezione posteriore da scrivania</string>
-    <string name="projection_mode2">Proiezione frontale con sollevamento</string>
-    <string name="projection_mode3">Proiezione posteriore con sollevamento</string>
-    <string name="focus_line">Premere a sinistra/destra per regolare in modo da rendere l\'immagine più chiara</string>
+    <string name="projection_mode0">Proiezione frontale, su tavolo</string>
+    <string name="projection_mode1">Proiezione posteriore, su tavolo</string>
+    <string name="projection_mode2">Proiezione frontale, a soffitto</string>
+    <string name="projection_mode3">Proiezione posteriore, a soffitto</string>
+    <string name="focus_line">Premi Sinistra o Destra finché l\'immagine non è nitida</string>
     <!-- Prism's own translation (no VAVA text for this language): status screen, projection -->
     <string name="status">Stato</string>
     <string name="not_available">Servizio del proiettore non disponibile</string>
@@ -19,11 +19,11 @@
     <string name="row_keystone_middle">Trapezio, centro (X, Y)</string>
     <string name="row_temps">Temperature (°C)</string>
     <string name="row_temps_age">Ultima lettura della temperatura</string>
-    <string name="row_heat">Modifiche della luce</string>
+    <string name="row_heat">Cambio della luce</string>
     <string name="unreadable">illeggibile</string>
     <string name="seconds_ago">%1$d s fa</string>
     <string name="heat_open">consentito</string>
-    <string name="heat_temperature">bloccato: temperatura al livello di allarme calore, o non ancora 3 letture fresche</string>
+    <string name="heat_temperature">bloccato: temperatura al livello di allarme calore, o non ancora 3 letture abbastanza basse</string>
     <string name="heat_stale">bloccato: nessuna lettura recente della temperatura</string>
     <string name="heat_signal">bloccato: allarme calore visualizzato</string>
     <string name="projection_failed">Impostazione non riuscita</string>

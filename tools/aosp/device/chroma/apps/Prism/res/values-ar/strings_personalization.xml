@@ -4,8 +4,8 @@
 <resources>
     <string name="pers_title">تخصيص</string>      <!-- str_menu_personalization -->
     <string name="pers_screensaver">شاشة التوقف</string>      <!-- str_menu_screensaver -->
-    <string name="pers_timed">شاشة توقف محددة</string>      <!-- str_menu_timed_screensaver -->
-    <string name="pers_key_tone">نغمة المفتاح</string>      <!-- str_menu_key_tone -->
+    <string name="pers_timed">مؤقت شاشة التوقف</string>      <!-- str_menu_timed_screensaver -->
+    <string name="pers_key_tone">صوت الأزرار</string>      <!-- str_menu_key_tone -->
     <string name="pers_alexa">Amazon Alexa</string>      <!-- str_menu_alexa is lower case; the brand spelling is what our compat patch shows on the live screen -->
     <string name="pers_minutes" formatted="false">%s دقائق</string>      <!-- str_minutes -->
     <string name="pers_one_minute">دقيقة واحدة</string>  <!-- pers_minutes says "1 minutes" (UI walk N3) -->

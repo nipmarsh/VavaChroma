@@ -3,7 +3,7 @@
      decoded APK. Untranslated entries fall back to the default language, as in VAVA. -->
 <resources>
     <string name="network_menu_network">Réseau</string>  <!-- str_menu_network -->
-    <string name="network_wifi">Wifi</string>  <!-- str_menu_wifi -->
+    <string name="network_wifi">Wi-Fi</string>  <!-- str_menu_wifi -->
     <string name="network_wired">Réseau filaire</string>  <!-- str_menu_wired_network -->
     <string name="network_diagnosis">Diagnostic réseau</string>  <!-- str_menu_network_diagnosis -->
     <string name="network_desc_diagnosis">Vérifier la connexion réseau</string>  <!-- str_des_network_diagnosis -->
@@ -11,16 +11,16 @@
     <string name="network_disconnected">Déconnecté</string>  <!-- disconnect -->
     <string name="network_connecting">Connexion en cours</string>  <!-- connecting -->
     <string name="network_saved">Enregistré</string>  <!-- saved -->
-    <string name="network_connect_exception">Connexion anormale</string>  <!-- connect_exception -->
+    <string name="network_connect_exception">Erreur de connexion</string>  <!-- connect_exception -->
     <string name="network_connect_failed">Échec de la connexion</string>  <!-- str_connect_failed -->
-    <string name="network_wifi_off_tip">Wi-Fi désactivé, impossible de se connecter au réseau, veuillez l\'activer</string>  <!-- str_net_wifi_off_tip -->
+    <string name="network_wifi_off_tip">Le Wi-Fi est désactivé. Activez-le pour vous connecter au réseau</string>  <!-- str_net_wifi_off_tip -->
     <string name="network_refresh">Actualiser</string>  <!-- str_net_refresh -->
-    <string name="network_add_network">Ajouter réseau</string>  <!-- str_net_add_network -->
-    <string name="network_ignore">Ignorer le réseau</string>  <!-- str_net_ignore -->
+    <string name="network_add_network">Ajouter un réseau</string>  <!-- str_net_add_network -->
+    <string name="network_ignore">Oublier le réseau</string>  <!-- str_net_ignore -->
     <string name="network_cancel">Annuler</string>  <!-- str_cancel -->
     <string name="network_confirm">Confirmer</string>  <!-- str_confirm -->
-    <string name="network_ignore_network">Ignorer ce réseau ?</string>  <!-- str_net_ignore_network -->
-    <string name="network_ignore_choice">Ignorer le réseau 「 %s 」?</string>  <!-- str_net_ignore_choice_network -->
+    <string name="network_ignore_network">Oublier ce réseau</string>  <!-- str_net_ignore_network -->
+    <string name="network_ignore_choice">Oublier le réseau « %s » ?</string>  <!-- str_net_ignore_choice_network -->
     <string name="network_manual_ip">Configurer manuellement l\'adresse IP</string>  <!-- str_net_manually_config_ip -->
     <string name="network_ip_address">Adresse IP</string>  <!-- str_net_ip_address -->
     <string name="network_mask">Masque de sous-réseau</string>  <!-- str_net_mask -->
@@ -30,15 +30,15 @@
     <string name="network_invalid_dns">Entrez une adresse DNS valide</string>  <!-- str_wifi_ip_settings_invalid_dns -->
     <string name="network_invalid_gateway">Entrez une adresse de passerelle valide</string>  <!-- str_wifi_ip_settings_invalid_gateway -->
     <string name="network_invalid_ip">Entrez une adresse IP valide</string>  <!-- str_wifi_ip_settings_invalid_ip_address -->
-    <string name="network_static_ip_failed">Échec de réglage de l\'IP statique</string>  <!-- str_set_static_ip_failed -->
+    <string name="network_static_ip_failed">Échec du réglage de l\'IP statique</string>  <!-- str_set_static_ip_failed -->
     <string name="network_unknown_error">Erreur inconnue</string>  <!-- str_unknown_error -->
     <string name="network_show_password">Afficher le mot de passe</string>  <!-- show_password -->
-    <string name="network_diag_fail_1">Exception de connexion</string>  <!-- diagnosis_fail_tip_1 -->
+    <string name="network_diag_fail_1">Erreur de connexion</string>  <!-- diagnosis_fail_tip_1 -->
     <string name="network_diag_fail_2">Réseau indisponible</string>  <!-- diagnosis_fail_tip_2 -->
     <string name="network_diag_fail_3">Impossible de se connecter au serveur</string>  <!-- diagnosis_fail_tip_3 -->
-    <string name="network_diag_ok_1">L\'acquisition des informations réseau est normale!</string>  <!-- diagnosis_success_tip_1 -->
-    <string name="network_diag_ok_2">La connexion Internet est normale!</string>  <!-- diagnosis_success_tip_2 -->
-    <string name="network_diag_ok_3">La connexion réseau est normale!</string>  <!-- diagnosis_success_tip_3 -->
+    <string name="network_diag_ok_1">Informations réseau reçues.</string>  <!-- diagnosis_success_tip_1 -->
+    <string name="network_diag_ok_2">La connexion Internet fonctionne.</string>  <!-- diagnosis_success_tip_2 -->
+    <string name="network_diag_ok_3">La connexion réseau fonctionne.</string>  <!-- diagnosis_success_tip_3 -->
     <string name="network_diag_button">Configurer le réseau</string>  <!-- diagnosis_set_network -->
     <!-- Prism's own translation (no VAVA text for this language) -->
     <string name="network_save_connect">Se connecter</string>

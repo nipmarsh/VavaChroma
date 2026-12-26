@@ -1,3 +1,194 @@
+diff --git a/android/app/jni/com_android_bluetooth_avrcp_target.cpp b/android/app/jni/com_android_bluetooth_avrcp_target.cpp
+index d2aeeb09d37290d9dea430848cb142ad299529de..5bd905d504bf9bd25c835e552df1d71c894eb699 100644
+--- a/android/app/jni/com_android_bluetooth_avrcp_target.cpp
++++ b/android/app/jni/com_android_bluetooth_avrcp_target.cpp
+@@ -81,6 +81,8 @@ static void setActiveDevice(const RawAddress& address);
+ static void volumeDeviceConnected(const RawAddress& address);
+ static void volumeDeviceConnected(const RawAddress& address,
+                                   ::bluetooth::avrcp::VolumeInterface::VolumeChangedCb cb);
++// chroma: the volume the device has itself when it connects
++static void volumeDeviceVolume(const RawAddress& address, int8_t volume);
+ static void volumeDeviceDisconnected(const RawAddress& address);
+ static void setVolume(int8_t volume);
+ 
+@@ -198,6 +200,11 @@ public:
+     volumeDeviceConnected(bdaddr, cb);
+   }
+ 
++  // chroma
++  void DeviceVolume(const RawAddress& bdaddr, int8_t volume) override {
++    volumeDeviceVolume(bdaddr, volume);
++  }
++
+   void DeviceDisconnected(const RawAddress& bdaddr) override { volumeDeviceDisconnected(bdaddr); }
+ 
+   void SetVolume(int8_t volume) override { setVolume(volume); }
+@@ -241,6 +248,7 @@ static jmethodID method_playItem;
+ static jmethodID method_setActiveDevice;
+ 
+ static jmethodID method_volumeDeviceConnected;
++static jmethodID method_volumeDeviceVolume;  // chroma
+ static jmethodID method_volumeDeviceDisconnected;
+ 
+ static jmethodID method_setVolume;
+@@ -874,6 +882,18 @@ static void volumeDeviceConnected(const RawAddress& address,
+   sCallbackEnv->CallVoidMethod(mJavaInterface, method_volumeDeviceConnected, j_bdaddr, JNI_TRUE);
+ }
+ 
++// chroma
++static void volumeDeviceVolume(const RawAddress& address, int8_t volume) {
++  std::shared_lock<std::shared_timed_mutex> lock(callbacks_mutex);
++  CallbackEnv sCallbackEnv(__func__);
++  if (!sCallbackEnv.valid() || !mJavaInterface) {
++    return;
++  }
++
++  jstring j_bdaddr = sCallbackEnv->NewStringUTF(address.ToString().c_str());
++  sCallbackEnv->CallVoidMethod(mJavaInterface, method_volumeDeviceVolume, j_bdaddr, (jint)volume);
++}
++
+ static void volumeDeviceDisconnected(const RawAddress& address) {
+   log::debug("");
+   std::shared_lock<std::shared_timed_mutex> lock(callbacks_mutex);
+@@ -1113,6 +1133,7 @@ int register_com_android_bluetooth_avrcp_target(JNIEnv* env) {
+           {"playItem", "(IZLjava/lang/String;)V", &method_playItem},
+           {"setActiveDevice", "(Ljava/lang/String;)V", &method_setActiveDevice},
+           {"deviceConnected", "(Ljava/lang/String;Z)V", &method_volumeDeviceConnected},
++          {"deviceVolume", "(Ljava/lang/String;I)V", &method_volumeDeviceVolume},  // chroma
+           {"deviceDisconnected", "(Ljava/lang/String;)V", &method_volumeDeviceDisconnected},
+           {"setVolume", "(I)V", &method_setVolume},
+           {"listPlayerSettingsRequest", "()V", &method_listPlayerSettings},
+diff --git a/android/app/src/com/android/bluetooth/avrcp/AvrcpNativeInterface.java b/android/app/src/com/android/bluetooth/avrcp/AvrcpNativeInterface.java
+index 6e404f2a8f7dc4c052f63ea9499fe3ea8350b875..7d4e26362bc454ab6e941f2b129ada5022ff74af 100644
+--- a/android/app/src/com/android/bluetooth/avrcp/AvrcpNativeInterface.java
++++ b/android/app/src/com/android/bluetooth/avrcp/AvrcpNativeInterface.java
+@@ -187,6 +187,14 @@ public class AvrcpNativeInterface {
+         mAvrcpService.deviceConnected(device, absoluteVolume);
+     }
+ 
++    // chroma: the volume the device has itself when it connects
++    void deviceVolume(String bdaddr, int volume) {
++        BluetoothDevice device =
++                mAdapterService.getDeviceFromByte(Utils.getBytesFromAddress(bdaddr));
++        d("deviceVolume: device=" + device + " volume=" + volume);
++        mAvrcpService.deviceVolume(device, volume);
++    }
++
+     void deviceDisconnected(String bdaddr) {
+         BluetoothDevice device =
+                 mAdapterService.getDeviceFromByte(Utils.getBytesFromAddress(bdaddr));
+diff --git a/android/app/src/com/android/bluetooth/avrcp/AvrcpTargetService.java b/android/app/src/com/android/bluetooth/avrcp/AvrcpTargetService.java
+index b3ccdbf7bb935ee569b7015c8904ee3a23d3529c..f1da5f04a693297c7762ebdb19f93846f73675b7 100644
+--- a/android/app/src/com/android/bluetooth/avrcp/AvrcpTargetService.java
++++ b/android/app/src/com/android/bluetooth/avrcp/AvrcpTargetService.java
+@@ -275,6 +275,11 @@ public class AvrcpTargetService extends ProfileService {
+         mVolumeManager.deviceConnected(device, absoluteVolume);
+     }
+ 
++    // chroma: the volume a device has itself when it connects
++    void deviceVolume(BluetoothDevice device, int avrcpVolume) {
++        mVolumeManager.deviceVolume(device, avrcpVolume);
++    }
++
+     /** Informs {@link AvrcpVolumeManager} that a device is disconnected */
+     void deviceDisconnected(BluetoothDevice device) {
+         Log.i(TAG, "deviceDisconnected: device=" + device);
+diff --git a/android/app/src/com/android/bluetooth/avrcp/AvrcpVolumeManager.java b/android/app/src/com/android/bluetooth/avrcp/AvrcpVolumeManager.java
+index e64694ca24e82ca3a5058168f32f6a463d36b436..da284dcfa76b4a0bbf845241a5002759ce167c3f 100644
+--- a/android/app/src/com/android/bluetooth/avrcp/AvrcpVolumeManager.java
++++ b/android/app/src/com/android/bluetooth/avrcp/AvrcpVolumeManager.java
+@@ -147,11 +147,20 @@ class AvrcpVolumeManager extends AudioDeviceCallback {
+                 mDeviceMap.get(device)
+                         ? AudioManager.DEVICE_VOLUME_BEHAVIOR_ABSOLUTE
+                         : AudioManager.DEVICE_VOLUME_BEHAVIOR_VARIABLE;
++        final int startVolume = mDeviceMap.get(device) ? getVolume(device, -1) : -1; // chroma
+ 
+         CompletableFuture.runAsync(
+-                        () ->
+-                                mAudioManager.setDeviceVolumeBehavior(
+-                                        deviceAttributes, deviceVolumeBehavior),
++                        () -> {
++                            mAudioManager.setDeviceVolumeBehavior(
++                                    deviceAttributes, deviceVolumeBehavior);
++                            // chroma: Android may have taken the device before its own volume was known
++                            if (startVolume >= 0) {
++                                mAudioManager.setStreamVolume(
++                                        AudioManager.STREAM_MUSIC,
++                                        startVolume,
++                                        AudioManager.FLAG_BLUETOOTH_ABS_VOLUME);
++                            }
++                        },
+                         Utils.BackgroundExecutor)
+                 .exceptionally(
+                         e -> {
+@@ -382,6 +391,16 @@ class AvrcpVolumeManager extends AudioDeviceCallback {
+         switchVolumeDevice(mCurrentDevice);
+     }
+ 
++    // chroma: the volume the device has itself when it connects, told before deviceConnected: it is
++    // kept, instead of the one of the last time. Zero is what a device says that has no value yet:
++    // not taken.
++    synchronized void deviceVolume(@NonNull BluetoothDevice device, int avrcpVolume) {
++        mVolumeEventLogger.logd(TAG, "deviceVolume: device=" + device + " avrcpVolume=" + avrcpVolume);
++        if (avrcpVolume > 0) {
++            storeVolumeForDevice(device, avrcpToSystemVolume(avrcpVolume));
++        }
++    }
++
+     /**
+      * Stores absolute volume support for {@code device}. If the current active device is the same
+      * as {@code device}, calls {@link #switchVolumeDevice}.
+diff --git a/android/app/tests/unit/src/com/android/bluetooth/avrcp/AvrcpVolumeManagerTest.java b/android/app/tests/unit/src/com/android/bluetooth/avrcp/AvrcpVolumeManagerTest.java
+index 8777b0d38609f4b2a99faf505e899ffc8381d21e..0c95db59045e08c21ba30aad0af41dbf1369efa9 100644
+--- a/android/app/tests/unit/src/com/android/bluetooth/avrcp/AvrcpVolumeManagerTest.java
++++ b/android/app/tests/unit/src/com/android/bluetooth/avrcp/AvrcpVolumeManagerTest.java
+@@ -117,6 +117,15 @@ public class AvrcpVolumeManagerTest {
+                         eq(AudioManager.STREAM_MUSIC), eq(TEST_DEVICE_MAX_VOLUME), anyInt());
+     }
+ 
++    // chroma
++    @Test
++    public void deviceVolume_isTakenUnlessZero() {
++        doReturn(BluetoothDevice.BOND_BONDED).when(mAdapterService).getBondState(any());
++        mAvrcpVolumeManager.deviceVolume(mDevice, AvrcpVolumeManager.AVRCP_MAX_VOL);
++        mAvrcpVolumeManager.deviceVolume(mDevice, 0);
++        assertThat(mAvrcpVolumeManager.getVolume(mDevice, -1)).isEqualTo(TEST_DEVICE_MAX_VOLUME);
++    }
++
+     @Test
+     public void switchVolumeDevice() throws InterruptedException {
+         mAvrcpVolumeManager.volumeDeviceSwitched(mDevice);
+diff --git a/system/audio_bluetooth_hw/Android.bp b/system/audio_bluetooth_hw/Android.bp
+index 1b8e850160f5cf20d45d9ab56b4b1410ce1d9a44..db25616664fde416efaeef3270a402d020d057c8 100644
+--- a/system/audio_bluetooth_hw/Android.bp
++++ b/system/audio_bluetooth_hw/Android.bp
+@@ -26,7 +26,8 @@ cc_library_shared {
+         "latest_android_hardware_bluetooth_audio_ndk_shared",
+     ],
+     relative_install_path: "hw",
+-    proprietary: true,
++    // chroma: also for the system image, device/chroma/btaudio carries the Bluetooth sound
++    vendor_available: true,
+     srcs: [
+         "audio_bluetooth_hw.cc",
+         "device_port_proxy.cc",
+diff --git a/system/btif/avrcp/avrcp_service.cc b/system/btif/avrcp/avrcp_service.cc
+index 0b489dc192b67409bb890955e233a5edc46248b6..45151c08aca0a28acd92a5c32f3aad0279cf1de4 100644
+--- a/system/btif/avrcp/avrcp_service.cc
++++ b/system/btif/avrcp/avrcp_service.cc
+@@ -316,6 +316,12 @@ public:
+                        base::Unretained(wrapped_), bdaddr, bound_cb));
+   }
+ 
++  // chroma
++  void DeviceVolume(const RawAddress& bdaddr, int8_t volume) override {
++    do_in_jni_thread(base::Bind(&VolumeInterface::DeviceVolume, base::Unretained(wrapped_), bdaddr,
++                                volume));
++  }
++
+   void DeviceDisconnected(const RawAddress& bdaddr) override {
+     do_in_jni_thread(
+             base::Bind(&VolumeInterface::DeviceDisconnected, base::Unretained(wrapped_), bdaddr));
 diff --git a/system/gd/hci/acl_manager/le_impl_test.cc b/system/gd/hci/acl_manager/le_impl_test.cc
 index e624acac3e06dc1d35aedf6050ef6bb6a5942e01..c606097fc4bf95892101ba11d618cf8e29c4035e 100644
 --- a/system/gd/hci/acl_manager/le_impl_test.cc
@@ -32,10 +223,10 @@ index 69b2294bbe6b38cb5c1bf8e6b17e2e65b4f320a4..c92afbde153fe28b74d121e4284e335d
      local_supported_vendor_codec_ids_ = complete_view.GetVendorSpecificCodecs();
    }
 diff --git a/system/gd/hci/hci_layer.cc b/system/gd/hci/hci_layer.cc
-index 0ab2036af1878921ca46aad287a6a5bdac8f9450..ac7adc0ae69e76f6dbad33f3ca3f670acfcb0a43 100644
+index 0ab2036af1878921ca46aad287a6a5bdac8f9450..42304b113adaf4500f4bd8e9b43455d719a21435 100644
 --- a/system/gd/hci/hci_layer.cc
 +++ b/system/gd/hci/hci_layer.cc
-@@ -251,11 +251,13 @@ struct HciLayer::impl {
+@@ -251,12 +251,16 @@ struct HciLayer::impl {
      log::assert_that(waiting_command_ == op_code, "Waiting for {}, got {}",
                       OpCodeText(waiting_command_), OpCodeText(op_code));
  
@@ -44,14 +235,18 @@ index 0ab2036af1878921ca46aad287a6a5bdac8f9450..ac7adc0ae69e76f6dbad33f3ca3f670a
      WaitingFor waiting_for = command_queue_.front().waiting_for_;
      CommandStatusView status_view = CommandStatusView::Create(event);
 -    if (is_vendor_specific && (is_status && waiting_for == WaitingFor::COMPLETE) &&
+-        (status_view.IsValid() && status_view.GetStatus() == ErrorCode::UNKNOWN_HCI_COMMAND)) {
 +    // chroma: for every command, not only vendor specific ones. The projector's MediaTek controller
 +    // refuses LE_SET_PRIVACY_MODE this way. Android 13's looser "vendor specific" test let it pass;
-+    // Android 16's exact test would abort below ("was not expecting status event").
++    // Android 16's exact test would abort below ("was not expecting status event"). And for every
++    // refusal: it answers SNIFF_SUBRATING with COMMAND_DISALLOWED this way 4 s after headphones start
++    // to play, which stopped Bluetooth each time (2026-12-25).
 +    if ((is_status && waiting_for == WaitingFor::COMPLETE) &&
-         (status_view.IsValid() && status_view.GetStatus() == ErrorCode::UNKNOWN_HCI_COMMAND)) {
++        (status_view.IsValid() && status_view.GetStatus() != ErrorCode::SUCCESS)) {
        // If this is a command status of a vendor specific command, and command complete is expected,
        // we can't treat this as hard failure since we have no way of probing this lack of support at
-@@ -454,8 +456,49 @@ struct HciLayer::impl {
+       // earlier time. Instead we let the command complete handler handle a empty Command Complete
+@@ -454,8 +458,49 @@ struct HciLayer::impl {
      }
    }
  
@@ -102,10 +297,10 @@ index 0ab2036af1878921ca46aad287a6a5bdac8f9450..ac7adc0ae69e76f6dbad33f3ca3f670a
        auto event_code = event.GetEventCode();
        // BT Core spec 5.2 (Volume 4, Part E section 4.4) allows anytime
 diff --git a/system/gd/hci/hci_layer_unittest.cc b/system/gd/hci/hci_layer_unittest.cc
-index de2d289be8e54f921abe45b4681d714d6cc7fd69..6298b25993a7d4c00565ac8216e8ae6b9eb2434b 100644
+index de2d289be8e54f921abe45b4681d714d6cc7fd69..22c6f640535b13f88361c20f7397a1ac10d8d15f 100644
 --- a/system/gd/hci/hci_layer_unittest.cc
 +++ b/system/gd/hci/hci_layer_unittest.cc
-@@ -444,52 +444,49 @@ TEST_F(HciLayerTest, vendor_specific_status_instead_of_complete) {
+@@ -444,52 +444,70 @@ TEST_F(HciLayerTest, vendor_specific_status_instead_of_complete) {
    ASSERT_EQ(OpCode::LE_GET_VENDOR_CAPABILITIES, callback_future.get());
  }
  
@@ -120,7 +315,6 @@ index de2d289be8e54f921abe45b4681d714d6cc7fd69..6298b25993a7d4c00565ac8216e8ae6b
 -            sync_handler();
 -          },
 -          "");
--}
 +// chroma: a standard command refused with a command status reaches its command complete callback
 +TEST_F(HciLayerTest, standard_command_status_instead_of_complete) {
 +  std::promise<OpCode> callback_promise;
@@ -141,6 +335,10 @@ index de2d289be8e54f921abe45b4681d714d6cc7fd69..6298b25993a7d4c00565ac8216e8ae6b
 +  hal_->InjectEvent(CommandStatusBuilder::Create(ErrorCode::UNKNOWN_HCI_COMMAND, 1,
 +                                                 OpCode::LE_SET_PRIVACY_MODE,
 +                                                 std::make_unique<RawBuilder>()));
++
++  ASSERT_EQ(std::future_status::ready, callback_future.wait_for(std::chrono::seconds(1)));
++  ASSERT_EQ(OpCode::LE_SET_PRIVACY_MODE, callback_future.get());
+ }
  
 -TEST_F(HciLayerDeathTest,
 -       command_status_callback_is_invoked_with_an_opcode_that_does_not_match_command_queue) {
@@ -153,8 +351,25 @@ index de2d289be8e54f921abe45b4681d714d6cc7fd69..6298b25993a7d4c00565ac8216e8ae6b
 -            sync_handler();
 -          },
 -          "");
++// chroma: the same with another refusal; headphones' power saving, refused while they play
++TEST_F(HciLayerTest, disallowed_command_status_instead_of_complete) {
++  std::promise<OpCode> callback_promise;
++  auto callback_future = callback_promise.get_future();
++  FailIfResetNotSent();
++  hal_->InjectEvent(ResetCompleteBuilder::Create(1, ErrorCode::SUCCESS));
++  hci_->EnqueueCommand(SniffSubratingBuilder::Create(0x0032, 0x04b0, 0x0002, 0x0002),
++                       client_handler_->BindOnce(
++                               [](std::promise<OpCode> promise, CommandCompleteView view) {
++                                 ASSERT_TRUE(view.IsValid());
++                                 promise.set_value(view.GetCommandOpCode());
++                               },
++                               std::move(callback_promise)));
++  hal_->InjectEvent(CommandStatusBuilder::Create(ErrorCode::COMMAND_DISALLOWED, 1,
++                                                 OpCode::SNIFF_SUBRATING,
++                                                 std::make_unique<RawBuilder>()));
++
 +  ASSERT_EQ(std::future_status::ready, callback_future.wait_for(std::chrono::seconds(1)));
-+  ASSERT_EQ(OpCode::LE_SET_PRIVACY_MODE, callback_future.get());
++  ASSERT_EQ(OpCode::SNIFF_SUBRATING, callback_future.get());
  }
  
 -TEST_F(HciLayerDeathTest, command_complete_callback_is_invoked_but_command_queue_empty) {
@@ -211,3 +426,36 @@ index d0a980a69d2648c7bd268605700e75292fcbd762..b986df81bdfca1ea04ceed9fba2d1d16
      auto packet_builder = hci::LeSetPrivacyModeBuilder::Create(
              peer_identity_address_type, peer_identity_address, PrivacyMode::DEVICE);
      Command command = {CommandType::LE_SET_PRIVACY_MODE, HCICommand{std::move(packet_builder)}};
+diff --git a/system/include/hardware/avrcp/avrcp.h b/system/include/hardware/avrcp/avrcp.h
+index f860b78cd9662b53f7c1cf7e09e42931a297245a..1f0a1fd39cb2b0baa0a56989cfd2780a807cf4a7 100644
+--- a/system/include/hardware/avrcp/avrcp.h
++++ b/system/include/hardware/avrcp/avrcp.h
+@@ -166,6 +166,9 @@ public:
+   // which will be sent to the device.
+   virtual void DeviceConnected(const RawAddress& bdaddr, VolumeChangedCb cb) = 0;
+ 
++  // chroma: the volume the device has itself when it connects, told before DeviceConnected.
++  virtual void DeviceVolume(const RawAddress& /* bdaddr */, int8_t /* volume */) {}
++
+   // Indicate that a device has been disconnected from AVRCP. Will unregister
+   // any callbacks if absolute volume is supported.
+   virtual void DeviceDisconnected(const RawAddress& bdaddr) = 0;
+diff --git a/system/profile/avrcp/device.cc b/system/profile/avrcp/device.cc
+index d98c852b280168bb4dd9f25a9df3a2a096bb2db0..ab75916b92f893aa521238da1ad94e9a2e59152c 100644
+--- a/system/profile/avrcp/device.cc
++++ b/system/profile/avrcp/device.cc
+@@ -568,11 +568,12 @@ void Device::HandleVolumeChanged(uint8_t label,
+   if (volume_ == VOL_NOT_SUPPORTED) {
+     volume_ = pkt->GetVolume();
+     volume_ &= ~0x80;  // remove RFA bit
++    log::info("chroma: the device connects with its volume at {}", volume_);
++    volume_interface_->DeviceVolume(GetAddress(), volume_);
+     volume_interface_->DeviceConnected(
+             GetAddress(), base::Bind(&Device::SetVolume, weak_ptr_factory_.GetWeakPtr()));
+ 
+-    // Ignore the returned volume in favor of the volume returned
+-    // by the volume interface.
++    // chroma: the volume interface starts from the returned volume (AOSP: from its own saved one).
+     return;
+   }
+ 

@@ -8,7 +8,7 @@
     <string name="setup_skip">Saltar</string>
     <string name="setup_retry">Reintentar</string>
     <string name="setup_next">Siguiente</string>
-    <string name="setup_network_title">Coincidencia de red</string>
+    <string name="setup_network_title">Conexión de red</string>
     <string name="setup_ethernet">Ethernet</string>
     <string name="setup_not_connected">No conectado</string>
     <string name="setup_ip_settings">Ajustes de IP</string>
@@ -16,7 +16,7 @@
     <string name="setup_static">Estática</string>
     <string name="setup_picture_title">Ajuste de pantalla</string>
     <string name="setup_picture_hint">Compruebe que el centro y las esquinas de la imagen se ven nítidos.</string>
-    <string name="setup_complete">Completar</string>
+    <string name="setup_complete">Finalizar</string>
     <string name="setup_alexa_title">Iniciar sesión en Alexa</string>
     <string name="setup_sign_in">Iniciar sesión</string>
     <string name="setup_not_now">Ahora no</string>

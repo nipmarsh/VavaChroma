@@ -13,14 +13,14 @@
     <string name="network_saved">已保存</string>  <!-- saved -->
     <string name="network_connect_exception">连接异常</string>  <!-- connect_exception -->
     <string name="network_connect_failed">连接失败</string>  <!-- str_connect_failed -->
-    <string name="network_wifi_off_tip">wifi关闭无法连接网络，请开启</string>  <!-- str_net_wifi_off_tip -->
+    <string name="network_wifi_off_tip">无线网络已关闭，无法连接网络，请开启</string>  <!-- str_net_wifi_off_tip -->
     <string name="network_refresh">刷新</string>  <!-- str_net_refresh -->
     <string name="network_add_network">新增网络</string>  <!-- str_net_add_network -->
     <string name="network_ignore">忽略网络</string>  <!-- str_net_ignore -->
     <string name="network_cancel">取消</string>  <!-- str_cancel -->
     <string name="network_confirm">确认</string>  <!-- str_confirm -->
-    <string name="network_ignore_network">忽略此网络？</string>  <!-- str_net_ignore_network -->
-    <string name="network_ignore_choice">忽略网络「 %s 」吗?</string>  <!-- str_net_ignore_choice_network -->
+    <string name="network_ignore_network">忽略此网络</string>  <!-- str_net_ignore_network -->
+    <string name="network_ignore_choice">忽略网络“%s”吗？</string>  <!-- str_net_ignore_choice_network -->
     <string name="network_manual_ip">手动配置IP</string>  <!-- str_net_manually_config_ip -->
     <string name="network_ip_address">IP地址</string>  <!-- str_net_ip_address -->
     <string name="network_mask">子网掩码</string>  <!-- str_net_mask -->

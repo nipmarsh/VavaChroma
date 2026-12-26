@@ -83,7 +83,10 @@ class BootFanHold(unittest.TestCase):
         for dirpath, _, files in os.walk(os.path.join(PRISM, "res")):
             for f in files:
                 if f.endswith(".xml"):
-                    self.assertNotIn("bootcool", read(os.path.join(dirpath, f)).lower(), os.path.join(dirpath, f))
+                    # but the message of the cooling after a restart (BootCoolCard, asked by the user 2026-12-25)
+                    names = re.findall(r'name="([^"]*bootcool[^"]*)"', read(os.path.join(dirpath, f)).lower())
+                    self.assertEqual([n for n in names if not (f == "strings_cooldown.xml" and n.startswith("bootcool_"))],
+                                     [], os.path.join(dirpath, f))
 
 
 class BootFanHoldEarly(unittest.TestCase):

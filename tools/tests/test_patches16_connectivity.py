@@ -74,7 +74,7 @@ class KernelMinimumsRemoved(unittest.TestCase):
     def test_every_hunk_has_chroma_comment(self):
         for path, hunks in self.files.items():
             for h in hunks:
-                self.assertTrue(any(COMMENT in l for l in lines([h], "+")),
+                self.assertTrue(any("// chroma: " in l for l in lines([h], "+")),
                                 f"{path}: hunk without chroma comment: {h.splitlines()[0]}")
 
 

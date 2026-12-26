@@ -138,6 +138,59 @@ boot_token() {
     fi
     chmod 600 /data/chroma/bootok   # /data/chroma is traversable (0711): only root may change the token
 }
+# VAVA's sharing app (com.ecloud.eshare.server, system uid) serves files, deletion, remote keys and Wi-Fi commands on
+# these ports without a password: only the projector itself may reach them. AirPlay and DLNA use others.
+close_eshare_ports() {
+    local t p
+    for t in iptables ip6tables; do
+        for p in 8000 8121 56789; do
+            $t -w -C INPUT -p tcp --dport $p ! -i lo -j DROP 2>/dev/null && continue
+            $t -w -I INPUT -p tcp --dport $p ! -i lo -j DROP 2>/dev/null || log "$t: port $p NOT closed"
+        done
+    done
+    log "sharing ports closed"
+}
+# A new release must prove itself before its start counts as good (2.0.8, 2026-12-25: Android started, Prism crashed
+# at every start, the screen stayed black and nothing brought the old version back). update_new: the running release
+# has a pending install and MBOOT's fallback is armed (without it a restart would lead nowhere).
+update_new() {
+    local sn rest
+    read -r sn rest 2>/dev/null < /data/chroma/ota/pending || return 1
+    [ -n "$sn" ] && [ "$sn" = "$(getprop ro.chroma.ota.serial)" ] || return 1
+    dd if=/dev/block/platform/mstar_mci.0/by-name/MPOOL bs=65536 skip=46 count=1 2>/dev/null \
+        | grep -a -q 'chroma_armed=1'
+}
+# Prism and VAVA's fan service (com.smc.common) each kept one process for 45 s, within 5 minutes, and temperatures come
+# in (one HidlProjectorListener line every 5 s; do not silence that log tag). A release without fan control must not pass
+# (s1n, 2026-12: the fan service crashed in a loop).
+release_steady() {
+    local prism fans now last= same=0 i=0
+    while [ $i -lt 60 ]; do
+        prism=$(pidof org.prism.projector); fans=$(pidof com.smc.common); now="$prism/$fans"
+        if [ -n "$prism" ] && [ -n "$fans" ] && [ "$now" = "$last" ]; then same=$((same + 1)); else same=0; fi
+        [ $same -ge 9 ] && [ "$(logcat -d -s HidlProjectorListener:I 2>/dev/null | grep -c 'AT+Temperature#')" -ge 5 ] && return 0
+        last=$now; i=$((i + 1)); sleep 5
+    done
+    log "new release: Prism=${prism:-none} fan service=${fans:-none} steady=$same"
+    return 1
+}
+# In the background (init waits for booted). No proof: no boot token and a restart; after three such starts MBOOT
+# puts the previous version back and clears chroma_armed, so this ends by itself.
+update_proof() {
+    if release_steady; then
+        log "new release: Prism and the fan control run, start counted"
+        boot_token
+        ota_booted
+    else
+        log "new release: start not counted, restarting"
+        sync; reboot
+    fi
+}
+# the OTA helper: result of an update just installed or rolled back, clean-up, Prism's download folder
+ota_booted() {
+    [ -x /system/bin/chroma-ota ] || return 0
+    /system/bin/chroma-ota booted >/dev/null 2>&1 && log "chroma-ota booted done" || log "chroma-ota booted FAILED"
+}
 # Test builds only (run from early after its DEBUG gate, in the background): one probe.log line per start, so a dark
 # start can be classified afterwards (.superpowers/sdd/release-prep/second-restart-dark-report.md): the kernel's wake
 # signature (_MTGPDWNC_GetWakeupReason: u4MTWakeupSource/u4WakeupReason; a wake from standby leaves a source, 52 voice,
@@ -316,11 +369,13 @@ early)
     ;;
 booted)
     clean_oad
+    close_eshare_ports
     if [ "$DEBUG" = 1 ]; then
         setprop service.adb.tcp.port 5555
         setprop ctl.restart adbd
     fi
-    boot_token
+    PROOF=; update_new && PROOF=1
+    [ "$PROOF" ] || boot_token
     tool_dir
     # Prism Files: full file access (browse, copy and delete on internal storage and USB sticks), as VAVA's
     # explorer had through the system uid. MANAGE_EXTERNAL_STORAGE is an appop permission with no
@@ -334,12 +389,8 @@ booted)
     prism_setup
     vava_apps_boot   # after prism_setup: the first-setup state comes first, these only feed VAVA's apps
     seed_screensaver
-    # last: the OTA helper (result of an update just installed or rolled back, clean-up, Prism's download folder).
-    # init waits for this exec, so nothing the user sees comes after it.
-    if [ -x /system/bin/chroma-ota ]; then
-        /system/bin/chroma-ota booted >/dev/null 2>&1 && log "chroma-ota booted done" \
-            || log "chroma-ota booted FAILED"
-    fi
+    # last: the OTA helper. init waits for this exec, so nothing the user sees comes after it.
+    if [ "$PROOF" ]; then update_proof & else ota_booted; fi
     log "booted"
     ;;
 down)

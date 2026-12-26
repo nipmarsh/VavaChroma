@@ -9,7 +9,7 @@
     <string name="tb_desc_netadb">Permette a un computer della tua rete di collegarsi a questo proiettore con ADB. Si disattiva a ogni riavvio.</string>
     <string name="tb_desc_netadb_test">Versione di prova: sempre attivo.</string>
     <string name="tb_on">Attivo</string>
-    <string name="tb_off">Disattivo</string>
+    <string name="tb_off">Disattivato</string>
     <string name="tb_on_address" formatted="true">Attivo · %1$s</string>
     <string name="tb_turn_on">Attiva</string>
     <string name="tb_developer_confirm">Attivare le opzioni sviluppatore di Android?</string>

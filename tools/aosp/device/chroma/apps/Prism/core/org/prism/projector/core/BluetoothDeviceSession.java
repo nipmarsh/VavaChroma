@@ -11,7 +11,8 @@ package org.prism.projector.core;
  * else {@link #DIALOG_NOT_CONNECTED} (Connect devices / Cancel Pairing); "Cancel Pairing" removes the bond. OK on an
  * other device starts pairing unless it is already bonding: createBond, then when bonded the profiles are connected;
  * a bond failure removes the half bond (VAVA's pairer unpairs on failure). Status toasts: waiting/pairing
- * "Pairing…", connecting "Connecting…", error "Couldn't pair". Pairing gives up after 120 s, connecting after 15 s.
+ * "Pairing…", connecting "Connecting…", error "Couldn't pair". Pairing gives up after 120 s, connecting after 30 s
+ * (VAVA: 15 s; room for the second try, {@link BluetoothRetry}).
  * Nothing is written on open or Back; opening "Other Equipment" starts a discovery (a scan, not a write).
  */
 public final class BluetoothDeviceSession {
@@ -27,7 +28,7 @@ public final class BluetoothDeviceSession {
     // BluetoothDevicePairer statuses
     public static final int STATUS_ERROR = -1, STATUS_NONE = 0, STATUS_SCANNING = 1, STATUS_WAITING_TO_PAIR = 2,
             STATUS_PAIRING = 3, STATUS_CONNECTING = 4;
-    public static final long PAIR_TIMEOUT_MS = 120000, CONNECT_TIMEOUT_MS = 15000, UNPAIR_REFRESH_MS = 1000;
+    public static final long PAIR_TIMEOUT_MS = 120000, CONNECT_TIMEOUT_MS = 30000, UNPAIR_REFRESH_MS = 1000;
 
     /** BluetoothAdapter.STATE_ON. */
     public static final int STATE_ON = 12;
@@ -103,7 +104,7 @@ public final class BluetoothDeviceSession {
     public static int dialogIcon(int major, int deviceClass) {
         if (major == MAJOR_PHONE) return BIG_PHONE;
         if (major == MAJOR_PERIPHERAL) return BIG_REMOTE;
-        if (major == MAJOR_AUDIO_VIDEO) return deviceClass == 0x404 ? BIG_HEADPHONE : BIG_SPEAKER;
+        if (major == MAJOR_AUDIO_VIDEO) return deviceClass == 0x404 || deviceClass == 0x418 ? BIG_HEADPHONE : BIG_SPEAKER;
         return BIG_BLUETOOTH;
     }
 
@@ -174,6 +175,14 @@ public final class BluetoothDeviceSession {
             case PAIRING_OOB_CONSENT: return REPLY_OOB;
             default: return REPLY_NOTHING;
         }
+    }
+
+    /**
+     * A pairing request with nothing to compare or type ("just works": headphones, speakers) for the device the person
+     * has just chosen here: choosing it was the yes, so it is answered with no screen.
+     */
+    public boolean answersAlone(String address, int variant) {
+        return status == STATUS_PAIRING && address != null && address.equals(target) && variant == PAIRING_CONSENT;
     }
 
     // ---- the pairing steps (BluetoothDevicePairer, manual mode) ----

@@ -3,28 +3,28 @@
     <string name="bt_title">Bluetooth</string>  <!-- str_menu_bluetooth -->
     <string name="bt_switch">مفتاح تشغيل Bluetooth</string>  <!-- str_menu_bluetooth_switch -->
     <string name="bt_mode">وضع اتصال Bluetooth</string>  <!-- str_menu_bluetooth_connection_mode -->
-    <string name="bt_devices">ادارة الجهاز</string>  <!-- str_menu_device_manager -->
-    <string name="bt_desc_mode">اعداد وضع تشغيل Bluetooth</string>  <!-- str_des_bluetooth_connection_mode -->
-    <string name="bt_desc_devices">ادارة أجهزة Bluetooth القريبة</string>  <!-- str_des_device_manager -->
+    <string name="bt_devices">إدارة الأجهزة</string>  <!-- str_menu_device_manager -->
+    <string name="bt_desc_mode">إعداد وضع تشغيل Bluetooth</string>  <!-- str_des_bluetooth_connection_mode -->
+    <string name="bt_desc_devices">إدارة أجهزة Bluetooth القريبة</string>  <!-- str_des_device_manager -->
     <string name="bt_mode_phone">هاتف محمول</string>  <!-- str_bt_mode_phone -->
     <string name="bt_mode_stereo">مكبر صوت/سماعة أذن</string>  <!-- str_bt_mode_stereo -->
-    <string name="bt_my_devices">جهازي</string>  <!-- str_device_my -->
-    <string name="bt_other_devices">معدات أخرى</string>  <!-- str_device_other -->
+    <string name="bt_my_devices">أجهزتي</string>  <!-- str_device_my -->
+    <string name="bt_other_devices">أجهزة أخرى</string>  <!-- str_device_other -->
     <string name="bt_state_connected">تم التوصيل</string>  <!-- connected -->
     <string name="bt_state_disconnected">تم قطع الاتصال</string>  <!-- disconnect -->
     <string name="bt_state_connecting">جار التوصيل</string>  <!-- connecting -->
-    <string name="bt_is_connected">\'s تم توصليه</string>  <!-- str_bt_is_connected -->
-    <string name="bt_cancel_pair">إلغاء الإقتران</string>  <!-- str_cancel_pair -->
+    <string name="bt_is_connected">متصل</string>  <!-- str_bt_is_connected -->
+    <string name="bt_cancel_pair">إلغاء الاقتران</string>  <!-- str_cancel_pair -->
     <string name="bt_disconnect">فصل</string>  <!-- str_disconnected -->
-    <string name="bt_pairing_title" formatted="false">%s رمز الاقتران</string>  <!-- str_bt_pairing_title -->
+    <string name="bt_pairing_title" formatted="false">رمز اقتران %s</string>  <!-- str_bt_pairing_title -->
     <string name="bt_pairing_tip">يرجى تأكيد أو إدخال رمز الاقتران في الجهاز</string>  <!-- str_bt_pairing_tip -->
     <string name="bt_pairing_input_tip">الرجاء إدخال رمز الاقتران</string>  <!-- str_bt_pairing_need_input_tip -->
     <string name="bt_confirm">تأكيد</string>  <!-- str_confirm -->
     <string name="bt_cancel">إلغاء</string>  <!-- str_cancel -->
     <string name="bt_toast_pairing">جارِ الإقران…</string>  <!-- accessory_state_pairing -->
     <string name="bt_toast_connecting">جار التوصيل…</string>  <!-- accessory_state_connecting -->
-    <string name="bt_toast_error">لا يمكن\' الاقتران</string>  <!-- accessory_state_error -->
+    <string name="bt_toast_error">تعذّر الاقتران</string>  <!-- accessory_state_error -->
     <!-- Prism's own translation (no VAVA text for this language) -->
-    <string name="bt_no_device">لا يوجد جهاز بلوتوث</string>
+    <string name="bt_no_device">لا يوجد جهاز Bluetooth</string>
     <string name="bt_connect_device">توصيل الأجهزة</string>
 </resources>

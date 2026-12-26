@@ -1,15 +1,14 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- VAVA PowerMenu strings (PowerMenu.apk, locale values-fr), copied as VAVA has them, its mistakes included, except
-     str_min_tip / str_timer_tip (Prism's own wording: VAVA's text was a mistranslation, or English). Names are VAVA's.
-     str_min_tip is the dial text, str_timer_tip the toast; VAVA has the same text for both. Checked against the recorded
-     table in docs/superpowers/specs/2026-12-15-power-standby-rewrite-design.md by tools/tests/test_power_rules.py. -->
+<!-- Power menu texts. Names are VAVA's (PowerMenu.apk); its mistranslations are corrected (user, 2026-12-26).
+     str_min_tip is the dial text, str_timer_tip the toast; both have the same text. Checked against the recorded table in
+     docs/superpowers/specs/2026-12-15-power-standby-rewrite-design.md plus PRISM_TEXT in tools/tests/test_power_rules.py. -->
 <resources>
-    <string name="str_power_off">Éteins ça.</string>
+    <string name="str_power_off">Éteindre</string>
     <string name="str_timed_shutdown">Arrêt programmé</string>
-    <string name="str_sleep">Fermer l\'écran</string>
-    <string name="cancel_timing">Annuler le timing</string>
+    <string name="str_sleep">Éteindre l\'écran</string>
+    <string name="cancel_timing">Annuler l\'arrêt</string>
     <string name="str_min_tip">Arrêt dans %s min</string>
     <string name="str_timer_tip">Arrêt dans %s min</string>
-    <string name="str_shutdown_tip">C\'est presque fermé.</string>
-    <string name="str_cancel">Annulation</string>
+    <string name="str_shutdown_tip">Le projecteur va s\'éteindre.</string>
+    <string name="str_cancel">Annuler</string>
 </resources>

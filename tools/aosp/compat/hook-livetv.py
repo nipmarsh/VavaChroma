@@ -347,9 +347,56 @@ def hook(path, sig):
     return True
 
 
+TIME_FILE = 'com/mediatek/tv/agent/TimeMsgProcess$1.smali'
+TIME_BIT = 32
+TIME_MARK = '    # chroma: automatic time left alone (hook-livetv.py)'
+
+
+def hook_time(path):
+    """Every minute it switched automatic time off and on again when a network is there: the pair goes."""
+    lines = open(path).read().split('\n')
+    if TIME_MARK in lines:
+        return
+    call = ('invoke-static {v0, %s}, Lcom/mediatek/tv/agent/TimeMsgProcess;'
+            '->setSystemTimeAutomatic(Landroid/content/Context;Z)Z')
+    off = [i for i, l in enumerate(lines) if l.strip() == call % 'v2']
+    on = [i for i, l in enumerate(lines) if l.strip() == call % 'v3']
+    if len(off) != 1 or len(on) != 1 or not 0 < on[0] - off[0] < 5 or lines[off[0] - 2].strip() != 'const/4 v2, 0x0':
+        fail('%s: the off and on calls are not where they were (%s %s)' % (path, off, on))
+    lines[on[0]] = TIME_MARK
+    del lines[off[0]]
+    open(path, 'w').write('\n'.join(lines))
+
+
+RESUME_BIT = 64
+RESUME_MARK = '    # chroma: no input name yet right after a start (hook-livetv.py)'
+
+
+def hook_resume(path, write=True):
+    """Target 64: right after a start the inputs are not known yet, the current one has no name (null), and onResume
+    asked name.equals("Composite"): it stopped. Asked the other way round, null is just "no"."""
+    lines, start, end = method_span(path, 'onResume()V')
+    if RESUME_MARK in lines[start:end]:
+        return
+    call = 'invoke-virtual {v1, v2}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z'
+    at = [i for i in range(start, end) if lines[i].strip() == call]
+    before = [l.strip() for l in lines[start:at[0]] if l.strip() and not l.strip().startswith('.')] if len(at) == 1 else []
+    if not before or before[-1] != 'const-string v2, "Composite"' or not before[-2].startswith('iget-object v1, p0, ') \
+            or '->curInputName:Ljava/lang/String;' not in before[-2]:
+        fail('%s: onResume does not compare the input name with Composite as expected (%s)' % (path, at))
+    if not write:
+        return
+    lines[at[0]:at[0] + 1] = [RESUME_MARK, lines[at[0]].replace('{v1, v2}', '{v2, v1}')]
+    open(path, 'w').write('\n'.join(lines))
+
+
 def main():
     d = sys.argv[1]
     mask = 0
+    p = os.path.join(d, TIME_FILE)
+    if os.path.exists(p):
+        hook_time(p)
+        mask |= TIME_BIT
     for bit, f, sig in TARGETS:
         p = os.path.join(d, f)
         if not os.path.exists(p):
@@ -367,8 +414,11 @@ def main():
         mask |= MENU_BIT
     p = os.path.join(d, KEYMENU_FILE)
     if os.path.exists(p):
+        hook_resume(p, write=False)     # both are checked before one is written
         hook_keymenu(p)
         mask |= KEYMENU_BIT
+        hook_resume(p)
+        mask |= RESUME_BIT
     print(mask)
 
 

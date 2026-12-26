@@ -12,9 +12,9 @@
     <string name="audio_sync">Synchronisation audio-vidéo</string>  <!-- str_menu_audio_video_sync -->
     <string name="audio_reset">Réinitialiser</string>  <!-- str_menu_reset -->
     <string name="audio_cancel">Annuler</string>  <!-- str_cancel -->
-    <string name="audio_reset_tip">S\'il faut réinitialiser le paramètre Réglages à la valeur par défaut</string>  <!-- confirm_tip -->
+    <string name="audio_reset_tip">Rétablir les valeurs par défaut de ces réglages ?</string>  <!-- confirm_tip -->
     <string name="audio_desc_mode">Sélectionnez votre effet sonore préféré</string>  <!-- str_des_audio_mode -->
-    <string name="audio_desc_device">Sélectionnez les haut-parleurs, les écouteurs sans fil, etc. en tant que périphériques de sortie audio</string>  <!-- str_des_output_device -->
+    <string name="audio_desc_device">Sélectionnez les haut-parleurs, les écouteurs sans fil, etc. en tant que dispositifs de sortie audio</string>  <!-- str_des_output_device -->
     <string name="audio_desc_sync">Ajuster le son de la lecture pour le synchroniser avec l\'image</string>  <!-- str_des_audio_video_sync -->
     <string name="audio_mode_standard">Standard</string>  <!-- str_option_standard -->
     <string name="audio_mode_movie">Film</string>  <!-- str_option_movie -->

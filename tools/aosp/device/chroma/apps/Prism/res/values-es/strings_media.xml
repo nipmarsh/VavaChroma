@@ -1,12 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Texts of the Video, Music, Photos and Files screens. Terms Prism already has are reused as they are. -->
 <resources>
-    <string name="media_menu_hint">Presionar el botón Menú para administrar</string>
+    <string name="media_menu_hint">Pulse el botón Menú para administrar</string>
     <string name="media_play_error">Error de reproducción. Inténtelo de nuevo.</string>
     <string name="media_image_mode">Modo de imagen</string>
     <string name="media_audio_mode">Modo de audio</string>
     <string name="media_loop_mode">Modo de bucle</string>
-    <string name="media_repeat_once">Repetir una vez</string>
+    <string name="media_repeat_once">Reproducir una vez</string>
     <string name="media_repeat_current">Repetir el actual</string>
     <string name="media_repeat_all">Repetir todo</string>
     <string name="media_off">Desactivado</string>
@@ -18,14 +18,14 @@
     <string name="media_info_duration">Duración</string>
     <string name="media_info_date">Fecha</string>
     <string name="media_info_camera">Cámara</string>
-    <string name="media_seek_hint">Mantener presionado el botón izquierdo/derecho para avanzar/retroceder rápidamente</string>
+    <string name="media_seek_hint">Mantenga pulsado Izquierda/Derecha para retroceder/avanzar rápido</string>
     <string name="media_resume_until">La última vez se reprodujo hasta %1$s</string>
-    <string name="media_resume_ok">Haga clic en \"Aceptar\" para reproducir desde el principio</string>
+    <string name="media_resume_ok">Pulse OK para reproducir desde el principio</string>
     <string name="media_video_ratio">Proporción de vídeo</string>
     <string name="media_ratio_adaptive">Adaptativo</string>
     <string name="media_ratio_full">Pantalla completa</string>
     <string name="media_ratio_overscan">Overscan</string>
-    <string name="media_subtitle">Subtítulo</string>
+    <string name="media_subtitle">Subtítulos</string>
     <string name="media_sound_track">Pista de audio</string>
     <string name="media_no_subtitle">No se encontraron archivos de subtítulos.</string>
     <string name="media_no_audio_track">No se detectaron pistas de audio.</string>
@@ -87,7 +87,7 @@
     <string name="media_delete_file">¿Seguro que desea eliminar este archivo?</string>
     <string name="media_delete_folder">¿Eliminar esta carpeta y todo su contenido?</string>
     <string name="media_deleting">Eliminando, espere…</string>
-    <string name="media_delete_failed">Error de eliminación</string>
+    <string name="media_delete_failed">No se pudo eliminar</string>
     <string name="media_copy_source">Origen:</string>
     <string name="media_copy_target">Destino:</string>
     <string name="media_stop_copy">Detener copia</string>

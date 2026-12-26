@@ -16,7 +16,7 @@
     <string name="home_projectivy_failed">Projectivy n\'a pas pu être installé (%1$s). Prism reste utilisé.</string>
     <string name="home_aptoide_done">Aptoide TV est installée. Vous la trouverez avec vos applications.</string>
     <string name="home_aptoide_failed">Aptoide TV n\'a pas pu être installée (%1$s).</string>
-    <string name="recents_title">Apps récentes</string>
+    <string name="recents_title">Applications récentes</string>
     <string name="recents_hint">OK : ouvrir    Bas : fermer l\'app    Menu : tout fermer</string>
-    <string name="recents_none">Aucune app récente</string>
+    <string name="recents_none">Aucune application récente</string>
 </resources>

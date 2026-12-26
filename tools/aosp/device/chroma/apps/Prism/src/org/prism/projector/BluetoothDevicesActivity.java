@@ -1,14 +1,15 @@
 package org.prism.projector;
 
 import android.app.Activity;
+import android.bluetooth.BluetoothA2dp;
 import android.bluetooth.BluetoothAdapter;
 import android.bluetooth.BluetoothClass;
 import android.bluetooth.BluetoothDevice;
+import android.bluetooth.BluetoothProfile;
 import android.content.BroadcastReceiver;
 import android.content.Context;
 import android.content.Intent;
 import android.content.IntentFilter;
-import android.graphics.Color;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
@@ -94,6 +95,12 @@ public class BluetoothDevicesActivity extends Activity {
             } else if (BluetoothDevice.ACTION_ACL_CONNECTED.equals(a) && d != null) {
                 session.onConnected(d.getAddress());
                 fill();
+            } else if (BluetoothA2dp.ACTION_CONNECTION_STATE_CHANGED.equals(a) && d != null) {
+                // headphones have their link since the pairing: only this says that their sound is connected
+                if (i.getIntExtra(BluetoothProfile.EXTRA_STATE, -1) == BluetoothProfile.STATE_CONNECTED) {
+                    session.onConnected(d.getAddress());
+                }
+                fill();
             } else if (BluetoothDevice.ACTION_ACL_DISCONNECTED.equals(a)) {
                 fill();
             } else if (BluetoothAdapter.ACTION_DISCOVERY_FINISHED.equals(a)) {
@@ -104,6 +111,19 @@ public class BluetoothDevicesActivity extends Activity {
                 if (i.getIntExtra(BluetoothAdapter.EXTRA_STATE, -1) == BluetoothAdapter.STATE_ON) scheduleRescan();
                 fill();
             } else if (BluetoothDevice.ACTION_PAIRING_REQUEST.equals(a) && d != null) {
+                int v = i.getIntExtra(BluetoothDevice.EXTRA_PAIRING_VARIANT, BluetoothDevice.ERROR);
+                if (!BluetoothDeviceSession.knownVariant(v)) return;       // Android TV's own dialog has it
+                // Only one screen may answer. Android TV's dialog gets this ordered broadcast after us; opened over
+                // ours it paused it, which declined the request: no headphones could be paired (2026-12-25).
+                if (isOrderedBroadcast()) abortBroadcast();
+                if (session.answersAlone(d.getAddress(), v)) {
+                    try {
+                        Log.i(TAG, "bluetooth pairing answered = " + d.setPairingConfirmation(true));
+                        return;
+                    } catch (SecurityException e) {
+                        Log.w(TAG, "bluetooth pairing answer: " + e);       // then the screen asks
+                    }
+                }
                 Intent p = new Intent(i);
                 p.setClass(c, BluetoothPairingActivity.class);
                 p.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
@@ -562,6 +582,7 @@ public class BluetoothDevicesActivity extends Activity {
         f.addAction(BluetoothDevice.ACTION_BOND_STATE_CHANGED);
         f.addAction(BluetoothDevice.ACTION_ACL_CONNECTED);
         f.addAction(BluetoothDevice.ACTION_ACL_DISCONNECTED);
+        f.addAction(BluetoothA2dp.ACTION_CONNECTION_STATE_CHANGED);
         f.addAction(BluetoothDevice.ACTION_PAIRING_REQUEST);
         f.addAction(BluetoothAdapter.ACTION_DISCOVERY_FINISHED);
         f.addAction(BluetoothAdapter.ACTION_STATE_CHANGED);
@@ -634,7 +655,7 @@ public class BluetoothDevicesActivity extends Activity {
             page.setDescendantFocusability(ViewGroup.FOCUS_BLOCK_DESCENDANTS);
             root.addView(layout.root, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT,
                     ViewGroup.LayoutParams.MATCH_PARENT));
-            layout.root.setBackgroundColor(Color.TRANSPARENT);
+            layout.root.setBackgroundColor(Ui.SCREEN);       // as the page it stands in for
             BluetoothUi.slide(layout, true, null);
             layout.actions.getChildAt(0).requestFocus();
         }

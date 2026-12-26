@@ -1,14 +1,14 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="setup_language_title">言語</string>
-    <string name="setup_remote_title">リモート接続</string>
+    <string name="setup_remote_title">リモコンを接続</string>
     <string name="setup_remote_hint">戻るボタンとメニューボタンを同時に 3 秒間押し続けてください。</string>
-    <string name="setup_remote_connected">リモート接続完了！</string>
+    <string name="setup_remote_connected">リモコンを接続しました！</string>
     <string name="setup_ok">OK</string>
     <string name="setup_skip">スキップ</string>
     <string name="setup_retry">再試行</string>
     <string name="setup_next">次へ</string>
-    <string name="setup_network_title">ネットワーク照合</string>
+    <string name="setup_network_title">ネットワーク接続</string>
     <string name="setup_ethernet">イーサネット</string>
     <string name="setup_not_connected">未接続</string>
     <string name="setup_ip_settings">IP設定</string>

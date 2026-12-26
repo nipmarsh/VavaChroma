@@ -2,7 +2,7 @@
 <!-- General > Restore Factory Settings: Prism's own erase of user data (spec 2026-12-17-prism-erase-user-data-design.md,
      texts approved by the user 2026-12-17) -->
 <resources>
-    <string name="general_factory_title">Ripristinare le impostazioni predefinite?</string>
+    <string name="general_factory_title">Ripristinare le impostazioni di fabbrica?</string>
     <string name="general_factory_body">Tutto il contenuto del proiettore verrà cancellato: app, account, reti Wi-Fi, impostazioni e file. L\'operazione non può essere annullata.</string>
     <string name="general_factory_confirm">Conferma</string>
     <string name="general_factory_cancel">Annulla</string>

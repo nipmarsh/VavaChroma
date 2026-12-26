@@ -1,6 +1,6 @@
 #!/bin/sh
 # Checks compat/hook-livetv.py on VAVA's LiveTV without a full build: decompiles it, applies the hook,
-# assembles the changed code again. Prints the hooked methods' remaining Intent code and "HOOK OK" (mask 31:
+# assembles the changed code again. Prints the hooked methods' remaining Intent code and "HOOK OK" (mask 127:
 # source key, TV menu, USB tile, MENU panel screens, MENU opens Prism's HDMI menu).
 . "$(dirname "$0")/../config.sh"
 chroma_docker
@@ -30,7 +30,7 @@ grep -n "^.method public lunch\|const-string v[23], \"\|chroma" $sp | grep -A3 "
 echo "GFSettings names left in SettingProxy: $(grep -c gf.setting $sp)"
 tk=$(ls s_*/com/mediatek/wwtv/tvcenter/nav/TurnkeyUiMainActivity.smali)
 sed -n "/^.method public KeyHandler(ILandroid\/view\/KeyEvent;Z)Z/,/^.end method/p" $tk | grep -n "chroma\|getRepeatCount\|QuickSetting\|ImageActivity\|image.start\|0x2\$\|startActivity\|return v"
-[ $h = 31 ] && echo "HOOK OK" || echo "HOOK FAILED ($h)"
+[ $h = 127 ] && echo "HOOK OK" || echo "HOOK FAILED ($h)"
 ' > /tmp/chroma-livetv-hook.log 2>&1 &
 pid=$!
 p=5

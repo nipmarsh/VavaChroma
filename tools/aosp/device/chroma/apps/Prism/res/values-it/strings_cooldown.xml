@@ -5,4 +5,7 @@
     <string name="cooldown_title_reset">Raffreddamento prima del ripristino</string>
     <string name="cooldown_body">Le ventole girano alla massima velocità per raffreddare il proiettore: questo rumore è normale. L\'immagine viene scurita per un momento. Si riavvia da solo quando è pronto.</string>
     <string name="cooldown_temps">Attuale: %1$d °C · Obiettivo: %2$d °C</string>
+    <!-- The card while the fans cool the projector at an update's first start (BootCoolCard, user 2026-12-25) -->
+    <string name="cooldown_title_after">Raffreddamento dopo l\'aggiornamento</string>
+    <string name="cooldown_after_body">Le ventole girano alla massima velocità per raffreddare il proiettore: questo rumore è normale. Si ferma da solo.</string>
 </resources>

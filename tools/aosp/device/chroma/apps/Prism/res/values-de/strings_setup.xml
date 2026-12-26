@@ -8,7 +8,7 @@
     <string name="setup_skip">Überspringen</string>
     <string name="setup_retry">Wiederholen</string>
     <string name="setup_next">Weiter</string>
-    <string name="setup_network_title">Netzwerkabgleich</string>
+    <string name="setup_network_title">Netzwerkverbindung</string>
     <string name="setup_ethernet">Ethernet</string>
     <string name="setup_not_connected">Nicht verbunden</string>
     <string name="setup_ip_settings">IP-Einstellungen</string>
@@ -22,7 +22,7 @@
     <string name="setup_not_now">Nicht jetzt</string>
     <string name="setup_done_title">Alles bereit</string>
     <string name="setup_continue">Weiter</string>
-    <string name="setup_wifi_turn_on">Wi-Fi einschalten</string>
+    <string name="setup_wifi_turn_on">WLAN einschalten</string>
     <string name="setup_apps_title">Startbildschirm und Apps</string>
-    <string name="setup_apps_hint">Wählen Sie den Startbildschirm. Projectivy und der Aptoide TV Store werden von ihren Entwicklern geladen, während Sie die Einrichtung abschließen.</string>
+    <string name="setup_apps_hint">Wählen Sie den Startbildschirm. Projectivy und der Aptoide-TV-Store werden direkt bei ihren Entwicklern heruntergeladen, während Sie die Einrichtung abschließen.</string>
 </resources>

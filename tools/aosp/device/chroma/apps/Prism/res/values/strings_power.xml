@@ -4,11 +4,11 @@
      table in docs/superpowers/specs/2026-12-15-power-standby-rewrite-design.md by tools/tests/test_power_rules.py. -->
 <resources>
     <string name="str_power_off">Turn Off</string>
-    <string name="str_timed_shutdown">Timed Shutdown</string>
+    <string name="str_timed_shutdown">Shutdown Timer</string>
     <string name="str_sleep">Turn Off Screen</string>
-    <string name="cancel_timing">Cancel Timing</string>
-    <string name="str_min_tip">%s Min Turn Off</string>
-    <string name="str_timer_tip">%s Min Turn Off</string>
-    <string name="str_shutdown_tip">It\'s about to shut down.</string>
+    <string name="cancel_timing">Cancel Timer</string>
+    <string name="str_min_tip">Off in %s min</string>
+    <string name="str_timer_tip">Off in %s min</string>
+    <string name="str_shutdown_tip">The projector is about to turn off.</string>
     <string name="str_cancel">Cancel</string>
 </resources>

@@ -9,7 +9,7 @@
     <string name="hdmimenu_aspect">Aspect ratio</string>
     <string name="hdmimenu_off">Off</string>
     <string name="hdmimenu_3d_lr">Left and Right</string>
-    <string name="hdmimenu_3d_ud">Up and Down</string>
+    <string name="hdmimenu_3d_ud">Top and Bottom</string>
     <string name="hdmimenu_3d_fp">Frame packing</string>
     <string name="hdmimenu_3d_fs">Frame sequential</string>
     <string name="hdmimenu_auto">Auto</string>

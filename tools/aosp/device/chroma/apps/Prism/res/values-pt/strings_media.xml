@@ -1,12 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Texts of the Video, Music, Photos and Files screens. Terms Prism already has are reused as they are. -->
 <resources>
-    <string name="media_menu_hint">Pressionar o botão de Menu para gerir</string>
+    <string name="media_menu_hint">Prima o botão Menu para gerir</string>
     <string name="media_play_error">Erro de reprodução! Tente novamente.</string>
     <string name="media_image_mode">Modo de imagem</string>
     <string name="media_audio_mode">Modo de áudio</string>
     <string name="media_loop_mode">Modo de repetição contínua</string>
-    <string name="media_repeat_once">Repetir uma vez</string>
+    <string name="media_repeat_once">Reproduzir uma vez</string>
     <string name="media_repeat_current">Repetir o atual</string>
     <string name="media_repeat_all">Repetir tudo</string>
     <string name="media_off">Desligado</string>
@@ -18,9 +18,9 @@
     <string name="media_info_duration">Duração</string>
     <string name="media_info_date">Data</string>
     <string name="media_info_camera">Câmara</string>
-    <string name="media_seek_hint">Mantenha pressionado o botão para a esquerda/direita para avançar/recuar</string>
+    <string name="media_seek_hint">Mantenha premido Esquerda/Direita para recuar/avançar</string>
     <string name="media_resume_until">Da última vez, reproduziu até %1$s</string>
-    <string name="media_resume_ok">Clique em “OK” para reproduzir a partir do início</string>
+    <string name="media_resume_ok">Prima OK para reproduzir desde o início</string>
     <string name="media_video_ratio">Proporção do vídeo</string>
     <string name="media_ratio_adaptive">Adaptável</string>
     <string name="media_ratio_full">Ecrã inteiro</string>
@@ -49,7 +49,7 @@
     <string name="media_unknown_album">Álbum desconhecido</string>
     <string name="media_audio_details">Detalhes de áudio</string>
     <string name="media_lyrics">Letra</string>
-    <string name="media_turn_off_screen">Desligar tela</string>
+    <string name="media_turn_off_screen">Desligar o ecrã</string>
     <string name="media_empty_playlist">A lista de reprodução selecionada está vazia.</string>
     <string name="media_set_screensaver">Definir como proteção de ecrã</string>
     <string name="media_screensaver_ok">Proteção de ecrã definida.</string>

@@ -1,10 +1,11 @@
 Your apps, accounts and settings are kept.
 
-New in 2.0.9:
-• Truer colors: normal (SDR) video is now converted to the projector's wide colors, so greens and reds look natural.
-• A new Standard picture, less green and more balanced. Values you changed yourself stay.
-• The sliders in Settings > Image change the picture again.
-• Settings > Audio > Audio-video Sync works again: 0 is automatic, and your setting adds to it.
+New in 2.0.18:
+• Bluetooth headphones: the sound of apps and HDMI now plays in them, and the projector's speakers stay silent. With aptX HD headphones, short cuts are possible during the first 45 seconds or so after they connect.
+• Truer colors and smoother pictures in more apps, such as Molotov.
+• The projector starts faster, and the first video opens without a wait.
+• After an update, a message explains why the fans run at full speed.
+• Menu texts corrected in every language.
 
 If you come from version 1.0.0 (Android 13), you also get Android TV 16. If you go back to 1.0.0 later, everything on the projector is erased. Also new for you:
 • Fuller sound: Settings > Audio > Surround Sound lets you choose MStar Surround (on by default), Dolby or No Effect.

@@ -70,6 +70,62 @@ index 00f3929bffaf219b5ac938b69b7b33181313cd6a..f80c030f2850d9faa269639a65385000
  cc_library_static {
      name: "libaudiohal.effect@7.0",
      defaults: [
+diff --git a/media/libaudiohal/impl/DeviceHalHidl.cpp b/media/libaudiohal/impl/DeviceHalHidl.cpp
+index 01102d3dc86de82f12439aff0f9588e974f039ff..27ff765b8d3d983d1845c6bf18590ac80716cc57 100644
+--- a/media/libaudiohal/impl/DeviceHalHidl.cpp
++++ b/media/libaudiohal/impl/DeviceHalHidl.cpp
+@@ -457,12 +457,24 @@ status_t DeviceHalHidl::createAudioPatch(
+         methodName = "updateAudioPatch";
+ #endif
+     }
+-    return processReturn(methodName.c_str(), ret, retval);
++    status_t result = processReturn(methodName.c_str(), ret, retval);
++    if (result == NO_ERROR) {  // chroma
++        std::lock_guard<std::mutex> l(mHalPatchesLock);
++        mHalPatches.insert(*patch);
++    }
++    return result;
+ }
+ 
+ status_t DeviceHalHidl::releaseAudioPatch(audio_patch_handle_t patch) {
+     TIME_CHECK();
+     if (mDevice == 0) return NO_INIT;
++    {   // chroma: a patch that is not there (any more) is not released
++        std::lock_guard<std::mutex> l(mHalPatchesLock);
++        if (mHalPatches.erase(patch) == 0) {
++            ALOGW("%s: patch %d is not in the HAL", __func__, patch);
++            return NO_ERROR;
++        }
++    }
+     return processReturn("releaseAudioPatch", mDevice->releaseAudioPatch(patch));
+ }
+ 
+diff --git a/media/libaudiohal/impl/DeviceHalHidl.h b/media/libaudiohal/impl/DeviceHalHidl.h
+index 900134e4e096dfc3769f96eeeebfaf21ddc55e73..cbb0d75b5543eee042b8c19a70407903fdb49ca4 100644
+--- a/media/libaudiohal/impl/DeviceHalHidl.h
++++ b/media/libaudiohal/impl/DeviceHalHidl.h
+@@ -17,6 +17,11 @@
+ #ifndef ANDROID_HARDWARE_DEVICE_HAL_HIDL_H
+ #define ANDROID_HARDWARE_DEVICE_HAL_HIDL_H
+ 
++// chroma: for the patches that the HAL holds
++#include <map>
++#include <mutex>
++#include <set>
++
+ #include PATH(android/hardware/audio/FILE_VERSION/IDevice.h)
+ #include PATH(android/hardware/audio/FILE_VERSION/IPrimaryDevice.h)
+ #include <media/audiohal/DeviceHalInterface.h>
+@@ -164,6 +169,9 @@ class DeviceHalHidl : public DeviceHalInterface, public CoreConversionHelperHidl
+     const std::unique_ptr<SoundDoseWrapper> mSoundDoseWrapper;
+     std::set<audio_port_handle_t> mDeviceDisconnectionNotified;
+     std::map<audio_io_handle_t, wp<StreamHalInterface>> mStreams;
++    // chroma: the patches that the HAL holds. VAVA's keeps them in 32 places and crashes when an empty one is released.
++    std::mutex mHalPatchesLock;
++    std::set<audio_patch_handle_t> mHalPatches;
+ 
+     // Can not be constructed directly by clients.
+     explicit DeviceHalHidl(const sp<::android::hardware::audio::CPP_VERSION::IDevice>& device);
 diff --git a/media/libmedia/AudioCapabilities.cpp b/media/libmedia/AudioCapabilities.cpp
 index eba4f322044f5649be7cb6b2036894c83d4cb9bc..1996dcb794f02af378452f62c8023afb65c3ead0 100644
 --- a/media/libmedia/AudioCapabilities.cpp
@@ -94,3 +150,153 @@ index eba4f322044f5649be7cb6b2036894c83d4cb9bc..1996dcb794f02af378452f62c8023afb
          int32_t lmin = mInputChannelRanges[i].lower();
          if (lmin < overallMin) {
              overallMin = lmin;
+diff --git a/media/libstagefright/ACodec.cpp b/media/libstagefright/ACodec.cpp
+index 282212343f3e06e4e1c979296bc6c8828cf2a344..7a4e088fbd71b7b652da508054664e30a1d7c78a 100644
+--- a/media/libstagefright/ACodec.cpp
++++ b/media/libstagefright/ACodec.cpp
+@@ -7142,6 +7142,9 @@ bool ACodec::UninitializedState::onAllocateComponent(const sp<AMessage> &msg) {
+ 
+ ////////////////////////////////////////////////////////////////////////////////
+ 
++// chroma: how long a decoder on a placeholder waits for its screen
++static const int64_t kHeldStartUs = 8000000LL;
++
+ ACodec::LoadedState::LoadedState(ACodec *codec)
+     : BaseState(codec) {
+ }
+@@ -7219,13 +7222,68 @@ bool ACodec::LoadedState::onMessageReceived(const sp<AMessage> &msg) {
+ 
+         case ACodec::kWhatStart:
+         {
+-            onStart();
++            // chroma: VAVA's decoders (OMX.MS.*) take the choice between the display's video plane and the graphics
++            // chip once, while they start. An app with ExoPlayer starts on a placeholder and gives the screen a moment
++            // later. So say "started", and start the decoder only when the real surface is known (or after a while).
++            if (mCodec->mOnPlaceholder && mCodec->mBuffers[kPortIndexInput].empty()) {
++                ALOGI("[%s] waits for the screen", mCodec->mComponentName.c_str());
++                mCodec->mStartHeld = true;
++                mCodec->mStartAnnounced = true;
++                mCodec->mCallback->onStartCompleted();
++                sp<AMessage> wait = new AMessage(ACodec::kWhatHeldStart, mCodec);
++                wait->setInt32("hold", ++mCodec->mHoldGeneration);
++                wait->post(kHeldStartUs);
++            } else {
++                onStart();
++            }
++            handled = true;
++            break;
++        }
++
++        case ACodec::kWhatHeldStart:
++        {
++            int32_t hold = 0;
++            if (mCodec->mStartHeld && msg->findInt32("hold", &hold) && hold == mCodec->mHoldGeneration) {
++                ALOGI("[%s] no screen yet, starts without", mCodec->mComponentName.c_str());
++                mCodec->mStartHeld = false;
++                onStart();
++            }
++            handled = true;
++            break;
++        }
++
++        case ACodec::kWhatSetSurface:
++        {
++            handled = BaseState::onMessageReceived(msg);
++            mCodec->mOnPlaceholder = false;
++            if (mCodec->mStartHeld) {
++                ALOGI("[%s] has its screen, starts", mCodec->mComponentName.c_str());
++                mCodec->mStartHeld = false;
++                onStart();
++            }
++            break;
++        }
++
++        case ACodec::kWhatResume:
++        case ACodec::kWhatSetParameters:
++        {
++            if (!mCodec->mStartHeld) {
++                return BaseState::onMessageReceived(msg);
++            }
++            if (msg->what() == ACodec::kWhatSetParameters) {
++                mCodec->deferMessage(msg);
++            }
+             handled = true;
+             break;
+         }
+ 
+         case ACodec::kWhatShutdown:
+         {
++            if (mCodec->mStartHeld) {
++                mCodec->mStartHeld = false;
++                mCodec->mStartAnnounced = false;
++                mCodec->mDeferredQueue.clear();
++            }
+             int32_t keepComponentAllocated;
+             CHECK(msg->findInt32(
+                         "keepComponentAllocated", &keepComponentAllocated));
+@@ -7263,6 +7321,13 @@ bool ACodec::LoadedState::onConfigureComponent(
+         err = BAD_VALUE;
+     } else {
+         err = mCodec->configureCodec(mime.c_str(), msg);
++        // chroma: set by the JNI for a placeholder surface (see kWhatStart)
++        int32_t placeholder = 0;
++        mCodec->mOnPlaceholder = msg->findInt32("chroma-placeholder", &placeholder) && placeholder != 0
++                && mCodec->mComponentName.startsWith("OMX.MS.") && mCodec->mNativeWindow != NULL
++                && !mCodec->mTunneled;
++        mCodec->mStartHeld = false;
++        mCodec->mStartAnnounced = false;
+     }
+     if (err != OK) {
+         ALOGE("[%s] configureCodec returning error %d",
+@@ -7512,7 +7577,11 @@ status_t ACodec::LoadedToIdleState::allocateBuffers() {
+         return err;
+     }
+ 
+-    mCodec->mCallback->onStartCompleted();
++    // chroma: a held start was announced already
++    if (!mCodec->mStartAnnounced) {
++        mCodec->mCallback->onStartCompleted();
++    }
++    mCodec->mStartAnnounced = false;
+ 
+     return OK;
+ }
+diff --git a/media/libstagefright/include/media/stagefright/ACodec.h b/media/libstagefright/include/media/stagefright/ACodec.h
+index a4d82ab2b0f5463d7ea9909a242a41b0189763ed..7732af4549cecce3d9d4ccb4114dee2bd7770ef1 100644
+--- a/media/libstagefright/include/media/stagefright/ACodec.h
++++ b/media/libstagefright/include/media/stagefright/ACodec.h
+@@ -154,6 +154,7 @@ private:
+         kWhatOMXDied                 = 'OMXd',
+         kWhatReleaseCodecInstance    = 'relC',
+         kWhatForceStateTransition    = 'fstt',
++        kWhatHeldStart               = 'hold',  // chroma: a held start waited long enough
+         kWhatCheckIfStuck            = 'Cstk',
+         kWhatSubmitExtraOutputMetadataBuffer = 'sbxo',
+         kWhatPollForRenderedBuffers  = 'pfrb',
+@@ -320,6 +321,11 @@ private:
+     double mFps;
+     double mCaptureFps;
+     bool mCreateInputBuffersSuspended;
++    // chroma: a decoder that waits for its real surface (see LoadedState)
++    bool mOnPlaceholder = false;
++    bool mStartHeld = false;
++    bool mStartAnnounced = false;
++    int32_t mHoldGeneration = 0;
+     std::optional<uint32_t> mLatency;
+ 
+     bool mTunneled;
+diff --git a/services/audioflinger/PatchPanel.cpp b/services/audioflinger/PatchPanel.cpp
+index f24acf9484b3e1e71c4f3967aa492f3b7a909878..9faefd2c8b47aefa702cc49a2c96b5f6975a791d 100644
+--- a/services/audioflinger/PatchPanel.cpp
++++ b/services/audioflinger/PatchPanel.cpp
+@@ -174,7 +174,9 @@ status_t PatchPanel::createAudioPatch_l(const struct audio_patch* patch,
+                 if (hwDevice != 0) {
+                     hwDevice->releaseAudioPatch(removedPatch.mHalHandle);
+                 }
+-                halHandle = removedPatch.mHalHandle;
++                // chroma: not a handle that was just released: DeviceHalHidl releases it again before it creates
++                // (HAL before 6.0), and that place may belong to another patch by then
++                halHandle = hwDevice != 0 ? AUDIO_PATCH_HANDLE_NONE : removedPatch.mHalHandle;
+                 // Prevent to remove/add device effect when mix / device did not change, and
+                 // hal patch has not been released
+                 // Note that no patch leak at hal layer as halHandle is reused.

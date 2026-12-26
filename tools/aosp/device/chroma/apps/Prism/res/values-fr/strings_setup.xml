@@ -8,7 +8,7 @@
     <string name="setup_skip">Passer</string>
     <string name="setup_retry">Réessayer</string>
     <string name="setup_next">Suivant</string>
-    <string name="setup_network_title">Recherche de réseau</string>
+    <string name="setup_network_title">Connexion au réseau</string>
     <string name="setup_ethernet">Ethernet</string>
     <string name="setup_not_connected">Non connecté</string>
     <string name="setup_ip_settings">Paramètres IP</string>
@@ -22,7 +22,7 @@
     <string name="setup_not_now">Pas maintenant</string>
     <string name="setup_done_title">Tout est prêt</string>
     <string name="setup_continue">Continuer</string>
-    <string name="setup_wifi_turn_on">Activer le Wifi</string>
+    <string name="setup_wifi_turn_on">Activer le Wi-Fi</string>
     <string name="setup_apps_title">Écran d\'accueil et applications</string>
     <string name="setup_apps_hint">Choisissez l\'écran d\'accueil. Projectivy et la boutique Aptoide TV se téléchargent depuis leurs développeurs pendant que vous terminez la configuration.</string>
 </resources>

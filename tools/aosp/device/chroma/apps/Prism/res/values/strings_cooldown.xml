@@ -5,4 +5,7 @@
     <string name="cooldown_title_reset">Cooling down before the reset</string>
     <string name="cooldown_body">The fans run at full speed to cool the projector down: this noise is normal. The picture is dimmed for a moment. It restarts by itself when it\'s ready.</string>
     <string name="cooldown_temps">Now %1$d °C · Target %2$d °C</string>
+    <!-- The card while the fans cool the projector at an update's first start (BootCoolCard, user 2026-12-25) -->
+    <string name="cooldown_title_after">Cooling down after the update</string>
+    <string name="cooldown_after_body">The fans run at full speed to cool the projector down: this noise is normal. It stops by itself.</string>
 </resources>

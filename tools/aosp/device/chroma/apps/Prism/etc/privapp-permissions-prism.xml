@@ -4,6 +4,7 @@
        WRITE_SECURE_SETTINGS   signature|privileged|development|installer|role
        MODIFY_AUDIO_ROUTING    signature|privileged|role
        BLUETOOTH_PRIVILEGED    signature|privileged
+       MODIFY_PHONE_STATE      signature|privileged|role (BluetoothDevice.connect / disconnect)
        LOCAL_MAC_ADDRESS       signature|privileged
        PACKAGE_USAGE_STATS     signature|privileged|development|appop|retailDemo
        SET_TIME_ZONE           signature|privileged|role
@@ -36,6 +37,7 @@
         <permission name="android.permission.WRITE_SECURE_SETTINGS" />
         <permission name="android.permission.MODIFY_AUDIO_ROUTING" />
         <permission name="android.permission.BLUETOOTH_PRIVILEGED" />
+        <permission name="android.permission.MODIFY_PHONE_STATE" />
         <permission name="android.permission.LOCAL_MAC_ADDRESS" />
         <permission name="android.permission.PACKAGE_USAGE_STATS" />
         <permission name="android.permission.SET_TIME_ZONE" />

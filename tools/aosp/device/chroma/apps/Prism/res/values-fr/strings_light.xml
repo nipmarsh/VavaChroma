@@ -2,7 +2,7 @@
 <resources>
     <!-- Task 9 : les écrans de lumière, les mots de VAVA (GFSettings values-fr-rFR). light_info : VAVA a ici du
          chinois (光源模式的调节, une erreur de VAVA) ; traduit en français. -->
-    <string name="light_mode">Mode source lumineuse</string>
+    <string name="light_mode">Mode de source lumineuse</string>
     <string name="light_brightness">Luminosité de la source lumineuse</string>
     <string name="light_mode0">Lumineux</string>
     <string name="light_mode1">Standard</string>
@@ -10,8 +10,8 @@
     <string name="light_slider">Luminosité</string>
     <string name="desc_light_brightness">Ajuster la luminosité de l\'écran</string>
     <string name="light_info">Réglage du mode de source lumineuse</string>
-    <string name="light_info_bright">-Lumineux : Appliquer à un environnement lumineux, luminosité maximale</string>
-    <string name="light_info_standard">-Standard : Appliquer à un environnement moyennement lumineux, luminosité moyenne</string>
+    <string name="light_info_bright">-Lumineux : pour les pièces lumineuses, luminosité maximale</string>
+    <string name="light_info_standard">-Standard : pour les pièces moyennement lumineuses, luminosité moyenne</string>
     <string name="light_info_custom">-Personnalisé : Définissez vos préférences</string>
     <string name="light_refused">Bloqué (chaleur)</string>
 </resources>

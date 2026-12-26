@@ -92,6 +92,7 @@ public final class AutoPairHook {
 
     static final String ACTION_SETUP_STEP = "org.chroma.compat.AUTOPAIR_SETUP_STEP";
     static final String EXTRA_ON = "on";
+    static final String ACTION_HEADPHONES = "android.bluetooth.a2dp.profile.action.CONNECTION_STATE_CHANGED";
     /** A result this soon after the start is trusted to the overlay even before it is the top activity. */
     static final long START_GRACE_MS = 2000;
     /** A second result this soon after the one setup kept belongs to the same attempt (AutoPair's timers are 20 s). */
@@ -270,6 +271,10 @@ public final class AutoPairHook {
                         setupStep = i.getBooleanExtra(EXTRA_ON, false);
                         Log.i(TAG, "autopair: setup remote step " + (setupStep ? "shown" : "hidden"));
                         if (!setupStep) endIdleSetupHandOff(service);
+                    } else if (ACTION_HEADPHONES.equals(i.getAction())) {
+                        // stop, then a start that scanWait puts off until the headphones are gone
+                        if (i.getIntExtra(android.bluetooth.BluetoothProfile.EXTRA_STATE, 0)
+                                == android.bluetooth.BluetoothProfile.STATE_CONNECTED) rescan(service);
                     } else {
                         rescan(service);
                     }
@@ -337,12 +342,37 @@ public final class AutoPairHook {
     public static boolean scanWait() {
         try {
             android.bluetooth.BluetoothAdapter a = android.bluetooth.BluetoothAdapter.getDefaultAdapter();
-            boolean wait = a != null && a.isDiscovering();
-            if (wait && logWait()) Log.i(TAG, "autopair scan put off: a discovery runs");
+            if (a == null) return false;
+            boolean discovery = a.isDiscovering();
+            boolean wait = discovery || (headphones(a) && remotePaired(a));
+            if (wait && logWait()) {
+                Log.i(TAG, "autopair scan put off: " + (discovery ? "a discovery runs" : "headphones are connected"));
+            }
             return wait;
         } catch (Throwable t) {
             return false;
         }
+    }
+
+    /**
+     * Headphones and a paired remote: no search for a new remote. AutoPair's scan never ends (balanced: a quarter of the
+     * radio's time), and the sound of the headphones goes over the same radio (cuts seen on 2026-12-25).
+     */
+    private static boolean headphones(android.bluetooth.BluetoothAdapter a) {
+        return a.getProfileConnectionState(android.bluetooth.BluetoothProfile.A2DP)
+                == android.bluetooth.BluetoothProfile.STATE_CONNECTED;
+    }
+
+    private static boolean remotePaired(android.bluetooth.BluetoothAdapter a) {
+        for (android.bluetooth.BluetoothDevice d : a.getBondedDevices()) {
+            if (isRemote(d.getName())) return true;
+        }
+        return false;
+    }
+
+    /** The two names AutoPair searches for (AutoPairConfig.mPairedDeviceName). */
+    static boolean isRemote(String name) {
+        return "VAVA Remote".equals(name) || "PROJECTOR-RCU-B1".equals(name);
     }
 
     private static volatile long lastWaitLog;
@@ -395,6 +425,7 @@ public final class AutoPairHook {
     private static IntentFilter filter() {
         IntentFilter f = new IntentFilter(ACTION_RESCAN);
         f.addAction(ACTION_SETUP_STEP);
+        f.addAction(ACTION_HEADPHONES);
         return f;
     }
 

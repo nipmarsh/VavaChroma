@@ -6,7 +6,7 @@
     <string name="media_image_mode">وضع الصورة</string>
     <string name="media_audio_mode">وضع الصوت</string>
     <string name="media_loop_mode">وضع التكرار</string>
-    <string name="media_repeat_once">تكرار مرة واحدة</string>
+    <string name="media_repeat_once">تشغيل مرة واحدة</string>
     <string name="media_repeat_current">تكرار المقطع الحالي</string>
     <string name="media_repeat_all">تكرار الكل</string>
     <string name="media_off">إيقاف</string>
@@ -18,9 +18,9 @@
     <string name="media_info_duration">المدة</string>
     <string name="media_info_date">التاريخ</string>
     <string name="media_info_camera">الكاميرا</string>
-    <string name="media_seek_hint">استمر في الضغط على الزر الأيسر/الأيمن للتقديم/الإرجاع السريع</string>
+    <string name="media_seek_hint">استمر في الضغط على الزر الأيسر/الأيمن للإرجاع/التقديم السريع</string>
     <string name="media_resume_until">آخر مرة تم التشغيل حتى %1$s</string>
-    <string name="media_resume_ok">انقر على \"موافق\" للتشغيل من البداية</string>
+    <string name="media_resume_ok">اضغط على OK للتشغيل من البداية</string>
     <string name="media_video_ratio">نسبة الفيديو</string>
     <string name="media_ratio_adaptive">متكيف</string>
     <string name="media_ratio_full">شاشة كاملة</string>

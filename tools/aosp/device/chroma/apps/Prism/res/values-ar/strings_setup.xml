@@ -8,7 +8,7 @@
     <string name="setup_skip">تخطي</string>
     <string name="setup_retry">إعادة المحاولة</string>
     <string name="setup_next">التالي</string>
-    <string name="setup_network_title">توافق الشبكة</string>
+    <string name="setup_network_title">الاتصال بالشبكة</string>
     <string name="setup_ethernet">إيثرنت</string>
     <string name="setup_not_connected">غير موصَّل</string>
     <string name="setup_ip_settings">إعدادات IP</string>

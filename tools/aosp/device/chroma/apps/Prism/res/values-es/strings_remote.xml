@@ -1,17 +1,17 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="remote_overlay_title">Conecte el control remoto</string>
-    <string name="remote_overlay_tip_1">presione el「 」</string>
-    <string name="remote_overlay_tip_2">botón y el!</string>
-    <string name="remote_overlay_tip_3">Durante 3 segundos para emparejar por Bluetooth. Después de un emparejamiento exitoso, el televisor láser se puede controlar en cualquier dirección y la experiencia es mejor.</string>
-    <string name="remote_overlay_success">¡Conexión remota con exitosa!</string>
-    <string name="remote_overlay_ok">Muy bien</string>
+    <string name="remote_overlay_title">Conectar el mando</string>
+    <string name="remote_overlay_tip_1">Mantenga pulsados「 」</string>
+    <string name="remote_overlay_tip_2">y!</string>
+    <string name="remote_overlay_tip_3">durante 3 segundos para emparejar el mando por Bluetooth. Después funciona en cualquier dirección.</string>
+    <string name="remote_overlay_success">¡Mando conectado correctamente!</string>
+    <string name="remote_overlay_ok">Aceptar</string>
     <string name="remote_overlay_retry">Reintentar</string>
     <string name="remote_overlay_cancel">Cancelar</string>
-    <string name="remote_overlay_failed">Falló el emparejamiento con el control remoto</string>
+    <string name="remote_overlay_failed">No se pudo emparejar el mando</string>
     <string name="remote_paired_start">Dispositivo</string>
-    <string name="remote_paired_pairing">Emparejamiento automático.</string>
-    <string name="remote_paired_bonded">Conectado.</string>
-    <string name="remote_paired_end">Emparejado.</string>
-    <string name="remote_paired_failed">Error en el emparejamiento automático.</string>
+    <string name="remote_paired_pairing">emparejándose.</string>
+    <string name="remote_paired_bonded">vinculado.</string>
+    <string name="remote_paired_end">emparejado.</string>
+    <string name="remote_paired_failed">no se pudo emparejar.</string>
 </resources>

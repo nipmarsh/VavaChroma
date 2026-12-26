@@ -143,7 +143,8 @@ class OverEverything(unittest.TestCase):
     def test_only_known_system_windows(self):
         found = sorted(f for f in os.listdir(SRC) if f.endswith(".java")
                        and "TYPE_APPLICATION_OVERLAY" in read(os.path.join(SRC, f)))
-        self.assertEqual(found, ["OtaResultNoticeJob.java", "ShutdownCountdownOverlay.java"])
+        self.assertEqual(found, ["BootCoolCard.java", "OtaResultNoticeJob.java", "ShutdownCountdownOverlay.java"])
+        self.assertIn("FLAG_NOT_FOCUSABLE | WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE", src("BootCoolCard"))
         self.assertIn("It is a toast, not a panel", src("OtaResultNoticeJob"))
         self.assertIn("FLAG_NOT_FOCUSABLE", src("OtaResultNoticeJob"))
 

@@ -18,7 +18,10 @@ Third patch, Alexa's card page let go when idle (org.chroma.compat.AvsWebViewRel
       loads the page again (after VAVA's receiver ran, so listening starts as fast as before)
   com/zeasn/avsself/AvsSelfApp.onCreate                       (8)   AvsWebViewRelease.onAppCreate: idle check, screens
   com/zeasn/tvappalexa/AvsObserver.startAvs, action states    (16)  AvsWebViewRelease.onAvsStarted / onActionState
-Alexa itself still starts at boot and stays, as on VAVA's system. All five bits: 31.
+Alexa itself still starts at boot and stays, as on VAVA's system.
+
+Fourth patch: com/zeasn/tvappalexa/AvsManager.getDebugLevel (32) says INFO, not DEBUG9. With a DEBUG level its library
+runs "logcat | grep" for as long as Alexa lives (5 % of a core) and sets the log buffers to 10 MB. All six bits: 63.
 """
 import os
 import sys
@@ -119,9 +122,33 @@ def hook_on_demand(path, sig, where, add):
     open(path, 'w').write('\n'.join(lines))
 
 
+LOG_FILE = 'com/zeasn/tvappalexa/AvsManager.smali'
+LOG_MARK = '    # chroma: no debug log (hook-avs.py)'
+LEVEL = 'Lcom/zeasn/tvappalexa/bean/DebugLevel;'
+
+
+def hook_log_level(path):
+    lines = open(path).read().split('\n')
+    starts = [i for i, l in enumerate(lines) if l.startswith('.method ') and 'getDebugLevel()' + LEVEL in l]
+    if len(starts) != 1:
+        fail('%s: getDebugLevel found %d times' % (path, len(starts)))
+    end = next(i for i in range(starts[0], len(lines)) if lines[i].startswith('.end method'))
+    if LOG_MARK in lines[starts[0]:end]:
+        return
+    if '    .registers 2' not in lines[starts[0]:end]:
+        fail('%s: getDebugLevel changed' % path)
+    at = first_instruction(lines, starts[0], end)
+    lines[at:at] = [LOG_MARK, '    sget-object v0, %s->INFO:%s' % (LEVEL, LEVEL), '', '    return-object v0', '']
+    open(path, 'w').write('\n'.join(lines))
+
+
 def main():
     d = sys.argv[1]
     mask = 0
+    p = os.path.join(d, LOG_FILE)
+    if os.path.exists(p):
+        hook_log_level(p)
+        mask |= 32
     for bit, f, sig in TARGETS:
         p = os.path.join(d, f)
         if not os.path.exists(p):

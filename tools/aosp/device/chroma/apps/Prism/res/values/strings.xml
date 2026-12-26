@@ -4,11 +4,11 @@
 <resources>
     <string name="app_name">Prism</string>
     <string name="light">Light Source Settings</string>                                         <!-- str_menu_light_source_setting -->
-    <string name="projection_mode0">Desktop frontal projection</string>                         <!-- str_option_desktop_frontal_projection -->
-    <string name="projection_mode1">Desktop rear projection</string>                            <!-- str_option_desktop_rear_projection -->
-    <string name="projection_mode2">Hoisting frontal projection</string>                        <!-- str_option_hoisting_frontal_projection -->
-    <string name="projection_mode3">Hoisting rear projection</string>                           <!-- str_option_hosting_rear_projection -->
-    <string name="focus_line">Please press the left and right keys to adjust the picture more clearly</string>  <!-- str_electronic_focus_tip -->
+    <string name="projection_mode0">Front projection, on a table</string>                         <!-- str_option_desktop_frontal_projection -->
+    <string name="projection_mode1">Rear projection, on a table</string>                            <!-- str_option_desktop_rear_projection -->
+    <string name="projection_mode2">Front projection, on the ceiling</string>                        <!-- str_option_hoisting_frontal_projection -->
+    <string name="projection_mode3">Rear projection, on the ceiling</string>                           <!-- str_option_hosting_rear_projection -->
+    <string name="focus_line">Press Left or Right until the picture is sharp</string>  <!-- str_electronic_focus_tip -->
 
     <string name="status">Status</string>
     <string name="not_available">Projector service not available</string>
@@ -28,6 +28,6 @@
     <string name="heat_temperature">locked: temperature at the heat-warning level, or not yet 3 cool readings</string>
     <string name="heat_stale">locked: no recent temperature reading</string>
     <string name="heat_signal">locked: heat warning shown</string>
-    <string name="projection_failed">Not set</string>
+    <string name="projection_failed">Could not be set</string>
     <string name="files_no_app">No app can open this file</string>
 </resources>

@@ -5,4 +5,7 @@
     <string name="cooldown_title_reset">Abkühlen vor dem Zurücksetzen</string>
     <string name="cooldown_body">Die Lüfter laufen mit voller Geschwindigkeit, um den Projektor abzukühlen: Dieses Geräusch ist normal. Das Bild wird kurz abgedunkelt. Er startet von selbst neu, sobald er bereit ist.</string>
     <string name="cooldown_temps">Aktuell %1$d °C · Ziel %2$d °C</string>
+    <!-- The card while the fans cool the projector at an update's first start (BootCoolCard, user 2026-12-25) -->
+    <string name="cooldown_title_after">Abkühlen nach dem Update</string>
+    <string name="cooldown_after_body">Die Lüfter laufen mit voller Geschwindigkeit, um den Projektor abzukühlen: Dieses Geräusch ist normal. Es hört von selbst auf.</string>
 </resources>

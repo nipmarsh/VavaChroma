@@ -8,12 +8,12 @@
     <string name="general_time_row">Impostazioni ora</string>  <!-- str_menu_time_setting -->
     <string name="general_auto_switch">Commutazione automatica sorgente segnale</string>  <!-- str_menu_auto_switch_signal_source -->
     <string name="general_eye">Interruttore di protezione per gli occhi</string>  <!-- str_menu_eye_protection_switch -->
-    <string name="general_factory">Ripristina impostazioni predefinite</string>  <!-- str_menu_factory_reset -->
-    <string name="general_bt_mouse">Pulsante Bluetooth</string>  <!-- str_menu_bluetooth_mouse_switch -->
-    <string name="general_desc_eye">Proteggi gli occhi umani dai danni del laser. Quando il laser è bloccato, il sistema spegne lo schermo</string>  <!-- str_des_eye_protection_switch -->
+    <string name="general_factory">Ripristina impostazioni di fabbrica</string>  <!-- str_menu_factory_reset -->
+    <string name="general_bt_mouse">Interruttore mouse Bluetooth</string>  <!-- str_menu_bluetooth_mouse_switch -->
+    <string name="general_desc_eye">Protegge gli occhi dal laser. Quando qualcuno si avvicina all\'obiettivo, la luce scende al minimo</string>  <!-- str_des_eye_protection_switch -->
     <string name="general_boot_channel">Canale di avvio predefinito</string>  <!-- str_menu_default_boot_channel -->
     <string name="general_timer">Timer di spegnimento</string>  <!-- str_menu_shutdown_timer -->
-    <string name="general_light_effect">Effetto di illuminazione spegnimento</string>  <!-- str_menu_shutdown_light_effect -->
+    <string name="general_light_effect">Effetto luminoso di spegnimento</string>  <!-- str_menu_shutdown_light_effect -->
     <string name="general_last_source">Ultima sorgente del segnale</string>  <!-- str_menu_last_signal_source -->
     <string name="general_homepage">Homepage</string>  <!-- str_menu_homepage -->
     <string name="general_close">Disattivato</string>  <!-- str_option_close; VAVA's literal "close" / fr "Francés" replaced by Off (2026-12-18) -->

@@ -1,0 +1,55 @@
+diff --git a/audio/core/all-versions/default/Android.bp b/audio/core/all-versions/default/Android.bp
+index c55eef454638451116ca57584b27897aa1202035..feb1a9085fa4af7f3b3f4470ae2212877a3fe738 100644
+--- a/audio/core/all-versions/default/Android.bp
++++ b/audio/core/all-versions/default/Android.bp
+@@ -23,8 +23,8 @@ filegroup {
+ 
+ cc_library_headers {
+     name: "android.hardware.audio-impl_headers",
+-    proprietary: true,
+-    vendor: true,
++    // chroma: also for the system image, device/chroma/btaudio carries the Bluetooth sound
++    vendor_available: true,
+     export_include_dirs: ["include"],
+ }
+ 
+diff --git a/bluetooth/audio/aidl/default/Android.bp b/bluetooth/audio/aidl/default/Android.bp
+index c2cc681dadaccc997bbe0b8559fc9a601c8e93a6..ff0455241e28040f588bb94e3b1f47b45759f85b 100644
+--- a/bluetooth/audio/aidl/default/Android.bp
++++ b/bluetooth/audio/aidl/default/Android.bp
+@@ -9,8 +9,9 @@ package {
+ 
+ cc_library_shared {
+     name: "android.hardware.bluetooth.audio-impl",
+-    vendor: true,
+-    vintf_fragments: ["bluetooth_audio.xml"],
++    // chroma: also for the system image, device/chroma/btaudio carries the Bluetooth sound
++    vendor_available: true,
++    // its manifest entry is in device/chroma/btaudio
+     defaults: [
+         "aconfig_lib_cc_static_link.defaults",
+         "latest_android_hardware_bluetooth_audio_ndk_shared",
+diff --git a/bluetooth/audio/utils/Android.bp b/bluetooth/audio/utils/Android.bp
+index 4e247606dbde6abdd11e356d61573f5f14e45091..d9aa50e62bf39061f68b0cb141f13d94a763b3c9 100644
+--- a/bluetooth/audio/utils/Android.bp
++++ b/bluetooth/audio/utils/Android.bp
+@@ -10,7 +10,8 @@ package {
+ cc_library_shared {
+     name: "libbluetooth_audio_session",
+     defaults: ["hidl_defaults"],
+-    vendor: true,
++    // chroma: also for the system image, device/chroma/btaudio carries the Bluetooth sound
++    vendor_available: true,
+     srcs: [
+         "session/BluetoothAudioSession.cpp",
+         "session/BluetoothAudioSession_2_1.cpp",
+@@ -35,7 +36,8 @@ cc_library_shared {
+ 
+ cc_library_shared {
+     name: "libbluetooth_audio_session_aidl",
+-    vendor: true,
++    // chroma: also for the system image, device/chroma/btaudio carries the Bluetooth sound
++    vendor_available: true,
+     host_supported: true,
+     srcs: [
+         "aidl_session/BluetoothAudioCodecs.cpp",

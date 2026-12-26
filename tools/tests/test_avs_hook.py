@@ -135,7 +135,7 @@ def strip_blocks(text):
 
 @unittest.skipUnless(os.path.exists(os.path.join(SRC, VKR)), 'build/vsmali/AVS missing')
 class CardPageRelease(unittest.TestCase):
-    FILES = (AIM, SM, VKR, APP, OBS, SVC)
+    FILES = (AIM, SM, VKR, APP, OBS, SVC, 'com/zeasn/tvappalexa/AvsManager.smali')
 
     def setUp(self):
         self.t = tempfile.TemporaryDirectory()
@@ -157,13 +157,21 @@ class CardPageRelease(unittest.TestCase):
     def run_hook(self, *args):
         return subprocess.run([sys.executable, HOOK] + list(args or [self.d]), capture_output=True, text=True)
 
-    def test_mask_31_and_only_blocks_added(self):
+    def test_mask_63_and_only_blocks_added(self):
         r = self.run_hook()
-        self.assertEqual((r.returncode, r.stdout.strip()), (0, '31'), r.stderr)
+        self.assertEqual((r.returncode, r.stdout.strip()), (0, '63'), r.stderr)
         self.assertEqual(self.get(SVC), self.orig(SVC))
         for f, n in ((VKR, 1), (APP, 1), (OBS, 2)):
             self.assertEqual(self.get(f).count(OD_MARK), n, f)
             self.assertEqual(strip_blocks(self.get(f)), self.orig(f), f)
+
+    def test_no_debug_log_level(self):
+        f = 'com/zeasn/tvappalexa/AvsManager.smali'
+        self.run_hook()
+        (_, body), = methods(self.get(f), ' getDebugLevel()')
+        self.assertEqual(first_instruction(body), 'sget-object v0, Lcom/zeasn/tvappalexa/bean/DebugLevel;->INFO:'
+                                                  'Lcom/zeasn/tvappalexa/bean/DebugLevel;')
+        self.assertIn('.field public static final enum INFO:', self.orig('com/zeasn/tvappalexa/bean/DebugLevel.smali'))
 
     def test_voice_key_first(self):
         self.run_hook()
@@ -185,7 +193,7 @@ class CardPageRelease(unittest.TestCase):
         self.run_hook()
         first = [self.get(f) for f in self.FILES]
         r = self.run_hook()
-        self.assertEqual((r.returncode, r.stdout.strip()), (0, '31'), r.stderr)
+        self.assertEqual((r.returncode, r.stdout.strip()), (0, '63'), r.stderr)
         self.assertEqual(first, [self.get(f) for f in self.FILES])
 
     def test_missing_method_fails(self):

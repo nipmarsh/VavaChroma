@@ -56,11 +56,15 @@ public final class PrismApp extends Application {
         if (getPackageName().equals(getProcessName())) {    // the main process: the home screen, always there
             AudioSync.start(this);
             TrueColours.start(this);
+            VideoWarmUp.start(this);
+            HeadphoneRetry.start(this);
+            TvHeadphones.start(this);
         }
         registerReceiver(new BroadcastReceiver() {
             @Override
             public void onReceive(Context c, Intent i) {
                 if (i.hasExtra(OVER_ALL)) {
+                    BootCoolCard.aside("countdown", i.getBooleanExtra(OVER_ALL, false));
                     if (i.getBooleanExtra(OVER_ALL, false)) one.hideAll();
                     else one.uncover();
                 } else if (i.getIntExtra(PID, -1) != Process.myPid()) {

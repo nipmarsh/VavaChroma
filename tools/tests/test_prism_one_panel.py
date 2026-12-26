@@ -184,7 +184,11 @@ class KeyModalCards(unittest.TestCase):
         found = sorted(f for f in os.listdir(SRC) if f.endswith(".java")
                        and "TYPE_APPLICATION_OVERLAY" in read(os.path.join(SRC, f)))
         # the countdown hides every Prism panel while it shows; the OTA notice is a non-focusable toast (ruling)
-        self.assertEqual(found, ["OtaResultNoticeJob.java", "ShutdownCountdownOverlay.java"])
+        self.assertEqual(found, ["BootCoolCard.java", "OtaResultNoticeJob.java", "ShutdownCountdownOverlay.java"])
+        # the card while the fans cool the projector after an update takes no key, and goes while any of the others is up
+        self.assertIn("FLAG_NOT_FOCUSABLE", src("BootCoolCard"))
+        for other, who in (("OtaFinishActivity", "finish"), ("OtaResultNoticeJob", "notice"), ("PrismApp", "countdown")):
+            self.assertIn('BootCoolCard.aside("%s", ' % who, src(other))
         self.assertIn("PrismApp.overAll(context, true)", src("ShutdownCountdownOverlay"))
 
 

@@ -6,7 +6,7 @@
     <string name="media_image_mode">映像モード</string>
     <string name="media_audio_mode">音声モード</string>
     <string name="media_loop_mode">ループモード</string>
-    <string name="media_repeat_once">1回繰り返す</string>
+    <string name="media_repeat_once">1回だけ再生</string>
     <string name="media_repeat_current">現在の項目を繰り返す</string>
     <string name="media_repeat_all">すべて繰り返す</string>
     <string name="media_off">オフ</string>
@@ -20,7 +20,7 @@
     <string name="media_info_camera">カメラ</string>
     <string name="media_seek_hint">右/左のボタンを押し続けると早送り/巻き戻しされます</string>
     <string name="media_resume_until">前回は %1$s まで再生しました</string>
-    <string name="media_resume_ok">\"OK\" をクリックすると初めから再生できます。</string>
+    <string name="media_resume_ok">OK を押すと初めから再生します</string>
     <string name="media_video_ratio">動画比率</string>
     <string name="media_ratio_adaptive">画面に合わせる</string>
     <string name="media_ratio_full">フルスクリーン</string>
@@ -88,8 +88,8 @@
     <string name="media_delete_folder">このフォルダーとその中身をすべて削除しますか？</string>
     <string name="media_deleting">削除しています。お待ちください…</string>
     <string name="media_delete_failed">削除に失敗しました。</string>
-    <string name="media_copy_source">ソース：</string>
-    <string name="media_copy_target">対象：</string>
+    <string name="media_copy_source">コピー元：</string>
+    <string name="media_copy_target">コピー先：</string>
     <string name="media_stop_copy">コピーの中止</string>
     <string name="media_replace">置き換え</string>
     <string name="media_skip">スキップ</string>

@@ -14,6 +14,7 @@ PRODUCT_SYSTEM_PROPERTIES += ro.chroma.android=16
 # mirroring apps). Android's own switch, read each time an app opens.
 PRODUCT_SYSTEM_PROPERTIES += debug.wm.disable_deprecated_target_sdk_dialog=true
 CHROMA_BOOTANIM := bootanimation-prism-16.zip
+CHROMA_AUDIO_POLICY := audio_policy_configuration-16.xml
 # S1 (the first 16 image): the GSI, the SMC fan/thermal block, the boot animation and the OTA helper only. Prism and
 # the VAVA apps are behind CHROMA_S1_MINIMAL (default 1 on 16 until the apps are ported, plan task 11).
 CHROMA_S1_MINIMAL ?= 1
@@ -40,6 +41,7 @@ endif
 else
 PRODUCT_SYSTEM_PROPERTIES += ro.chroma.android=13
 CHROMA_BOOTANIM := bootanimation-prism-13.zip
+CHROMA_AUDIO_POLICY := audio_policy_configuration.xml
 # 13 always ships the apps (the released 1.0 product is unchanged).
 CHROMA_S1_MINIMAL := 0
 endif
@@ -127,7 +129,7 @@ PRODUCT_DEFAULT_DEV_CERTIFICATE := vendor/chroma/security/releasekey
 # (MediaTek marketing text, Accept/Decline) for the setup wizard. Only LiveTVSetupWizard (left out above) sent its
 # DISCLAIMER_CUSTOMIZATION action; it writes nothing. APK kept in prebuilt/vava9 for rollback.
 # moffice (WPS Office TV, cn.wps.moffice_i18n_TV) left out too (user decision 2026-12-16). eShare stays: it gives
-# AirPlay and Miracast. Its document viewer starts WPS only by explicit component inside try/catch (Exception) and
+# AirPlay (no Miracast: only WFDSinkTest had it). Its document viewer starts WPS only by explicit component inside try/catch (Exception) and
 # then falls back to a plain ACTION_VIEW, also in try/catch (a toast if nothing opens), so a missing WPS cannot
 # crash it. Prism Files opens documents through whatever app handles VIEW. APK kept in prebuilt/vava9 for rollback.
 # VavaMenu (our own VAVA-style quick menu) left out too (user decision): what still needed it
@@ -152,6 +154,8 @@ PRODUCT_PACKAGES += Prism
 # changes are in patches-16).
 ifeq ($(CHROMA_ANDROID),16)
 PRODUCT_PACKAGES += PrismSpeech
+# Sound for Bluetooth headphones and speakers (V43)
+PRODUCT_PACKAGES += chroma_btaudio audio.bluetooth.default
 endif
 endif # CHROMA_S1_MINIMAL
 
@@ -189,7 +193,7 @@ PRODUCT_COPY_FILES += \
     device/chroma/prebuilt/chroma-probe.sh:$(TARGET_COPY_OUT_SYSTEM)/etc/chroma-probe.sh \
     device/chroma/prebuilt/chroma-smc.sh:$(TARGET_COPY_OUT_SYSTEM)/etc/chroma-smc.sh \
     device/chroma/prebuilt/blehid_audio_policy_configuration.xml:$(TARGET_COPY_OUT_SYSTEM)/etc/chroma/blehid_audio_policy_configuration.xml \
-    device/chroma/prebuilt/audio_policy_configuration.xml:$(TARGET_COPY_OUT_SYSTEM)/etc/chroma/audio_policy_configuration.xml \
+    device/chroma/prebuilt/$(CHROMA_AUDIO_POLICY):$(TARGET_COPY_OUT_SYSTEM)/etc/chroma/audio_policy_configuration.xml \
     device/chroma/prebuilt/audio_policy_volumes.xml:$(TARGET_COPY_OUT_SYSTEM)/etc/chroma/audio_policy_volumes.xml \
     device/chroma/prebuilt/vava-Generic.kl:$(TARGET_COPY_OUT_SYSTEM)/etc/chroma/Generic.kl \
     device/chroma/prebuilt/$(CHROMA_BOOTANIM):$(TARGET_COPY_OUT_SYSTEM)/media/bootanimation.zip \
@@ -245,13 +249,26 @@ PRODUCT_SYSTEM_PROPERTIES += ro.chroma.ota.serial=$(CHROMA_OTA_SERIAL)
 # screen time out (stay_on_while_plugged_in=0, Timed Screensaver) only when this is 1. Ship it with that hunk only.
 PRODUCT_SYSTEM_PROPERTIES += ro.chroma.timeout_guard=1
 
-# No build-time Java precompile: dex2oat for a 32-bit target needs MAP_32BIT memory, which Rosetta does not give.
-# The projector compiles on its first start instead (slower first boot only).
-# WITH_DEXPREOPT is set to false in build/make/core/board_config.mk (it forces true on Linux and wins over this file)
+# Java precompile at build time. 13: none, dex2oat for a 32-bit target needs MAP_32BIT memory, which Rosetta does not give
+# (WITH_DEXPREOPT false in its build/make patch). 16: its ART finds low memory by itself on every 64-bit host, so the
+# boot image and system_server are precompiled (2026-12-25). Without a boot image every app on the projector ran
+# uncompiled ("verify"): Android compiles no app without one. The apps people see most are compiled whole.
+# VAVA's own APKs stay as they are: Android compiles them later, when the projector is idle.
 DONT_DEXPREOPT_PREBUILTS := true
+ifeq ($(CHROMA_ANDROID),16)
+PRODUCT_DEXPREOPT_SPEED_APPS += Prism TvSystemUI TvSettings LeanbackIME
+# The GSI profile (gsi_release.mk) compiles for the userfaultfd memory cleaner. Kernel 4.9 has none, so ART runs the
+# older one and refused the whole boot image ("read barrier state mismatch", 2.0.11: it was made again at every start).
+PRODUCT_ENABLE_UFFD_GC := false
+endif
 
 PRODUCT_ARTIFACT_PATH_REQUIREMENT_ALLOWED_LIST += system/%
 
+# VAVA's video libraries write about 350 lines a second while a film plays: only their warnings and errors
+PRODUCT_SYSTEM_PROPERTIES += log.tag.Utopia=W log.tag.MI3=W log.tag.DETILE_YUV=W
+# No camera and no cameraserver in the image (Android.mk). Without this Android looks for it again and again, 3 times a
+# second for as long as the projector is on.
+PRODUCT_SYSTEM_PROPERTIES += config.disable_cameraservice=true
 # Android 13 starts only the Bluetooth services switched on here; with none, only GATT ran
 # and the VAVA remote (HID host) could not connect.
 PRODUCT_SYSTEM_PROPERTIES += \

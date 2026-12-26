@@ -170,4 +170,18 @@ public class BootCoolTest {
         assertEquals("cool", BootCool.Step.COOL.name().toLowerCase(java.util.Locale.ROOT));
         assertEquals("timeout", BootCool.Step.TIMEOUT.name().toLowerCase(java.util.Locale.ROOT));
     }
+
+    @Test
+    public void theCardsBarFollowsTheHeatThenTheTimeAndNeverGoesBack() {
+        BootCool c = new BootCool(0);
+        c.onReading(t(72, 68), 0);
+        assertEquals(0, c.percent(t(72, 68), 0));
+        c.onReading(t(67, 63), 5_000);
+        assertEquals(50, c.percent(t(67, 63), 5_000));
+        c.onReading(t(70, 66), 10_000);
+        assertEquals(50, c.percent(t(70, 66), 10_000));
+        assertEquals(80, c.percent(null, BootCool.MAX_MS * 8 / 10));
+        c.tick(BootCool.MAX_MS);
+        assertEquals(100, c.percent(null, BootCool.MAX_MS));
+    }
 }

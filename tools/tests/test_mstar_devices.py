@@ -7,6 +7,7 @@ import unittest
 ROOT = os.path.join(os.path.dirname(__file__), '..', 'aosp', 'device', 'chroma')
 RC = os.path.join(ROOT, 'prebuilt', 'chroma-probe.rc')
 PRISM = os.path.join(ROOT, 'apps', 'Prism')
+DEV = os.path.dirname(os.path.dirname(PRISM))
 OTHER = ('miomap malloc mma cmapool mstar_share_resource semutex scaler tuner system gflip msmailbox mdlactl smart ir '
          'apm_bios rtc0 ttyS1 ttyS2 tee0 teepriv0 opteearmtz00').split()
 DANGEROUS_MIK = 'flash iic gpio pwm pm wdt uart sar cipher sys'.split()
@@ -54,7 +55,7 @@ class MstarDevices(unittest.TestCase):
             self.assertNotIn('/dev/' + n + '\n', self.rc.replace(' /dev/' + n + ' ', ' /dev/' + n + '\n'))
 
     def test_undo_switch(self):
-        undo = [cmds for t, cmds in self.secs if t == 'on boot && property:persist.chroma.devices_open=1']
+        undo = [cmds for t, cmds in self.secs if t == 'on boot && property:persist.chroma.devices_open=1 && property:ro.debuggable=1']
         self.assertEqual(len(undo), 1)
         self.assertIn('chmod 0666 /dev/mik/flash', undo[0])
         self.assertIn('chmod 0666 /dev/ttyS1', undo[0])
@@ -71,6 +72,37 @@ class MstarDevices(unittest.TestCase):
         self.assertIn('"mstar-devices-prism.xml",\n    ],', bp)
         self.assertRegex(bp, r'name: "mstar-devices-prism.xml",\s*src: "etc/mstar-devices-prism.xml",\s*'
                              r'sub_dir: "permissions",')
+
+class BluetoothSound(unittest.TestCase):
+    """V43: our own process for Bluetooth headphones (device/chroma/btaudio)."""
+    def test_service_has_a_label(self):
+        # init refuses a program without a domain of its own, permissive or not
+        rc = open(os.path.join(DEV, 'btaudio', 'chroma_btaudio.rc')).read()
+        self.assertRegex(rc, r'\n    seclabel u:r:\w+:s0\n')
+
+    def test_policy_16_has_a2dp_in_our_module_only(self):
+        import xml.etree.ElementTree as ET
+        r = ET.parse(os.path.join(DEV, 'prebuilt', 'audio_policy_configuration-16.xml')).getroot()
+        where = {m.get('name') for m in r.iter('module') for d in m.iter('devicePort') if 'A2DP' in d.get('type')}
+        self.assertEqual(where, {'bluetooth'})
+
+
+class SoundRecorder(unittest.TestCase):
+    """The chip's recorder has 2 places and keeps that of a program that ended (V45)."""
+
+    def test_aiaq_audio_is_not_started(self):
+        rc = open(RC).read()
+        services = [l for l in rc.splitlines() if l.startswith('service ')]
+        self.assertTrue(any('chroma_aipq' in l for l in services))
+        self.assertFalse([l for l in services if 'aiaq_audio' in l])
+
+
+class SpeakerLevel(unittest.TestCase):
+    """Prism mutes the speakers and gives them their level back; without the permission Android refuses both (V45)."""
+
+    def test_prism_may_change_sound_settings(self):
+        app = os.path.join(os.path.dirname(os.path.dirname(RC)), 'apps', 'Prism', 'AndroidManifest.xml')
+        self.assertIn('android.permission.MODIFY_AUDIO_SETTINGS', open(app).read())
 
 
 if __name__ == '__main__':

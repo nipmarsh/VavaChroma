@@ -31,6 +31,11 @@ on early-boot
     setprop bluetooth.device.default_name "VAVA Chroma"
 on boot
     setprop vendor.appo.sw.otaPath http://127.0.0.1:9
+
+# Streaming apps fetch a piece, pause, fetch the next: a connection keeps its speed over the pause (kernel default: starts
+# slowly again after each one).
+on boot
+    write /proc/sys/net/ipv4/tcp_slow_start_after_idle 0
 on property:sys.boot_completed=1
     setprop vendor.appo.sw.otaPath http://127.0.0.1:9
 
@@ -91,7 +96,6 @@ on post-fs
     # 0660 system:drmrpc, not VAVA's 0666: these drive flash, I2C, GPIO, PWM, watchdog... Apps never need them
     # (an ordinary app drawing GL or playing video holds only mali0/ion); vendor services run as system or
     # carry group drmrpc; Prism gets drmrpc from org.prism.projector.permission.MSTAR_DEVICES.
-    wait /dev/mik/sys 5
     chown system drmrpc /dev/mik/acap
     chmod 0660 /dev/mik/acap
     symlink /dev/mik/acap /dev/mik!acap
@@ -218,9 +222,9 @@ service chroma_smc /system/bin/sh /system/etc/chroma-smc.sh
 on property:init.svc.bootanim=running
     start chroma_smc
 
-# VAVA picture quality (MEMC, eye protection) and AI audio. The vendor's own entries add /system/lib to
+# VAVA picture quality (MEMC, eye protection). The vendor's own entry adds /system/lib to
 # LD_LIBRARY_PATH, which pulls Android 13's libraries in place of the Android 9 ones those programs need,
-# so they stop at start ("cannot locate symbol"). Start them again without /system/lib.
+# so it stops at start ("cannot locate symbol"). Start it again without /system/lib.
 service chroma_aipq /vendor/bin/AIPQService /vendor/etc/aipq/aipq.ini /vendor/etc/aipq/pqactor.json
     setenv LD_LIBRARY_PATH /vendor/lib:/vendor/lib/aipq
     class main
@@ -229,12 +233,9 @@ service chroma_aipq /vendor/bin/AIPQService /vendor/etc/aipq/aipq.ini /vendor/et
     oneshot
     seclabel u:r:AIPQService:s0
 
-service chroma_aiaq /vendor/bin/aiaq_audio
-    class main
-    user system
-    group system
-    oneshot
-    seclabel u:r:mt_aiaq_audio-svc:s0
+# Not VAVA's aiaq_audio ("AI sound"): it opens one of the chip's two sound recorders ("aiaqPcmCapture") and ends at once.
+# The kernel never frees the recorder of a program that ended, so HDMI sound could not be fetched for Bluetooth
+# headphones (MI_ACAP_Open: "Audio capture has been opened"). VAVA's own entry does not link on Android 13 and 16.
 
 # VAVA's power-off services (ShutDownService, RebootService) drive the laser and GPIOs through the
 # MediaTek factory HAL, which only answers when /factory/bin/factory_svc exists. Android 9 mounted
@@ -243,6 +244,9 @@ service chroma_aiaq /vendor/bin/aiaq_audio
 # keep the partition read-only so nothing is ever written to it.
 on post-fs
     mount ext4 /dev/block/platform/mstar_mci.0/by-name/factory_a /factory remount ro
+    # the kernel refuses every write to it until the next start: VAVA's root service factory_svc has a command that
+    # zeroes this partition, and its socket is open to every app. Nothing is written by this.
+    exec u:r:shell:s0 root root -- /system/bin/blockdev --setro /dev/block/platform/mstar_mci.0/by-name/factory_a
 
 # USB port in host mode, as on Android 9, so USB keys get power. Android 9 never named the USB
 # device controller, so its gadget (adb over a cable) never bound to the port. Android 13 names it
@@ -304,7 +308,7 @@ on boot
     chmod 0660 /dev/opteearmtz00
 
 # Undo switch (test builds, adb): setprop persist.chroma.devices_open 1, then restart: VAVA's 0666 again.
-on boot && property:persist.chroma.devices_open=1
+on boot && property:persist.chroma.devices_open=1 && property:ro.debuggable=1
     chmod 0666 /dev/mik/acap
     chmod 0666 /dev/mik/aextin
     chmod 0666 /dev/mik/aout

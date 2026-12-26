@@ -1,0 +1,52 @@
+// Bluetooth headphones' sound on Android 16 (see main.cpp). The AOSP parts are vendor-only there; patches-16 opens them.
+cc_binary {
+    name: "chroma_btaudio",
+    compile_multilib: "32",
+    init_rc: ["chroma_btaudio.rc"],
+    vintf_fragment_modules: ["chroma_btaudio_manifest"],
+    defaults: ["hidl_defaults"],
+    srcs: [
+        "main.cpp",
+        ":android.hardware.audio-impl_srcs",
+    ],
+    cflags: [
+        "-DMAJOR_VERSION=4",
+        "-DMINOR_VERSION=0",
+        "-include common/all-versions/VersionMacro.h",
+    ],
+    static_libs: ["libaudiofoundation"],
+    shared_libs: [
+        "android.hardware.audio.common-util",
+        "android.hardware.audio.common@4.0",
+        "android.hardware.audio.common@4.0-util",
+        "android.hardware.audio@4.0",
+        "android.hardware.audio@4.0-util",
+        "android.hardware.bluetooth.audio-impl",
+        "libbase",
+        "libbinder_ndk",
+        "libcutils",
+        "libfmq",
+        "libhardware",
+        "libhidlbase",
+        "liblog",
+        "libmedia_helper",
+        "libmediautils_vendor",
+        "libmemunreachable",
+        "libutils",
+    ],
+    header_libs: [
+        "android.hardware.audio-impl_headers",
+        "android.hardware.audio.common.util@all-versions",
+        "libaudio_system_headers",
+        "libaudioutils_headers",
+        "libhardware_headers",
+        "libmedia_headers",
+        "libmediautils_headers",
+    ],
+    required: ["audio.bluetooth.default"],
+}
+
+vintf_fragment {
+    name: "chroma_btaudio_manifest",
+    src: "chroma_btaudio.xml",
+}

@@ -9,8 +9,8 @@
     <string name="light_slider">Brightness</string>
     <string name="desc_light_brightness">Adjust screen brightness</string>
     <string name="light_info">Light source mode adjustment</string>
-    <string name="light_info_bright">-Bright: Apply to bright environment maximum brightness</string>
-    <string name="light_info_standard">-Standard: Apply to medium-bright environment, medium brightness</string>
+    <string name="light_info_bright">-Bright: for bright rooms, maximum brightness</string>
+    <string name="light_info_standard">-Standard: for medium-bright rooms, medium brightness</string>
     <string name="light_info_custom">-Customized: Set your preferences</string>
     <string name="light_refused">Locked (heat)</string>
 </resources>

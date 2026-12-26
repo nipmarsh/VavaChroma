@@ -1,0 +1,6 @@
+# The picture's sync fences (/sys/kernel/debug/sync/sw_sync). The vendor policy (Android 9) allows its drivers the
+# ioctl, but domain.te of newer Android lists ioctls by number for every file, and a number that is not listed is
+# refused: about 40 refusals a second in the log while a video plays (2026-12-25).
+# This only names the two numbers (create a fence, move the timeline). Who may use the file at all is still the
+# vendor's `allow`.
+allowxperm domain debugfs_type:file ioctl { 0x5700 0x5701 };

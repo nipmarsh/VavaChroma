@@ -8,7 +8,7 @@
     <string name="setup_skip">Ignorar</string>
     <string name="setup_retry">Tentar novamente</string>
     <string name="setup_next">Seguinte</string>
-    <string name="setup_network_title">Correspondência de rede</string>
+    <string name="setup_network_title">Ligação à rede</string>
     <string name="setup_ethernet">Ethernet</string>
     <string name="setup_not_connected">Não ligado</string>
     <string name="setup_ip_settings">Definições de IP</string>

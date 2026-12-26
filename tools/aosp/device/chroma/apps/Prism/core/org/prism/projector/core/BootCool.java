@@ -7,7 +7,7 @@ package org.prism.projector.core;
  * {@link CoolDown#FAN_PERCENT} through the cool-down's own path ({@link FanHold}, HardwareGuard.holdFansAsync) from
  * the first hot reading until the projector is cool by {@link CoolDown}'s rule ({@link CoolDown#cool} on
  * {@link CoolDown#READINGS} fresh readings in a row) or {@link #MAX_MS} passed, then gives VAVA's curve back. No light
- * call, nothing on screen (the update's result notice is the only text at that start).
+ * call. While the fans are held a card says why (user 2026-12-25, {@code BootCoolCard}), with {@link #percent}.
  * <ul>
  * <li>Which start: the root helper's status ({@code /data/chroma/ota/status}) says a state that only follows an MBOOT
  *     run ({@link #due}): {@code APPLYING} (the helper's boot step has not run yet), {@code INSTALLED},
@@ -50,6 +50,7 @@ public final class BootCool {
     private boolean held;
     private int streak;
     private long lastReadingMs = Long.MIN_VALUE;
+    private int fromBlue = Integer.MIN_VALUE, fromCw = Integer.MIN_VALUE, percent;
 
     public BootCool(long startMs) {
         this.startMs = startMs;
@@ -86,6 +87,10 @@ public final class BootCool {
         if (finished()) return step;
         boolean inRow = lastReadingMs != Long.MIN_VALUE && nowMs - lastReadingMs <= CoolDown.FRESH_MS;
         lastReadingMs = nowMs;
+        if (t != null && t.length > CoolDown.BLUE) {
+            if (CoolDown.valid(t[CoolDown.BLUE])) fromBlue = Math.max(fromBlue, t[CoolDown.BLUE]);
+            if (CoolDown.valid(t[CoolDown.CW])) fromCw = Math.max(fromCw, t[CoolDown.CW]);
+        }
         if (CoolDown.cool(t)) {
             streak = inRow ? streak + 1 : 1;
         } else {
@@ -107,6 +112,19 @@ public final class BootCool {
             step = Step.TIMEOUT;
         }
         return step;
+    }
+
+    /** The card's bar, 0..100, never going back, as {@link CoolDown#percent}: how far the worse sensor came down to
+     *  its limit, or the time spent out of {@link #MAX_MS} if that is further; 100 once finished. */
+    public int percent(int[] t, long nowMs) {
+        if (finished()) return percent = 100;
+        int by = (int) Math.max(0, (nowMs - startMs) * 100 / MAX_MS);
+        if (t != null && t.length > CoolDown.BLUE && CoolDown.valid(t[CoolDown.BLUE]) && CoolDown.valid(t[CoolDown.CW])) {
+            by = Math.max(by, Math.min(CoolDown.towards(fromBlue, t[CoolDown.BLUE], CoolDown.BLUE_MAX),
+                    CoolDown.towards(fromCw, t[CoolDown.CW], CoolDown.CW_MAX)));
+        }
+        percent = Math.max(percent, Math.min(99, by));
+        return percent;
     }
 
     public Step step() {

@@ -1,11 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- VAVA PowerMenu strings (PowerMenu.apk, locale values-zh-rTW), copied as VAVA has them, its mistakes included. Names are VAVA's.
-     str_min_tip is the dial text, str_timer_tip the toast; VAVA has the same text for both. Checked against the recorded
-     table in docs/superpowers/specs/2026-12-15-power-standby-rewrite-design.md by tools/tests/test_power_rules.py. -->
+<!-- Power menu texts. Names are VAVA's (PowerMenu.apk); its mistranslations are corrected (user, 2026-12-26).
+     str_min_tip is the dial text, str_timer_tip the toast; both have the same text. Checked against the recorded table in
+     docs/superpowers/specs/2026-12-15-power-standby-rewrite-design.md plus PRISM_TEXT in tools/tests/test_power_rules.py. -->
 <resources>
     <string name="str_power_off">關機</string>
     <string name="str_timed_shutdown">定時關機</string>
-    <string name="str_sleep">關閉荧幕</string>
+    <string name="str_sleep">關閉螢幕</string>
     <string name="cancel_timing">取消計時</string>
     <string name="str_min_tip">%s 分鐘後關閉</string>
     <string name="str_timer_tip">%s 分鐘後關閉</string>

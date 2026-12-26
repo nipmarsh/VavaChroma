@@ -12,7 +12,7 @@
     <string name="status">ステータス</string>
     <string name="not_available">プロジェクターのサービスを利用できません</string>
     <string name="row_service">サービス</string>
-    <string name="row_service_ok">接続済</string>
+    <string name="row_service_ok">接続済み</string>
     <string name="row_fans">ファン速度</string>
     <string name="row_projection">設置モード</string>
     <string name="row_keystone">キーストーン</string>

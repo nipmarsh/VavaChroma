@@ -1,17 +1,17 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="remote_overlay_title">Connect Remote</string>
-    <string name="remote_overlay_tip_1">Press the「 」</string>
-    <string name="remote_overlay_tip_2">button and the!</string>
-    <string name="remote_overlay_tip_3">for 3 seconds to make Bluetooth pairing. After successful pairing, the laser TV can be controlled in any direction, and the experience is better.</string>
+    <string name="remote_overlay_tip_1">Hold「 」</string>
+    <string name="remote_overlay_tip_2">and!</string>
+    <string name="remote_overlay_tip_3">for 3 seconds to pair the remote by Bluetooth. After that, it works in any direction.</string>
     <string name="remote_overlay_success">Remote Connected Successfully!</string>
-    <string name="remote_overlay_ok">Ok</string>
+    <string name="remote_overlay_ok">OK</string>
     <string name="remote_overlay_retry">Retry</string>
     <string name="remote_overlay_cancel">Cancel</string>
     <string name="remote_overlay_failed">Remote control pairing failed</string>
     <string name="remote_paired_start">Device</string>
-    <string name="remote_paired_pairing">auto pairing.</string>
-    <string name="remote_paired_bonded">bonded.</string>
+    <string name="remote_paired_pairing">pairing.</string>
+    <string name="remote_paired_bonded">connected.</string>
     <string name="remote_paired_end">paired.</string>
-    <string name="remote_paired_failed">auto pair failed.</string>
+    <string name="remote_paired_failed">could not be paired.</string>
 </resources>

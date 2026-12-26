@@ -67,16 +67,87 @@ PRISM_TIP = {"values-fr": "Arrêt dans %s min", "values-es": "Apagado en %s min"
              "values-it": "Spegnimento tra %s min", "values-ja": "%s 分後にオフ", "values-zh-rCN": "%s 分钟后关闭"}
 
 
+# VAVA's other mistranslations, corrected ("turn off the engine", "close the door"; user, 2026-12-26: "Fix them all").
+PRISM_TEXT = {
+    "values": {
+        "str_timed_shutdown": "Shutdown Timer",
+        "cancel_timing": "Cancel Timer",
+        "str_min_tip": "Off in %s min",
+        "str_timer_tip": "Off in %s min",
+        "str_shutdown_tip": "The projector is about to turn off.",
+    },
+    "values-fr": {
+        "str_power_off": "Éteindre",
+        "str_sleep": "Éteindre l'écran",
+        "cancel_timing": "Annuler l'arrêt",
+        "str_shutdown_tip": "Le projecteur va s'éteindre.",
+        "str_cancel": "Annuler",
+    },
+    "values-de": {
+        "str_power_off": "Ausschalten",
+        "str_timed_shutdown": "Abschalttimer",
+        "cancel_timing": "Timer abbrechen",
+        "str_min_tip": "Ausschalten in %s Min.",
+        "str_timer_tip": "Ausschalten in %s Min.",
+        "str_shutdown_tip": "Der Projektor schaltet sich gleich aus.",
+        "str_cancel": "Abbrechen",
+    },
+    "values-es": {
+        "str_timed_shutdown": "Apagado programado",
+        "cancel_timing": "Cancelar el apagado",
+        "str_shutdown_tip": "El proyector se va a apagar.",
+    },
+    "values-it": {
+        "str_power_off": "Spegni",
+        "str_timed_shutdown": "Timer di spegnimento",
+        "cancel_timing": "Annulla il timer",
+        "str_shutdown_tip": "Il proiettore sta per spegnersi.",
+    },
+    "values-pt": {
+        "str_sleep": "Desligar o ecrã",
+        "str_power_off": "Desligar",
+        "str_timed_shutdown": "Temporizador",
+        "cancel_timing": "Cancelar temporizador",
+        "str_shutdown_tip": "O projetor vai desligar-se.",
+    },
+    "values-ja": {
+        "str_power_off": "電源を切る",
+        "str_timed_shutdown": "オフタイマー",
+        "cancel_timing": "タイマーを取り消す",
+        "str_shutdown_tip": "まもなく電源が切れます。",
+        "str_cancel": "キャンセル",
+    },
+    "values-zh-rCN": {
+        "str_power_off": "关机",
+        "str_timed_shutdown": "定时关机",
+        "str_sleep": "关闭屏幕",
+        "cancel_timing": "取消定时",
+        "str_shutdown_tip": "即将关机。",
+    },
+    "values-zh-rTW": {
+        "str_sleep": "關閉螢幕",
+    },
+    "values-ar": {
+        "str_timed_shutdown": "مؤقت الإيقاف",
+        "cancel_timing": "إلغاء المؤقت",
+        "str_shutdown_tip": "سيتم إيقاف تشغيل جهاز العرض.",
+        "str_cancel": "إلغاء",
+    },
+}
+
+
 # VAVA's dial word for "no timer" (str_close: "Close", fr "Approche", es "Aproximación") is not shipped: the dial shows
 # General > Shutdown timer's own word (general_close, "Off"), so both places say the same (UI walk S3, 2026-12-19).
 NOT_SHIPPED = ("str_close",)
 
 
 def expected_texts():
-    """The recorded table with Prism's corrections (PRISM_TIP, NOT_SHIPPED) applied."""
+    """The recorded table with Prism's corrections (PRISM_TIP, PRISM_TEXT, NOT_SHIPPED) applied."""
     table = recorded_texts()
     for values_dir, tip in PRISM_TIP.items():
         table[values_dir]["str_min_tip"] = table[values_dir]["str_timer_tip"] = tip
+    for values_dir, texts in PRISM_TEXT.items():
+        table[values_dir].update(texts)
     for texts in table.values():
         for name in NOT_SHIPPED:
             texts.pop(name, None)
@@ -112,6 +183,9 @@ class PowerRules(unittest.TestCase):
                   ".reboot(", "goToSleep", "sys.powerctl", "ShutDownService", "RebootService"]
         for path in java_files():
             code = code_of(path)
+            if os.path.basename(path) == "OtaFinishActivity.java":     # the one restart after an update (user 2026-12-24)
+                self.assertEqual(code.count(".reboot("), 1)
+                code = code.replace(".reboot(null)", "")
             for text in banned:
                 self.assertNotIn(text, code, "%s in %s" % (text, path))
         # "sys.powerctl" is a string, which code_of blanks: check the raw text of every file too
@@ -202,8 +276,8 @@ class PowerRules(unittest.TestCase):
         self.assertIn("15000", service)
 
     def test_power_strings_are_vavas(self):
-        # The recorded PowerMenu.apk table (spec, Texts) in all 9 locales + default, VAVA's mistakes included, except
-        # the timer tip Prism words itself (PRISM_TIP).
+        # The recorded PowerMenu.apk table (spec, Texts) in all 9 locales + default, except
+        # the texts Prism words itself (PRISM_TIP, PRISM_TEXT).
         table = expected_texts()
         self.assertEqual(sorted(table), sorted(LOCALE_DIRS.values()))
         for values_dir, expected in table.items():
@@ -544,6 +618,8 @@ class PowerRules(unittest.TestCase):
             "WRITE_SECURE_SETTINGS", "MODIFY_AUDIO_ROUTING", "BLUETOOTH_PRIVILEGED", "LOCAL_MAC_ADDRESS",
             "PACKAGE_USAGE_STATS", "SET_TIME_ZONE", "CHANGE_CONFIGURATION", "CHANGE_COMPONENT_ENABLED_STATE",
             "REAL_GET_TASKS", "MEDIA_CONTENT_CONTROL",
+            "MODIFY_PHONE_STATE",   # BluetoothDevice.connect / disconnect
+            "REBOOT",               # OtaFinishActivity: the second restart after an update
             # moved from VavaMenu: Interface downloads / hide, recent apps screen
             "INSTALL_PACKAGES", "MANAGE_USERS", "START_TASKS_FROM_RECENTS", "FORCE_STOP_PACKAGES"]))
         self.assertNotIn("not yet read", priv)

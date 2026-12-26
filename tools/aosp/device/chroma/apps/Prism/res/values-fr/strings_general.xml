@@ -5,15 +5,15 @@
     <string name="general_title">Général</string>  <!-- str_menu_general -->
     <string name="general_booting">Paramètres de démarrage/d\'arrêt</string>  <!-- str_menu_booting_shutdown_setting -->
     <string name="general_language_row">Paramètres de langue</string>  <!-- str_menu_language_setting -->
-    <string name="general_time_row">Paramètres de temps</string>  <!-- str_menu_time_setting -->
+    <string name="general_time_row">Paramètres de l\'heure</string>  <!-- str_menu_time_setting -->
     <string name="general_auto_switch">Commuter automatiquement la source de signal</string>  <!-- str_menu_auto_switch_signal_source -->
     <string name="general_eye">Commutateur de protection des yeux</string>  <!-- str_menu_eye_protection_switch -->
     <string name="general_factory">Restaurer les paramètres d\'usine</string>  <!-- str_menu_factory_reset -->
     <string name="general_bt_mouse">Commutateur de souris Bluetooth</string>  <!-- str_menu_bluetooth_mouse_switch -->
-    <string name="general_desc_eye">Protégez les yeux contre les dommages occasionnés par le laser. Lorsque le laser est bloqué, le système éteint l\'écran</string>  <!-- str_des_eye_protection_switch -->
+    <string name="general_desc_eye">Protège les yeux du laser. Quand quelqu\'un s\'approche de l\'objectif, la lumière est baissée au minimum</string>  <!-- str_des_eye_protection_switch -->
     <string name="general_boot_channel">Canal de démarrage par défaut</string>  <!-- str_menu_default_boot_channel -->
-    <string name="general_timer">Minuterie d\'arrêt</string>  <!-- str_menu_shutdown_timer -->
-    <string name="general_light_effect">Effet lumineux de l\'arrêt</string>  <!-- str_menu_shutdown_light_effect -->
+    <string name="general_timer">Arrêt programmé</string>  <!-- str_menu_shutdown_timer -->
+    <string name="general_light_effect">Effet lumineux à l\'arrêt</string>  <!-- str_menu_shutdown_light_effect -->
     <string name="general_last_source">Dernière source de signal</string>  <!-- str_menu_last_signal_source -->
     <string name="general_homepage">Page d\'accueil</string>  <!-- str_menu_homepage -->
     <string name="general_close">Désactivé</string>  <!-- str_option_close; VAVA's literal "close" / fr "Francés" replaced by Off (2026-12-18) -->
@@ -21,7 +21,7 @@
     <string name="general_language_title">Paramètre de langue</string>  <!-- str_language_setting -->
     <string name="general_time_title">Paramètres d\'heure</string>  <!-- str_time_setting -->
     <string name="general_zone_title">Définition du fuseau horaire</string>  <!-- str_time_zone_setting -->
-    <string name="general_beijing">Bei Jing</string>  <!-- shiqu_beijing -->
+    <string name="general_beijing">Pékin</string>  <!-- shiqu_beijing -->
     <string name="general_clock24">Horloge 24 heures</string>  <!-- array/time_setting_labels[1] -->
     <!-- array/language_values (fr-rFR) -->
     <string-array name="general_language_tags">

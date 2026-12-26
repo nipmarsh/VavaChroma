@@ -5,4 +5,7 @@
     <string name="cooldown_title_reset">جارٍ التبريد قبل إعادة الضبط</string>
     <string name="cooldown_body">تعمل المراوح بأقصى سرعة لتبريد جهاز العرض: هذا الصوت طبيعي. تُخفَّض إضاءة الصورة لبعض الوقت. سيُعاد تشغيله تلقائيًا عندما يكون جاهزًا.</string>
     <string name="cooldown_temps">الحالية: %1$d °C · المستهدفة: %2$d °C</string>
+    <!-- The card while the fans cool the projector at an update's first start (BootCoolCard, user 2026-12-25) -->
+    <string name="cooldown_title_after">التبريد بعد التحديث</string>
+    <string name="cooldown_after_body">تعمل المراوح بأقصى سرعة لتبريد جهاز العرض: هذا الصوت طبيعي. سيتوقف تلقائيًا.</string>
 </resources>

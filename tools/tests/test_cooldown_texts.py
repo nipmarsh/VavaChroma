@@ -19,6 +19,10 @@ APPROVED = {   # the user's texts, 2026-12-18
     "cooldown_body": "The fans run at full speed to cool the projector down: this noise is normal. "
                      "The picture is dimmed for a moment. It restarts by itself when it's ready.",
     "cooldown_temps": "Now %1$d °C · Target %2$d °C",      # asked 2026-12-23
+    # after an update's restart, asked 2026-12-25 (BootCoolCard)
+    "cooldown_title_after": "Cooling down after the update",
+    "cooldown_after_body": "The fans run at full speed to cool the projector down: this noise is normal. "
+                           "It stops by itself.",
 }
 FRENCH = {
     "cooldown_title_update": "Refroidissement avant la mise à jour",
@@ -26,6 +30,9 @@ FRENCH = {
     "cooldown_body": "Les ventilateurs tournent à pleine vitesse pour refroidir le projecteur : ce bruit est normal. "
                      "L'image est assombrie un moment. Il redémarre tout seul dès qu'il est prêt.",
     "cooldown_temps": "Actuelle : %1$d °C · Cible : %2$d °C",
+    "cooldown_title_after": "Refroidissement après la mise à jour",
+    "cooldown_after_body": "Les ventilateurs tournent à pleine vitesse pour refroidir le projecteur : ce bruit est "
+                           "normal. Il s'arrête tout seul.",
 }
 GATE = os.path.join(SRC, "CoolDownGate.java")
 
@@ -47,7 +54,7 @@ class CoolDownTexts(unittest.TestCase):
             self.assertEqual(set(t), set(APPROVED), folder)
             for name, value in t.items():
                 self.assertTrue(value.strip(), "%s %s" % (folder, name))
-                self.assertLessEqual(len(value), 200 if name == "cooldown_body" else 120, "%s %s" % (folder, name))
+                self.assertLessEqual(len(value), 200 if name.endswith("_body") else 120, "%s %s" % (folder, name))
                 if folder != "values":
                     self.assertNotEqual(value, APPROVED[name], "%s %s untranslated" % (folder, name))
 

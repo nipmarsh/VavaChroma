@@ -7,24 +7,24 @@
     <string name="image_focus">电动对焦</string>  <!-- str_menu_electronic_focus -->
     <string name="image_projection">投影方式</string>  <!-- str_menu_projection_mode -->
     <string name="image_desc_focus">调整画面清晰度</string>  <!-- str_des_electronic_focus -->
-    <string name="image_desc_projection">调整激光主机相对屏幕放置方式</string>  <!-- str_des_projection_mode -->
+    <string name="image_desc_projection">设置投影仪相对屏幕的摆放方式</string>  <!-- str_des_projection_mode -->
     <string name="image_settings">图像设置</string>  <!-- str_menu_image_setting -->
     <string name="image_advanced">高级设置</string>  <!-- str_menu_advance_setting -->
     <string name="image_reset">重置</string>  <!-- str_menu_reset -->
     <string name="image_desc_settings">选择您喜欢的图像效果</string>  <!-- str_des_image_setting -->
     <string name="image_desc_advanced">调整画质精细效果</string>  <!-- str_des_advance_setting -->
     <string name="image_desc_light">激光光源控制</string>  <!-- str_des_light_source_setting -->
-    <string name="image_desc_keystone">通过8点调整画面细节</string>  <!-- str_des_keystone_correction -->
+    <string name="image_desc_keystone">通过8个点调整画面形状</string>  <!-- str_des_keystone_correction -->
     <string name="image_mode">图像模式</string>  <!-- str_menu_image_mode -->
     <string name="image_brightness">亮度</string>  <!-- str_menu_brightness -->
     <string name="image_contrast">对比度</string>  <!-- str_menu_contrast -->
-    <string name="image_chroma">色度</string>  <!-- str_menu_chroma -->
+    <string name="image_chroma">饱和度</string>  <!-- str_menu_chroma -->
     <string name="image_hue">色调</string>  <!-- str_menu_hue -->
     <string name="image_definition">清晰度</string>  <!-- str_menu_definition -->
     <string name="image_desc_brightness">调整图像亮度</string>  <!-- str_des_brightness -->
     <string name="image_desc_contrast">调整图像明暗区域对比</string>  <!-- str_des_contrast -->
     <string name="image_desc_chroma">调整色彩的鲜艳程度</string>  <!-- str_des_chroma -->
-    <string name="image_desc_hue">调整图像的相对明暗程度</string>  <!-- str_des_hue -->
+    <string name="image_desc_hue">调整图像的色调</string>  <!-- str_des_hue -->
     <string name="image_desc_definition">调整图像纹理和边界的清晰程度</string>  <!-- str_des_definition -->
     <string name="image_opt_standard">标准</string>  <!-- str_option_standard -->
     <string name="image_opt_film">电影</string>  <!-- str_option_film -->
@@ -49,6 +49,6 @@
     <string name="image_blue">蓝</string>  <!-- str_color_blue -->
     <string name="image_opt_cool">冷色</string>  <!-- str_option_cool -->
     <string name="image_opt_warm">暖色</string>  <!-- str_option_warm -->
-    <string name="image_confirm_tip">是否将设置参数重置为默认值</string>  <!-- confirm_tip -->
+    <string name="image_confirm_tip">是否将这些设置恢复为默认值？</string>  <!-- confirm_tip -->
     <string name="image_cancel">取消</string>  <!-- str_cancel -->
 </resources>

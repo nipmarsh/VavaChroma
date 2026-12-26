@@ -261,6 +261,8 @@ class DockerEnv(unittest.TestCase):
             env = {k: v for k, v in os.environ.items() if not k.startswith("CHROMA_")}
             env.update(PATH=bindir + ":" + env["PATH"], DOCKER_LOG=log, CHROMA_ANDROID=android,
                        CHROMA_RELEASE16="rel", CHROMA_KEYS=os.path.join(t, "keys"), CHROMA_DATA=os.path.join(t, "data"), **extra_env)
+            if android == "16":         # patch-vava-apks.sh wants a copy of VAVA's apps there
+                env["CHROMA_VENDOR"] = shutil.copytree(vava, os.path.join(t, "vava16"))
             res = {}
             for n, args in self.SCRIPTS:
                 open(log, "w").close()

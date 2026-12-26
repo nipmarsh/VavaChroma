@@ -128,6 +128,26 @@ index 3e456a65c2e42a2a5093bcb4b407fa15130b3f9a..93749a2069060d0429cd726e72a2fa2d
  
      private static final String TAG = "AudioHalVersionInfo";
      private AudioHalVersion mHalVersion = new AudioHalVersion();
+diff --git a/media/jni/android_media_MediaCodec.cpp b/media/jni/android_media_MediaCodec.cpp
+index 58113da5ef918c056595d61a27297de439feae3e..a1500607230ceeb5af87d6c4d882b1d180a4311c 100644
+--- a/media/jni/android_media_MediaCodec.cpp
++++ b/media/jni/android_media_MediaCodec.cpp
+@@ -1862,6 +1862,15 @@ static void android_media_MediaCodec_native_configure(
+         descrambler = GetDescrambler(env, descramblerBinderObj);
+     }
+ 
++    // chroma: ExoPlayer's placeholder is the app's own subclass of Surface; a real one is a plain Surface (see ACodec)
++    if (jsurface != NULL) {
++        ScopedLocalRef<jclass> plain(env, env->FindClass("android/view/Surface"));
++        ScopedLocalRef<jclass> given(env, env->GetObjectClass(jsurface));
++        if (plain.get() != NULL && !env->IsSameObject(plain.get(), given.get())) {
++            format->setInt32("chroma-placeholder", 1);
++        }
++    }
++
+     err = codec->configure(format, surface, crypto, descrambler, flags);
+ 
+     throwExceptionAsNecessary(env, err, codec);
 diff --git a/services/core/java/com/android/server/BatteryService.java b/services/core/java/com/android/server/BatteryService.java
 index e6dec70b52eb30fda3276735aae5a5a96037f257..546095afbcd85875d453d0fbe9d2afe5f73004b5 100644
 --- a/services/core/java/com/android/server/BatteryService.java
@@ -1046,7 +1066,7 @@ index 1ab423d90339d56918a5d1bc170c0b12454b800b..83652f7465695804d59944a26b598338
          if (!available) {
              Slog.e(TAG, "uncrypt service is unavailable.");
 diff --git a/services/core/java/com/android/server/tv/TvInputHardwareManager.java b/services/core/java/com/android/server/tv/TvInputHardwareManager.java
-index c5e3f7668fde54b46fdf0847baf47940593ff228..2af6b334cc742b8efc3dcc71720b335b729ba0c3 100644
+index c5e3f7668fde54b46fdf0847baf47940593ff228..1d8ee934aba8a84190cb39c9e097f66c7f1a0b82 100644
 --- a/services/core/java/com/android/server/tv/TvInputHardwareManager.java
 +++ b/services/core/java/com/android/server/tv/TvInputHardwareManager.java
 @@ -170,6 +170,7 @@ class TvInputHardwareManager implements TvInputHal.Callback {
@@ -1057,7 +1077,7 @@ index c5e3f7668fde54b46fdf0847baf47940593ff228..2af6b334cc742b8efc3dcc71720b335b
          }
      }
  
-@@ -713,8 +714,23 @@ class TvInputHardwareManager implements TvInputHal.Callback {
+@@ -713,8 +714,30 @@ class TvInputHardwareManager implements TvInputHal.Callback {
          mCurrentIndex = mAudioManager.getStreamVolume(AudioManager.STREAM_MUSIC);
      }
  
@@ -1065,6 +1085,13 @@ index c5e3f7668fde54b46fdf0847baf47940593ff228..2af6b334cc742b8efc3dcc71720b335b
 +    // which Android 9's MStar audio policy sent on every media volume or mute change. Without it the HDMI/tuner
 +    // sound, which goes straight to the speaker, never follows the volume keys.
 +    private void applyHardwareVolume() {
++        // With Bluetooth headphones the volume is theirs: the speakers keep their own (they came back at the headphones'
++        // level, far too loud).
++        for (android.media.AudioDeviceAttributes d : mAudioManager.getDevicesForAttributes(
++                new android.media.AudioAttributes.Builder()
++                        .setUsage(android.media.AudioAttributes.USAGE_MEDIA).build())) {
++            if (d.getType() == android.media.AudioDeviceInfo.TYPE_BLUETOOTH_A2DP) return;
++        }
 +        int max = mAudioManager.getStreamMaxVolume(AudioManager.STREAM_MUSIC);
 +        int index = mAudioManager.isStreamMute(AudioManager.STREAM_MUSIC)
 +                ? 0 : mAudioManager.getStreamVolume(AudioManager.STREAM_MUSIC);
@@ -1081,6 +1108,20 @@ index c5e3f7668fde54b46fdf0847baf47940593ff228..2af6b334cc742b8efc3dcc71720b335b
          switch (action) {
              case AudioManager.VOLUME_CHANGED_ACTION: {
                  int streamType = intent.getIntExtra(AudioManager.EXTRA_VOLUME_STREAM_TYPE, -1);
+@@ -1055,6 +1078,13 @@ class TvInputHardwareManager implements TvInputHal.Callback {
+                 return;
+             }
+             int sinkDevice = mAudioManager.getDevicesForStream(AudioManager.STREAM_MUSIC);
++            // chroma: with Bluetooth headphones the input stays on the speaker path. Android's own bridge takes the sound
++            // after the speaker level, too quiet; Prism (TvHeadphones) sends it to them and silences the speakers.
++            if ((sinkDevice & (AudioSystem.DEVICE_OUT_BLUETOOTH_A2DP
++                    | AudioSystem.DEVICE_OUT_BLUETOOTH_A2DP_HEADPHONES
++                    | AudioSystem.DEVICE_OUT_BLUETOOTH_A2DP_SPEAKER)) != 0) {
++                sinkDevice = AudioSystem.DEVICE_OUT_SPEAKER;
++            }
+             for (AudioDevicePort port : devicePorts) {
+                 if ((port.type() & sinkDevice) != 0 &&
+                         !AudioSystem.isInputDevice(port.type())) {
 diff --git a/services/core/java/com/android/server/wm/ActivityClientController.java b/services/core/java/com/android/server/wm/ActivityClientController.java
 index 3d249aa964b86ad57c82769e8ebfd7648949fb60..83fe643b765ffc24febc2daa70bd78b3c8c0567b 100644
 --- a/services/core/java/com/android/server/wm/ActivityClientController.java

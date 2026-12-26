@@ -5,8 +5,8 @@
     <string name="media_play_error">Wiedergabefehler! Bitte versuchen Sie es noch einmal.</string>
     <string name="media_image_mode">Bildmodus</string>
     <string name="media_audio_mode">Audiomodus</string>
-    <string name="media_loop_mode">Schleifenmodus</string>
-    <string name="media_repeat_once">Einmal wiederholen</string>
+    <string name="media_loop_mode">Wiederholungsmodus</string>
+    <string name="media_repeat_once">Einmal abspielen</string>
     <string name="media_repeat_current">Aktuelles wiederholen</string>
     <string name="media_repeat_all">Alles wiederholen</string>
     <string name="media_off">Aus</string>
@@ -18,10 +18,10 @@
     <string name="media_info_duration">Dauer</string>
     <string name="media_info_date">Datum</string>
     <string name="media_info_camera">Kamera</string>
-    <string name="media_seek_hint">Links-/Rechts-Taste für Schnellvorlauf/-rücklauf gedrückt halten</string>
+    <string name="media_seek_hint">Links-/Rechts-Taste für Schnellrücklauf/-vorlauf gedrückt halten</string>
     <string name="media_resume_until">Zuletzt bis %1$s abgespielt</string>
-    <string name="media_resume_ok">Zum Abspielen von Anfang an auf OK klicken</string>
-    <string name="media_video_ratio">Videoverhältnis</string>
+    <string name="media_resume_ok">OK drücken, um von Anfang an abzuspielen</string>
+    <string name="media_video_ratio">Seitenverhältnis</string>
     <string name="media_ratio_adaptive">Adaptiv</string>
     <string name="media_ratio_full">Vollbild</string>
     <string name="media_ratio_overscan">Overscan</string>
@@ -59,7 +59,7 @@
     <string name="media_slideshow">Diashow</string>
     <string name="media_interval">Intervall</string>
     <string name="media_effect">Effekt</string>
-    <string name="media_effect_none">Keine</string>
+    <string name="media_effect_none">Keiner</string>
     <string name="media_effect_dissolve">Überblenden</string>
     <string name="media_effect_wipe">Wischen</string>
     <string name="media_effect_box">Box</string>

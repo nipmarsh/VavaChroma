@@ -10,7 +10,7 @@
        a build fingerprint change;
      - normal ones are granted at install. -->
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
-    android:versionCode="209" android:versionName="2.0.9"
+    android:versionCode="218" android:versionName="2.0.18"
     package="org.prism.projector">
 
     <!-- signature|privileged (privapp-permissions-prism.xml) -->
@@ -18,8 +18,11 @@
     <uses-permission android:name="android.permission.WRITE_SECURE_SETTINGS" />
     <!-- Audio > Output Device: AudioManager.setWiredDeviceConnectionState, as VAVA's screen -->
     <uses-permission android:name="android.permission.MODIFY_AUDIO_ROUTING" />
+    <uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS" />
     <!-- Bluetooth menu: setPairingConfirmation, removeBond, connect/disconnect, MediaTek tvMode -->
     <uses-permission android:name="android.permission.BLUETOOTH_PRIVILEGED" />
+    <!-- BluetoothDevice.connect() / disconnect() ask for it too since Android 12 -->
+    <uses-permission android:name="android.permission.MODIFY_PHONE_STATE" />
     <!-- Network menu: Wi-Fi connect / forget / save (as VAVA's settings app), Ethernet IP settings -->
     <uses-permission android:name="android.permission.NETWORK_SETTINGS" />
     <uses-permission android:name="android.permission.NETWORK_STACK" />

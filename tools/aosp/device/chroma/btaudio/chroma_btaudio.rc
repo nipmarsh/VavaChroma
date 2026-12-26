@@ -1,0 +1,9 @@
+# Bluetooth headphones' sound. Before audioserver asks for its modules; if it comes later, audioserver is told.
+# The label is the one of VAVA's audio HAL: without one init does not start a new program, permissive or not.
+service chroma_btaudio /system/bin/chroma_btaudio
+    class hal
+    user audioserver
+    group audio bluetooth
+    capabilities BLOCK_SUSPEND SYS_NICE
+    seclabel u:r:hal_audio_mstar:s0
+    task_profiles ProcessCapacityHigh HighPerformance

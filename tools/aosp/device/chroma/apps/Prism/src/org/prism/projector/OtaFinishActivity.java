@@ -73,6 +73,7 @@ public class OtaFinishActivity extends Activity {
     @Override
     protected void onStart() {
         super.onStart();
+        BootCoolCard.aside("finish", true);        // this screen says why the fans run
         gate.attach();
     }
 
@@ -94,6 +95,7 @@ public class OtaFinishActivity extends Activity {
     @Override
     protected void onDestroy() {
         main.removeCallbacksAndMessages(null);
+        BootCoolCard.aside("finish", false);
         gate.destroy();
         super.onDestroy();
     }
