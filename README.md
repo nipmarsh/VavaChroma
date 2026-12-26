@@ -4,7 +4,7 @@ Fixes for the **VAVA Chroma** (VA-SP003) triple-laser UST projector. Tested on s
 `LV068_V1.8.5_20221020` (Android 9, MediaTek m7642), which VAVA has not updated since 2022.
 
 > [!NOTE]
-> **Android 16 with Prism** is released as version 2.0.9: see [Download](#download). Read the install steps
+> **Android 16 with Prism** is released as version 2.0.18: see [Download](#download). Read the install steps
 > below, and make the backup first.
 
 > [!WARNING]
@@ -23,9 +23,9 @@ Three ways to use it:
 
 ## Download
 
-Android 16 with Prism, from [Releases](https://github.com/nipmarsh/VavaChroma/releases/tag/v2.0.9) (version 2.0.9):
+Android 16 with Prism, from [Releases](https://github.com/nipmarsh/VavaChroma/releases/tag/v2.0.18) (version 2.0.18):
 
-- `chroma-android16-2.0.9.zip`: the install file, the backup tool, the licence notice and `README-USB.txt`.
+- `chroma-android16-2.0.18.zip`: the install file, the backup tool, the licence notice and `README-USB.txt`.
 - `SHA256SUMS`: the checksum of the zip (see [step 1](#1-check-the-download)).
 
 For the Android 9 fixes, from [Releases](https://github.com/nipmarsh/VavaChroma/releases/tag/v1.2):
@@ -52,7 +52,7 @@ What you need:
   projector, built as a ready restore file (2.6 GB), and the install file (1.4 GB). Keep this stick afterwards: it is
   your way back to VAVA's Android 9;
 - the image zip `chroma-android16-<version>.zip` and its `SHA256SUMS` file, from
-  [Releases](https://github.com/nipmarsh/VavaChroma/releases/tag/v2.0.9);
+  [Releases](https://github.com/nipmarsh/VavaChroma/releases/tag/v2.0.18);
 - the projector's remote and about 15 minutes. The install starts from the projector's **power button** (not from the remote). Don't cut the power during the install.
 
 Your apps, accounts and settings don't carry over: after the install you go through Prism's first setup and
